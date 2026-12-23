@@ -26,8 +26,16 @@ describe('growing', () => {
     expect(R.work(g, T, 4, 0)).toBe(true); expect(g.plots[4]!.pile).toBe(1);
     expect(R.work(g, T, 4, 0)).toBe(false);
   });
-  it('gathers nothing without a hand or a helper', () => {
-    const g = withFarm(); R.tick(g, T, 100); expect(R.fedSize(g, T)).toBe(0); expect(R.erupt(g, T)).toBeNull();
+  it('never fills the pile without a hand or a helper', () => {
+    const g = withFarm(); R.tick(g, T, 100); expect(g.plots[4]!.pile).toBe(0);
+  });
+  it('sends in ripe things nobody gathered, but not ones still growing; the switch turns that off', () => {
+    for (const on of [1, 0]) {
+      const t = { ...T, feedUngathered: on }, g = withFarm(t);
+      R.tick(g, t, T.farmRipen * 0.5); expect(R.erupt(g, t)).toBeNull();
+      R.tick(g, t, T.farmRipen); R.work(g, t, 4, 0); g.plots[4]!.spots[1] = 0.5;
+      expect(R.erupt(g, t)!.fed.farm).toBe(on ? T.farmSlots - 1 : 1); expect(R.readySpots(g.plots[4]!)).toBe(0);
+    }
   });
   it('stops when the plot is full', () => {
     const g = withFarm(); fill(g); R.tick(g, T, 100);

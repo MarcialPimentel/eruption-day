@@ -2,7 +2,9 @@ import * as R from '../core/rules';
 import { defaults, type Tuning } from '../core/tuning';
 
 /** Everything the page shares: the game, the live numbers and what the player is doing. */
-export interface Show { report: R.Report; at: number; seconds: number; from: { kind: R.Kind; plot: number; n: number }[] }
+/** Things running in from one plot: `n` from its pile, and those still standing on their `spots`. */
+export interface Runner { kind: R.Kind; plot: number; n: number; spots: number[] }
+export interface Show { report: R.Report; at: number; seconds: number; from: Runner[] }
 export interface App {
   g: R.Game;
   T: Tuning;
@@ -26,7 +28,7 @@ export function restart(g: R.Game = R.newGame(app.T), played = 0) {
 }
 export function eruptNow(): boolean {
   if (app.show) return false;
-  const from = app.g.plots.flatMap((p, plot) => (p?.pile ? [{ kind: p.kind, plot, n: p.pile }] : []));
+  const from = app.g.plots.flatMap((p, plot) => (p && R.goesIn(app.T, p) ? [{ kind: p.kind, plot, n: p.pile, spots: app.T.feedUngathered ? p.spots.flatMap((s, i) => (s >= 1 ? [i] : [])) : [] }] : []));
   const report = R.erupt(app.g, app.T);
   if (!report) return false;
   app.picked = null; app.carry = null; app.done.add('erupt');

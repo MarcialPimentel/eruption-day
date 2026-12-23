@@ -13,7 +13,7 @@ For trying numbers and situations while the game runs. It's in development build
 | Time | Pause, step a tenth of a second, or run from ×0.25 to ×10 |
 | Watch an eruption | Plays the show at any height. Doesn't change your game |
 | Numbers | Every number in the game. Changes apply at once and turn yellow; ↺ puts one back |
-| What an eruption resets | Switches for buildings, ash villagers, upgrades and unlocks. Turn off "Buildings stay" for a hard wipe |
+| Eruption rules | Switches for what stays after an eruption: buildings, ash villagers, upgrades and unlocks. Turn off "Buildings stay" for a hard wipe. Turn off "Ungathered crops go in" to lose anything ripe that nobody worked |
 
 **Keep numbers you like**
 - **On the PC:** press **Save to game**. It writes `src/data/tuning.json`. Then tell Claude to keep them, and they go in through a PR.

@@ -20,8 +20,13 @@ const head = '| Player | First eruption | Treetops | Clouds | Space | Moon | Eru
 const typical = play(T, 'mix', 'new'), quick = play(T, 'mix', 'quick');
 const styles = STYLES.map((s) => best(T, s, 'new'));
 const variants: [string, Partial<Tuning>][] = [
-  ['As set', {}], ['Hard wipe: buildings go too', { keepBuildings: 0 }], ['Helper prices multiply', { helperMultiplies: 1 }], ['No free helper', { helperFree: 0 }],
+  ['As set', {}], ['Hard wipe: buildings go too', { keepBuildings: 0 }], ['Helper prices multiply', { helperMultiplies: 1 }], ['No free helper', { helperFree: 0 }], ['Ungathered crops are lost', { feedUngathered: 0 }],
 ];
+/** The same new player, with and without ever gathering by hand. Each gets their best moment to erupt. */
+const hands = ([['Ungathered crops go in', 1], ['Ungathered crops are lost', 0]] as const).flatMap(([name, on]) => [true, false].map((gathers) => {
+  const r = [0.1, 0.2, 0.35, ...FILLS].map((f) => play({ ...T, feedUngathered: on }, 'mix', 'new', f, 1800, gathers)).sort((a, b) => Number(b.won) - Number(a.won) || a.real - b.real)[0];
+  return row(`${name}, ${gathers ? 'gathers by hand' : 'never gathers'}`, r);
+}));
 const fastest = [...styles].filter((r) => r.won).sort((a, b) => a.real - b.real);
 const text = `# Balance report
 
@@ -45,6 +50,13 @@ ${head}
 ${styles.map((r) => row(r.style, r)).join('\n')}
 
 ${fastest.length > 1 ? `Fastest: **${fastest[0].style}** (${clock(fastest[0].real)}), then ${fastest[1].style} (${clock(fastest[1].real)}).` : 'Fewer than two ways reach the Moon.'} "Magma only" buys nothing but height upgrades; if it won, plots and helpers wouldn't matter.
+
+## Does gathering by hand matter?
+
+${head}
+${hands.join('\n')}
+
+Each player here also gets to erupt as early as suits them. Helpers still work for the one who never gathers. If the two rows for a rule match, hands don't matter: the quickest game is to erupt as soon as things ripen.
 
 ## Rule versions
 

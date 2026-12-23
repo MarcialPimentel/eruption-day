@@ -72,7 +72,7 @@ function shop(g: R.Game, T: Tuning, style: Style): number {
 }
 
 /** Plays one whole game. `fill` is how full the island gets before they erupt. */
-export function play(T: Tuning, style: Style = 'mix', hand: Hand = 'new', fill = 0.8, limit = 1800): Result {
+export function play(T: Tuning, style: Style = 'mix', hand: Hand = 'new', fill = 0.8, limit = 1800, gathers = true): Result {
   const g = R.newGame(T), h = HANDS[hand], dt = 0.1;
   const goals: number[] = [], heights: number[] = [];
   let show = 0, busy = h.start, at = -1, cycle = 0, idle = 0, playing = 0;
@@ -99,7 +99,7 @@ export function play(T: Tuning, style: Style = 'mix', hand: Hand = 'new', fill =
       const v = R.readySpots(p) * T[`${p.kind}Size`] * (i === at ? 1.5 : 1) * (p.helper ? 0.7 : 1);
       if (v > value) { value = v; plot = i; }
     });
-    if (plot < 0) { idle++; continue; }
+    if (plot < 0 || !gathers) { idle++; continue; }
     if (plot !== at) { at = plot; busy = h.move; continue; }
     const p = g.plots[plot]!;
     R.work(g, T, plot, p.spots.findIndex((s) => s >= 1));

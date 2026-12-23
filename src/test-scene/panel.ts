@@ -78,8 +78,8 @@ export async function open(world: ReturnType<typeof makeWorld>) {
     step() { app.paused = true; panel.querySelector('[data-do=pause]')!.textContent = 'Play'; step(0.1); },
     watch() {
       if (app.show || app.g.won) { note('Wait for this eruption, or jump somewhere first'); return; }
-      const h = chosen(), from = app.g.plots.flatMap((p, plot) => (p?.pile ? [{ kind: p.kind, plot, n: p.pile }] : []));
-      const crowd = from.length ? from : [{ kind: 'farm' as const, plot: 4, n: 40 }], fed = { farm: 0, coop: 0, pasture: 0 };
+      const h = chosen(), from = app.g.plots.flatMap((p, plot) => (p?.pile ? [{ kind: p.kind, plot, n: p.pile, spots: [] }] : []));
+      const crowd = from.length ? from : [{ kind: 'farm' as const, plot: 4, n: 40, spots: [] }], fed = { farm: 0, coop: 0, pasture: 0 };
       for (const f of crowd) fed[f.kind] += f.n;
       // Only the show: the game's Ash, goals and plots don't change.
       app.show = { from: crowd, at: 0, seconds: app.T.showSeconds, report: { fed, size: h, multiplier: 1, height: h, ash: 0, before: app.g.best, newGoals: [], won: false } };

@@ -179,8 +179,8 @@ export function makeWorld(canvas: HTMLCanvasElement) {
     column.visible = heart.visible = rise > 0;
     if (stage && stage.run < 1) for (const f of app.show!.from) {
       const o = plotAt(f.plot);
-      for (let j = 0; j < f.n; j++) {
-        const at = pileAt(f.kind, j, 0), p = clamp(stage.run * 1.6 - noise(j + f.plot * 31) * 0.6), e = p * p * (2 - p);
+      for (let j = 0; j < f.n + f.spots.length; j++) {
+        const at = j < f.n ? pileAt(f.kind, j, 0) : spotAt(f.kind, f.spots[j - f.n]), p = clamp(stage.run * 1.6 - noise(j + f.plot * 31) * 0.6), e = p * p * (2 - p);
         if (p >= 1) continue;
         const x = o.x + at.x + (V.x - o.x - at.x) * e + Math.sin(p * 9 + j) * 0.35 * (1 - e), z = o.z + at.z + (V.z - o.z - at.z) * e;
         BODY[f.kind].put(x, slope(x, z) + Math.abs(Math.sin(t * 12 + j)) * 0.4 * (p > 0 ? 1 : 0), z, SCALE[f.kind] * 1.15, Math.PI);

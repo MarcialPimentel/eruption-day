@@ -63,7 +63,9 @@ export const multiplier = (g: Game, T: Tuning): number => power(g, T, 'magma') *
 export const isFull = (g: Game, T: Tuning, p: Plot): boolean => p.pile >= capacity(g, T, p.kind);
 export const readySpots = (p: Plot): number => p.spots.reduce((n, s) => n + (s >= 1 ? 1 : 0), 0);
 export const freeHelpers = (g: Game): number => g.helpers - g.plots.filter((p) => p?.helper).length;
-export const fedSize = (g: Game, T: Tuning): number => g.plots.reduce((n, p) => n + (p ? p.pile * thingSize(g, T, p.kind) : 0), 0);
+/** What a plot would send in now: the finished pile, plus anything ready that nobody has worked yet. */
+export const goesIn = (T: Tuning, p: Plot): number => p.pile + (T.feedUngathered ? readySpots(p) : 0);
+export const fedSize = (g: Game, T: Tuning): number => g.plots.reduce((n, p) => n + (p ? goesIn(T, p) * thingSize(g, T, p.kind) : 0), 0);
 /** How high an eruption would go right now. */
 export const heightNow = (g: Game, T: Tuning): number => fedSize(g, T) * multiplier(g, T);
 export const ashFor = (T: Tuning, height: number): number => (height > 0 ? Math.max(1, Math.round(T.ashScale * height ** T.ashPower)) : 0);
@@ -142,12 +144,12 @@ export function buyUpgrade(g: Game, T: Tuning, u: Upgrade): boolean {
   return true;
 }
 
-/** Everything finished goes in. Pays Ash, checks goals, then resets what the switches say. Null when there is nothing to feed. */
+/** Everything grown goes in. Pays Ash, checks goals, then resets what the switches say. Null when there is nothing to feed. */
 export function erupt(g: Game, T: Tuning): Report | null {
   const size = fedSize(g, T);
   if (g.won || size <= 0) return null;
   const fed: Record<Kind, number> = { farm: 0, coop: 0, pasture: 0 };
-  for (const p of g.plots) if (p) fed[p.kind] += p.pile;
+  for (const p of g.plots) if (p) fed[p.kind] += goesIn(T, p);
   const mult = multiplier(g, T), height = size * mult, ash = ashFor(T, height), before = g.best;
   if (!g.eruptions) { g.firstEruptionAt = g.time; g.helpers += T.helperFree; }
   g.eruptions++; g.ash += ash; g.best = Math.max(g.best, height);

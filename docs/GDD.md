@@ -34,7 +34,7 @@ You run a village that isn't scared of its volcano. It's proud of it, like a tow
 
 | Thing | After an eruption | Status |
 |---|---|---|
-| Crops and animals | All go in; start growing again | Decided |
+| Crops and animals | All go in, including ripe ones nobody gathered; start growing again | Decided |
 | Buildings | Stay | Decided for now; a full wipe is the version to compare |
 | Ash villagers | Stay | Decided: they last the whole game |
 | Upgrades and unlocks | Stay | Accepted in Marz's review; easy to change |
