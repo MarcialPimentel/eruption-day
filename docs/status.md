@@ -4,7 +4,7 @@ Short on purpose (studio standard 5). Decisions live in the GDD Decision Log; pe
 
 ## Milestone
 
-**Design.** First design session done, no code yet. Next: the sandbox, then art direction, then Build 1.
+**[Sandbox](https://github.com/MarcialPimentel/eruption-day/milestone/2).** First design session done; no code yet. After the sandbox: art direction, then Build 1.
 
 ## Steam checklist
 
