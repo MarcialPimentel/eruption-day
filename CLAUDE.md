@@ -15,7 +15,7 @@ Eruption Day (working title) is a mini city builder with incremental-style growt
 
 ## Workflow
 
-- Outline → branch → build → test → PR with plain-language playtest steps → Marz says "merge #N" → merge only that PR.
+- Outline → branch → build → test → PR with plain-language playtest steps → merge on Marz's "merge #N", or a Studio Head proxy merge that passes every check in `_runs/README.md` in the GameDev folder → merge only that PR.
 - Never push to `main` directly.
 - Any manual step for Marz gets click-by-click instructions in `docs/`.
 - The repo is private. Making it public is Marz's call.
