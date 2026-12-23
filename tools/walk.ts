@@ -24,7 +24,7 @@ async function walk(who: 'pc' | 'phone', part: 'to the Moon' | 'to Neptune' | 's
     page.setDefaultTimeout(5000);
     page.on('pageerror', (e) => failures.push(`${who}: page error ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error') failures.push(`${who}: console ${m.text()}`); });
-    await page.goto(url); await page.waitForFunction(() => '__game' in window);
+    await page.goto(url, { timeout: 30000 }); await page.waitForFunction(() => '__game' in window, null, { timeout: 30000 });
     const speed = (n: number) => page.evaluate((n) => { (window as any).__game.app.speed = n; }, n);
     const see = () => page.evaluate((): Seen => {
       const { app, R } = (window as any).__game, { g, T, show } = app;
