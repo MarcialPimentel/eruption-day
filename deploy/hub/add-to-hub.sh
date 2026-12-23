@@ -22,12 +22,16 @@ for f in docker-compose.yml Caddyfile .env; do cp -p "$f" "$f.before-eruption-da
 
 # However this script ends, a run that didn't get to the end puts everything back. The files are rewritten
 # in place, not replaced: Caddy sees its file through a mount that follows the original.
-finished=0
+finished=0; reloading=0
 tidy() {
   code=$?
   if [ "$finished" = 0 ]; then
     for f in docker-compose.yml Caddyfile .env; do cat "$f.before-eruption-day-$stamp" > "$f"; done
     [ "$had_env" = 1 ] || rm -f .env
+    # A reload that failed or was cut short may still have changed something, so Caddy gets the old file back too.
+    if [ "$reloading" = 1 ]; then
+      docker compose exec -T caddy caddy reload --config - --adapter caddyfile < Caddyfile > /dev/null 2>&1 || echo "WARNING: Caddy didn't take its old file back either. Check that the other games open."
+    fi
     echo "ERROR: that didn't work, so the hub's files were put back as they were. Nothing was changed."
     [ "$code" != 0 ] || code=1
   fi
@@ -120,6 +124,7 @@ fi
 docker compose exec -T caddy caddy validate --config - --adapter caddyfile < Caddyfile > .eruption-day.tmp 2>&1 || { echo "Caddy says the Caddyfile is invalid:"; tail -5 .eruption-day.tmp; exit 1; }
 
 echo "==> 4/5 Reloading Caddy (no downtime for the other games)"
+reloading=1
 docker compose exec -T caddy caddy reload --config - --adapter caddyfile < Caddyfile > .eruption-day.tmp 2>&1 || { echo "Caddy wouldn't reload:"; tail -5 .eruption-day.tmp; exit 1; }
 finished=1
 

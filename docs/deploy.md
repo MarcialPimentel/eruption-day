@@ -6,19 +6,19 @@ The game runs in the player's browser and saves there. The server only hands out
 
 **The order.** Steps 1 to 3 are done once, before the first deploy. After that, every pull request merged into main goes live by itself in a few minutes.
 
-| Step | What | Who |
-|---|---|---|
-| 1 | Two GitHub secrets | Marz |
-| 2 | The web address (DNS record) | Marz |
-| 3 | Add the game to the hub, on Marz's yes | Studio Head |
-| 4 | Merge into main: the first deploy starts the game, and it's public | Marz's "merge" |
-| 5 | Check the live site, then copy the hub change into the hub repo | Studio Head |
+| Step | What | Who | Done |
+|---|---|---|---|
+| 1 | Two GitHub secrets | Marz | Yes, 2026-12-23 |
+| 2 | The web address (DNS record) | Marz | Yes, 2026-12-23 |
+| 3 | Add the game to the hub, on Marz's yes | Studio Head | |
+| 4 | Merge into main: the first deploy starts the game, and it's public | Marz's "merge" | |
+| 5 | Check the live site, then copy the hub change into the hub repo | Studio Head | |
 
 If a step is missing when a deploy runs, the run turns red and names it. Nothing on the server changes. Do the step, then run Deploy again.
 
 The server's address and keys are **not** in this repo. They're in Marz's private hosting notes. Where this page says `<server IP>`, use the one from there.
 
-## 1. Two GitHub secrets (Marz, 2 minutes)
+## 1. Two GitHub secrets (done 2026-12-23)
 These let GitHub switch the server to each new build. They're the same two values the other games use.
 
 1. Open https://github.com/MarcialPimentel/eruption-day/settings/secrets/actions.
@@ -29,7 +29,7 @@ These let GitHub switch the server to each new build. They're the same two value
    - Press `Ctrl+A`, then `Ctrl+C`, and paste it into the box, including the `-----BEGIN` and `-----END` lines.
    - Click **Add secret** and close Notepad without saving.
 
-## 2. The web address (Marz, 2 minutes)
+## 2. The web address (done 2026-12-23)
 1. In SiteGround, open **Site Tools**, then **Domain**, then **DNS Zone Editor**.
 2. Choose the **A** record type. Name: `eruption`. Points to: the server IP. Leave TTL as it is.
 3. Click **Create**. Don't touch the `*.marz.gg` record.

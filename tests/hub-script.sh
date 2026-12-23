@@ -49,6 +49,8 @@ ok "no certificate: never says Done, and keeps what it added" '[ $rc != 0 ] && !
 ANSWER=200 run; rc=$?
 ok "running it again once the certificate is there finishes" '[ $rc = 0 ] && grep -q "status 200" "$T/out" && [ "$(count "^eruption.marz.gg {" Caddyfile)" = 1 ]'
 for f in config validate reload; do fresh; FAIL=$f run; rc=$?; ok "if $f fails, everything is put back" '[ $rc != 0 ] && same && grep -q ERROR "$T/out"'; done
+fresh; FAIL=reload run
+ok "after a failed reload, Caddy is given its old file back" '[ "$(grep -c "caddy reload --config - " "$LOG")" = 2 ] && cmp -s "$T/caddy-got" "$T/seed/Caddyfile" && grep -q "^WARNING" "$T/out"'
 fresh; sed -i '/^volumes:/d' "$H/docker-compose.yml"; cp "$H/docker-compose.yml" "$T/odd"; run; rc=$?
 ok "an unexpected hub file is refused and left alone" '[ $rc != 0 ] && cmp -s "$H/docker-compose.yml" "$T/odd"'
 exit $bad
