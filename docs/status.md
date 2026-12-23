@@ -4,7 +4,7 @@ Short on purpose (studio standard 5). Decisions live in the GDD Decision Log; pe
 
 ## Milestone
 
-**Design.** Idea stage, no code yet. Next: the first design session, then art direction before Build 1.
+**Design.** First design session done, no code yet. Next: the sandbox, then art direction, then Build 1.
 
 ## Steam checklist
 
