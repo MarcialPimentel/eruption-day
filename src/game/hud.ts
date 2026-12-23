@@ -22,7 +22,7 @@ export function setup() {
     b.dataset.item = id;
     b.innerHTML = `<span class="icon">${icon}</span><span class="name">${name}</span><span class="price"></span>`;
     b.onclick = () => {
-      if (app.show) return;
+      if (app.show || !offer(id).can) return; // the button may not have greyed out yet
       if (isKind(id)) app.picked = app.picked === id ? null : id;
       else if (id === 'helper') R.hire(app.g, app.T);
       else if (R.buyUpgrade(app.g, app.T, id)) app.done.add('upgrade');
@@ -84,6 +84,7 @@ export function draw() {
     $('track-fill').style.width = share(best);
     $('ticks').innerHTML = [0, 1, 2, 3].map((i) => `<i style="left:${share(R.goalHeight(T, i))}"></i>`).join('');
   }
+  if (app.picked && !offer(app.picked).can) app.picked = null; // never stay in build mode with nothing to build
   for (const [id, b] of buttons) {
     const o = offer(id), lvl = !isKind(id) && id !== 'helper' && g.up[id] ? ` ${g.up[id]}` : '';
     text(b.querySelector('.price')!, o.price);

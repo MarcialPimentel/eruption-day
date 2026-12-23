@@ -42,14 +42,15 @@ export function listen(canvas: HTMLCanvasElement, ground: (x: number, y: number)
     const at = ground(e.clientX, e.clientY);
     if (!at) return;
     const plot = plotUnder(at.x, at.z), p = plot >= 0 ? app.g.plots[plot] : null, o = plotAt(Math.max(plot, 0));
-    if (app.picked) {
+    const waiting = Array.from({ length: R.freeHelpers(app.g) }, (_, i) => benchAt(i)).some((b) => near(at, b.x, b.z, 0.75));
+    if (app.picked && !waiting) {
       if (plot >= 0 && R.build(app.g, app.T, app.picked, plot)) { app.done.add('build'); app.picked = null; return; }
       if (plot < 0 || !p) return;
       app.picked = null; // tapped a plot that can't take it: go back to working
     }
     finger = e.pointerId; last = at; app.pointer = at;
     canvas.setPointerCapture(finger);
-    for (let i = 0; i < R.freeHelpers(app.g); i++) { const b = benchAt(i); if (near(at, b.x, b.z, 0.75)) { app.carry = { what: 'helper', from: null }; return; } }
+    if (waiting) { app.picked = null; app.carry = { what: 'helper', from: null }; return; }
     if (!p) return;
     if (p.helper && near(at, o.x + HELPER.x, o.z + HELPER.z, 0.6)) { app.carry = { what: 'helper', from: plot }; return; }
     if (p.kind === 'farm') swipe(at, at);
@@ -80,5 +81,7 @@ export function listen(canvas: HTMLCanvasElement, ground: (x: number, y: number)
   };
   canvas.addEventListener('pointerup', drop);
   canvas.addEventListener('pointercancel', drop);
+  // Without this, phone browsers read a fast swipe as a flick and swallow the next tap, so Erupt! could do nothing.
+  for (const t of ['touchstart', 'touchmove', 'touchend'] as const) canvas.addEventListener(t, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 }

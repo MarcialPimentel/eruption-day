@@ -8,7 +8,7 @@ import { createServer } from 'vite';
 import { benchAt, HAY, plotAt, spotAt } from '../src/game/layout';
 
 type Kind = 'farm' | 'coop' | 'pasture';
-type Seen = { won: boolean; show: number | null; plots: ({ kind: Kind; ready: number[]; helper: boolean; full: boolean } | null)[]; waiting: number; height: number; next: number; cap: number; eruptions: number; goals: number; ash: number };
+type Seen = { won: boolean; show: number | null; plots: ({ kind: Kind; ready: number[]; helper: boolean; full: boolean } | null)[]; waiting: number; height: number; next: number; cap: number; eruptions: number; goals: number; ash: number; picked: string | null; carry: unknown };
 const out = 'walk-pictures/'; mkdirSync(out, { recursive: true });
 const server = await createServer({ server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' }); await server.listen();
 const url = server.resolvedUrls!.local[0];
@@ -28,7 +28,7 @@ async function walk(who: 'pc' | 'phone') {
     const speed = (n: number) => page.evaluate((n) => { (window as any).__game.app.speed = n; }, n);
     const see = () => page.evaluate((): Seen => {
       const { app, R } = (window as any).__game, { g, T, show } = app;
-      return { won: g.won, show: show && show.at / show.seconds, waiting: R.freeHelpers(g), height: R.heightNow(g, T), next: R.goalHeight(T, Math.min(3, g.goals)), eruptions: g.eruptions, goals: g.goals, ash: g.ash,
+      return { won: g.won, show: show && show.at / show.seconds, waiting: R.freeHelpers(g), height: R.heightNow(g, T), next: R.goalHeight(T, Math.min(3, g.goals)), eruptions: g.eruptions, goals: g.goals, ash: g.ash, picked: app.picked, carry: app.carry,
         cap: g.plots.reduce((n: number, p: any) => n + (p ? p.pile / R.capacity(g, T, p.kind) : 0), 0) / Math.max(1, g.plots.filter(Boolean).length),
         plots: g.plots.map((p: any) => p && { kind: p.kind, helper: p.helper, full: R.isFull(g, T, p), ready: p.spots.flatMap((s: number, i: number) => (s >= 1 ? [i] : [])) }) };
     });
@@ -56,7 +56,7 @@ async function walk(who: 'pc' | 'phone') {
     const ORDER = [4, 3, 5, 1, 7, 0, 2, 6, 8];
     let shopped = -1, photoShow = true, seenGoals = 0;
     for (;;) {
-      if (Date.now() - started > 80000) { check(who, false, `reaches the Moon in time (stopped at ${JSON.stringify(await see())})`); return; }
+      if (Date.now() - started > 75000) { check(who, false, `reaches the Moon in time (stopped at ${JSON.stringify(await see())})`); return; }
       const s = await see();
       if (s.won) break;
       if (s.show !== null) {
@@ -97,6 +97,17 @@ async function walk(who: 'pc' | 'phone') {
     await speed(1); await page.evaluate(() => { const a = (window as any).__game.app; a.show.at = Math.max(a.show.at, a.show.seconds * 0.78); }); await page.waitForTimeout(700); await picture('5-moon');
     await speed(10); await page.waitForSelector('#ending:not([hidden])'); await picture('6-ending');
     await press('#ending button'); check(who, (await see()).plots.every((p) => !p), 'Play again starts over');
+
+    // The tap right after the fastest possible swipe must still count.
+    await page.evaluate(() => { const { app, restart, SITUATIONS } = (window as any).__game; restart(SITUATIONS['Ready for the first eruption'](app.T)); });
+    await page.waitForTimeout(100); await drag([on(4, spotAt('farm', 0)), on(4, spotAt('farm', 11))]); await press('#erupt'); await page.waitForTimeout(100);
+    check(who, (await see()).eruptions === 1, 'Erupt! works right after a fast swipe');
+    // Build mode must never trap the player: once with no Ash for the pick, once with a helper waiting.
+    const trap = async (ash: number) => {
+      await page.evaluate((ash) => { const { app, restart, SITUATIONS } = (window as any).__game; restart(SITUATIONS['First ash villager waiting'](app.T)); app.picked = 'farm'; app.g.ash = ash; }, ash);
+      await page.waitForTimeout(100); await drag([benchAt(0), plotAt(4)]); return (await see()).plots[4]!.helper;
+    };
+    check(who, (await trap(0)) && (await trap(500)), 'build mode never blocks dragging a helper');
 
     // The test scene
     await press('#test-scene-key'); await page.selectOption('#ts-jump', 'Biggest crowd'); await press('[data-do=jump]');
