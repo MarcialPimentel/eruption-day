@@ -4,6 +4,8 @@ import * as F from './format';
 
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
 export const GOAL_NAMES = ['Over the treetops', 'Into the clouds', 'Edge of space', 'The Moon', 'Mars', 'Neptune'];
+/** What the Erupt button says once an eruption would get there. */
+const READY = ['Ready to top the trees!', 'Ready to hit the clouds!', 'Ready to reach space!', 'Ready to hit the Moon!', 'Ready to reach Mars!', 'Ready to hit Neptune!'];
 type Item = R.Kind | R.Upgrade | 'helper';
 const ITEMS: [Item, string, string][] = [
   ['farm', '🌽', 'Corn farm'], ['coop', '🐔', 'Coop'], ['pasture', '🐄', 'Pasture'], ['goat', '🐐', 'Goat pen'], ['helper', '🗿', 'Ash villager'], ['magma', '🌋', 'Hotter magma'],
@@ -108,7 +110,10 @@ export function draw() {
   const full = Math.floor(R.fullness(g, T) * 100 + 1e-6);
   // The button heats up and gets heavier as the volcano fills.
   erupt.style.setProperty('--full', show ? '0' : String(Math.round(R.fullness(g, T) * 50) / 50));
-  text($('erupt-note'), show ? '' : h > 0 && erupt.disabled && !g.won ? `still hungry: ${full}% full, needs ${T.feedingShare}%` : h > 0 ? `reaches about ${F.height(h)}` : 'grow something first');
+  // The furthest new goal this eruption would reach, or -1.
+  const reach = erupt.disabled ? -1 : READY.reduce((far, _, i) => (i >= g.goals && i < R.goalCount(T) && h >= R.goalHeight(T, i) ? i : far), -1);
+  erupt.classList.toggle('ready', reach >= 0);
+  text($('erupt-note'), show ? '' : reach >= 0 ? READY[reach] : h > 0 && erupt.disabled && !g.won ? `still hungry: ${full}% full, needs ${T.feedingShare}%` : h > 0 ? `reaches about ${F.height(h)}` : 'grow something first');
   erupt.classList.toggle('now', h >= R.goalHeight(T, next) || (g.plots.some(Boolean) && g.plots.every((p) => !p || R.isFull(g, T, p))));
   text($('hint'), hint());
   // The hint sits along the bottom, clear of the crater, unless something to touch is down there.

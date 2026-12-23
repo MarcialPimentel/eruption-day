@@ -141,6 +141,16 @@ async function walk(who: 'pc' | 'phone', part: 'to the Moon' | 'to Neptune' | 's
     };
     check(who, (await trap(0)) && (await trap(500)), 'build mode never blocks dragging a helper');
 
+    // The Erupt button says when the next goal is in reach, and only then.
+    const button = async (situation: string, fill = false, magma = 0) => {
+      await page.evaluate(([name, fill, magma]) => { const { app, restart, R, SITUATIONS } = (window as any).__game; restart(SITUATIONS[name as string](app.T)); if (magma) app.g.up.magma = magma as number; if (fill) for (const p of app.g.plots) if (p) p.pile = R.capacity(app.g, app.T, p.kind); }, [situation, fill, magma] as const);
+      await page.waitForTimeout(150); const b = page.locator('#erupt'); return { note: await page.textContent('#erupt-note'), ready: await b.evaluate((e) => e.classList.contains('ready')), fits: await b.evaluate((e) => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight && e.querySelector('#erupt-note')!.getClientRects().length === 1) };
+    };
+    const plain = await button('Coops just unlocked', true); await picture('10-erupt-ordinary'); check(who, !plain.ready && /^reaches about /.test(plain.note!) && plain.fits, `with the next goal out of reach, the button only says how high ("${plain.note}")`);
+    for (const [name, says, magma] of [['Coops just unlocked', 'Ready to hit the clouds!', 3], ['One eruption from the Moon', 'Ready to hit the Moon!', 0], ['Ready for the first eruption', 'Ready to top the trees!', 0], ['One eruption from Neptune', 'Ready to hit Neptune!', 0]] as [string, string, number][]) {
+      const b = await button(name, !!magma, magma); if (/Moon|clouds/.test(says)) await picture(magma ? '12-erupt-longest' : '11-erupt-ready'); check(who, b.ready && b.note === says && b.fits, `the button says "${b.note}"`);
+    }
+
     // The test scene
     await press('#test-scene-key'); await page.selectOption('#ts-jump', 'Biggest crowd'); await press('[data-do=jump]'); check(who, (await see()).orbit === 30, 'jumps to a saved moment');
     await page.locator('summary', { hasText: 'Corn farm' }).click(); await page.fill('[data-key=farmSize]', '7');
