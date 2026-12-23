@@ -21,7 +21,7 @@ export async function open(world: ReturnType<typeof makeWorld>) {
 
   const key = document.createElement('button'); key.id = 'test-scene-key'; key.textContent = 'Test'; key.title = 'Test scene (` key)';
   const panel = document.createElement('aside'); panel.id = 'test-scene'; panel.hidden = true;
-  const toggle = () => { panel.hidden = !panel.hidden; if (!panel.hidden) listRuns(); };
+  const toggle = () => { panel.hidden = !panel.hidden; if (!panel.hidden) { listRuns(); readout(); } };
   key.onclick = toggle;
   addEventListener('keydown', (e) => { if (e.code === 'Backquote') { e.preventDefault(); toggle(); } });
   document.getElementById('view')!.append(key, panel);
@@ -112,9 +112,11 @@ export async function open(world: ReturnType<typeof makeWorld>) {
   };
   panel.addEventListener('click', (e) => { const d = (e.target as HTMLElement).dataset?.do; if (d) void acts[d](); });
   $<HTMLSelectElement>('ts-speed').onchange = (e) => { app.speed = Number((e.target as HTMLSelectElement).value); };
-  setInterval(() => {
+  /** Filled as the panel opens, too, so its lines don't push the buttons down under a finger. */
+  function readout() {
     if (panel.hidden) return;
     const { g, T } = app, needs = g.plots.filter((p) => p && !R.isFull(g, T, p) && R.readySpots(p) > 0).length;
     $('ts-read').textContent = `Played ${clock(app.played)} · ${g.eruptions} eruptions · first at ${g.firstEruptionAt ? clock(g.firstEruptionAt) : '–'} · ${needs} plots need you · ${R.freeHelpers(g)} helpers waiting · now ${height(R.heightNow(g, T))}`;
-  }, 250);
+  }
+  setInterval(readout, 250);
 }
