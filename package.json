@@ -8,7 +8,9 @@
     "test": "vitest run",
     "types": "tsc --noEmit",
     "build": "vite build && node tools/check-release.mjs",
-    "check": "npm run types && npm test && npm run build",
+    "check": "npm run types && npm test && npm run systems:check && npm run build",
+    "systems": "node docs/systems/build.mjs",
+    "systems:check": "node docs/systems/build.mjs --check",
     "sim": "tsx sim/run.ts",
     "walk": "tsx tools/walk.ts"
   },

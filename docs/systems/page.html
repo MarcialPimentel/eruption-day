@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eruption Day systems</title>
+<meta name="claude:search" content="An interactive reference to how the browser game Eruption Day works. Build an island, change upgrades and rules, and see how high the volcano erupts, what it pays and what stays. Covers growing, ash villagers, eruptions, Ash, the shop, goals, open questions and changes. A bright volcano and sky illustration leads it; also a game design explainer or systems guide.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#2b2430,#f7efe4);--paper:light-dark(#fffdf6,#221d28);--sky:light-dark(#8fd0e8,#123248);--grass:light-dark(#b5dc92,#24401f);--ash:light-dark(#d9d5dd,#38343f);--lava:light-dark(#ff9a56,#6b2a10);--sand:light-dark(#f3dfa8,#453a1d);--night:#1a2452;--hot:light-dark(#c2331f,#ff8d68);--line:light-dark(#2b243040,#f7efe440)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:112px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Bowlby One",Rubik,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,4vw,42px)}h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:66ch}a{color:inherit}
+header,section{padding:clamp(28px,4vw,56px) max(5vw,16px)}header>*,section>*{max-width:1180px;margin-inline:auto}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--paper);padding:0 max(5vw,16px)}
+nav>div{max-width:1180px;margin:auto}
+.scroll{display:flex;gap:4px;overflow-x:auto}.scroll a{flex:none;padding:10px 10px;min-height:44px;text-decoration:none;font-weight:500}.scroll a:hover{text-decoration:underline}
+#bar{display:flex;flex-wrap:wrap;gap:0 18px;padding:6px 10px 10px;font-size:15px;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px);align-items:start;margin-top:22px}
+.lead{font-size:18px;margin-top:12px}
+.st{font-size:15px;margin:0}.st b:not(:first-child){margin-inline-start:12px}.st{line-height:2}.st b{border:2px solid;border-radius:99px;padding:1px 10px;margin-inline-end:6px;white-space:nowrap}
+#sky{width:100%;display:block;border-radius:20px}
+button,select,.sw{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;padding:6px 14px;border:2px solid var(--ink);border-radius:12px;background:transparent;font-weight:700;cursor:pointer}
+button:hover:not(:disabled),button[aria-pressed=true]{background:var(--ink);color:var(--paper)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.step small,.muted{font-size:14px;opacity:.85}.step>span:last-child{display:flex;align-items:center;gap:6px}.step output{min-width:34px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--hot);margin:0}
+.big{font:400 clamp(34px,6vw,58px)/1.05 "Bowlby One",Rubik,sans-serif;margin:0 0 4px}
+.bars>div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 0;font-variant-numeric:tabular-nums}
+.bars i{display:block;height:20px;border-radius:5px;background:var(--hot);min-width:3px}
+.loop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px;margin-top:22px;list-style:none;padding:0}
+.loop a{display:block;height:100%;padding:16px;border-radius:16px;color:#2b2430;text-decoration:none;position:relative}.loop a:hover b{text-decoration:underline}.loop b{font-size:20px;display:block}
+.loop li{position:relative}.loop li:not(:last-child)::after{content:"→";position:absolute;right:-23px;top:14px;font-size:20px;font-weight:700}
+.sw{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;min-height:44px}.sw input{width:24px;height:24px;margin:0;accent-color:var(--hot)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:start;padding:9px 8px 9px 0;border-top:1px solid var(--line);vertical-align:top}th{font-size:14px}
+#chart{width:100%;height:270px;display:block}
+.night{background:var(--night);color:#fff;--ink:#fff;--paper:#1a2452;--line:#ffffff50;--hot:#ffb45e}
+.goal{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.4fr) auto;gap:4px 20px;padding:16px 0;border-top:1px solid var(--line);align-items:baseline}.goal b{font-size:20px}
+.list{list-style:none;padding:0;margin:0}.list li{padding:12px 0;border-top:1px solid var(--line)}
+footer{padding:22px max(5vw,16px);background:var(--ink);color:var(--paper);font-size:15px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.loop{grid-template-columns:minmax(0,1fr);gap:24px}.loop li:not(:last-child)::after{content:"↓";right:auto;left:16px;top:auto;bottom:-25px}.goal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<nav><div><div class="scroll"><a href="#height">Height</a><a href="#loop">The loop</a><a href="#growing">Growing</a><a href="#helpers">Ash villagers</a><a href="#eruption">Eruption</a><a href="#ash">Ash</a><a href="#shop">Shop</a><a href="#goals">Goals</a><a href="#open">Still open</a><a href="#changes">Changes</a></div><div id="bar" aria-live="polite"></div></div></nav>
+
+<section id="height" style="background:var(--sky)" data-groups="Eruption show">
+<h1>Eruption Day systems</h1>
+<p class="lead">Change the island and watch how high it erupts. This page runs the game's own rules and numbers.</p>
+<div class="two"><svg id="sky" viewBox="0 0 600 620" role="img" aria-label="The volcano's plume climbing past the goals in the sky"></svg>
+<div><div class="row" id="presets" role="group" aria-label="Moments in a game"></div>
+<p class="big" id="h"></p><p id="sum"></p><div class="bars" id="share"></div>
+<div id="plots" style="margin-top:14px"></div>
+<div class="step"><label for="full">How full each plot is</label><output id="fullo"></output><input type="range" id="full" min="0" max="100" step="5" style="grid-column:1/-1"></div>
+</div></div>
+<p style="margin-top:20px"><b>Height = everything that goes in, counted by size, × your height upgrades.</b> The land limits the size, so most of the climb to the Moon comes from upgrades. An ordinary eruption plays for <span data-v="showSeconds"></span>, a new goal for <span data-v="goalSeconds"></span> and the Moon for <span data-v="moonSeconds"></span>.</p>
+<p class="st"><b>Decided</b> Size sets the height. Every number is still being tested.</p></section>
+
+<section id="loop"><h2>The loop</h2><p class="lead">Each eruption cashes in what you grew. You start growing again, faster, with what you bought. There's no timer: you choose when to erupt.</p>
+<ol class="loop"><li><a href="#growing" style="background:#b5dc92"><b>Grow</b>Do each plot's job by hand, or give it to an ash villager.</a></li><li><a href="#eruption" style="background:#ff9a56"><b>Erupt</b>Everything pours in together.</a></li><li><a href="#height" style="background:#8fd0e8"><b>Climb</b>See how high it goes. New goals unlock things.</a></li><li><a href="#ash" style="background:#d9d5dd"><b>Collect Ash</b>Going higher pays more.</a></li><li><a href="#shop" style="background:#f3dfa8"><b>Buy</b>Plots, villagers and upgrades. Then grow again.</a></li></ol>
+<p class="st"><b>Decided</b> A short game with a real ending: hit the Moon.</p></section>
+
+<section id="growing" style="background:var(--grass)" data-groups="Corn farm|Coop|Cow pasture"><h2>Growing</h2>
+<p class="lead">Things ripen in a plot's spots, then wait for a hand. Handling one adds it to the pile and frees its spot to grow again. A plot stops when its pile is full.</p>
+<div class="two"><div><div class="row" id="kinds" role="group" aria-label="Kind of plot"></div><h3 id="ct"></h3><svg id="chart" role="img" aria-label="How a plot fills over a minute, by who works it"></svg><p class="muted" id="cn"></p></div>
+<div><table id="kt"></table><p class="muted" style="margin-top:12px">Each kind has its own touch: swipe ripe corn, tap eggs to hatch them, drag feed to the cows. The island has <span id="np"></span> plots, and a bigger building can replace a smaller one.</p></div></div>
+<p class="st" style="margin-top:14px"><b>Decided</b> A different touch for each job. <b>Open</b> What animals do on the island.</p></section>
+
+<section id="helpers" style="background:var(--ash)" data-groups="Ash villagers"><h2>Ash villagers</h2>
+<p class="lead">Drag one onto a plot and it repeats that plot's job until you move it. You get <span data-v="helperFree"></span> free after your first eruption.</p>
+<div class="two"><div><h3>What each one you buy costs</h3><div class="bars" id="hp"></div><label class="sw"><input type="checkbox" id="helperMultiplies"><span>Make the price multiply instead of rising by the same amount</span></label></div>
+<div><h3>Seconds to handle one thing</h3><table id="ht"></table><p class="muted" style="margin-top:12px">Yours are the simulator's guess at a new player. Villagers are slower on purpose, so lending a hand still helps.</p></div></div>
+<p class="st" style="margin-top:14px"><b>Decided</b> They last the whole game. <b>Testing</b> The flat price rise.</p></section>
+
+<section id="eruption" style="background:var(--lava)" data-groups="Eruption rules"><h2>Eruption</h2>
+<p class="lead">Press the button and everything goes in. These switches are the real rules; change one to see what it does to your island.</p>
+<div class="two"><div id="sws"></div><div><h3 id="et"></h3><table id="ea"></table><p class="muted" style="margin-top:12px">Uses the island from the top of the page, with every free spot ripe and not gathered yet.</p></div></div>
+<p class="st" style="margin-top:14px"><b>Decided</b> Everything grown goes in, and buildings stay for now. <b>Testing</b> Whether the volcano needs feeding first.</p></section>
+
+<section id="ash" data-groups="Start and Ash"><h2>Ash</h2>
+<p class="lead" id="al"></p><div class="bars" id="ab"></div><p class="muted" style="margin-top:8px">Each bar grows by the same length when the Ash is ten times bigger, so the Moon fits beside the treetops.</p>
+<p style="margin-top:14px">You start with <span data-v="startAsh"></span>, enough for the first corn farm. Your first Ash has to go on something that grows, so nobody can get stuck.</p>
+<p class="st"><b>Testing</b> The payout comes from the simulator, because one Ash per meter would break long before the Moon.</p></section>
+
+<section id="shop" style="background:var(--sand)" data-groups="Hotter magma|Bigger harvest|Richer soil|Roomier plots|Quicker helpers|Magma core"><h2>Shop</h2>
+<p class="lead">Six upgrades, and each level costs more than the last. Your changes here carry through the whole page.</p><div class="two" id="ups" style="row-gap:0"></div>
+<p style="margin-top:18px" id="spent"></p><p class="st"><b>Decided</b> Ash buys upgrades, and they stay after an eruption. <b>Testing</b> Prices and strengths.</p></section>
+
+<section id="goals" class="night" data-groups="Goals"><h2>Goals</h2><p class="lead">Goals are places in the sky. Reaching one unlocks something new, and reaching the last one ends the game.</p><div id="gl"></div>
+<p class="muted" style="margin-top:14px">Times are from the simulator's new player, whose hand speeds are guesses. It finishes in <span id="ge"></span> eruptions. Trust comparisons more than exact times.</p><p class="st"><b>Decided</b> The Moon is the first ending. <b>Testing</b> The other heights and rewards.</p></section>
+
+<section id="open"><h2>Still open</h2><div class="two"><div><h3>Calls to make after playing</h3><ul class="list" id="calls"></ul></div><div><h3>Questions the design hasn't answered</h3><ul class="list" id="qs"></ul></div></div></section>
+<section id="changes" style="background:var(--ash)"><h2>What changed</h2><ul class="list" id="chg" style="margin-top:18px"></ul></section>
+<footer id="foot"></footer>
+<script>
+{
+/*GAME*/
+const $=i=>document.getElementById(i),set=(i,h)=>{$(i).innerHTML=h},esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const T=Object.fromEntries(Object.entries(DATA).map(([k,e])=>[k,e.value]));
+const N=n=>n<1e5?Math.round(n).toLocaleString('en-US'):n<1e6?Math.round(n/1e3)+'K':n<1e9?(n/1e6).toFixed(1)+'M':(n/1e9).toFixed(1)+'B',one=n=>n>=100?N(n):String(Math.round(n*100)/100);
+const H=m=>m<1e3?Math.round(m)+' m':(m/1e3>=100?N(m/1e3):Math.round(m/100)/10)+' km';
+const K={farm:['Corn farm','Corn','#f6c93b'],coop:['Coop','Chickens','#ffffff'],pasture:['Cow pasture','Cows','#7a4b32']},U={magma:'Hotter magma',heavy:'Bigger harvest',soil:'Richer soil',room:'Roomier plots',hustle:'Quicker helpers',core:'Magma core'};
+const does={magma:'Goes higher',heavy:'Everything is bigger',soil:'Things grow faster',room:'Plots hold more',hustle:'Villagers work faster',core:'One huge jump in height'};
+const up=(magma=0,heavy=0,soil=0,room=0,hustle=0,core=0)=>({magma,heavy,soil,room,hustle,core});
+const P={'First eruption':{n:{farm:1,coop:0,pasture:0},full:75,up:up()},'Reaching the clouds':{n:{farm:3,coop:3,pasture:0},full:80,up:up(2,1)},'Reaching space':{n:{farm:2,coop:3,pasture:2},full:80,up:up(4,2,1,1,1)},'Hitting the Moon':{n:{farm:0,coop:3,pasture:6},full:90,up:up(8,5,3,3,2,1)}};
+let S={...structuredClone(P['Reaching the clouds']),preset:'Reaching the clouds',kind:'farm',sw:{}};
+const switches=['feedUngathered','needsFeeding','keepBuildings','keepHelpers','keepUpgrades','keepUnlocks'];
+const tune=()=>({...T,...S.sw}),total=()=>S.n.farm+S.n.coop+S.n.pasture;
+function island(t,ripe){const g=R.newGame(t);g.up={...S.up};g.eruptions=1;g.goals=g.unlocked=Math.max(S.up.core||0?3:0,S.n.pasture?2:0,S.n.coop?1:0);let i=0;
+ for(const k of R.KINDS)for(let j=0;j<S.n[k];j++){const p=R.newPlot(t,k),c=R.capacity(g,t,k);p.pile=Math.floor(c*S.full/100);if(ripe)p.spots=p.spots.map((_,q)=>p.pile+q<c?1:0);p.helper=true;g.plots[i++]=p}
+ g.helpers=i;g.helpersBought=Math.max(0,i-t.helperFree);return g}
+const stepper=(id,name,note,v,lo,hi)=>`<div class="step"><span>${name}<br><small>${note}</small></span><span><button id="${id}-less" data-d="-1" aria-label="Fewer: ${name}" ${v<=lo?'disabled':''}>−</button><output>${v}</output><button id="${id}-more" data-d="1" aria-label="More: ${name}" ${v>=hi?'disabled':''}>+</button></span></div>`;
+const bars=rows=>{const m=Math.max(1e-9,...rows.map(r=>r[1]));return rows.map(([a,v,b,c])=>`<div><span>${a}</span><i style="width:${v/m*100}%${c?`;background:${c};border:1px solid #2b2430`:''}"></i><span>${b}</span></div>`).join('')};
+function sky(h,t){const y=m=>500-Math.min(1,Math.log10(Math.max(1,m))/9)*455,top=y(h),g=[1,2,3,4].map(i=>t['goal'+i]),puff=(x,q,r,c)=>`<circle cx="${x}" cy="${q}" r="${r}" fill="${c}"/>`;
+ set('sky',`<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#0d1130"/><stop offset=".34" stop-color="#1f3b7c"/><stop offset=".62" stop-color="#5fb1dc"/><stop offset="1" stop-color="#c8ebf2"/></linearGradient><linearGradient id="r"><stop stop-color="#a07c6b"/><stop offset="1" stop-color="#5f463b"/></linearGradient><linearGradient id="l" x2="0" y2="1"><stop stop-color="#ffd166"/><stop offset="1" stop-color="#ff6a1f"/></linearGradient></defs><rect width="600" height="620" fill="url(#a)"/>`
+ +[[250,70],[130,130],[210,30],[470,150],[540,190],[330,95],[95,205]].map(([a,b])=>puff(a,b,2,'#fff')).join('')
+ +puff(478,y(g[3]),46,'#e9e6da')+puff(464,y(g[3])-12,10,'#c9c5b6')+puff(495,y(g[3])+14,7,'#c9c5b6')
+ +[[90,y(g[1])],[130,y(g[1])+7],[500,y(g[1])+4],[540,y(g[1])-3]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="44" ry="15" fill="#fff" opacity=".85"/>`).join('')
+ +`<rect y="560" width="600" height="60" fill="#3d96ad"/><ellipse cx="300" cy="586" rx="272" ry="34" fill="#ecd9a6"/><ellipse cx="300" cy="578" rx="248" ry="28" fill="#8fc46c"/>`
+ +(h>0?`<path d="M278 512 L286 ${top} H314 L322 512Z" fill="url(#l)"/>`+[[272,8,24],[328,8,24],[300,-6,30],[252,30,17],[350,28,18]].map(([a,b,r],i)=>puff(a,top+b,r,i>2?'#6d6470':i==2?'#ffb03a':'#ff7a2f')).join(''):'')
+ +`<path d="M172 580 Q262 545 272 500 Q300 512 328 500 Q338 545 428 580Z" fill="url(#r)"/><ellipse cx="300" cy="501" rx="28" ry="8" fill="#ff7a2f"/>`
+ +g.map((m,i)=>`<line x1="0" x2="600" y1="${y(m)}" y2="${y(m)}" stroke="${h>=m?'#ffd166':'#fff'}" stroke-width="2" stroke-dasharray="${h>=m?'':'5 7'}" opacity=".8"/><text x="14" y="${y(m)-9}" font-size="19" font-weight="700" fill="#fff" stroke="#14204a" stroke-width="4" paint-order="stroke">${DATA['goal'+(i+1)].label} · ${H(m)}</text>`).join(''))}
+function chart(){const t=tune(),k=S.kind,el=$('chart'),w=el.clientWidth||400,h=270,b=30,sec=60,runs=[['You',0],['Ash villager',1],['Nobody',2]].map(([name,m])=>{const g=R.newGame(t);g.up={...S.up};g.plots[0]=R.newPlot(t,k,m===1);const pts=[];let e=0;for(let s=0;s<=sec*20;s++){if(s%10==0)pts.push(R.goesIn(t,g.plots[0]));R.tick(g,t,.05);if(m===0){e=Math.min(HANDS[k],e+.05);const i=g.plots[0].spots.findIndex(q=>q>=1);if(e>=HANDS[k]-1e-9&&i>=0&&R.work(g,t,0,i))e=0}}return[name,pts,R.capacity(g,t,k)]});
+ const cap=runs[0][2],X=i=>8+i/(sec*2)*(w-24),Y=v=>h-b-v/(cap+R.newPlot(T,k).spots.length)*(h-b-10),col=['var(--hot)','var(--ink)','var(--ink)'],dash=['','','4 6'],over=Math.max(...runs.map(r=>r[1].at(-1)))-cap;
+ set('ct',`How full one ${K[k][0].toLowerCase()} gets in a minute`);
+ set('chart',`<line x1="8" x2="${w-16}" y1="${Y(cap)}" y2="${Y(cap)}" stroke="var(--line)" stroke-width="2"/><text x="8" y="${Y(cap)-8}" font-size="14" fill="var(--ink)">Full pile: ${cap}</text><line x1="8" x2="${w-16}" y1="${h-b}" y2="${h-b}" stroke="var(--ink)"/>`+[0,20,40,60].map(s=>`<text x="${X(s*2)}" y="${h-8}" font-size="14" fill="var(--ink)" text-anchor="${s==0?'start':s==60?'end':'middle'}">${s}s</text>`).join('')+runs.map((r,i)=>`<polyline points="${r[1].map((v,j)=>X(j).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${col[i]}" stroke-width="${i?3:5}" stroke-dasharray="${dash[i]}"/>`).join(''));
+ const when=r=>{const i=r[1].findIndex(v=>v>=cap);return i<0?`reaches ${Math.round(r[1].at(-1)/cap*100)}%`:`full in ${Math.round(i/2)}s`};
+ set('cn',`<b style="color:var(--hot)">Thick line, you:</b> ${when(runs[0])}. <b>Thin line, an ash villager:</b> ${when(runs[1])}. <b>Dotted line, nobody:</b> ${when(runs[2])}. Assumes you only look after this plot.${over>0?` Ripe things still in their spots go in on top of a full pile, so a full plot can send in more than ${cap}.`:""}`)}
+function draw(){const t=tune(),g=island(t),size=R.fedSize(g,t),mul=R.multiplier(g,t),h=R.heightNow(g,t),ash=R.ashFor(t,h),next=[1,2,3,4].find(i=>h<t['goal'+i]);
+ set('bar',`<span>Your island reaches <b>${H(h)}</b></span><span>and pays <b>${N(ash)} Ash</b></span>`);
+ set('presets',Object.keys(P).map((p,i)=>`<button id="preset-${i}" data-p="${p}" aria-pressed="${p===S.preset}">${p}</button>`).join(''));
+ set('h',H(h));set('sum',`${N(size)} size × ${one(mul)} from height upgrades. ${next?`Next: ${DATA['goal'+next].label.toLowerCase()}, at ${H(t['goal'+next])}.`:'That hits the Moon and ends the game.'}`);
+ set('share',bars(R.KINDS.filter(k=>S.n[k]).map(k=>{const v=g.plots.reduce((n,p)=>n+(p?.kind===k?p.pile*R.thingSize(g,t,k):0),0);return[K[k][1],v,N(v)+' size',K[k][2]]})));
+ set('plots',R.KINDS.map(k=>`<div data-k="${k}">${stepper('n-'+k,K[k][0]+'s',`holds ${R.capacity(g,t,k)}, each size ${one(R.thingSize(g,t,k))}`,S.n[k],0,S.n[k]+R.PLOTS-total())}</div>`).join(''));
+ $('full').value=S.full;$('fullo').textContent=S.full+'%';sky(h,t);
+ set('kinds',R.KINDS.map(k=>`<button id="kind-${k}" data-kind="${k}" aria-pressed="${k===S.kind}">${K[k][0]}</button>`).join(''));
+ set('kt','<tr><th></th>'+R.KINDS.map(k=>`<th>${K[k][0]}</th>`).join('')+'</tr>'+[['Spots',k=>t[k+'Slots']],['Ripens in',k=>one(t[k+'Ripen']/t.soilPower**S.up.soil)+' s'],['Holds',k=>R.capacity(g,t,k)],['Size of one',k=>one(R.thingSize(g,t,k))],['Size when full',k=>N(R.capacity(g,t,k)*R.thingSize(g,t,k))],['First costs',k=>t[k+'Price']+' Ash'],['Next costs',k=>'× '+t[k+'Grow']]].map(([a,f])=>`<tr><th>${a}</th>${R.KINDS.map(k=>`<td>${f(k)}</td>`).join('')}</tr>`).join(''));
+ chart();$('np').textContent=R.PLOTS;
+ const buy=[...Array(Math.max(0,R.PLOTS-t.helperFree))].map((_,i)=>R.helperPrice({helpersBought:i},t));set('hp',bars(buy.map((p,i)=>['Villager '+(i+1+t.helperFree),p,N(p)+' Ash'])));$('helperMultiplies').checked=!!t.helperMultiplies;
+ set('ht','<tr><th></th><th>You</th><th>Villager</th></tr>'+R.KINDS.map(k=>`<tr><th>${K[k][1]}</th><td>${HANDS[k]}</td><td>${one(t[k+'HelperSeconds']/t.hustlePower**S.up.hustle)}</td></tr>`).join(''));
+ set('sws',switches.map(k=>`<label class="sw"><input type="checkbox" id="${k}" ${t[k]?'checked':''}><span><b>${esc(DATA[k].label)}</b>${t[k]!==T[k]?' (changed)':''}<br><small>${k==='needsFeeding'?`On: no eruption until the island is ${t.feedingShare}% full`:esc(DATA[k].note)}</small></span></label>`).join('')+`<button id="reset" style="margin-top:10px" ${Object.keys(S.sw).length?'':'disabled'}>Back to the game's rules</button>`);
+ const e=island(t,true),was={p:e.plots.filter(Boolean).length,v:e.helpers,u:Object.values(e.up).reduce((a,b)=>a+b,0),l:e.unlocked},fl=R.fullness?R.fullness(e,t):0,r=R.erupt(e,t);
+ set('et',r?`Goes ${H(r.height)} and pays ${N(r.ash)} Ash`:total()?`It won't erupt yet: the island is ${Math.floor(fl*100)}% full`:'Nothing to feed it: add a plot');
+ set('ea','<tr><th></th><th>Before</th><th>After</th></tr>'+[['Buildings',was.p,e.plots.filter(Boolean).length],['Ash villagers',was.v,e.helpers],['Upgrade levels',was.u,Object.values(e.up).reduce((a,b)=>a+b,0)],['Goals unlocked',was.l,e.unlocked]].map(([a,b,c])=>`<tr><th>${a}</th><td>${b}</td><td>${r?`<b>${c}</b>`:'no change'}</td></tr>`).join(''));
+ set('al',`Going higher always pays more, but less per meter: an eruption 100 times higher pays ${one(100**t.ashPower)} times as much.`);
+ set('ab',bars([...[1,2,3,4].map(i=>[DATA['goal'+i].label,t['goal'+i]]),['Your island',h]].sort((a,b)=>a[1]-b[1]).map(([a,m])=>[a==='Your island'?`<b>${a}</b>`:a,Math.log10(1+R.ashFor(t,m)),N(R.ashFor(t,m))+' Ash'])));
+ let sp=0;set('ups',R.UPGRADES.map(u=>{const l=S.up[u],c=[...Array(l)].reduce((n,_,i)=>n+R.upgradePrice({up:{[u]:i}},t,u),0);sp+=c;return`<div data-u="${u}">${stepper('u-'+u,`<b>${U[u]}</b>`,`${does[u]}: × ${t[u+'Power']} a level, now × ${one(t[u+'Power']**l)}<br>${l>=t[u+'Max']?'At its top level':`Next level: ${N(R.upgradePrice({up:S.up},t,u))} Ash`}`,l,0,t[u+'Max'])}</div>`}).join(''));
+ set('spent',`These levels cost <b>${N(sp)} Ash</b> in total. ${DATA.corePrice?`Magma core can only be bought after reaching ${DATA['goal'+R.NEEDS.core].label.toLowerCase()}.`:''}`)}
+for(const e of document.querySelectorAll('[data-v]')){const d=DATA[e.dataset.v];e.textContent=d.unit==='s'?d.value+' seconds':d.unit==='Ash'?d.value+' Ash':d.value}
+const gives=i=>Object.entries(R.NEEDS).filter(([,n])=>n===i).map(([k])=>K[k]?K[k][0]:U[k]).join(', ');
+set('gl',[1,2,3,4].map(i=>`<div class="goal"><b>${DATA['goal'+i].label}</b><span>${H(T['goal'+i])}</span><span>${i==4?'The ending':'Unlocks: '+gives(i)}</span><span>about ${SIM[i]}</span></div>`).join(''));$('ge').textContent=SIM[5];
+set('calls',NOTES.calls.map(c=>`<li><b>${esc(c.q)}</b><br>Built now: ${esc(c.now)}.<br>Instead: ${esc(c.other)}. <a href="#${c.at}">See it</a></li>`).join(''));
+set('qs',NOTES.questions.map(c=>`<li><b>${esc(c.q)}</b><br>${esc(c.why)} <a href="#${c.at}">See it</a></li>`).join(''));
+set('chg',[...NOTES.changes].reverse().map(c=>`<li><b>${esc(c.what)}</b><br><a href="https://github.com/MarcialPimentel/eruption-day/pull/${c.pr}">PR ${c.pr}</a> · ${esc(c.state)}</li>`).join(''));
+set('foot',`Matches the game at version ${BUILD.commit}, built ${BUILD.date}. Changes you make here don't change the game; the game's own test scene does that.`);
+const again=f=>{const id=document.activeElement?.id;f();draw();const e=id&&$(id);if(e)(e.disabled?e.parentElement.querySelector('button:not(:disabled)'):e)?.focus({preventScroll:true})};
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d,k=b.closest('[data-k]')?.dataset.k,u=b.closest('[data-u]')?.dataset.u;again(()=>{
+ if(b.dataset.p)S={...S,...structuredClone(P[b.dataset.p]),preset:b.dataset.p};else if(b.dataset.kind)S.kind=b.dataset.kind;else if(b.id==='reset')S.sw={};else if(k){S.n[k]+=d;S.preset=''}else if(u){S.up[u]+=d;S.preset=''}})});
+addEventListener('input',e=>{const i=e.target.id;if(i==='full'){S.full=+e.target.value;S.preset='';draw()}else if(i in T)again(()=>{const v=+e.target.checked;if(v===T[i])delete S.sw[i];else S.sw[i]=v})});
+const start=d=>{if(d?.S?.n&&d.S.up){S={...S,...d.S};for(const k of Object.keys(S.sw))if(!(k in T))delete S.sw[k]}draw();const ro=new ResizeObserver(chart);ro.observe($('chart'))};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
