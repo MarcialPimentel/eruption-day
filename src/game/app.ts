@@ -11,7 +11,7 @@ export interface App {
   show: Show | null;
   picked: R.Kind | null;
   /** What the pointer is carrying. `from` null means a waiting helper. */
-  carry: { what: 'hay'; plot: number } | { what: 'helper'; from: number | null } | null;
+  carry: { what: 'hay'; plot: number } | { what: 'goat'; plot: number; spot: number } | { what: 'helper'; from: number | null } | null;
   pointer: { x: number; z: number };
   /** Real seconds played, eruption shows included. */
   played: number;
@@ -23,16 +23,18 @@ export interface App {
 export const app: App = { g: null as never, T: defaults(), show: null, picked: null, carry: null, pointer: { x: 0, z: 0 }, played: 0, done: new Set(), speed: 1, paused: false };
 
 export function restart(g: R.Game = R.newGame(app.T), played = 0) {
-  app.g = g; app.show = null; app.carry = null; app.played = played;
+  app.g = R.mend(g, app.T); app.show = null; app.carry = null; app.played = played;
   app.picked = g.plots.some(Boolean) ? null : 'farm';
 }
+/** Did this eruption hit the Moon, or the last planet? */
+export const isHit = (r: R.Report): boolean => r.won || r.newGoals.includes(R.MOON);
 export function eruptNow(): boolean {
   if (app.show) return false;
   const from = app.g.plots.flatMap((p, plot) => (p && R.goesIn(app.T, p) ? [{ kind: p.kind, plot, n: p.pile, spots: app.T.feedUngathered ? p.spots.flatMap((s, i) => (s >= 1 ? [i] : [])) : [] }] : []));
   const report = R.erupt(app.g, app.T);
   if (!report) return false;
   app.picked = null; app.carry = null; app.done.add('erupt');
-  app.show = { report, from, at: 0, seconds: report.won ? app.T.moonSeconds : report.newGoals.length ? app.T.goalSeconds : app.T.showSeconds };
+  app.show = { report, from, at: 0, seconds: isHit(report) ? app.T.moonSeconds : report.newGoals.length ? app.T.goalSeconds : app.T.showSeconds };
   return true;
 }
 
@@ -45,7 +47,7 @@ export function step(seconds: number) {
   if (s.at >= s.seconds && !s.report.won) { app.show = null; save(); }
 }
 
-const KEY = 'eruption-day-sandbox-1';
+const KEY = 'eruption-day-sandbox-2';
 export function save() {
   try { localStorage.setItem(KEY, JSON.stringify({ g: app.g, played: app.played, done: [...app.done] })); } catch { /* private browsing: play on without saving */ }
 }

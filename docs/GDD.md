@@ -10,7 +10,7 @@ _Started from Marz's [rough design doc](https://claude.ai/artifact/Ny97Kq9UH4e5U
 
 A village grows things to feed its volcano. Everything pours in, the volcano blows, and the ash it leaves behind buys a bigger village and a bigger eruption. Keep going until you hit the Moon.
 
-A short, active incremental game with a real ending, for desktop and phone browsers. The first version takes about 5 minutes to finish.
+A short, active incremental game with a real ending, for desktop and phone browsers. The target is about 30 minutes, made of worlds of about 10 minutes each. World one, the 10-minute version, is built first.
 
 ## Player fantasy
 
@@ -28,7 +28,7 @@ You run a village that isn't scared of its volcano. It's proud of it, like a tow
 4. **Collect Ash.** Higher eruptions pay more.
 5. **Buy.** Spend Ash on buildings, ash villagers and upgrades. Then grow again.
 
-**The whole game:** reach the next goal in the sky, then the one after that. The game ends when you hit the last one. The first version is about 5 minutes; more goals take it to 10, and then further.
+**The whole game:** reach the next goal in the sky, then the one after that. The game ends when you hit the last one. World one is about 10 minutes, with the Moon past halfway and Neptune as its end. More worlds take the game to about 30.
 
 ### What an eruption resets
 
@@ -72,20 +72,37 @@ Growth ("my last eruption looks tiny") is the result of pillar 4, not a pillar o
 
 **Height is progress, and goals are places in the sky.** Marz's direction: "exploding so high we hit the moon, then another planet, then another universe". Success is reaching the last goal, not a final score.
 
-The Moon is the first ending. The other goals, heights and rewards are starting guesses, using rounded real distances:
+The Moon is the midpoint of world one, and Neptune is its end. An eruption stops at the Moon the first time, because it hit it. Heights and rewards are starting guesses, using rounded real distances:
 
 | Goal | Height | What it could give |
 |---|---|---|
 | Over the treetops | 30 m | Chickens |
 | Into the clouds | 2 km | Cows |
-| Edge of space | 100 km | A big multiplier upgrade |
-| **The Moon** | 384,400 km | **The ending of the first, 5-minute version** |
-| Another planet | Later | Goats; takes the game to about 10 minutes |
-| Another universe | Later | Far future |
+| Edge of space | 100 km | Giants |
+| **The Moon** | 384,400 km | **The midpoint.** Goats, Long arms, and things that stay in orbit |
+| Mars | 225 million km | Magma core, the last big push |
+| **Neptune** | 4.5 billion km | **The end of world one, at about 10 minutes** |
+| Another universe | Later | The end of the 30-minute game |
 
-**Height = total size fed × height multiplier.** Example: 60 corn (60) + 20 chickens (100) + 2 cows (100) = 260 size. At a multiplier of 2, the eruption reaches 520 m.
+### World one's second half (being tested)
 
-Reaching the Moon in about 5 minutes means each eruption has to go many times higher than the last. The multiplier has to do most of that work, because the island can't hold that many cows.
+- **Animals eat corn.** Hatching a chicken takes 1 corn and feeding a cow takes 8, so an all-cow island starves. Goats need none.
+- **Fewer helpers than plots.** Six ash villagers for nine plots, so where they stand matters and some plots stay yours.
+- **The volcano needs feeding first.** No eruption until the island is half full.
+- **Giants.** Every tenth thing on a plot is a giant worth more, which rewards plots that hold a lot.
+- **Long arms.** A helper also works the plots next door, slowly, so the middle of the island is the best spot.
+- **Orbit.** After the Moon, some of what you blow out stays up and drops food on the beach. Catch it to feed your animals.
+
+The first three are switches in the test scene.
+
+### Growing to 30 minutes (after world one works)
+
+- Reaching a world's end moves you to a new volcano. You start small again and keep one lasting power, picked from three.
+- Each world changes one rule. On an ice world, crops might freeze unless you erupt often.
+
+**Height = total size fed × height multiplier.** Example: 60 corn (60) + 20 chickens (240) + 2 cows (100) = 400 size. At a multiplier of 2, the eruption reaches 800 m.
+
+Reaching the Moon in about 5 to 7 minutes means each eruption has to go many times higher than the last. The multiplier has to do most of that work, because the island can't hold that many cows.
 
 ## Progression
 
@@ -96,8 +113,8 @@ The order is Marz's; the sizes are starting guesses.
 | Tier | Thing | Size | While it's on the island (old ideas, open) |
 |---|---|---|---|
 | Crops | Corn | 1 | Feeds animals |
-| Small animals | Chicken | 5 | Breeds fast |
-| Small animals | Goat | 15 | Breeds, eats almost anything |
+| Small animals | Chicken | 12 | Breeds fast |
+| Small animals | Goat | 17 | Breeds, eats almost anything |
 | Large animals | Cow | 50 | Fertilizes nearby crops |
 | Large animals | Elephant | 150 | Hauls and clears land |
 | Villagers | Villager | 250 | No job yet |
@@ -127,8 +144,8 @@ The sandbox's live numbers are in `src/data/tuning.json`. The prices below for c
 |---|---|---|
 | Corn farm | 40 | Holds about 40 corn when full |
 | Coop | 40 | Houses and breeds chickens |
-| Goat pen | 250 | Houses and breeds goats |
-| Cow pasture | 300 | Slow, valuable, takes extra space |
+| Goat pen | 26,000 | Houses and breeds goats |
+| Cow pasture | 270 | Slow, valuable, takes extra space |
 
 - **Neighbors matter (open, part of the same question).** A coop beside a corn farm grows faster. Goats beside a corn farm eat the corn.
 - **Lava changes the map.** Each eruption adds land at the coast. Soil near the volcano is richer but may get buried.
@@ -183,21 +200,19 @@ It answers: **do players finish it, then ask for more?** It comes after the sand
 
 **In**
 
-- The whole 5-minute game, from the first corn to hitting the Moon
-- Corn, chickens and cows; corn farm, coop and cow pasture
+- All of world one, about 10 minutes, from the first corn to hitting Neptune
+- Corn, chickens, cows and goats, each with its own hand job
 - One free ash villager after the first eruption, more for Ash
-- About six upgrades
+- About eight upgrades
 - The full eruption, and an ending worth reaching: parade, spinning counts, height climb, hitting the Moon
 
 **Out**
 
-- Anything past the Moon, goats, elephants, ordinary villagers, professions and gifts
+- Worlds two and three, elephants, ordinary villagers, professions and gifts
 - Lava changing the map
 - Final art, accounts and online leaderboards
 
-**It works if** a new player understands the loop by their second eruption, hands a job over without being told to, reaches the Moon, and wants more.
-
-**Growing to 10 minutes:** add the next goal and new things to do, once players finish the first version and ask for more.
+**It works if** a new player understands the loop by their second eruption, hands a job over without being told to, reaches Neptune, and wants more.
 
 ### Studio standards to plan in from the first build
 
@@ -221,13 +236,13 @@ It answers: **do players finish it, then ask for more?** It comes after the sand
 ## Open questions
 
 1. **Does the hand-off loop stay fun?** See Risks. The sandbox tests it.
-2. **What do animals and other things do while they're on the island?** Marz isn't convinced by the current ideas (fertilizing, hauling, neighbor effects). To revisit; the sandbox starts without them.
+2. **What do animals and other things do while they're on the island?** Marz isn't convinced by the old ideas (fertilizing, hauling, neighbor effects). First try: chickens and cows eat corn. It's a switch, to test.
 3. **Does a full island give enough reason to erupt?** The sandbox tests it.
 4. **Should an eruption wipe buildings too?** They stay for now. The sandbox compares both.
 5. **What happens after the ending?** Play again for a faster time, or keep going past it. Not needed for the sandbox.
 6. **Do gifts earn their place?** Marz is considering a pick-1-of-3 after an eruption. Add only if games feel too alike.
 7. **What are ordinary villagers for?** Parked until the systems work. Marz is considering throwing them in, played dark.
-8. **What does space do?** Marz is considering launched objects staying in space and producing more things to feed in. One idea: launched chickens breed in orbit and rain back down as food.
+8. **What does space do?** Marz is considering launched objects staying in space and producing more things to feed in. First try: they stay in orbit after the Moon and drop food.
 9. **Is Eruption Day the final name?** Check for other games using it before anything goes public.
 
 ## Decision Log
@@ -261,3 +276,7 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-23 | Start with a game of about 5 minutes, then 10, then grow from there | Marz | "Maybe let's shorten the gameplay loop. We can always add more loops and things to do" |
 | 2026-12-23 | Buildings stay after an eruption, for now. A hard wipe is the alternative to try | Marz | "Keep buildings", and "We can always revert the decision to keep or hard wipe" |
 | 2026-12-23 | GDD reviewed and accepted as the plan to test, except what animals and things do on the island. That includes the Moon as the first ending, a full island as the reason to erupt, and upgrades and unlocks staying | Marz | "The only thing in the GDD that i'm not convinced about is the jobs of the animals/things on the island. We can revist that." He accepted the three named points by raising no objection, not by picking each one |
+| 2026-12-23 | The target length is about 30 minutes, made of worlds of about 10 minutes. The 10-minute version is built first. This replaces "start with about 5 minutes" | Marz | "30 minutes feels right, build the 10-minute version first" |
+| 2026-12-23 | Keep: the things thrown in getting blown back out, the eruption animation, and an Erupt button that glows and has weight | Marz | "I liked including the things thrown into the volcano getting blown out", "I like the animation of erupting", "i like the idea of the button glowing/having weight on the screen" |
+| 2026-12-23 | Playtest finding: in the late game only cows matter, so upgrades and buildings lose their point. Animals eating corn is the first fix to try | Marz (finding); fix proposed by Claude, not yet played | "For endgame there's not really a point to having anythign BUT cows". The simulator agrees: nine cow pastures was the best island at every stage |
+| 2026-12-23 | To try, each with a switch: at most 6 ash villagers for 9 plots, and the volcano needs feeding first | Proposed by Claude; Marz said to build, and hasn't played them | He's still thinking about "the villagers and moving them to help finish things vs having enough at the end to tend to the plots" and "needing to do manual things first hten using the ash villager" |

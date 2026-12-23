@@ -8,7 +8,7 @@ import type { makeWorld } from '../game/world';
 import { SITUATIONS } from './situations';
 import './panel.css';
 
-const KEEP = 'eruption-day-tuning', MINE = 'eruption-day-situations';
+const KEEP = 'eruption-day-tuning-2', MINE = 'eruption-day-situations';
 const read = (k: string) => { try { return JSON.parse(localStorage.getItem(k) ?? '{}'); } catch { return {}; } };
 const base = defaults();
 const changes = () => Object.fromEntries(keys.filter((k) => app.T[k] !== base[k]).map((k) => [k, app.T[k]]));
@@ -65,12 +65,12 @@ export async function open(world: ReturnType<typeof makeWorld>) {
   }
 
   const high = $<HTMLInputElement>('ts-high');
-  const chosen = () => climbHeight(climbY(0) + (climbY(app.T.goal4) - climbY(0)) * Number(high.value));
+  const chosen = () => climbHeight(climbY(0) + (climbY(app.T.goal6) - climbY(0)) * Number(high.value));
   const label = () => { $('ts-high-out').textContent = height(chosen()); }; high.oninput = label; label();
 
   const acts: Record<string, () => void | Promise<void>> = {
     close: toggle,
-    jump() { const n = jump.value, made = SITUATIONS[n]; restart(made ? made(app.T) : read(MINE)[n]); app.done = new Set(n === 'Empty island' ? [] : ['build', 'farm', 'erupt', 'upgrade']); save(); note(`Now at: ${n}`); },
+    jump() { const n = jump.value, made = SITUATIONS[n]; restart(made ? made(app.T) : read(MINE)[n]); app.done = new Set(n === 'Empty island' ? [] : ['build', 'farm', 'coop', 'pasture', 'helper', 'erupt', 'upgrade']); save(); note(`Now at: ${n}`); },
     keep() { const all = read(MINE), n = `Mine ${Object.keys(all).length + 1} (${height(app.g.best)})`; all[n] = app.g; localStorage.setItem(MINE, JSON.stringify(all)); list(); jump.value = n; note(`Saved as "${n}"`); },
     fill() { for (const p of app.g.plots) if (p) p.pile = R.capacity(app.g, app.T, p.kind); },
     ash() { app.g.ash += 1000; },
@@ -79,10 +79,10 @@ export async function open(world: ReturnType<typeof makeWorld>) {
     watch() {
       if (app.show || app.g.won) { note('Wait for this eruption, or jump somewhere first'); return; }
       const h = chosen(), from = app.g.plots.flatMap((p, plot) => (p?.pile ? [{ kind: p.kind, plot, n: p.pile, spots: [] }] : []));
-      const crowd = from.length ? from : [{ kind: 'farm' as const, plot: 4, n: 40, spots: [] }], fed = { farm: 0, coop: 0, pasture: 0 };
+      const crowd = from.length ? from : [{ kind: 'farm' as const, plot: 4, n: 40, spots: [] }], fed = { farm: 0, coop: 0, pasture: 0, goat: 0 };
       for (const f of crowd) fed[f.kind] += f.n;
       // Only the show: the game's Ash, goals and plots don't change.
-      app.show = { from: crowd, at: 0, seconds: app.T.showSeconds, report: { fed, size: h, multiplier: 1, height: h, ash: 0, before: app.g.best, newGoals: [], won: false } };
+      app.show = { from: crowd, at: 0, seconds: app.T.showSeconds, report: { fed, size: h, multiplier: 1, height: h, ash: 0, before: app.g.best, newGoals: [], won: false, giants: 0 } };
     },
     async save() {
       const c = changes();

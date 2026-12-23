@@ -10,7 +10,7 @@ function game(T: Tuning, goals: number, kinds: (R.Kind | null)[], helpers: numbe
   g.plots.forEach((p, i) => { if (p && R.freeHelpers(g) > 0) R.moveHelper(g, null, i); });
   return g;
 }
-const f = 'farm', c = 'coop', p = 'pasture', o = null;
+const f = 'farm', c = 'coop', p = 'pasture', t = 'goat', o = null;
 /** Moments to jump to. Built from the real rules, so they can't drift from the game. */
 export const SITUATIONS: Record<string, (T: Tuning) => R.Game> = {
   'Empty island': (T) => R.newGame(T),
@@ -19,6 +19,8 @@ export const SITUATIONS: Record<string, (T: Tuning) => R.Game> = {
   'Coops just unlocked': (T) => game(T, 1, [o, o, o, f, f, c], 1, 150, { magma: 1 }),
   'Cows just unlocked': (T) => game(T, 2, [f, c, o, f, f, c], 3, 500, { magma: 3, heavy: 1 }),
   'Edge of space reached': (T) => game(T, 3, [p, c, c, p, p, c, f, f, f], 5, 3000, { magma: 6, heavy: 2, soil: 1, room: 1 }),
-  'One eruption from the Moon': (T) => filled(game(T, 3, Array(9).fill(p), 8, 9000, { magma: 13, heavy: 7, soil: 3, room: 2, hustle: 2, core: 1 }), T),
-  'Biggest crowd': (T) => filled(game(T, 3, [p, p, c, c, c, c, f, f, f], 9, 9000, { magma: 6, room: T.roomMax }), T),
+  'One eruption from the Moon': (T) => filled(game(T, 3, [f, c, f, c, p, c, p, c, c], 6, 90000, { magma: 13, heavy: 7, soil: 5, room: 3, hustle: 3, giants: 1 }), T),
+  'Past the Moon': (T) => ({ ...game(T, 4, [f, c, f, c, p, c, p, c, c], 6, 150000, { magma: 11, heavy: 5, soil: 5, room: 3, hustle: 3, giants: 1 }), orbit: 8 }),
+  'One eruption from Neptune': (T) => ({ ...filled(game(T, 5, [f, t, c, t, p, t, c, t, f], 6, 900000, { magma: 18, heavy: 8, soil: 6, room: 4, hustle: 5, giants: 2, reach: 1, core: 1 }), T), orbit: 30, drops: [0, 3, 6, 9] }),
+  'Biggest crowd': (T) => ({ ...filled(game(T, 5, [p, p, c, c, t, t, f, f, f], 6, 9000, { magma: 6, room: T.roomMax, giants: 1 }), T), orbit: 30, drops: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }),
 };

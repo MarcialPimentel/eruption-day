@@ -6,10 +6,15 @@ export const VOLCANO = { x: 0, z: -9.6, base: 4.7, crater: 1.1, height: 6.6 };
 export const plotAt = (i: number) => ({ x: ((i % 3) - 1) * PITCH, z: (Math.floor(i / 3) - 1) * PITCH + 1 });
 export const HELPER = { x: -1.25, z: -1.2 };
 export const HAY = { x: 0, z: 1.25 };
+/** Goats are brought up past this line, into the pen. */
+export const PEN = -0.45;
+/** Where things from orbit land: two rows along the front beach. */
+export const landingAt = (i: number) => ({ x: -4.8 + (i % 5) * 2.4 + (i > 4 ? 0.5 : 0), z: i > 4 ? 8.1 : 7.2 });
 export const benchAt = (i: number) => ({ x: -4.8 + i * 1.2, z: 7.9 });
 export function spotAt(kind: Kind, i: number) {
   if (kind === 'farm') return { x: -1.2 + (i % 4) * 0.8, z: -0.15 + Math.floor(i / 4) * 0.68 };
   if (kind === 'coop') return { x: -1 + (i % 3), z: 0.25 + Math.floor(i / 3) * 0.95 };
+  if (kind === 'goat') return { x: -1.15 + (i % 4) * 0.77, z: 0.55 + (i % 2) * 0.6 + Math.floor(i / 4) * 0.3 };
   return { x: -1.1 + (i % 3) * 1.1, z: 0.1 + Math.floor(i / 3) * 0.5 };
 }
 export function plotUnder(x: number, z: number): number {
