@@ -14,8 +14,15 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: 
 #track { position: relative; height: 8px; margin-top: 5px; border-radius: 4px; background: var(--line); }
 #track-fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--lava); }
 #ticks i { position: absolute; top: -2px; width: 3px; height: 12px; margin-left: -1px; background: var(--ink); }
-#hint { position: absolute; left: 50%; top: calc(66px + env(safe-area-inset-top)); transform: translateX(-50%); margin: 0; padding: 7px 14px; max-width: 70%; width: max-content; border-radius: 18px; background: var(--ink); color: var(--paper); font-weight: 600; text-align: center; pointer-events: none; }
-#hint:empty { display: none; }
+#hint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); margin: 0; padding: 7px 14px; max-width: 70%; width: max-content; border-radius: 18px; background: var(--ink); color: var(--paper); font-weight: 600; text-align: center; pointer-events: none; }
+#hint:empty { display: none; } #hint.up { bottom: auto; top: calc(66px + env(safe-area-inset-top)); }
+#feedback-key { position: absolute; right: 8px; top: calc(66px + env(safe-area-inset-top)); min-width: 44px; height: 44px; padding: 0 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); font-weight: 600; } #feedback-key span { display: none; }
+#feedback { width: min(92vw, 420px); padding: 16px; border: 2px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); } #feedback::backdrop { background: rgb(0 0 0 / 0.35); }
+#feedback h2 { margin: 0 0 10px; font-size: 20px; } #feedback p { margin: 6px 0; } #feedback .problem { color: var(--erupt); font-weight: 600; } #feedback .problem:empty { display: none; } #feedback small { color: var(--muted); }
+#feedback .row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; } #feedback .row:last-child { margin: 8px 0 0; }
+#feedback button { min-height: 44px; padding: 0 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--button); } #feedback button[aria-pressed=true] { background: var(--good); border-color: var(--good); color: var(--paper); }
+#feedback .send { flex: 1; background: var(--erupt); border-color: var(--erupt); color: var(--eruptText); font-weight: 700; } #feedback .send:disabled { opacity: 0.5; cursor: default; }
+#feedback textarea { display: block; width: 100%; height: 120px; padding: 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--button); color: inherit; font: inherit; font-size: 16px; resize: none; user-select: text; -webkit-user-select: text; }
 #counts { white-space: nowrap; position: absolute; left: 50%; top: 84px; transform: translateX(-50%); display: grid; grid-template-columns: auto auto; gap: 2px 14px; padding: 10px 18px; border-radius: 14px; background: var(--paper); font-size: 20px; pointer-events: none; }
 #counts b { text-align: right; font-variant-numeric: tabular-nums; }
 #climb { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; pointer-events: none; }
@@ -36,6 +43,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: 
 #shop button.picked { background: var(--good); color: var(--paper); } #shop button.picked .price { color: var(--paper); }
 @media (max-width: 500px) { #goal-text { font-size: 13px; } #goal-text i { display: none; } }
 @media (min-width: 760px) {
+  #hint.up { left: 8px; transform: none; max-width: calc(50% - 90px); } #feedback-key { top: calc(8px + env(safe-area-inset-top)); } #feedback-key span { display: inline; }
   #tray { grid-template-columns: 210px 1fr; } #shop { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); }
   #erupt b { display: block; margin: 0; font-size: 26px; }
 }

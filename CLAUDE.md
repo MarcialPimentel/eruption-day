@@ -29,8 +29,12 @@ Stack: TypeScript + Vite + three.js.
 - `npm run check`: types, tests, release build, and proof the test scene isn't in it (CI runs this)
 - `npm run sim`: whole games headless, writes `docs/balance/report.md`
 - `npm run walk`: plays a whole game in a hidden browser with real mouse and touch input
+- `npm run walk:live`: tries the finished live build in a hidden browser, Feedback and inbox included
+- `npm start`: the live version on this PC, after `npm run build`
 
-Where things are: rules in `src/core/rules.ts` (no graphics, shared by page, tests and sim); every number in `src/data/tuning.json`; every color in `src/theme.ts`; the test scene in `src/test-scene/` ([how to use it](docs/test-bed.md)).
+Players' notes: Marz reads them at https://eruption.marz.gg/feedback-inbox once the game is live. Check with Marz before planning a build. Hosting: [docs/deploy.md](docs/deploy.md).
+
+Where things are: rules in `src/core/rules.ts` (no graphics, shared by page, tests and sim); the live server and inbox in `server/`; every number in `src/data/tuning.json`; every color in `src/theme.ts`; the test scene in `src/test-scene/` ([how to use it](docs/test-bed.md)).
 
 ## Studio standards checklist (from GameDev/CLAUDE.md)
 
