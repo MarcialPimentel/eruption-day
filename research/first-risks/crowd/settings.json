@@ -1,0 +1,10 @@
+{
+  "counts": [500, 1000, 2000, 5000, 10000, 20000],
+  "maxPeople": 40000, "startPeople": 2000,
+  "secondsPerStep": 3, "settleSeconds": 0.7,
+  "smooth": { "averageMs": 17.5, "p95Ms": 25 }, "playable": { "averageMs": 34, "p95Ms": 50 },
+  "maxPixelRatio": 2,
+  "island": { "inner": 17, "outer": 34 },
+  "volcano": { "base": 15, "crater": 3, "height": 13 },
+  "stampedeSeconds": 7, "personSize": 0.45
+}

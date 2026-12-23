@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Crowd speed test</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#bfe3ea;font:14px/1.35 system-ui,sans-serif;color:#16323a}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #panel{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:420px;background:#ffffffe8;border-radius:10px;padding:10px;box-sizing:border-box}
+  #read{font-variant-numeric:tabular-nums;white-space:pre-line;margin-bottom:6px}
+  label{display:block;margin:4px 0} input[type=range]{width:100%;margin:6px 0}
+  .row{display:flex;gap:8px;margin-top:6px} button,select{flex:1;min-height:42px;font:inherit;border:1px solid #16323a55;border-radius:8px;background:#fff;color:inherit}
+  #run{background:#16323a;color:#fff}
+  #results{display:none;position:fixed;inset:0;background:#fff;padding:14px;overflow:auto;box-sizing:border-box}
+  td,th{text-align:right;padding:3px 7px;border-bottom:1px solid #ddd} td:first-child,th:first-child{text-align:left}
+</style>
+<div id="panel">
+  <div id="read">Starting…</div>
+  <label>People: <b id="count"></b><input id="people" type="range" aria-label="People"></label>
+  <div class="row"><button id="stampede">Stampede: off</button>
+    <select id="mode" aria-label="Who moves the people"><option value="gpu">Graphics chip moves people</option><option value="cpu">Processor moves people</option></select></div>
+  <div class="row"><button id="run">Run the full test (about 45 seconds)</button></div>
+</div>
+<div id="results"></div>
+<script type="module" src="./main.ts"></script>
+</html>

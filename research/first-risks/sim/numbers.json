@@ -1,0 +1,59 @@
+{
+  "about": "Every number the simulator uses. 'GDD' = written in docs/GDD.md (still a proposal). 'guess' = the GDD gives no number, so this is an assumption; docs/research/first-risks.md lists them.",
+  "start": { "source": "GDD: 120 Ash, 2 villagers. guess: 12 plots", "ash": 120, "villagers": 2, "plots": 12 },
+  "ashPerMeter": 1,
+  "heightMultiplier": 1,
+  "things": {
+    "source": "GDD: sizes and unlock heights. guess: breedRate (extra animals per kept animal per year; cows and elephants do not breed because the GDD table does not say they do)",
+    "corn": { "size": 1, "unlockAt": 0, "breedRate": 0 },
+    "chicken": { "size": 5, "unlockAt": 100, "breedRate": 1 },
+    "goat": { "size": 15, "unlockAt": 500, "breedRate": 0.5 },
+    "cow": { "size": 50, "unlockAt": 2000, "breedRate": 0 },
+    "elephant": { "size": 150, "unlockAt": 10000, "breedRate": 0 }
+  },
+  "buildings": {
+    "source": "GDD: costs of farm, coop, hut, goatPen, pasture; farm grows 40; hut adds 2 villagers; pasture takes extra space. guess: everything about elephantYard, yearly arrivals of the animal buildings, exact plots, housing sizes",
+    "farm": { "cost": 40, "plots": 1, "makes": "corn", "perYear": 40, "houses": 80 },
+    "coop": { "cost": 100, "plots": 1, "makes": "chicken", "perYear": 10, "houses": 20 },
+    "hut": { "cost": 150, "plots": 1, "villagers": 2 },
+    "goatPen": { "cost": 250, "plots": 1, "makes": "goat", "perYear": 6, "houses": 12 },
+    "pasture": { "cost": 800, "plots": 2, "makes": "cow", "perYear": 3, "houses": 6 },
+    "elephantYard": { "cost": 2500, "plots": 2, "makes": "elephant", "perYear": 3, "houses": 6 }
+  },
+  "rules": {
+    "source": "all guesses",
+    "untendedOutput": 0.5,
+    "coopBesideFarmBonus": 0.25,
+    "cropBonusPerKeptCow": 0.02,
+    "cropBonusFromCowsMax": 1,
+    "cornPerSizeBorn": 0.4,
+    "harvestLuck": 0
+  },
+  "upgrades": {
+    "source": "GDD: the kinds of upgrade, two per branch in the first playable, about five per branch in the full game. guess: strengths and costs",
+    "costGrowthPerLevel": 3,
+    "crops": { "cost": 150, "effect": 0.5, "maxShort": 1, "maxFull": 3 },
+    "litters": { "cost": 150, "effect": 0.5, "maxShort": 1, "maxFull": 2 },
+    "size": { "cost": 200, "effect": 0.25, "maxShort": 1, "maxFull": 2 },
+    "multiplier": { "cost": 300, "effect": 0.5, "maxShort": 1, "maxFull": 3 },
+    "land": { "cost": 200, "effect": 4, "maxShort": 1, "maxFull": 3 },
+    "discount": { "cost": 200, "effect": 0.15, "maxShort": 1, "maxFull": 2 }
+  },
+  "runs": {
+    "short": { "source": "GDD first playable: 5 years, corn/chicken/cow, cows at 600 m, no lava land", "years": 5, "things": ["corn", "chicken", "cow"], "cowUnlockAt": 600, "plotsPerEruption": 0 },
+    "full": { "source": "GDD: 20 years, lava adds land. guess: 1 plot per eruption. Villagers as food and professions are left out (rules undecided)", "years": 20, "things": ["corn", "chicken", "goat", "cow", "elephant"], "cowUnlockAt": 2000, "plotsPerEruption": 1 }
+  },
+  "fixes": {
+    "source": "GDD names the ideas (scoring, upkeep, housing limits, minimum height, rising costs). All amounts are guesses. Everything is off in the base game",
+    "score": "best",
+    "bestYearsCounted": 3,
+    "housing": false,
+    "cornStoreLimit": false,
+    "upkeepCornPerSize": 0,
+    "cornRot": 0,
+    "minHeightShareOfRecord": 0,
+    "costGrowthPerOwned": 0
+  },
+  "fixAmounts": { "upkeepCornPerSize": 0.2, "cornRot": 0.5, "minHeightShareOfRecord": 0.5, "minHeightPlotsPerEruption": 1, "costGrowthPerOwned": 0.15 },
+  "search": { "queueShort": 16, "queueFull": 90, "evalsShort": 60000, "evalsFull": 120000, "restarts": 3, "seed": 1 }
+}
