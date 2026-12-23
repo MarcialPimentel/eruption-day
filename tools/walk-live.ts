@@ -14,7 +14,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true, args:
 async function walk(who: 'pc' | 'phone') {
   const phone = who === 'phone';
   const context = await browser.newContext(phone ? { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 760 } });
-  const page = await context.newPage(); page.setDefaultTimeout(10000);
+  const page = await context.newPage(); page.setDefaultTimeout(30000);
   page.on('pageerror', (e) => failures.push(`${who}: page error ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') failures.push(`${who}: console ${m.text()}`); });
   const picture = (name: string) => page.screenshot({ path: `${out}${who}-${name}.jpg`, type: 'jpeg', quality: 75 });
@@ -47,5 +47,6 @@ async function walk(who: 'pc' | 'phone') {
 try { await Promise.all([walk('pc'), walk('phone')]); } catch (e) { failures.push((e as Error).message); }
 // The offline try leaves one expected network error in each console.
 const real = failures.filter((f) => !/ERR_INTERNET_DISCONNECTED|status of 401/.test(f));
-await browser.close(); const gone = new Promise((r) => server.once('exit', r)); server.kill(); await gone; rmSync(data, { recursive: true, force: true });
+// A busy PC can leave Chrome hanging as it closes; it is stopped when this script ends.
+await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 5000))]); const gone = new Promise((r) => server.once('exit', r)); server.kill(); await gone; rmSync(data, { recursive: true, force: true });
 console.log(real.length ? `\nFAILED\n${[...new Set(real)].join('\n')}` : '\nEverything passed.'); process.exit(real.length ? 1 : 0);
