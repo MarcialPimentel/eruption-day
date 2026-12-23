@@ -38,6 +38,25 @@ Fastest: **plots** (3:57), then mix (4:02). "Magma only" buys nothing but height
 
 Each player here also gets to erupt as early as suits them. Helpers still work for the one who never gathers. If the two rows for a rule match, hands don't matter: the quickest game is to erupt as soon as things ripen.
 
+## Volcano needs feeding first
+
+| Rule | Player | First eruption | Moon | Eruptions |
+|---|---|---|---|---|
+| Today | new player | 0:26 | 4:26 | 8 |
+| Today | new player, fastest | 0:08 | 3:04 | 11 |
+| Today | quick player, fastest | 0:08 | 2:26 | 11 |
+| Today | never gathers | 0:08 | 3:04 | 11 |
+| Needs 50% full | new player | 0:26 | 4:40 | 8 |
+| Needs 50% full | new player, fastest | 0:26 | 4:08 | 7 |
+| Needs 50% full | quick player, fastest | 0:18 | 3:14 | 8 |
+| Needs 50% full | never gathers | never | never | 0 |
+| Ungathered crops are lost | new player | 0:27 | 4:55 | 8 |
+| Ungathered crops are lost | new player, fastest | 0:11 | 4:03 | 12 |
+| Ungathered crops are lost | quick player, fastest | 0:17 | 3:09 | 10 |
+| Ungathered crops are lost | never gathers | never | never | 0 |
+
+The first "new player" waits until the island is 80% full.
+
 ## Rule versions
 
 | Player | First eruption | Treetops | Clouds | Space | Moon | Eruptions | Time with something to do |

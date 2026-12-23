@@ -83,7 +83,7 @@ export function play(T: Tuning, style: Style = 'mix', hand: Hand = 'new', fill =
     if (busy > 0) continue;
     const cap = g.plots.reduce((n, p) => n + (p ? R.capacity(g, T, p.kind) * R.thingSize(g, T, p.kind) : 0), 0);
     const height = R.heightNow(g, T), next = R.goalHeight(T, g.goals);
-    if (height > 0 && (height >= next || R.fedSize(g, T) >= cap * fill || cycle > 45)) {
+    if (R.canErupt(g, T) && (height >= next || R.fedSize(g, T) >= cap * fill || cycle > 45)) {
       const r = R.erupt(g, T)!;
       heights.push(r.height);
       show += r.won ? T.moonSeconds : r.newGoals.length ? T.goalSeconds : T.showSeconds;

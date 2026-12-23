@@ -66,7 +66,7 @@ function hint(): string {
   if (has('farm') && !done.has('farm')) return `${Swipe} the ripe corn`;
   if (has('coop') && !done.has('coop')) return `${Tap} the eggs to hatch them`;
   if (has('pasture') && !done.has('pasture')) return 'Drag hay to a hungry calf';
-  if (!done.has('erupt')) return g.plots.some((p) => p && R.isFull(g, T, p)) || R.heightNow(g, T) >= T.goal1 ? 'Feed the volcano: press Erupt!' : '';
+  if (!done.has('erupt')) return R.canErupt(g, T) && g.plots.some((p) => p && R.isFull(g, T, p)) || R.heightNow(g, T) >= T.goal1 && R.canErupt(g, T) ? 'Feed the volcano: press Erupt!' : '';
   if (!done.has('upgrade') && g.eruptions && offer('magma').can) return 'Spend Ash below to go higher';
   return '';
 }
@@ -93,8 +93,9 @@ export function draw() {
     b.classList.toggle('picked', app.picked === id);
   }
   const h = R.heightNow(g, T), erupt = $<HTMLButtonElement>('erupt');
-  erupt.disabled = !!show || h <= 0;
-  text($('erupt-note'), show ? '' : h > 0 ? `reaches about ${F.height(h)}` : 'grow something first');
+  erupt.disabled = !!show || !R.canErupt(g, T);
+  const full = Math.floor(R.fullness(g, T) * 100 + 1e-6);
+  text($('erupt-note'), show ? '' : h > 0 && erupt.disabled && !g.won ? `still hungry: ${full}% full, needs ${T.feedingShare}%` : h > 0 ? `reaches about ${F.height(h)}` : 'grow something first');
   erupt.classList.toggle('now', h >= R.goalHeight(T, next) || (g.plots.some(Boolean) && g.plots.every((p) => !p || R.isFull(g, T, p))));
   text($('hint'), hint());
 }

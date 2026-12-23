@@ -66,6 +66,12 @@ export const freeHelpers = (g: Game): number => g.helpers - g.plots.filter((p) =
 /** What a plot would send in now: the finished pile, plus anything ready that nobody has worked yet. */
 export const goesIn = (T: Tuning, p: Plot): number => p.pile + (T.feedUngathered ? readySpots(p) : 0);
 export const fedSize = (g: Game, T: Tuning): number => g.plots.reduce((n, p) => n + (p ? goesIn(T, p) * thingSize(g, T, p.kind) : 0), 0);
+/** How full the island is, 0 to 1, counted by size: what would go in now against what its plots can hold. */
+export function fullness(g: Game, T: Tuning): number {
+  const room = g.plots.reduce((n, p) => n + (p ? capacity(g, T, p.kind) * thingSize(g, T, p.kind) : 0), 0);
+  return room ? Math.min(1, fedSize(g, T) / room) : 0;
+}
+export const canErupt = (g: Game, T: Tuning): boolean => !g.won && fedSize(g, T) > 0 && (!T.needsFeeding || fullness(g, T) + 1e-9 >= T.feedingShare / 100);
 /** How high an eruption would go right now. */
 export const heightNow = (g: Game, T: Tuning): number => fedSize(g, T) * multiplier(g, T);
 export const ashFor = (T: Tuning, height: number): number => (height > 0 ? Math.max(1, Math.round(T.ashScale * height ** T.ashPower)) : 0);
@@ -101,8 +107,11 @@ export function work(g: Game, T: Tuning, plot: number, spot: number): boolean {
   return true;
 }
 
-export const buildPrice = (g: Game, T: Tuning, kind: Kind): number =>
-  Math.round(T[`${kind}Price`] * T[`${kind}Grow`] ** g.plots.filter((p) => p?.kind === kind).length);
+export function buildPrice(g: Game, T: Tuning, kind: Kind): number {
+  const price = Math.round(T[`${kind}Price`] * T[`${kind}Grow`] ** g.plots.filter((p) => p?.kind === kind).length);
+  // On an empty island the first farm costs what the player has, so there's always a way to plant.
+  return kind === 'farm' && !hasPlot(g) ? Math.min(price, g.ash) : price;
+}
 /** An empty plot, or one with something smaller on it. */
 export function canPlace(g: Game, kind: Kind, plot: number): boolean {
   if (plot < 0 || plot >= PLOTS) return false;
@@ -144,10 +153,10 @@ export function buyUpgrade(g: Game, T: Tuning, u: Upgrade): boolean {
   return true;
 }
 
-/** Everything grown goes in. Pays Ash, checks goals, then resets what the switches say. Null when there is nothing to feed. */
+/** Everything grown goes in. Pays Ash, checks goals, then resets what the switches say. Null when there is nothing to feed, or not enough. */
 export function erupt(g: Game, T: Tuning): Report | null {
+  if (!canErupt(g, T)) return null;
   const size = fedSize(g, T);
-  if (g.won || size <= 0) return null;
   const fed: Record<Kind, number> = { farm: 0, coop: 0, pasture: 0 };
   for (const p of g.plots) if (p) fed[p.kind] += goesIn(T, p);
   const mult = multiplier(g, T), height = size * mult, ash = ashFor(T, height), before = g.best;
@@ -164,7 +173,5 @@ export function erupt(g: Game, T: Tuning): Report | null {
   // With "unlocks stay" off, an eruption unlocks only what its own height reached.
   g.unlocked = T.keepUnlocks ? g.goals : [0, 1, 2, 3].filter((i) => height >= goalHeight(T, i)).length;
   g.won = g.goals >= GOALS;
-  // Never leave the player with an empty island and no way to plant.
-  if (!hasPlot(g)) g.ash = Math.max(g.ash, buildPrice(g, T, 'farm'));
   return { fed, size, multiplier: mult, height, ash, before, newGoals, won: g.won };
 }

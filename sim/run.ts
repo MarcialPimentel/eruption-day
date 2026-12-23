@@ -27,6 +27,12 @@ const hands = ([['Ungathered crops go in', 1], ['Ungathered crops are lost', 0]]
   const r = [0.1, 0.2, 0.35, ...FILLS].map((f) => play({ ...T, feedUngathered: on }, 'mix', 'new', f, 1800, gathers)).sort((a, b) => Number(b.won) - Number(a.won) || a.real - b.real)[0];
   return row(`${name}, ${gathers ? 'gathers by hand' : 'never gathers'}`, r);
 }));
+/** The feeding rule beside today's rules. "Fastest" may erupt as early as the rule allows. */
+const feeding = ([['Today', {}], [`Needs ${T.feedingShare}% full`, { needsFeeding: 1 }], ['Ungathered crops are lost', { feedUngathered: 0 }]] as [string, Partial<Tuning>][]).flatMap(([name, v]) => {
+  const t = { ...T, ...v }, quickest = (hand: Hand, gathers = true) => [0.1, 0.2, 0.35, ...FILLS].map((f) => play(t, 'mix', hand, f, 1800, gathers)).sort((a, b) => Number(b.won) - Number(a.won) || a.real - b.real)[0];
+  const rows: [string, Result][] = [['new player', play(t, 'mix', 'new')], ['new player, fastest', quickest('new')], ['quick player, fastest', quickest('quick')], ['never gathers', quickest('new', false)]];
+  return rows.map(([who, r]) => `| ${name} | ${who} | ${r.eruptions ? clock(r.first) : 'never'} | ${r.won ? clock(r.real) : 'never'} | ${r.eruptions} |`);
+});
 const fastest = [...styles].filter((r) => r.won).sort((a, b) => a.real - b.real);
 const text = `# Balance report
 
@@ -57,6 +63,14 @@ ${head}
 ${hands.join('\n')}
 
 Each player here also gets to erupt as early as suits them. Helpers still work for the one who never gathers. If the two rows for a rule match, hands don't matter: the quickest game is to erupt as soon as things ripen.
+
+## Volcano needs feeding first
+
+| Rule | Player | First eruption | Moon | Eruptions |
+|---|---|---|---|---|
+${feeding.join('\n')}
+
+The first "new player" waits until the island is 80% full.
 
 ## Rule versions
 

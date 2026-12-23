@@ -1,5 +1,5 @@
 /**
- * npm run walk [pc|phone]: plays a whole game in a hidden, muted Chrome with real mouse or touch input, then tries the test scene.
+ * npm run walk [pc|phone] [feeding]: plays a whole game in a hidden, muted Chrome with real mouse or touch input, then tries the test scene.
  * It reads the game to see what's ready, but every action goes through the screen. Time runs faster so it finishes in about a minute.
  */
 import { mkdirSync } from 'node:fs';
@@ -8,8 +8,8 @@ import { createServer } from 'vite';
 import { benchAt, HAY, plotAt, spotAt } from '../src/game/layout';
 
 type Kind = 'farm' | 'coop' | 'pasture';
-type Seen = { won: boolean; show: number | null; plots: ({ kind: Kind; ready: number[]; helper: boolean; full: boolean } | null)[]; waiting: number; height: number; next: number; cap: number; eruptions: number; goals: number; ash: number; picked: string | null; carry: unknown };
-const out = 'walk-pictures/'; mkdirSync(out, { recursive: true });
+type Seen = { won: boolean; show: number | null; plots: ({ kind: Kind; ready: number[]; helper: boolean; full: boolean } | null)[]; waiting: number; height: number; next: number; cap: number; eruptions: number; goals: number; ash: number; picked: string | null; carry: unknown; can: boolean };
+const feeding = process.argv.includes('feeding'), out = feeding ? 'walk-pictures/feeding/' : 'walk-pictures/'; mkdirSync(out, { recursive: true });
 const server = await createServer({ server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' }); await server.listen();
 const url = server.resolvedUrls!.local[0];
 const failures: string[] = [];
@@ -28,7 +28,7 @@ async function walk(who: 'pc' | 'phone') {
     const speed = (n: number) => page.evaluate((n) => { (window as any).__game.app.speed = n; }, n);
     const see = () => page.evaluate((): Seen => {
       const { app, R } = (window as any).__game, { g, T, show } = app;
-      return { won: g.won, show: show && show.at / show.seconds, waiting: R.freeHelpers(g), height: R.heightNow(g, T), next: R.goalHeight(T, Math.min(3, g.goals)), eruptions: g.eruptions, goals: g.goals, ash: g.ash, picked: app.picked, carry: app.carry,
+      return { won: g.won, show: show && show.at / show.seconds, waiting: R.freeHelpers(g), height: R.heightNow(g, T), next: R.goalHeight(T, Math.min(3, g.goals)), eruptions: g.eruptions, goals: g.goals, ash: g.ash, picked: app.picked, carry: app.carry, can: R.canErupt(g, T),
         cap: g.plots.reduce((n: number, p: any) => n + (p ? p.pile / R.capacity(g, T, p.kind) : 0), 0) / Math.max(1, g.plots.filter(Boolean).length),
         plots: g.plots.map((p: any) => p && { kind: p.kind, helper: p.helper, full: R.isFull(g, T, p), ready: p.spots.flatMap((s: number, i: number) => (s >= 1 ? [i] : [])) }) };
     });
@@ -46,6 +46,10 @@ async function walk(who: 'pc' | 'phone') {
     const picture = (name: string) => page.screenshot({ path: `${out}${who}-${name}.jpg`, type: 'jpeg', quality: 70 });
     const on = (plot: number, p: { x: number; z: number }) => ({ x: plotAt(plot).x + p.x, z: plotAt(plot).z + p.z });
 
+    if (feeding) {
+      await page.locator('#test-scene-key').click(); await page.locator('[data-key=needsFeeding]').check(); await page.locator('[data-do=close]').click();
+      check(who, await page.evaluate(() => (window as any).__game.app.T.needsFeeding === 1), 'the feeding rule turns on in the test scene');
+    }
     check(who, (await page.textContent('#hint'))!.includes('patch to plant corn'), 'a new player is told what to do first');
     const start = await see(); check(who, start.plots.every((p) => !p), 'starts on an empty island');
     await picture('1-start');
@@ -54,7 +58,7 @@ async function walk(who: 'pc' | 'phone') {
     await speed(4);
 
     const ORDER = [4, 3, 5, 1, 7, 0, 2, 6, 8];
-    let shopped = -1, photoShow = true, seenGoals = 0;
+    let told = !feeding, shopped = -1, photoShow = true, seenGoals = 0;
     for (;;) {
       if (Date.now() - started > 75000) { check(who, false, `reaches the Moon in time (stopped at ${JSON.stringify(await see())})`); return; }
       const s = await see();
@@ -81,7 +85,11 @@ async function walk(who: 'pc' | 'phone') {
         }
         continue;
       }
-      if (s.height >= s.next || s.cap >= 0.85) { if (s.eruptions === 5) await picture('2-island'); await speed(10); await press('#erupt'); if (s.eruptions === 2) await speed(1); continue; }
+      if (feeding && !told && s.height > 0 && !s.can) {
+        told = true; const note = await page.textContent('#erupt-note');
+        check(who, (await page.locator('#erupt').isDisabled()) && /still hungry: \d+% full, needs 50%/.test(note!), `the button says why it won't erupt ("${note}")`); await picture('hungry');
+      }
+      if (s.can && (s.height >= s.next || s.cap >= 0.85)) { if (s.eruptions === 5) await picture('2-island'); await speed(10); await press('#erupt'); if (s.eruptions === 2) await speed(1); continue; }
       await speed(4);
       let did = false;
       for (const [i, p] of s.plots.entries()) {
@@ -93,7 +101,7 @@ async function walk(who: 'pc' | 'phone') {
       }
       if (!did) await page.waitForTimeout(60);
     }
-    const end = await see(); check(who, end.won, `reaches the Moon by hand, in ${end.eruptions} eruptions`);
+    check(who, told, 'saw every message it should'); const end = await see(); check(who, end.won, `reaches the Moon by hand, in ${end.eruptions} eruptions`);
     await speed(1); await page.evaluate(() => { const a = (window as any).__game.app; a.show.at = Math.max(a.show.at, a.show.seconds * 0.78); }); await page.waitForTimeout(700); await picture('5-moon');
     await speed(10); await page.waitForSelector('#ending:not([hidden])'); await picture('6-ending');
     await press('#ending button'); check(who, (await see()).plots.every((p) => !p), 'Play again starts over');
@@ -113,7 +121,7 @@ async function walk(who: 'pc' | 'phone') {
     await press('#test-scene-key'); await page.selectOption('#ts-jump', 'Biggest crowd'); await press('[data-do=jump]');
     await page.locator('summary', { hasText: 'Corn farm' }).click(); await page.fill('[data-key=farmSize]', '7');
     check(who, (await page.evaluate(() => (window as any).__game.app.T.farmSize)) === 7, 'a changed number applies while the game runs');
-    await page.locator('label.changed').scrollIntoViewIfNeeded(); await picture('7-test-scene');
+    await page.locator('label.changed:has([data-key=farmSize])').scrollIntoViewIfNeeded(); await picture('7-test-scene');
     await press('[data-do=reset]'); check(who, (await page.evaluate(() => (window as any).__game.app.T.farmSize)) === 1, 'Reset brings it back');
     await press('[data-do=close]'); await speed(1); await page.waitForTimeout(300); await picture('8-biggest-crowd');
     const gap = await page.evaluate('new Promise((r) => { let n = 0, t = 0; const f = (now) => { if (!t) t = now; if (++n > 90) r((now - t) / 90); else requestAnimationFrame(f); }; requestAnimationFrame(f); })') as number;
@@ -123,7 +131,7 @@ async function walk(who: 'pc' | 'phone') {
     console.log(`${who}: finished in ${Math.round((Date.now() - started) / 1000)} s`);
   } catch (e) { failures.push(`${who}: ${(e as Error).message.split('\n')[0]}`); console.log(e); } finally { await browser.close(); }
 }
-const only = process.argv[2];
+const only = process.argv.slice(2).find((a) => a !== 'feeding');
 await Promise.all((['pc', 'phone'] as const).filter((w) => !only || w === only).map(walk));
 await server.close();
 console.log(failures.length ? `\nFAILED\n${[...new Set(failures)].join('\n')}` : '\nEverything passed.');

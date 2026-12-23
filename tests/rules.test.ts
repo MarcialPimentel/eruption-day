@@ -72,6 +72,59 @@ describe('eruption', () => {
   });
 });
 
+describe('volcano needs feeding first', () => {
+  const F = { ...T, needsFeeding: 1 };
+  /** Someone slow, working one thing every half second, with no more buying. Returns how long until the volcano will erupt. */
+  const untilReady = (g: R.Game, t: Tuning) => {
+    for (let s = 0; s < 600; s += 0.5) {
+      if (R.canErupt(g, t)) return s;
+      R.tick(g, t, 0.5);
+      const i = g.plots.findIndex((p) => p && !R.isFull(g, t, p) && R.readySpots(p) > 0);
+      if (i >= 0) R.work(g, t, i, g.plots[i]!.spots.findIndex((x) => x >= 1));
+    }
+    return Infinity;
+  };
+  it('is off by default', () => { expect(T.needsFeeding).toBe(0); const g = withFarm(); fill(g, 4, 1); expect(R.canErupt(g, T)).toBe(true); });
+  it('refuses just under the share and allows exactly the share', () => {
+    const g = withFarm(F); fill(g, 4, 19); expect(R.erupt(g, F)).toBeNull(); expect(g.eruptions).toBe(0);
+    fill(g, 4, 20); expect(R.fullness(g, F)).toBe(0.5); expect(R.erupt(g, F)!.fed.farm).toBe(20);
+  });
+  it('counts by size, so one full cow pasture outweighs empty corn', () => {
+    const g = withFarm(F); g.plots[0] = R.newPlot(F, 'pasture'); fill(g, 0); expect(R.fullness(g, F)).toBeGreaterThan(0.9);
+  });
+  it('does not let ripe things alone open it, for any kind of plot', () => {
+    for (const k of R.KINDS) { const g = R.newGame(F); g.plots[0] = R.newPlot(F, k); R.tick(g, F, 100); expect(R.fedSize(g, F)).toBeGreaterThan(0); expect(R.canErupt(g, F), k).toBe(false); }
+  });
+  it('can always be reached: first eruption, after replacing a building, and at 100%', () => {
+    for (const feedingShare of [50, 100]) for (const feedUngathered of [0, 1]) {
+      const t = { ...F, feedingShare, feedUngathered }, g = withFarm(t); expect(untilReady(g, t)).toBeLessThan(120);
+      g.ash = 1e6; g.unlocked = 2; expect(R.build(g, t, 'pasture', 4)).toBe(true); expect(R.canErupt(g, t)).toBe(false); expect(untilReady(g, t)).toBeLessThan(120);
+    }
+  });
+  it('can always be reached from 500 random islands, with and without wipes', () => {
+    let seed = 42; const roll = (n: number) => { seed = Math.imul(seed, 48271) % 2147483647; return Math.abs(seed) % n; };
+    for (let n = 0; n < 500; n++) {
+      const t = { ...F, feedingShare: 5 + roll(20) * 5, feedUngathered: roll(2), keepBuildings: roll(2), keepHelpers: roll(2), keepUpgrades: roll(2), keepUnlocks: roll(2) }, g = R.newGame(t);
+      g.ash = roll(50); g.eruptions = 1; g.goals = g.unlocked = roll(4); g.helpers = roll(10);
+      for (const u of R.UPGRADES) g.up[u] = roll(t[`${u}Max`] + 1);
+      g.plots = g.plots.map(() => (roll(3) ? R.newPlot(t, R.KINDS[roll(3)]) : null));
+      for (let i = 0; i < 9; i++) if (R.freeHelpers(g) > 0) R.moveHelper(g, null, i);
+      for (const p of g.plots) if (p) p.pile = roll(R.capacity(g, t, p.kind) + 1);
+      for (let turn = 0; turn < 2 && !g.won; turn++) {
+        if (!g.plots.some(Boolean)) expect(R.build(g, t, 'farm', roll(9)), `game ${n} can plant`).toBe(true);
+        expect(untilReady(g, t), `game ${n}`).toBeLessThan(600); expect(R.erupt(g, t)).not.toBeNull();
+      }
+    }
+  });
+});
+
+describe('an empty island', () => {
+  it('can always be planted, even with no Ash, and only the first farm is cheap', () => {
+    const g = R.newGame({ ...T, startAsh: 0 }); expect(R.build(g, T, 'farm', 0)).toBe(true); expect(g.ash).toBe(0);
+    expect(R.build(g, T, 'farm', 1)).toBe(false);
+  });
+});
+
 describe('buying', () => {
   it('will not let the first Ash go on anything but a plot', () => {
     const g = R.newGame(T); g.ash = 1e6; g.eruptions = 1;

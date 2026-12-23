@@ -61,6 +61,8 @@
   "keepUpgrades": {"group":"Eruption rules","label":"Upgrades stay","value":1,"min":0,"max":1,"step":1,"unit":"switch","note":"Off: wiped by every eruption"},
   "keepUnlocks": {"group":"Eruption rules","label":"Unlocks stay","value":1,"min":0,"max":1,"step":1,"unit":"switch","note":"Off: wiped by every eruption"},
   "feedUngathered": {"group":"Eruption rules","label":"Ungathered crops go in","value":1,"min":0,"max":1,"step":1,"unit":"switch","note":"Off: ripe corn, eggs and calves nobody worked are lost"},
+  "needsFeeding": {"group":"Eruption rules","label":"Volcano needs feeding first","value":0,"min":0,"max":1,"step":1,"unit":"switch","note":"On: no eruption until the island is full enough"},
+  "feedingShare": {"group":"Eruption rules","label":"How full the island must be","value":50,"min":5,"max":100,"step":5,"unit":"%","note":"Used only when the switch above is on"},
   "showSeconds": {"group":"Eruption show","label":"Ordinary eruption","value":5,"min":1,"max":20,"step":0.5,"unit":"s","note":"Whole show, from the button to growing again"},
   "goalSeconds": {"group":"Eruption show","label":"New goal eruption","value":8,"min":1,"max":30,"step":0.5,"unit":"s","note":"When a new goal is reached"},
   "moonSeconds": {"group":"Eruption show","label":"Moon eruption","value":13,"min":2,"max":40,"step":0.5,"unit":"s","note":"The ending"}
