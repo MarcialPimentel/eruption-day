@@ -4,8 +4,6 @@ import * as F from './format';
 
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
 export const GOAL_NAMES = ['Over the treetops', 'Into the clouds', 'Edge of space', 'The Moon', 'Mars', 'Neptune'];
-/** What the Erupt button says once an eruption would get there. */
-const READY = ['Ready to top the trees!', 'Ready to hit the clouds!', 'Ready to reach space!', 'Ready to hit the Moon!', 'Ready to reach Mars!', 'Ready to hit Neptune!'];
 type Item = R.Kind | R.Upgrade | 'helper';
 const ITEMS: [Item, string, string][] = [
   ['farm', '🌽', 'Corn farm'], ['coop', '🐔', 'Coop'], ['pasture', '🐄', 'Pasture'], ['goat', '🐐', 'Goat pen'], ['helper', '🗿', 'Ash villager'], ['magma', '🌋', 'Hotter magma'],
@@ -79,6 +77,8 @@ function hint(): string {
   return '';
 }
 
+/** What the Erupt button says once an eruption would get there. */
+const READY = ['Ready to top the trees!', 'Ready to hit the clouds!', 'Ready to reach space!', 'Ready to hit the Moon!', 'Ready to reach Mars!', 'Ready to hit Neptune!'];
 export function draw() {
   const { g, T, show } = app;
   // While the show runs, the Ash it pays is still in the air.
