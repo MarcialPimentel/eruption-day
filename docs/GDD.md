@@ -121,12 +121,14 @@ The full upgrade tree could have three branches of about five upgrades each:
 
 The island starts small, so every building costs the space of another.
 
+The sandbox's live numbers are in `src/data/tuning.json`. The prices below for corn farms, coops and pastures match it; each one after the first costs more.
+
 | Building | Cost (Ash) | What it does |
 |---|---|---|
 | Corn farm | 40 | Holds about 40 corn when full |
-| Coop | 100 | Houses and breeds chickens |
+| Coop | 40 | Houses and breeds chickens |
 | Goat pen | 250 | Houses and breeds goats |
-| Cow pasture | 800 | Slow, valuable, takes extra space |
+| Cow pasture | 300 | Slow, valuable, takes extra space |
 
 - **Neighbors matter (open, part of the same question).** A coop beside a corn farm grows faster. Goats beside a corn farm eat the corn.
 - **Lava changes the map.** Each eruption adds land at the coast. Soil near the volcano is richer but may get buried.

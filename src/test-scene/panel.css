@@ -1,0 +1,10 @@
+/* A tool, not the game's look. */
+#test-scene-key { position: absolute; left: 8px; top: calc(66px + env(safe-area-inset-top)); padding: 6px 12px; border: 1px solid #777; border-radius: 8px; background: #fff; color: #222; opacity: 0.85; }
+#test-scene { position: absolute; z-index: 5; inset: 0 auto 0 0; width: min(380px, 100%); overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px 30px; background: #fff; color: #222; border-right: 1px solid #999; font-size: 14px; }
+#test-scene h2 { display: flex; justify-content: space-between; margin: 0 0 4px; font-size: 18px; } #test-scene h3 { margin: 12px 0 4px; font-size: 14px; } #test-scene p { margin: 4px 0; }
+#test-scene button, #test-scene select { min-height: 34px; padding: 4px 10px; border: 1px solid #888; border-radius: 6px; background: #f4f4f4; color: #222; font: inherit; }
+#test-scene .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; } #test-scene .row select { flex: 1; min-width: 0; } #test-scene .row input { flex: 1; min-width: 90px; }
+#test-scene summary { padding: 8px 0; font-weight: 700; cursor: pointer; }
+#test-scene label { display: grid; grid-template-columns: 1fr 64px 68px 44px 34px; gap: 6px; align-items: center; padding: 4px; border-radius: 6px; } #test-scene label.changed { background: #ffe9a8; }
+#test-scene label small { display: block; color: #666; font-size: 11px; } #test-scene label input { width: 100%; min-width: 0; font: inherit; } #test-scene label input[type=checkbox] { grid-column: 4; width: 22px; height: 22px; } #test-scene label button { grid-column: 5; padding: 2px; } #test-scene label i { font-size: 11px; color: #666; }
+#test-scene textarea { width: 100%; height: 110px; user-select: text; -webkit-user-select: text; }

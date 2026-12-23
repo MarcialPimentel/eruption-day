@@ -1,0 +1,39 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--paper); color: var(--ink); font: 15px/1.25 var(--font); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body { display: flex; flex-direction: column; height: 100dvh; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+#view { position: relative; flex: 1; min-height: 0; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+#top { position: absolute; inset: calc(8px + env(safe-area-inset-top)) 8px auto; display: flex; gap: 8px; pointer-events: none; }
+#ash, #goal { background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 6px 12px; }
+#ash { display: flex; align-items: baseline; gap: 5px; } #ash b { font-size: 22px; font-variant-numeric: tabular-nums; }
+#goal { flex: 1; max-width: 460px; } #goal-text { display: flex; justify-content: space-between; gap: 8px; }
+#track { position: relative; height: 8px; margin-top: 5px; border-radius: 4px; background: var(--line); }
+#track-fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--lava); }
+#ticks i { position: absolute; top: -2px; width: 3px; height: 12px; margin-left: -1px; background: var(--ink); }
+#hint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); margin: 0; padding: 7px 14px; max-width: 94%; width: max-content; border-radius: 18px; background: var(--ink); color: var(--paper); font-weight: 600; text-align: center; pointer-events: none; }
+#hint:empty { display: none; }
+#counts { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); display: grid; grid-template-columns: auto auto; gap: 2px 14px; padding: 10px 18px; border-radius: 14px; background: var(--paper); font-size: 20px; pointer-events: none; }
+#counts b { text-align: right; font-variant-numeric: tabular-nums; }
+#climb { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; pointer-events: none; }
+#climb b { display: inline-block; padding: 2px 16px; border-radius: 14px; background: var(--paper); font-size: 38px; font-variant-numeric: tabular-nums; }
+#climb span { display: block; width: max-content; max-width: 90%; margin: 6px auto 0; padding: 4px 12px; border-radius: 12px; background: var(--lavaHot); font-weight: 700; } #climb span:empty { display: none; }
+#ending { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(92%, 360px); padding: 16px; border-radius: 16px; background: var(--paper); text-align: center; }
+#ending h1 { margin: 0 0 6px; font-size: 26px; } #ending p { margin: 0 0 12px; } #ending button { padding: 12px 22px; border: 0; border-radius: 12px; background: var(--erupt); color: var(--eruptText); font-weight: 700; }
+#tray { padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 2px solid var(--line); display: grid; gap: 8px; }
+#tray button { border: 2px solid var(--line); border-radius: 12px; background: var(--button); }
+#erupt { min-height: 50px; } #tray #erupt { background: var(--erupt); color: var(--eruptText); border-color: var(--erupt); }
+#erupt b { font-size: 20px; margin-right: 10px; } #tray #erupt:disabled { background: var(--line); border-color: var(--line); color: var(--muted); }
+#erupt.now:not(:disabled) { animation: pulse 0.9s infinite alternate; } @keyframes pulse { to { transform: scale(1.03); } }
+#shop { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+#shop button { display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 72px; min-width: 0; padding: 5px 2px; font-size: 12px; line-height: 1.1; }
+#shop .icon { font-size: 19px; line-height: 1.15; } #shop .price { font-weight: 700; font-variant-numeric: tabular-nums; }
+#shop button:disabled { opacity: 0.5; cursor: default; } #shop button:not(:disabled) { border-color: var(--good); } #shop button:not(:disabled) .price { color: var(--good); }
+#shop button.picked { background: var(--good); color: var(--paper); } #shop button.picked .price { color: var(--paper); }
+@media (min-width: 760px) {
+  #tray { grid-template-columns: 210px 1fr; } #shop { grid-template-columns: repeat(10, 1fr); }
+  #erupt b { display: block; margin: 0; font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { #erupt.now:not(:disabled) { animation: none; } }

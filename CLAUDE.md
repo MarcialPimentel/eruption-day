@@ -22,7 +22,15 @@ Eruption Day (working title) is a mini city builder with incremental-style growt
 
 ## Commands
 
-Stack: TypeScript + Vite + three.js. Install, dev, test and build commands: to be set up in the first build.
+Stack: TypeScript + Vite + three.js.
+
+- `npm install`: once, or after `package.json` changes
+- `npm run dev`: this PC only. `npm run phone`: this PC and phones on the same Wi-Fi
+- `npm run check`: types, tests, release build, and proof the test scene isn't in it (CI runs this)
+- `npm run sim`: whole games headless, writes `docs/balance/report.md`
+- `npm run walk`: plays a whole game in a hidden browser with real mouse and touch input
+
+Where things are: rules in `src/core/rules.ts` (no graphics, shared by page, tests and sim); every number in `src/data/tuning.json`; every color in `src/theme.ts`; the test scene in `src/test-scene/` ([how to use it](docs/test-bed.md)).
 
 ## Studio standards checklist (from GameDev/CLAUDE.md)
 

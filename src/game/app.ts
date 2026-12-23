@@ -1,0 +1,56 @@
+import * as R from '../core/rules';
+import { defaults, type Tuning } from '../core/tuning';
+
+/** Everything the page shares: the game, the live numbers and what the player is doing. */
+export interface Show { report: R.Report; at: number; seconds: number; from: { kind: R.Kind; plot: number; n: number }[] }
+export interface App {
+  g: R.Game;
+  T: Tuning;
+  show: Show | null;
+  picked: R.Kind | null;
+  /** What the pointer is carrying. `from` null means a waiting helper. */
+  carry: { what: 'hay'; plot: number } | { what: 'helper'; from: number | null } | null;
+  pointer: { x: number; z: number };
+  /** Real seconds played, eruption shows included. */
+  played: number;
+  /** Things the player has done once, so their hint can go. */
+  done: Set<string>;
+  speed: number;
+  paused: boolean;
+}
+export const app: App = { g: null as never, T: defaults(), show: null, picked: null, carry: null, pointer: { x: 0, z: 0 }, played: 0, done: new Set(), speed: 1, paused: false };
+
+export function restart(g: R.Game = R.newGame(app.T), played = 0) {
+  app.g = g; app.show = null; app.carry = null; app.played = played;
+  app.picked = g.plots.some(Boolean) ? null : 'farm';
+}
+export function eruptNow(): boolean {
+  if (app.show) return false;
+  const from = app.g.plots.flatMap((p, plot) => (p?.pile ? [{ kind: p.kind, plot, n: p.pile }] : []));
+  const report = R.erupt(app.g, app.T);
+  if (!report) return false;
+  app.picked = null; app.carry = null; app.done.add('erupt');
+  app.show = { report, from, at: 0, seconds: report.won ? app.T.moonSeconds : report.newGoals.length ? app.T.goalSeconds : app.T.showSeconds };
+  return true;
+}
+
+/** Moves the game on: either the island grows, or the eruption plays. */
+export function step(seconds: number) {
+  const s = app.show;
+  if (!s) { if (!app.g.won) app.played += seconds; R.tick(app.g, app.T, seconds); return; }
+  if (s.at < s.seconds) app.played += seconds;
+  s.at = Math.min(s.seconds, s.at + seconds);
+  if (s.at >= s.seconds && !s.report.won) { app.show = null; save(); }
+}
+
+const KEY = 'eruption-day-sandbox-1';
+export function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ g: app.g, played: app.played, done: [...app.done] })); } catch { /* private browsing: play on without saving */ }
+}
+export function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) ?? '');
+    if (s.g.plots.length !== R.PLOTS || typeof s.g.ash !== 'number' || s.g.won) throw new Error('start fresh');
+    app.done = new Set(s.done); restart(s.g, s.played);
+  } catch { restart(); }
+}

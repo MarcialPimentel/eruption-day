@@ -1,0 +1,27 @@
+{
+  "name": "eruption-day",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "phone": "vite --host",
+    "test": "vitest run",
+    "types": "tsc --noEmit",
+    "build": "vite build && node tools/check-release.mjs",
+    "check": "npm run types && npm test && npm run build",
+    "sim": "tsx sim/run.ts",
+    "walk": "tsx tools/walk.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "playwright-core": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  }
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eruption Day (sandbox)</title>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main id="view">
+  <canvas id="canvas" aria-label="The island"></canvas>
+  <header id="top">
+    <div id="ash"><b id="ash-count">0</b><span>Ash</span></div>
+    <div id="goal"><div id="goal-text"></div><div id="track"><i id="track-fill"></i><span id="ticks"></span></div></div>
+  </header>
+  <p id="hint" role="status"></p>
+  <section id="counts" hidden></section>
+  <div id="climb" hidden><b id="climb-height"></b><span id="climb-note"></span></div>
+  <section id="ending" hidden></section>
+</main>
+<footer id="tray">
+  <button id="erupt"><b>Erupt!</b><span id="erupt-note"></span></button>
+  <div id="shop"></div>
+</footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
