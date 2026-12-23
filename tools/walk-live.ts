@@ -36,7 +36,7 @@ async function walk(who: 'pc' | 'phone') {
   await press('#feedback [data-kind=idea]'); await page.focus('#feedback textarea'); await page.keyboard.type(`More goats please, from ${who}`);
   await page.keyboard.press('Escape'); check(who, !(await page.locator('#feedback').isVisible()), 'Escape closes it');
   await press('#feedback-key'); check(who, await page.inputValue('#feedback textarea') === `More goats please, from ${who}`, 'what was typed is still there, spaces and all'); await picture('2-feedback');
-  check(who, await page.evaluate(() => document.getElementById('climb')!.hidden && document.getElementById('counts')!.hidden), 'typing never sets off an eruption');
+  check(who, await page.evaluate(() => ['climb', 'counts'].every((id) => !!document.getElementById(id)!.hidden)), 'typing never sets off an eruption');
   await context.setOffline(true); await press('#feedback .send'); await page.waitForFunction(() => document.querySelector('#feedback .problem')?.textContent); check(who, (await page.inputValue('#feedback textarea')).length > 0, 'with no connection it says so and keeps the note'); await context.setOffline(false);
   await press('#feedback .send'); await page.getByText('Thank you!').waitFor(); check(who, true, 'a note is sent and thanked for');
   await page.waitForFunction(() => !(document.getElementById('feedback') as HTMLDialogElement).open);

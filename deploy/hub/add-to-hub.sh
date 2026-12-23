@@ -15,7 +15,7 @@ cd "${HUB_DIR:-/opt/hub}"   # HUB_DIR is only for rehearsing on a copy
 for f in docker-compose.yml Caddyfile; do
   [ -f "$f" ] || { echo "ERROR: there's no $f in $(pwd). Nothing was changed."; exit 1; }
 done
-stamp=$(date -u +%Y%m%d-%H%M%S)
+stamp=$(date -u +%Y%m%d-%H%M%S)-$$
 had_env=1
 [ -f .env ] || { had_env=0; touch .env; }
 for f in docker-compose.yml Caddyfile .env; do cp -p "$f" "$f.before-eruption-day-$stamp"; done
