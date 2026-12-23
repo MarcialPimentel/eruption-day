@@ -191,7 +191,8 @@ It answers: **do you want to play one more year?** It comes after the sandbox an
 | **One best way to spend Ash.** With everything fed each year, spending is the main strategic choice | If ash villagers (or upgrades) always win, there's no choice left | Simulate runs that favor plots, helpers, upgrades or a mix |
 | **Flat-rising helper prices.** Eruptions may grow much faster than a price that rises by the same amount | Late helpers could become almost free | Same simulator; compare with a price that multiplies |
 | **Snowballing.** A huge eruption pays Ash, a milestone and maybe a gift at once | Strong runs run away; weak ones stall | Same simulator. Widely spaced milestones and rising costs are the first fixes to try |
-| **Countable crowds on a phone** | Pillar 4 needs thousands of visible animals | Early speed test with thousands of animals on a real phone |
+| **Countable crowds on a phone** | The show needs thousands of visible animals | A speed test page exists ([PR #1](https://github.com/MarcialPimentel/eruption-day/pull/1)) and ran 20,000 people smoothly on a PC. Still to do: run it on a real phone |
+| **Growth is too slow when everything is fed.** In PR #1's simulator, under the older rules, feeding everything reached about 16,000 m in 20 years; the villager tier unlocks at 50,000 | Later tiers would never appear | Update that simulator to the new rules, then retune sizes, prices and unlock heights |
 | **Run length.** 40–60 minutes is longer than Marz's usual 30 seconds to 15 minutes | May not suit a quick phone check-in | Check that one 2–3 minute year feels complete by itself |
 
 ## Open questions
