@@ -29,9 +29,9 @@ Stack: TypeScript + Vite + three.js.
 - `npm run check`: types, tests, release build, and proof the test scene isn't in it (CI runs this)
 - `npm run sim`: whole games headless, writes `docs/balance/report.md`
 - `npm run walk`: plays a whole game in a hidden browser with real mouse and touch input
-- `npm run systems`: builds the interactive systems page from the rules, numbers and simulator report. `npm run systems:check` (part of `check`) fails if a system is missing from it
+- `npm run systems`: writes the interactive systems page to a file, for republishing
 
-**Systems page:** Marz's reference for how the game works. Any PR that changes a system also updates `docs/systems/page.html` (words) and `docs/systems/notes.json` (open calls, changes). Numbers and rules update themselves. The published link and who republishes it: `docs/systems/README.md`.
+**Systems page:** Marz's reference for how the game works, live at `/systems` while the game runs. Its rules and numbers update themselves. **Update its words, or its published copy, only when Marz asks**, never as part of another PR. Steps: `docs/systems/README.md`.
 
 Where things are: rules in `src/core/rules.ts` (no graphics, shared by page, tests and sim); every number in `src/data/tuning.json`; every color in `src/theme.ts`; the test scene in `src/test-scene/` ([how to use it](docs/test-bed.md)).
 
