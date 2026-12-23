@@ -7,5 +7,4 @@
 #test-scene summary { padding: 8px 0; font-weight: 700; cursor: pointer; }
 #test-scene label { display: grid; grid-template-columns: 1fr 64px 68px 44px 34px; gap: 6px; align-items: center; padding: 4px; border-radius: 6px; } #test-scene label.changed { background: #ffe9a8; }
 #test-scene label small { display: block; color: #666; font-size: 11px; } #test-scene label input { width: 100%; min-width: 0; font: inherit; } #test-scene label input[type=checkbox] { grid-column: 4; width: 22px; height: 22px; } #test-scene label button { grid-column: 5; padding: 2px; } #test-scene label i { font-size: 11px; color: #666; }
-#test-scene #ts-log { height: 220px; white-space: pre; overflow-x: auto; font: 11px/1.4 ui-monospace, monospace; }
 #test-scene textarea { width: 100%; height: 110px; user-select: text; -webkit-user-select: text; }

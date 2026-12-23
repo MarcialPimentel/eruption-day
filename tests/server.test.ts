@@ -6,7 +6,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FeedbackStore, PER_HOUR } from '../server/feedback.mjs';
-import { RUN_MAX } from '../server/limits.mjs';
 import { FEEDBACK_MAX } from '../server/limits.mjs';
 
 const KEY = 'test-inbox-key';
@@ -103,13 +102,6 @@ describe('the live server', () => {
     // Odd extras don't lose a good note.
     expect((await send(s, '{"message":"odd extras","player":{"toString":1},"kind":{},"context":{"screen":{"toString":1},"day":[]}}')).status).toBe(200);
     await stillUp();
-  });
-
-  it('keeps the short run log, cut to its limit', async () => {
-    const run = '6:56 played; 0:34 234 m 27/3/0';
-    await send(s, note('with a run', { context: { run } })); await send(s, note('far too long', { context: { run: 'x'.repeat(3000) } }));
-    const kept = new FeedbackStore(join(data, 'feedback.json')).notes.map((n) => n.context.run);
-    expect(kept).toContain(run); expect(kept).toContain('x'.repeat(RUN_MAX)); expect(kept).not.toContain('x'.repeat(3000));
   });
 
   it('keeps the inbox closed without the right key', async () => {

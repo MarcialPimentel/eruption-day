@@ -1,14 +1,13 @@
 import * as R from '../core/rules';
-import { app, buy, eruptNow, restart, save } from './app';
+import { app, eruptNow, restart, save } from './app';
 import * as F from './format';
-import { GOAL_NAMES, NAMES, starving as hungry } from './run-log';
 
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
-export { GOAL_NAMES };
+export const GOAL_NAMES = ['Over the treetops', 'Into the clouds', 'Edge of space', 'The Moon', 'Mars', 'Neptune'];
 type Item = R.Kind | R.Upgrade | 'helper';
-const ITEMS: [Item, string][] = [
-  ['farm', '🌽'], ['coop', '🐔'], ['pasture', '🐄'], ['goat', '🐐'], ['helper', '🗿'], ['magma', '🌋'],
-  ['heavy', '⚖️'], ['soil', '🌱'], ['room', '📦'], ['hustle', '💨'], ['giants', '🦖'], ['reach', '🙌'], ['core', '☄️'],
+const ITEMS: [Item, string, string][] = [
+  ['farm', '🌽', 'Corn farm'], ['coop', '🐔', 'Coop'], ['pasture', '🐄', 'Pasture'], ['goat', '🐐', 'Goat pen'], ['helper', '🗿', 'Ash villager'], ['magma', '🌋', 'Hotter magma'],
+  ['heavy', '⚖️', 'Bigger harvest'], ['soil', '🌱', 'Richer soil'], ['room', '📦', 'Roomier plots'], ['hustle', '💨', 'Quicker helpers'], ['giants', '🦖', 'Giants'], ['reach', '🙌', 'Long arms'], ['core', '☄️', 'Magma core'],
 ];
 const isKind = (i: Item): i is R.Kind => (R.KINDS as readonly string[]).includes(i);
 const buttons = new Map<Item, HTMLButtonElement>();
@@ -18,15 +17,15 @@ const Tap = touch ? 'Tap' : 'Click', Swipe = touch ? 'Swipe across' : 'Hold and 
 function text(el: Element, value: string) { if (el.textContent !== value) el.textContent = value; }
 
 export function setup() {
-  for (const [id, icon] of ITEMS) {
+  for (const [id, icon, name] of ITEMS) {
     const b = document.createElement('button');
     b.dataset.item = id;
-    b.innerHTML = `<span class="icon">${icon}</span><span class="name">${NAMES[id]}</span><span class="price"></span>`;
+    b.innerHTML = `<span class="icon">${icon}</span><span class="name">${name}</span><span class="price"></span>`;
     b.onclick = () => {
       if (app.show || !offer(id).can) return; // the button may not have greyed out yet
       if (isKind(id)) app.picked = app.picked === id ? null : id;
-      else if (id === 'helper') buy(id, () => R.hire(app.g, app.T));
-      else if (buy(id, () => R.buyUpgrade(app.g, app.T, id))) app.done.add('upgrade');
+      else if (id === 'helper') R.hire(app.g, app.T);
+      else if (R.buyUpgrade(app.g, app.T, id)) app.done.add('upgrade');
       if (!isKind(id)) app.picked = null;
     };
     buttons.set(id, b); $('shop').append(b);
@@ -58,7 +57,7 @@ function offer(id: Item): { price: string; can: boolean } {
 }
 
 /** An animal is ready, but there isn't enough corn for it. */
-const starving = () => hungry(app.g, app.T);
+const starving = () => app.g.plots.some((p) => p && R.readySpots(p) > 0 && !R.isFull(app.g, app.T, p) && !R.canFeed(app.g, app.T, p.kind));
 
 /** One short line, and only for something the player hasn't done yet. */
 function hint(): string {
@@ -98,7 +97,7 @@ export function draw() {
   for (const [id, b] of buttons) {
     const o = offer(id), lvl = !isKind(id) && id !== 'helper' && g.up[id] ? ` ${g.up[id]}` : '';
     text(b.querySelector('.price')!, o.price);
-    text(b.querySelector('.name')!, NAMES[id] + lvl);
+    text(b.querySelector('.name')!, ITEMS.find((i) => i[0] === id)![2] + lvl);
     // Only the next new thing shows before it's unlocked, so there's always something to discover.
     b.hidden = id !== 'helper' && (R.NEEDS[id] ?? 0) > (T.moonEnds ? Math.min(g.unlocked + 1, R.MOON) : g.unlocked + 1);
     b.disabled = !o.can || !!show;
@@ -116,13 +115,13 @@ export function draw() {
   $('hint').classList.toggle('up', g.drops.length > 0 || R.freeHelpers(g) > 0);
 }
 
-const FED: Record<R.Kind, string> = { farm: '🌽 Corn', coop: '🐔 Chickens', pasture: '🐄 Cows', goat: '🐐 Goats' };
+const NAMES: Record<R.Kind, string> = { farm: '🌽 Corn', coop: '🐔 Chickens', pasture: '🐄 Cows', goat: '🐐 Goats' };
 /** Counts spin up while everything pours in; `share` runs 0 to 1. */
 export function counts(share: number | null) {
   const el = $('counts'); el.hidden = share === null || !app.show;
   if (el.hidden || share === null) return;
   const r = app.show!.report, line = (a: string, b: string) => `<span>${a}</span><b>${b}</b>`;
-  el.innerHTML = R.KINDS.filter((k) => r.fed[k]).map((k) => line(FED[k], F.count(r.fed[k] * share))).join('')
+  el.innerHTML = R.KINDS.filter((k) => r.fed[k]).map((k) => line(NAMES[k], F.count(r.fed[k] * share))).join('')
     + (r.giants ? line('🦖 Giants', F.count(r.giants * share)) : '') + line('Size', F.count(r.size * share)) + (r.multiplier > 1 ? line('Heat', `×${F.count(r.multiplier)}`) : '');
 }
 export function climb(meters: number | null, note = '') {
