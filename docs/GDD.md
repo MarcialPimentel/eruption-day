@@ -37,7 +37,7 @@ You run a village that isn't scared of its volcano. It's proud of it, like a tow
 | Crops and animals | All go in; start growing again | Decided |
 | Buildings | Stay | Decided for now; a full wipe is the version to compare |
 | Ash villagers | Stay | Decided: they last the whole game |
-| Upgrades and unlocks | Stay | Proposed |
+| Upgrades and unlocks | Stay | Accepted in Marz's review; easy to change |
 
 Each of these is a switch in the data file, so both versions can be played back to back in the sandbox.
 
@@ -53,7 +53,7 @@ Starting points to test, not decisions:
 - They're dragged onto a plot (Marz: "probably"), and stay until moved.
 - They work slower than the player's own hands, so lending a hand on a helped plot is still worth something.
 
-### Why erupt now instead of waiting? (proposed)
+### Why erupt now instead of waiting?
 
 **The island fills up.** Each plot holds only so much, so growth slows and then stops. Erupting is how you get Ash for more. The first eruption should come after about 30 seconds.
 
@@ -72,7 +72,7 @@ Growth ("my last eruption looks tiny") is the result of pillar 4, not a pillar o
 
 **Height is progress, and goals are places in the sky.** Marz's direction: "exploding so high we hit the moon, then another planet, then another universe". Success is reaching the last goal, not a final score.
 
-The goals below are a proposal, using rounded real distances:
+The Moon is the first ending. The other goals, heights and rewards are starting guesses, using rounded real distances:
 
 | Goal | Height | What it could give |
 |---|---|---|
@@ -89,9 +89,11 @@ Reaching the Moon in about 5 minutes means each eruption has to go many times hi
 
 ## Progression
 
-Each tier helps grow the next, so early things stay useful. The order is Marz's; the sizes are starting guesses.
+The order is Marz's; the sizes are starting guesses.
 
-| Tier | Thing | Size | While it's on the island |
+**The last column is open.** Marz isn't convinced by what each thing does while it's on the island, and wants to revisit it. Until then, things only grow and get fed in, and nothing should be built on these ideas.
+
+| Tier | Thing | Size | While it's on the island (old ideas, open) |
 |---|---|---|---|
 | Crops | Corn | 1 | Feeds animals |
 | Small animals | Chicken | 5 | Breeds fast |
@@ -126,7 +128,7 @@ The island starts small, so every building costs the space of another.
 | Goat pen | 250 | Houses and breeds goats |
 | Cow pasture | 800 | Slow, valuable, takes extra space |
 
-- **Neighbors matter.** A coop beside a corn farm grows faster. Goats beside a corn farm eat the corn.
+- **Neighbors matter (open, part of the same question).** A coop beside a corn farm grows faster. Goats beside a corn farm eat the corn.
 - **Lava changes the map.** Each eruption adds land at the coast. Soil near the volcano is richer but may get buried.
 
 ## Tone and look
@@ -217,8 +219,8 @@ It answers: **do players finish it, then ask for more?** It comes after the sand
 ## Open questions
 
 1. **Does the hand-off loop stay fun?** See Risks. The sandbox tests it.
-2. **Is the Moon the first ending?** Marz's example ("maybe it's something like"), and the recommendation here.
-3. **What makes you erupt now instead of waiting?** The proposal is an island that fills up.
+2. **What do animals and other things do while they're on the island?** Marz isn't convinced by the current ideas (fertilizing, hauling, neighbor effects). To revisit; the sandbox starts without them.
+3. **Does a full island give enough reason to erupt?** The sandbox tests it.
 4. **Should an eruption wipe buildings too?** They stay for now. The sandbox compares both.
 5. **What happens after the ending?** Play again for a faster time, or keep going past it. Not needed for the sandbox.
 6. **Do gifts earn their place?** Marz is considering a pick-1-of-3 after an eruption. Add only if games feel too alike.
@@ -256,3 +258,4 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-23 | Progress and the ending are goals measured by height, and the game grows by adding goals. This replaces "the highest eruption is the final score" | Marz | "exploding so high we hit the moon, then another planet, then another universe". Reference for a short incremental game that can be completed: Magic Archery |
 | 2026-12-23 | Start with a game of about 5 minutes, then 10, then grow from there | Marz | "Maybe let's shorten the gameplay loop. We can always add more loops and things to do" |
 | 2026-12-23 | Buildings stay after an eruption, for now. A hard wipe is the alternative to try | Marz | "Keep buildings", and "We can always revert the decision to keep or hard wipe" |
+| 2026-12-23 | GDD reviewed and accepted as the plan to test, except what animals and things do on the island. That includes the Moon as the first ending, a full island as the reason to erupt, and upgrades and unlocks staying | Marz | "The only thing in the GDD that i'm not convinced about is the jobs of the animals/things on the island. We can revist that." He accepted the three named points by raising no objection, not by picking each one |
