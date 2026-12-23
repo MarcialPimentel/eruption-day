@@ -51,7 +51,7 @@ scp deploy/hub/add-to-hub.sh deploy@<server IP>:/opt/hub/add-eruption-day.sh
 ssh deploy@<server IP> "bash /opt/hub/add-eruption-day.sh"
 ```
 
-It should end with **Done.**
+It ends by checking that https://eruption.marz.gg answers with a real certificate, which can take two minutes. It should end with **Done.** If it says **NOT DONE**, the files are in place but the address isn't answering yet: do what it says, then run it again.
 
 ## 4. Deploy
 1. Merge into main. If a deploy ran before steps 1 to 3 were done, open https://github.com/MarcialPimentel/eruption-day/actions, click **Deploy**, then **Run workflow**, then the green **Run workflow** button.

@@ -5,6 +5,7 @@ import { app, eruptNow, restart, save, step } from '../game/app';
 import { climbHeight, climbY } from '../game/layout';
 import { clock, height } from '../game/format';
 import type { makeWorld } from '../game/world';
+import * as Log from '../game/run-log';
 import { SITUATIONS } from './situations';
 import './panel.css';
 
@@ -20,7 +21,7 @@ export async function open(world: ReturnType<typeof makeWorld>) {
 
   const key = document.createElement('button'); key.id = 'test-scene-key'; key.textContent = 'Test'; key.title = 'Test scene (` key)';
   const panel = document.createElement('aside'); panel.id = 'test-scene'; panel.hidden = true;
-  const toggle = () => { panel.hidden = !panel.hidden; };
+  const toggle = () => { panel.hidden = !panel.hidden; if (!panel.hidden) listRuns(); };
   key.onclick = toggle;
   addEventListener('keydown', (e) => { if (e.code === 'Backquote') { e.preventDefault(); toggle(); } });
   document.getElementById('view')!.append(key, panel);
@@ -28,6 +29,7 @@ export async function open(world: ReturnType<typeof makeWorld>) {
   panel.innerHTML = `
     <h2>Test scene <button data-do="close" aria-label="Close">✕</button></h2>
     <p id="ts-read"></p>
+    <h3>Run log</h3><div class="row"><select id="ts-run" aria-label="Run"></select><button data-do="log">Show</button><button data-do="copyLog">Copy</button></div><textarea id="ts-log" hidden readonly aria-label="Run log"></textarea>
     <h3>Jump to</h3><div class="row"><select id="ts-jump" aria-label="Situation"></select><button data-do="jump">Go</button></div>
     <div class="row"><button data-do="keep">Save this moment</button><button data-do="fill">Fill all plots</button><button data-do="ash">+1,000 Ash</button></div>
     <h3>Time</h3><div class="row"><button data-do="pause">Pause</button><button data-do="step">Step</button><select id="ts-speed" aria-label="Speed">${[0.25, 0.5, 1, 2, 4, 10].map((s) => `<option value="${s}"${s === 1 ? ' selected' : ''}>×${s}</option>`).join('')}</select></div>
@@ -42,6 +44,10 @@ export async function open(world: ReturnType<typeof makeWorld>) {
   const list = () => { jump.replaceChildren(...[...Object.keys(SITUATIONS), ...Object.keys(read(MINE))].map((n) => new Option(n, n))); };
   list();
 
+  const which = $<HTMLSelectElement>('ts-run'), runs = () => [...Log.readRuns().filter((r) => r.started !== app.run.started), app.run].reverse();
+  const listRuns = () => { const was = which.value; which.replaceChildren(...runs().map((r, i) => new Option(i ? `Earlier: ${r.started.slice(5, 16).replace('T', ' ')} UTC, ${clock(r.played)}` : 'This run', i ? r.started : ''))); which.value = was; if (which.selectedIndex < 0) which.value = ''; };
+  const logText = () => { const c = changes(), t = Log.asText(runs().find((r) => r.started === which.value) ?? app.run); return Object.keys(c).length ? `${t}\nNumbers changed in the test scene now: ${JSON.stringify(c)}` : t; };
+  which.onfocus = listRuns;
   const redraw: (() => void)[] = [];
   let group = '', box: HTMLElement = panel;
   for (const k of keys) {
@@ -70,8 +76,13 @@ export async function open(world: ReturnType<typeof makeWorld>) {
 
   const acts: Record<string, () => void | Promise<void>> = {
     close: toggle,
-    jump() { const n = jump.value, made = SITUATIONS[n]; restart(made ? made(app.T) : read(MINE)[n]); app.done = new Set(n === 'Empty island' ? [] : ['build', 'farm', 'coop', 'pasture', 'helper', 'erupt', 'upgrade']); save(); note(`Now at: ${n}`); },
+    jump() { const n = jump.value, made = SITUATIONS[n]; restart(made ? made(app.T) : read(MINE)[n]); if (n !== 'Empty island') Log.jumped(app.run, n); app.done = new Set(n === 'Empty island' ? [] : ['build', 'farm', 'coop', 'pasture', 'helper', 'erupt', 'upgrade']); save(); note(`Now at: ${n}`); },
     keep() { const all = read(MINE), n = `Mine ${Object.keys(all).length + 1} (${height(app.g.best)})`; all[n] = app.g; localStorage.setItem(MINE, JSON.stringify(all)); list(); jump.value = n; note(`Saved as "${n}"`); },
+    log() { listRuns(); const area = $<HTMLTextAreaElement>('ts-log'); area.hidden = false; area.value = logText(); },
+    async copyLog() {
+      listRuns(); const area = $<HTMLTextAreaElement>('ts-log'); area.hidden = false; area.value = logText();
+      try { await navigator.clipboard.writeText(area.value); note('Run log copied. Paste it to Claude.'); } catch { area.select(); note('The log is selected: copy it and paste it to Claude.'); }
+    },
     fill() { for (const p of app.g.plots) if (p) p.pile = R.capacity(app.g, app.T, p.kind); },
     ash() { app.g.ash += 1000; },
     pause() { app.paused = !app.paused; panel.querySelector('[data-do=pause]')!.textContent = app.paused ? 'Play' : 'Pause'; },

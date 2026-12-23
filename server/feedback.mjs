@@ -7,7 +7,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { FEEDBACK_KINDS, FEEDBACK_MAX } from './limits.mjs';
+import { FEEDBACK_KINDS, FEEDBACK_MAX, RUN_MAX } from './limits.mjs';
 import { log } from './log.mjs';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
@@ -21,7 +21,7 @@ export const PER_HOUR = 10;
 const KEEP = 2000;
 const BODY_MAX = 8 * 1024;
 /** The only context kept from the page, each cut short. Always shown escaped, never trusted. */
-const CONTEXT = ['screen', 'goal', 'eruptions', 'minutes', 'ash', 'plots', 'helpers', 'build', 'size', 'browser'];
+const CONTEXT = ['screen', 'goal', 'eruptions', 'minutes', 'ash', 'plots', 'helpers', 'build', 'size', 'browser', 'run'];
 
 /** @param {string} s */
 const hash = (s) => createHash('sha256').update(s).digest('hex');
@@ -38,7 +38,7 @@ function cleanContext(raw) {
   for (const k of CONTEXT) {
     const v = /** @type {Record<string, unknown>} */ (raw)[k];
     if (typeof v === 'number' && Number.isFinite(v)) out[k] = Math.round(v);
-    else if (clean(v, 1)) out[k] = clean(v, k === 'browser' ? 300 : 80);
+    else if (clean(v, 1)) out[k] = clean(v, k === 'run' ? RUN_MAX : k === 'browser' ? 300 : 80);
   }
   return out;
 }

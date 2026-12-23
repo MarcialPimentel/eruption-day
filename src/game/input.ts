@@ -1,5 +1,5 @@
 import * as R from '../core/rules';
-import { app } from './app';
+import { app, buy } from './app';
 import { benchAt, HAY, HELPER, landingAt, PEN, plotAt, plotUnder, spotAt } from './layout';
 
 type Point = { x: number; z: number };
@@ -51,7 +51,7 @@ export function listen(canvas: HTMLCanvasElement, ground: (x: number, y: number)
     const plot = plotUnder(at.x, at.z), p = plot >= 0 ? app.g.plots[plot] : null, o = plotAt(Math.max(plot, 0));
     const waiting = Array.from({ length: R.freeHelpers(app.g) }, (_, i) => benchAt(i)).some((b) => near(at, b.x, b.z, 0.75));
     if (app.picked && !waiting) {
-      if (plot >= 0 && R.build(app.g, app.T, app.picked, plot)) { app.done.add('build'); app.picked = null; return; }
+      if (plot >= 0 && buy(app.picked, () => R.build(app.g, app.T, app.picked!, plot))) { app.done.add('build'); app.picked = null; return; }
       if (plot < 0 || !p) return;
       app.picked = null; // tapped a plot that can't take it: go back to working
     }

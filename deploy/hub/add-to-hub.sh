@@ -41,7 +41,7 @@ tidy() {
 trap tidy EXIT
 rewrite() { cat .eruption-day.tmp > "$1"; }
 
-echo "==> 1/4 docker-compose.yml"
+echo "==> 1/5 docker-compose.yml"
 grep -q '^x-logging: &logging' docker-compose.yml || { echo "There's no 'x-logging: &logging' block (the hub's log limits)."; exit 1; }
 grep -q '^volumes:' docker-compose.yml || { echo "There's no top-level 'volumes:' line."; exit 1; }
 if grep -q '^  eruption-day:' docker-compose.yml; then
@@ -84,7 +84,7 @@ else
   echo "Added the eruption-day-data volume."
 fi
 
-echo "==> 2/4 The feedback inbox's key"
+echo "==> 2/5 The feedback inbox's key"
 new_key=0
 if grep -q '^ERUPTION_DAY_FEEDBACK_KEY=.' .env; then
   echo "Already has ERUPTION_DAY_FEEDBACK_KEY."
@@ -101,7 +101,7 @@ else
 fi
 docker compose config -q
 
-echo "==> 3/4 Caddyfile"
+echo "==> 3/5 Caddyfile"
 if grep -q '^eruption\.marz\.gg' Caddyfile; then
   echo "Already has eruption.marz.gg."
 else
@@ -116,20 +116,35 @@ eruption.marz.gg {
 CADDY
   echo "Added eruption.marz.gg."
 fi
-docker compose exec -T caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile > .eruption-day.tmp 2>&1 || { echo "Caddy says the Caddyfile is invalid:"; tail -5 .eruption-day.tmp; exit 1; }
+# Caddy is given this folder's Caddyfile. The path inside its container can be an old copy, and loading that would take other games offline.
+docker compose exec -T caddy caddy validate --config - --adapter caddyfile < Caddyfile > .eruption-day.tmp 2>&1 || { echo "Caddy says the Caddyfile is invalid:"; tail -5 .eruption-day.tmp; exit 1; }
 
-echo "==> 4/4 Reloading Caddy (no downtime for the other games)"
-docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile > .eruption-day.tmp 2>&1 || { echo "Caddy wouldn't reload:"; tail -5 .eruption-day.tmp; exit 1; }
+echo "==> 4/5 Reloading Caddy (no downtime for the other games)"
+docker compose exec -T caddy caddy reload --config - --adapter caddyfile < Caddyfile > .eruption-day.tmp 2>&1 || { echo "Caddy wouldn't reload:"; tail -5 .eruption-day.tmp; exit 1; }
 finished=1
 
 if [ "$new_key" = 1 ] && [ -n "$(docker compose ps -q eruption-day 2>/dev/null)" ]; then
   echo "Restarting Eruption Day so it picks up its key (the other games aren't touched)."
   docker compose up -d eruption-day
 fi
-echo
-# Says whether the record exists, never the address: this output gets pasted into chats.
-if getent hosts eruption.marz.gg > /dev/null; then dns="has a DNS record"; else dns="has no DNS record yet (docs/deploy.md, step 2)"; fi
-echo "Done. eruption.marz.gg $dns."
+
+echo "==> 5/5 Is eruption.marz.gg being served, with a real certificate? (up to two minutes)"
+# Asks this server's own Caddy, by name. Any answer over HTTPS will do: a 502 only means the game isn't deployed yet.
+# No answer means no certificate, or Caddy isn't using the new address. The files stay: they're valid and already loaded.
+answer=000; tries=${CHECK_TRIES:-24}
+while [ "$tries" -gt 0 ]; do
+  answer=$(curl -s -o /dev/null -m 10 -w '%{http_code}' --resolve eruption.marz.gg:443:127.0.0.1 https://eruption.marz.gg/healthz) || answer=000
+  [ "$answer" = 000 ] || break
+  tries=$((tries - 1)); [ "$tries" = 0 ] || sleep "${CHECK_WAIT:-5}"
+done
+if [ "$answer" = 000 ]; then
+  echo "NOT DONE: the files are added and Caddy loaded them, but eruption.marz.gg doesn't answer over HTTPS yet."
+  # Says whether the record exists, never the address: this output gets pasted into chats.
+  if getent hosts eruption.marz.gg > /dev/null; then echo "It has a DNS record, so look at Caddy's log: docker compose logs --tail 50 caddy"; else echo "It has no DNS record yet (docs/deploy.md, step 2)."; fi
+  echo "Then run this script again. It won't add anything twice."
+  exit 1
+fi
+echo "Done. eruption.marz.gg answers over HTTPS (status $answer)."
 if [ -n "$(docker compose ps -q eruption-day 2>/dev/null)" ]; then
   echo "The game is already running."
 else
