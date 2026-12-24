@@ -28,17 +28,29 @@ Stack: TypeScript + Vite + three.js.
 - `npm run dev`: this PC only. `npm run phone`: this PC and phones on the same Wi-Fi
 - `npm run walk:live`: tries the finished live build in a hidden browser, Feedback and inbox included
 - `npm start`: the live version on this PC, after `npm run build`
-- `npm run check`: types, tests, release build, and proof the test scene isn't in it (CI runs this)
+- `npm run check`: types, tests, release build, proof the test scene isn't in it, and the new game's drawing budget (CI runs this)
 - `npm run sim`: whole games headless, writes `docs/balance/report.md`
 - `npm run new`: packs the new game into one file to double-click, `play/eruption-day-new.html` ([how to play it](docs/new-game.md)). It's also at `/next`, live and while `npm run dev` runs
 - `npm run walk:new`: plays that file in a hidden browser with real mouse and touch input. Add `-- whole` to play all of it (several minutes)
+- `npm run walk:sound`: after `npm run new`, tries the new game's sound, settings and tap-to-explain, and measures how loud each moment is ([sound.md](docs/sound.md))
+- `npm run budget:new`: fails if a frame of the new game draws more than `src/art/limits.json` allows
+- `npm run app`: packs the new game as a Windows app for this PC, never signed or published. `npm run walk:app` tries it with no window. First time: `npm ci` in `desktop/` ([desktop.md](docs/desktop.md))
 - `npm run sim:next`: the new game's rules in the simulator, writes `docs/balance/new-game.md`. `npm run balance -- --check` scores them against `docs/balance/targets.json`; without `--check` it also searches
 - `npm run walk`: plays a whole game in a hidden browser with real mouse and touch input
+- `npm run same -- old.html new.html`: for changes players shouldn't see. Compares two packed copies of the new game, screen by screen, at PC and phone size (about 5 minutes)
 - `npm run systems`: writes the interactive systems page to a file, for republishing
 
 **Systems page:** Marz's reference for how the game works, live at `/systems` while the game runs. Its rules and numbers update themselves. **Update its words, or its published copy, only when Marz asks**, never as part of another PR. Steps: `docs/systems/README.md`.
 
 **The new game** (the GDD's redesign) is built beside the live one: rules and numbers in `src/next/`, its page in `src/next/page/` and `next.html`, its simulator in `sim/next/`. Its saves are real players' saves: if the save's shape changes in `src/next/save.ts`, raise `SAVE_VERSION`, add an upgrade step, and add a real save of the old version to `tests/saves/`. Never change a target's `id`. It has its own save and its own numbers, and is public at `/next` as an early version, without its test scene. The front page must not import it or link to it, and `tests/live-lock.test.ts` fails if the live game's rules or numbers change.
+
+Inside it, one file per job, so several sessions can work at once:
+- `src/next/`: `rules.ts`, `numbers.json`, `save.ts`. Targets in the sky go by `id`, never by position, and each names its `scale`, so a new scale is new lines there plus its words and drawings.
+- `src/next/page/world/`: the picture (`targets.ts` things in the sky, `models.ts`, `island.ts`, `village.ts`, `eruption.ts`, `sky.ts`, `camera.ts`).
+- `src/next/page/hud/`: the screen (`goal`, `shop`, `erupt`, `tree`, `hint`, `news`, `ending`).
+- `src/next/page/sound/` (what it sounds like) and `settings.ts` (the player's own settings: read `prefs` anywhere).
+- `src/next/page/look.ts` is its only theme file, and `format.ts` its own number format. Nothing here may import the live game's look or helpers; a test checks.
+- `src/next/assets/`: its fonts, pictures, models and sound, with size limits ([how](src/next/assets/README.md)).
 
 Where things are: rules in `src/core/rules.ts` (no graphics, shared by page, tests and sim); the live server and inbox in `server/`; every number in `src/data/tuning.json`; every color in `src/theme.ts` (the new game's in `src/next/page/look.ts`); the test scene in `src/test-scene/` ([how to use it](docs/test-bed.md)).
 

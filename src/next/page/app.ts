@@ -1,11 +1,12 @@
-/** Everything the new game's page shares: the game, the numbers in use and what the player is doing. Its save is its own; the live game's keys are never touched. */
+/** Everything the new game's page shares: the game, the numbers in use and what the player is doing. Its save is its own; the first game's keys are never touched. */
 import * as R from '../rules';
 import { numbers, withChanges, type Numbers } from '../numbers';
-import * as F from '../../game/format';
+import * as F from './format';
 import { noAside, readSave, toText, type Aside, type Opened } from '../save';
-import { back, GAME, keep, open, put, settled } from './store';
-import { beachZ, land, litterAt } from './layout';
-import { FINDS, NODE, SKY, THING } from './words';
+import { back, elsewhere, GAME, keep, open, settled, putGame } from './store';
+import { beachZ, land, litterAt, plotAt } from './layout';
+import type { Cue } from './sound';
+import { FINDS, NODE, skyOf, THING } from './words';
 
 export const KEYS = { game: GAME, numbers: 'eruption-day-new-numbers', moments: 'eruption-day-new-moments' };
 
@@ -21,15 +22,23 @@ export interface App {
   tree: boolean;
   /** Small words that float up from a place on the island. */
   pops: { x: number; z: number; words: string }[];
+  /** Things that just happened and can be heard. */
+  cues: { what: Cue; x?: number }[];
   /** Things in the save that this build doesn't know. */
   aside: Aside;
 }
 /** This build stops after the first ten minutes of the Island. */
-export const cut = (N: Numbers): Numbers => ({ ...N, sky: N.sky.slice(0, N.preview.ends) });
+export const cut = (N: Numbers): Numbers => ({ ...N, sky: N.sky.slice(0, R.nth(N, N.preview.ends)) });
 
 export const app: App = {
   g: null as never, N: cut(numbers()), show: null, picked: null, carry: null, pointer: { x: 0, z: 0 }, chief: { x: 0, to: 0 },
-  played: 0, log: [], done: new Set(), speed: 1, paused: false, tree: false, pops: [], aside: noAside(),
+  played: 0, log: [], done: new Set(), speed: 1, paused: false, tree: false, pops: [], cues: [], aside: noAside(),
+};
+/** How high a thing hangs on screen. While a near miss plays, the thing it knocks hasn't dropped yet. */
+export const hangs = (i: number, dropped = !app.show || app.show.at > app.show.seconds * 0.8) => {
+  const { g, N, show } = app;
+  if (i !== g.broken) return N.sky[i].height;
+  return R.needs(show && !show.pretend && show.report.near && !dropped ? { ...g, knocks: g.knocks - 1 } : g, N);
 };
 /** Plots to draw: during the show, the land that is going in. */
 export const plotsNow = () => app.show?.plots ?? app.g.plots.length;
@@ -54,7 +63,7 @@ export function blow(big: boolean): boolean {
   app.picked = null; app.carry = null; app.done.add(big ? 'bigOne' : 'erupt');
   app.show = { big, report, before, at: 0, seconds: big ? N.show.bigOne : report.hit !== null ? N.show.hit : N.show.usual, from, plots, hits: g.hits };
   write(`${big ? 'THE BIG ONE' : 'ERUPTED'} ${F.height(report.height)}, ${big ? `+${report.magma} Magma` : `+${F.count(report.ash)} Ash = ${F.count(g.ash)}`}. ${full}% full: ${what}, ${g.villagers.length} villagers${missed ? `, ${missed} left on the beach` : ''}`);
-  if (report.broke !== null) write(`BROKE ${SKY[report.broke].the}`); else if (report.hit !== null) write(`hit ${SKY[report.hit].the}, not broken yet`);
+  if (report.broke !== null) write(`BROKE ${skyOf(N, report.broke).the}`); else if (report.hit !== null) write(`hit ${skyOf(N, report.hit).the}, not broken yet`); else if (report.near) write(`near miss: ${skyOf(N, g.broken).the} dropped to ${F.height(R.needs(g, N))}`);
   save(); // an eruption counts even if the page closes during the show
   return true;
 }
@@ -70,7 +79,7 @@ function walk(seconds: number) {
     if (Math.abs(at.x - chief.x) > 0.55 || Math.abs(far) < 0.01 && !app.done.has('beach')) continue;
     R.pickUp(g, N, f.spot); app.done.add('beach');
     const words = f.what === 'seed' ? 'A seed! A plot is ripe' : f.what === 'find' ? `You found ${FINDS[(g.eruptions + g.bigOnes) % FINDS.length]}! +${F.count(f.ash)}` : `+${F.count(f.ash)}`;
-    app.pops.push({ x: at.x, z: beachZ(plots), words });
+    app.pops.push({ x: at.x, z: beachZ(plots), words }); app.cues.push({ what: f.what, x: at.x });
     if (f.what !== 'ash') write(`picked up ${f.what === 'seed' ? 'a seed' : `a find worth ${F.count(f.ash)}`}`);
   }
 }
@@ -84,25 +93,36 @@ export function step(seconds: number) {
   app.played += seconds; s.at = Math.min(s.seconds, s.at + seconds);
   if (s.at < s.seconds) return;
   app.show = null;
+  if (!s.pretend && s.report.broke !== null && app.N.sky[s.report.broke].villager) app.cues.push({ what: 'villager' });
   if (s.big && !s.pretend) { app.tree = true; app.picked = 'corn'; }
   save();
 }
 
 /** Pays for something, and writes it in the run log. */
-export function buy(what: string, pay: () => boolean): boolean {
+export function buy(what: string, pay: () => boolean, cue: Cue = 'buy', x = 0): boolean {
   const had = app.g.ash, magma = app.g.magma;
   if (!pay()) return false;
+  app.cues.push({ what: cue, x });
   write(`${what} for ${magma !== app.g.magma ? `${magma - app.g.magma} Magma` : `${F.count(had - app.g.ash)}, ${F.count(app.g.ash)} Ash left`}`);
   return true;
 }
-export const plant = (t: R.Thing, plot: number) => buy(`planted ${THING[t].name} on plot ${plot + 1}`, () => R.build(app.g, app.N, t, plot));
-export const learn = (n: R.Node) => { const had = app.g.ash, ok = buy(`learned ${NODE[n].name}`, () => R.buyNode(app.g, app.N, n)); if (ok && app.g.ash !== had) app.done.add('field'); return ok; };
+export const plant = (t: R.Thing, plot: number) => buy(`planted ${THING[t].name} on plot ${plot + 1}`, () => R.build(app.g, app.N, t, plot), 'plant', plotAt(plot).x);
+export const learn = (n: R.Node) => { const had = app.g.ash, ok = buy(`learned ${NODE[n].name}`, () => R.buyNode(app.g, app.N, n), 'learn'); if (ok && app.g.ash !== had) app.done.add('field'); return ok; };
 
 /** What the last save did, so the page can tell a player whose browser won't store it. */
-export const saving = { ok: true, held: false };
+export const saving = { ok: true, held: false, /** Another tab has saved a game since. */ elsewhere: false };
+const asText = () => toText({ g: app.g, played: app.played, log: app.log, done: [...app.done], aside: app.aside }, app.N);
 export function save(): void {
   if (saving.held) return; // the last game couldn't be put aside, so it isn't written over
-  saving.ok = put(KEYS.game, toText({ g: app.g, played: app.played, log: app.log, done: [...app.done], aside: app.aside }, app.N));
+  const did = putGame(asText()); saving.elsewhere = did === 'elsewhere'; if (did !== 'elsewhere') saving.ok = did === 'saved';
+}
+/** Two tabs, one saved game: carry on with this tab's or the other's. The one left is kept. False if there was no room to keep it, so nothing changed. */
+export function choose(mine: boolean): boolean {
+  const other = elsewhere(); saving.elsewhere = false;
+  if (other === null) { save(); return true; }
+  if (!keep(mine ? other : asText(), 'swapped')) { saving.held = true; return false; }
+  if (mine) saving.ok = putGame(asText(), true) === 'saved'; else load();
+  return true;
 }
 /** Is this a game the rules can play? For moments saved in the test scene. */
 export function sound(g: R.Game, N: Numbers): boolean {
@@ -122,9 +142,13 @@ export function load(): Told | null {
 export type Told = { what: 'parts'; lost: string[] } | { what: 'stuck'; why: 'newer' | 'broken'; safe: boolean } | { what: 'back'; played: number; broken: number; go: () => void; stay: () => void };
 /** Starts over, and keeps the old game in case it was a slip. */
 export function startOver() {
-  save(); const was = toText({ g: app.g, played: app.played, log: app.log, done: [...app.done], aside: app.aside }, app.N); keep(was, 'over');
+  save(); keep(asText(), 'over');
   restart(); save();
 }
 export function loadNumbers() {
-  try { app.N = cut(withChanges(JSON.parse(localStorage.getItem(KEYS.numbers) ?? '{}'))); } catch { app.N = cut(numbers()); }
+  try {
+    // Numbers changed before things in the sky had names went by their place.
+    const kept = Object.entries(JSON.parse(localStorage.getItem(KEYS.numbers) ?? '{}')).map(([k, v]) => [k.replace(/^sky\.(\d+)\./, (_, i) => `sky.${numbers().sky[i]?.id}.`), v]);
+    app.N = cut(withChanges(Object.fromEntries(kept)));
+  } catch { app.N = cut(numbers()); }
 }

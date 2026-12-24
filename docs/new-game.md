@@ -1,21 +1,30 @@
 # Playing the new game (step 1)
 
-About an hour in plain shapes: the whole Village, then the first ten minutes of the Island. It stops when you break the spy satellite.
+About an hour: the whole Village, then the first ten minutes of the Island. It stops when you break the spy satellite.
 
 ## Open it
 
-**On any computer or phone, once it's deployed:** open **https://eruption.marz.gg/next**. It says **Early version** in the corner.
+**On any computer or phone, once it's deployed:** open **https://eruption.marz.gg**. It says **Early version** in the corner.
 
 **Without the internet:** double-click `eruption-day-new.html`. `npm run new` makes the file, in the `play` folder. This copy also has the **Test** button.
 
-It has its own save, so your game at eruption.marz.gg isn't touched. The front page doesn't link to it. Each phone, computer or file copy keeps its own save. The game saves by itself, so you can close it and come back.
+A game you started at `/next` is still there. The first game is at **https://eruption.marz.gg/old**, with its own save, untouched. Each phone, computer or file copy keeps its own save. The game saves by itself, so you can close it and come back.
+
+## Title screen: what to try
+
+1. Open the game. You should see the island at dusk with **Eruption Day** over it and three buttons. The mountain coughs sparks every few seconds and now and then tosses something up.
+2. Press **Enter** (or tap **Play**). You are in the game at once, with nothing else to press.
+3. Play a little, then reload the page. The first button now says **Carry on**.
+4. On a computer, press the down arrow, then Enter. Settings opens. Escape closes it and the title is still there.
 
 ## What's new
 
 - **Everything does one extra thing.** Corn is quickest, chickens pay extra Ash, goats stay up there and help the next few eruptions, cows are the most size. Nothing needs corn to eat.
 - **Things in the sky are solid.** An eruption stops at the next one until it breaks. Each one gives you something.
+- **The volcano gets bored.** The more plots you give one kind of thing, the less each one counts. Which kinds you grow together never matters.
+- **Near misses count.** Get close to the next thing and it drops lower, so the next try is easier.
 - **Villagers join when you break things.** They start slow and get faster at their job. Move them to a different kind of job and they start again.
-- **The Big One** throws in the whole village: land, Ash, everything. You keep villagers, what you've opened and the upgrades inside the mountain, and the mountain grows.
+- **The Big One** throws in the whole village: land, Ash, everything. You keep villagers, what you've opened and the upgrades inside the mountain, and the mountain grows. You can press it again once you've broken something new, or after six eruptions.
 - **The beach** opens with the Island. Some of each eruption washes up there. Slide along it and the chief picks it up. There's no timer: it waits until your next eruption.
 
 ## What to notice
@@ -23,8 +32,9 @@ It has its own save, so your game at eruption.marz.gg isn't touched. The front p
 - Did you want to press the Big One a third time, or did it feel like losing your toys?
 - Is the beach fun, or a chore?
 - Was there a stretch where nothing new happened?
+- Did you grow a mix because you wanted to, or because the game told you off?
 
-At the end, press **Copy the run log** and paste it to Claude. You can also send notes with the **Feedback** button; at `/next` they go to your inbox.
+At the end, press **Copy the run log** and paste it to Claude. You can also send notes with the **Feedback** button; on the website they go to your inbox.
 
 ## The Test button (only in the file, or while `npm run dev` runs)
 
@@ -34,4 +44,4 @@ At the end, press **Copy the run log** and paste it to Claude. You can also send
 
 ## Not in it yet
 
-Special land, finds that do something (they pay Ash for now), sound, art and the rest of the Island.
+Special land, finds that do something (they pay Ash for now), carved models for the animals and buildings, music, and the rest of the Island.

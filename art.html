@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Eruption Day: art mock-up</title>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main id="view">
+  <canvas id="canvas" aria-label="A green island with a village, farm plots and a volcano, seen from above the sea"></canvas>
+  <div id="flash"></div>
+  <header id="top">
+    <div id="ash" class="slab"><b id="ash-count">120</b><span>Ash</span></div>
+    <div id="goal" class="slab"><div id="goal-text"><span>The Village</span><b>Next: the weather balloon</b></div><div id="track"><i id="track-fill"></i></div></div>
+    <button id="feedback-key" class="slab" type="button">Feedback</button>
+  </header>
+  <aside id="pole" aria-label="How high the eruption is"><i id="pole-fill"></i><span data-at="0">Kite</span><span data-at="1">Cloud</span><span data-at="2">Balloon</span><b id="pole-height"></b></aside>
+  <div id="tags"></div>
+  <p id="toast" role="status" hidden></p>
+  <section id="title">
+    <p>Feed the mountain.</p>
+    <h1>Eruption<br>Day</h1>
+    <button id="play" type="button">Play</button>
+    <small>Art mock-up. Every number here is made up.</small>
+  </section>
+</main>
+<footer id="tray">
+  <button id="erupt" type="button"><b>Erupt!</b><span>Throw it all in</span></button>
+  <div id="shop">
+    <button type="button" data-grow="corn"><b>Corn</b><span>Quick</span></button>
+    <button type="button" data-grow="chickens"><b>Chickens</b><span>Many</span></button>
+    <button type="button" data-grow="goats"><b>Goats</b><span>Light</span></button>
+    <button type="button" data-grow="cows"><b>Cows</b><span>Heavy</span></button>
+    <button type="button" id="hut"><b>Build a hut</b><span>40 Ash</span></button>
+    <button type="button" id="comb"><b>Comb the beach</b><span>Finds</span></button>
+  </div>
+  <div id="chips">
+    <button type="button" data-view="village" aria-pressed="true">Village</button>
+    <button type="button" data-view="beach">Beach</button>
+    <button type="button" id="night" aria-pressed="false">Night</button>
+  </div>
+</footer>
+<details id="tools">
+  <summary>Mock-up tools</summary>
+  <p>Not part of the look. <b id="fps">0</b></p>
+  <label>Machine <select id="quality"><option value="laptop">Laptop</option><option value="phone">Phone</option></select></label>
+  <label>Crowd <select id="crowd"><option>600</option><option>1500</option><option>3000</option><option>6000</option></select></label>
+  <label>Eruption, second by second <input id="scrub" type="range" min="-2.6" max="22" step="0.1" value="-2.6"></label>
+  <button id="resume" type="button">Back to play</button>
+</details>
+<script type="module" src="/src/art/main.ts"></script>
+</body>
+</html>

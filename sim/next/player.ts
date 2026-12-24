@@ -47,7 +47,7 @@ export function outlook(g: R.Game, N: Numbers, rests: number, seconds = 75): { h
     if (!p) return [];
     const t = N.things[p.thing], made = Math.min(R.capacity(g, N, p.thing), Math.floor((seconds * grow) / t.ripen) * t.slots);
     const helped = p.villager === null ? 0 : Math.min(made, (seconds * R.villagerSpeed(g, N, g.villagers[p.villager], p.thing)) / t.villager);
-    return [{ t, made: made - helped, helped }];
+    return [{ t: { ...t, size: R.sizeOf(g, N, p.thing) }, made: made - helped, helped }];
   }).sort((a, b) => b.t.size / b.t.hand - a.t.size / a.t.hand);
   for (const { t, made, helped } of jobs) {
     const each = (t.hand * rests) / grab, mine = Math.min(made, hands / each); hands -= mine * each;
@@ -143,7 +143,7 @@ export function play(N: Numbers, { pace = 'marz', seed = 1, plan, from, limit = 
   while (g.broken < until && g.time - began < limit) {
     R.tick(g, N, dt); growing += dt; cycle += dt; busy -= dt;
     if (busy > 0) { wait = 0; continue; }
-    const next = R.isOver(g, N) ? Infinity : N.sky[g.broken].height, full = R.fullness(g, N);
+    const next = R.isOver(g, N) ? Infinity : R.needs(g, N), full = R.fullness(g, N);
     if (R.canErupt(g, N) && (R.heightNow(g, N) >= next || full >= fill || cycle > (pace === 'fast' ? 60 : 240))) {
       const raw = (R.grownSize(g, N) + R.orbitSize(g)) * R.multiplier(g, N), climb = Math.max(1.02, raw / lastRaw);
       // Slowing down: an eruption has gone by with nothing new, and at this rate the next thing is a long way off.

@@ -7,7 +7,7 @@ import type { Numbers } from './numbers';
 import * as R from './rules';
 
 /** Raise it when the save's shape changes, add a step to `upgrade`, and add a real save of the old version to tests/saves. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 /** The sky when saves had no version and only counted what was broken. Never change it. */
 const FIRST_SKY = ['treetops', 'kite', 'clouds', 'mountain', 'jet', 'balloon', 'edge', 'station', 'glove', 'spy', 'maps', 'tv', 'probe', 'moon'];
 
@@ -27,11 +27,11 @@ const list = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
 const names = (x: unknown): string[] => list(x).filter((s): s is string => typeof s === 'string');
 
 export function toText(s: Saved, N: Numbers): string {
-  const { broken, hits, ...g } = s.g, ids = N.sky.map((t) => t.id);
-  return JSON.stringify({ game: 'eruption-day-new', version: SAVE_VERSION, g: { ...g, sky: ids.slice(0, broken), aim: { id: ids[broken] ?? null, hits } }, played: s.played, log: s.log, done: s.done, aside: s.aside });
+  const { broken, hits, knocks, ...g } = s.g, ids = N.sky.map((t) => t.id);
+  return JSON.stringify({ game: 'eruption-day-new', version: SAVE_VERSION, g: { ...g, sky: ids.slice(0, broken), aim: { id: ids[broken] ?? null, hits, knocks } }, played: s.played, log: s.log, done: s.done, aside: s.aside });
 }
 
-/** Version 0 is the first build at /next: no version, and only a count of what was broken. */
+/** Version 0 is the first build at /next: no version, and only a count of what was broken. Version 1 had no near misses (`aim.knocks`, `climbs`): both start at 0. */
 function upgrade(version: number, g: Bag): void {
   if (version < 1) { const n = count(g.broken) ? g.broken : 0; g.sky = FIRST_SKY.slice(0, n); g.aim = { id: FIRST_SKY[n] ?? null, hits: g.hits }; delete g.broken; delete g.hits; }
 }
@@ -52,6 +52,8 @@ export function readSave(text: string, N: Numbers): Opened {
   aside.sky = had.filter((id) => !ids.includes(id));
   const broken = 1 + Math.max(-1, ...had.map((id) => ids.indexOf(id))), aim = isBag(old.aim) ? old.aim : {};
   const hits = broken < ids.length && aim.id === ids[broken] ? Math.min(Math.floor(amount(aim.hits)), N.sky[broken].hits - 1) : 0;
+
+  const knocks = broken < ids.length && aim.id === ids[broken] ? Math.min(Math.floor(amount(aim.knocks)), N.knock.most) : 0;
 
   const things = N.things as Bag, thing = (x: unknown): x is R.Thing => typeof x === 'string' && Object.hasOwn(things, x);
   const job = (x: unknown): R.Thing | null => (thing(x) ? x : null);
@@ -80,7 +82,7 @@ export function readSave(text: string, N: Numbers): Opened {
 
   const g: R.Game = {
     time: amount(old.time), ash: amount(old.ash), magma: amount(old.magma), best: amount(old.best), bestSince: amount(old.bestSince), eruptions: Math.floor(amount(old.eruptions)), bigOnes: Math.floor(amount(old.bigOnes)),
-    broken, hits, brokenSince: Math.floor(amount(old.brokenSince)), villagers, plots, shop, tree,
+    broken, hits, knocks, brokenSince: Math.floor(amount(old.brokenSince)), climbs: Math.floor(amount(old.climbs)), villagers, plots, shop, tree,
     orbit: list(old.orbit).flatMap((o) => (isBag(o) && real(o.size) && real(o.left) ? [{ size: o.size, left: o.left }] : [])),
     fallout: list(old.fallout).flatMap((f) => (isBag(f) && count(f.spot) && real(f.ash) && ['ash', 'seed', 'find'].includes(f.what as string) ? [{ spot: f.spot, what: f.what as R.Fallout['what'], ash: f.ash }] : [])),
   };

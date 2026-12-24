@@ -1,14 +1,14 @@
 /** The Feedback button on the new game's page (studio standard 3). Where there's no server to take the note, it's copied instead, so nothing is lost. */
 import { FEEDBACK_MAX, RUN_MAX } from '../../../server/limits.mjs';
 import { app, logText } from './app';
-import { SKY } from './words';
+import { skyOf } from './words';
 
 const KINDS = [['bug', 'Bug'], ['idea', 'Idea'], ['confusing', 'Confusing'], ['other', 'Other']] as const;
 let draft = '', kind = '';
 const context = () => {
   const { g, N } = app;
   return {
-    screen: `new game, ${app.show ? 'eruption' : app.tree ? 'mountain' : 'island'}`, goal: SKY[Math.min(g.broken, N.sky.length - 1)].the, eruptions: g.eruptions + g.bigOnes, minutes: Math.floor(app.played / 60), ash: g.ash,
+    screen: `new game, ${app.show ? 'eruption' : app.tree ? 'mountain' : 'island'}`, goal: skyOf(N, Math.min(g.broken, N.sky.length - 1)).the, eruptions: g.eruptions + g.bigOnes, minutes: Math.floor(app.played / 60), ash: g.ash,
     plots: g.plots.map((p) => p?.thing ?? '-').join(' '), helpers: g.villagers.length, build: import.meta.env.VITE_BUILD_ID || 'new game', size: `${innerWidth}x${innerHeight}`, browser: navigator.userAgent, run: app.log.slice(-8).join('; ').slice(-RUN_MAX),
   };
 };

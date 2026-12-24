@@ -1,0 +1,59 @@
+{
+  "name": "eruption-day-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Eruption Day as a Windows app",
+  "author": "Marz",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "pack": "node pack.mjs"
+  },
+  "devDependencies": {
+    "electron": "44.9.0",
+    "electron-builder": "26.17.0"
+  },
+  "build": {
+    "appId": "gg.marz.eruptionday",
+    "productName": "Eruption Day",
+    "copyright": "Marz",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "files.cjs",
+      "icon.png",
+      "package.json",
+      "!node_modules/**/*",
+      {
+        "from": "../dist",
+        "to": "game",
+        "filter": [
+          "index.html",
+          "assets/**/*",
+          "!assets/old-*"
+        ]
+      }
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "electronDist": "node_modules/electron/dist",
+    "electronLanguages": [
+      "en-US"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    },
+    "win": {
+      "icon": "icon.png",
+      "target": [
+        "dir"
+      ]
+    }
+  }
+}

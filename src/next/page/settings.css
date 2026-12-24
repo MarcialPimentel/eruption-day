@@ -1,0 +1,27 @@
+/* Settings, text size, and the card that explains an upgrade on a touch screen. Every color comes from look.ts. */
+#settings-key { position: absolute; right: 8px; top: calc(134px + env(safe-area-inset-top)); min-width: 44px; height: 44px; padding: 0 10px; display: flex; align-items: center; justify-content: center; gap: 7px; border: 2px solid var(--plank); border-radius: 7px; background: var(--paper); font-weight: 600; box-shadow: 0 3px 0 color-mix(in srgb, var(--shade) 25%, transparent); }
+#settings-key .ic { width: 24px; height: 24px; display: block; } #settings-key span { display: none; }
+@media (min-width: 760px) { #settings-key { top: calc(60px + env(safe-area-inset-top)); } #settings-key span { display: inline; } }
+#settings label { display: flex; align-items: center; gap: 12px; min-height: 48px; } #settings label span { flex: 1; } #settings small { display: block; color: var(--muted); }
+#settings .slide span { flex: 0 0 38%; } #settings .slide b { width: 2.2em; text-align: right; font-variant-numeric: tabular-nums; } #settings input[type=range] { flex: 1; min-width: 0; height: 32px; accent-color: var(--good); } #settings input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--good); }
+#settings .sizes { display: flex; align-items: center; gap: 6px; min-height: 52px; } #settings .sizes span { flex: 1; } #settings .sizes button { min-height: 44px; padding: 0 12px; border: 2px solid var(--line); border-radius: 7px; background: var(--button); font-weight: 600; } #settings .sizes [data-size=big] { font-size: 1.12em; } #settings .sizes [data-size=bigger] { font-size: 1.25em; }
+#settings button[aria-pressed=true] { background: var(--good); border-color: var(--good); color: var(--paper); }
+#tree .set { margin-left: auto; margin-right: 12px; min-height: 44px; padding: 0 10px; border: 2px solid var(--line); border-radius: 7px; background: var(--button); font-weight: 600; } #tree .head { align-items: center; }
+
+/* Text size: the words and buttons grow, the island doesn't. */
+#top, #early, #hint, #feedback-key, #settings-key, #counts, #news, #climb, #ending, #tray, dialog { zoom: var(--text, 1); } .pop { font-size: calc(15px * var(--text, 1)); }
+dialog { width: min(calc(94vw / var(--text, 1)), 520px); max-height: calc(94dvh / var(--text, 1)); } #feedback { width: min(calc(92vw / var(--text, 1)), 420px); }
+
+/* On a phone, bigger words need the goal on a line of its own, and what hangs below moves down. */
+@media (max-width: 759px) {
+  :is([data-text=big], [data-text=bigger]) { & #top { flex-wrap: wrap; } & #goal { flex: 1 0 100%; order: 1; } & :is(#early, #feedback-key, #hint.up) { top: calc(140px + env(safe-area-inset-top)); } & #settings-key, & #news { top: calc(190px + env(safe-area-inset-top)); } & #counts { top: 152px; } & #shop .name { font-size: 9.8px; } }
+}
+
+#tray { position: relative; }
+#explain { position: absolute; left: 8px; right: 8px; bottom: calc(100% + 10px); display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 14px; border: 2px solid var(--plank); border-radius: 7px; background: var(--paper); box-shadow: 0 3px 0 color-mix(in srgb, var(--shade) 25%, transparent); z-index: 3; }
+#explain div { flex: 1; min-width: 0; } #explain p { margin: 2px 0 0; } #tray #explain button { min-height: 48px; padding: 4px 12px; font-weight: 700; } #tray #explain .go { background: var(--good); border-color: var(--good); color: var(--paper); max-width: 42%; } #tray #explain .go:disabled { background: var(--line); border-color: var(--line); color: var(--ink); } #tray #explain .shut { min-width: 44px; padding: 0; }
+/* A finger on a locked or too dear one lands on the shop itself, which can then say why. */
+@media (pointer: coarse) { #shop button:disabled { pointer-events: none; } }
+
+/* Less shaking and flashing. */
+.calm #erupt.now:not(:disabled), .calm #big.new { animation: none; } .calm .pop { animation-name: none; }

@@ -1,5 +1,5 @@
 /**
- * npm run walk [pc|phone] [old]: plays a whole game in a hidden, muted Chrome with real mouse or touch input, then tries the test scene.
+ * npm run walk [pc|phone] [old]: plays a whole game of the first game (/old) in a hidden, muted Chrome with real mouse or touch input, then tries the test scene.
  * It reads the game to see what's ready, but every action goes through the screen. Time runs faster so it finishes in about a minute. The two halves of the game run side by side. "old" turns the three newer rules off in the test scene first.
  */
 import { mkdirSync } from 'node:fs';
@@ -11,7 +11,7 @@ type Kind = 'farm' | 'coop' | 'pasture' | 'goat';
 type Seen = { won: boolean; show: number | null; plots: ({ kind: Kind; ready: number[]; helper: boolean; full: boolean; fed: boolean } | null)[]; drops: number[]; orbit: number; corn: number; waiting: number; height: number; next: number; cap: number; eruptions: number; goals: number; ash: number; picked: string | null; carry: unknown; can: boolean };
 const old = process.argv.includes('old'), feeding = !old, out = old ? 'walk-pictures/old/' : 'walk-pictures/'; mkdirSync(out, { recursive: true });
 const server = await createServer({ server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' }); await server.listen();
-const url = server.resolvedUrls!.local[0];
+const url = `${server.resolvedUrls!.local[0]}old`;
 const failures: string[] = []; let ran = 0;
 const check = (who: string, ok: boolean, what: string) => { console.log(`${who}: ${ok ? 'ok' : 'FAILED'} ${what}`); if (!ok) failures.push(`${who}: ${what}`); };
 

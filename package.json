@@ -8,8 +8,8 @@
     "start": "node server/index.mjs",
     "test": "vitest run --testTimeout=30000 --hookTimeout=30000",
     "types": "tsc --noEmit",
-    "build": "vite build && node tools/build-next.mjs && node tools/check-release.mjs",
-    "check": "npm run types && npm test && npm run build",
+    "build": "vite build && node tools/build-old.mjs && node tools/check-release.mjs",
+    "check": "npm run types && npm test && npm run build && npm run budget:new -- --counts",
     "systems": "node docs/systems/build.mjs",
     "sim": "tsx sim/run.ts",
     "new": "node tools/build-new.mjs",
@@ -18,8 +18,15 @@
     "balance": "node scripts/balance-loop.mjs",
     "habits": "tsx sim/habits.ts",
     "walk": "tsx tools/walk.ts",
+    "same": "tsx tools/same-screens.ts",
     "walk:new": "node tools/build-new.mjs && tsx tools/walk-new.ts",
-    "walk:live": "npm run build && tsx tools/walk-live.ts"
+    "walk:sound": "tsx tools/walk-sound.ts",
+    "budget:new": "node tools/build-new.mjs && tsx tools/budget-new.ts",
+    "app": "node desktop/pack.mjs",
+    "walk:app": "tsx tools/walk-app.ts",
+    "walk:live": "npm run build && tsx tools/walk-live.ts",
+    "art": "node tools/build-art.mjs",
+    "art:measure": "node tools/build-art.mjs && tsx tools/measure-art.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

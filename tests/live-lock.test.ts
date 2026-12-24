@@ -1,4 +1,4 @@
-/** The public game must keep playing exactly as it does today while the new one is built beside it. */
+/** The first game, kept at /old, must keep playing exactly as it did when it was the front page, so its players' saves stay good. */
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -7,14 +7,14 @@ import { defaults } from '../src/core/tuning';
 import { play } from '../sim/player';
 
 const print = (file: string) => createHash('sha256').update(readFileSync(file, 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 16);
-/** Change one of these only in a PR that means to change the live game. */
+/** Change one of these only in a PR that means to change the first game. */
 const LOCKED = {
   'src/core/rules.ts': 'adc28c8c3f26fe8c',
   'src/core/tuning.ts': '89310653bbfbb567',
   'src/data/tuning.json': '813bd28bd6468730',
 };
 
-describe('the live game', () => {
+describe('the first game', () => {
   it.each(Object.entries(LOCKED))('has not changed %s', (file, mark) => { expect(print(file)).toBe(mark); });
   it('plays a whole game to the same ending as before', () => {
     const r = play(defaults(), 'mix', 'new');

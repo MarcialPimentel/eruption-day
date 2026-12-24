@@ -18,7 +18,7 @@ const KEY = process.env.FEEDBACK_KEY || '';
 /** @type {Record<string, string>} */
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png',
-  '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp3': 'audio/mpeg',
+  '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.webp': 'image/webp', '.glb': 'model/gltf-binary',
 };
 
 /** @type {Map<string, { body: Buffer, zipped: Buffer | null, type: string, cache: string }>} */
@@ -62,8 +62,9 @@ async function answer(req, res) {
     res.writeHead(405, { allow: 'GET, HEAD' }).end();
     return;
   }
-  // The new game's early version has its own address. Nothing on the front page points to it.
-  const file = files.get(path === '/' ? '/index.html' : /^\/next\/?$/.test(path) ? '/next.html' : path);
+  // The new game is the front page. The first game is kept at /old, with its own save. /next was the new game's address
+  // before it went live: like any address that isn't a page, it goes to the front page, where its save is waiting.
+  const file = files.get(path === '/' ? '/index.html' : /^\/old\/?$/.test(path) ? '/old.html' : path);
   if (!file) {
     // A mistyped address goes to the game. A missing file is just missing.
     if (extname(path)) res.writeHead(404).end();
