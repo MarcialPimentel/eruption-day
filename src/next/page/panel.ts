@@ -27,7 +27,7 @@ export function openPanel(world: ReturnType<typeof makeWorld>) {
   panel.innerHTML = `<h2>Test scene <button data-do="close" aria-label="Close">✕</button></h2><p id="ts-read"></p>
     <h3>Run log</h3><div class="row"><button data-do="log">Show</button><button data-do="copyLog">Copy</button></div><textarea id="ts-log" hidden readonly aria-label="Run log"></textarea>
     <h3>Jump to</h3><div class="row"><select id="ts-jump" aria-label="Moment"></select><button data-do="jump">Go</button></div>
-    <div class="row"><button data-do="keep">Save this moment</button><button data-do="fill">Fill all plots</button><button data-do="ash">10× Ash</button><button data-do="magma">+10 Magma</button></div>
+    <div class="row"><button data-do="keep">Save this moment</button><button data-do="fill">Fill all plots</button><button data-do="ash">10× Ash</button><button data-do="magma">+10 Magma</button><button data-do="glow">Glow on/off</button></div>
     <h3>Time</h3><div class="row"><button data-do="pause">Pause</button><button data-do="step">Step</button><select id="ts-speed" aria-label="Speed">${[0.25, 0.5, 1, 2, 4, 10].map((s) => `<option value="${s}"${s === 1 ? ' selected' : ''}>×${s}</option>`).join('')}</select></div>
     <h3>Watch a show</h3><div class="row"><select id="ts-sky" aria-label="What it hits"><option value="">Hits nothing</option>${app.N.sky.map((s, i) => `<option value="${i}">Breaks ${SKY[s.id].the}</option>`).join('')}</select><button data-do="watch">Eruption</button><button data-do="watchBig">Big One</button></div>
     <h3>Numbers</h3><div class="row"><button data-do="save">Save to game</button><button data-do="copy">Copy changes</button><button data-do="reset">Reset all</button></div>
@@ -62,7 +62,7 @@ export function openPanel(world: ReturnType<typeof makeWorld>) {
     if (app.show) { note('Wait for this eruption first'); return; }
     const pick = $<HTMLSelectElement>('ts-sky').value, i = pick === '' ? null : Number(pick), { N, g } = app, from = g.plots.flatMap((p, plot) => (p?.pile ? [{ thing: p.thing, plot, n: p.pile, spots: [] }] : []));
     // Only the show: the game's Ash, sky and plots don't change.
-    app.show = { big, pretend: true, before: g.best, at: 0, plots: g.plots.length, hits: i === null ? 0 : N.sky[i].hits, seconds: big ? N.show.bigOne : i !== null ? N.show.hit : N.show.usual, from: from.length ? from : [{ thing: 'corn', plot: 0, n: 40, spots: [] }], report: { size: 0, height: i === null ? (N.sky[Math.min(g.broken, N.sky.length - 1)].height * 0.5) : N.sky[i].height, ash: 0, record: false, hit: i, broke: i, magma: 0 } };
+    app.show = { big, pretend: true, before: g.best, at: 0, plots: g.plots.length, hits: i === null ? 0 : N.sky[i].hits, seconds: big ? N.show.bigOne : i !== null ? N.show.hit : N.show.usual, from: from.length ? from : [{ thing: 'corn', plot: 0, n: 40, spots: [] }], report: { size: 0, height: i === null ? (N.sky[Math.min(g.broken, N.sky.length - 1)].height * 0.5) : N.sky[i].height, ash: 0, record: false, near: false, hit: i, broke: i, magma: 0 } };
   };
   const acts: Record<string, () => void | Promise<void>> = {
     close: toggle,
@@ -72,6 +72,7 @@ export function openPanel(world: ReturnType<typeof makeWorld>) {
     async copyLog() { try { await navigator.clipboard.writeText(report()); note('Run log copied. Paste it to Claude.'); } catch { acts.log(); $<HTMLTextAreaElement>('ts-log').select(); note('The log is selected: copy it and paste it to Claude.'); } },
     fill() { for (const p of app.g.plots) if (p) { p.pile = R.capacity(app.g, app.N, p.thing); p.spots.fill(1); } write('FILLED all plots in the test scene'); },
     ash() { app.g.ash = Math.max(1000, app.g.ash * 10); write('TOOK Ash in the test scene'); }, magma() { app.g.magma += 10; app.g.bigOnes ||= 1; write('TOOK Magma in the test scene'); },
+    glow() { note(world.glow() ? 'Glow is on.' : 'Glow is off.'); },
     pause() { app.paused = !app.paused; panel.querySelector('[data-do=pause]')!.textContent = app.paused ? 'Play' : 'Pause'; },
     step() { app.paused = true; panel.querySelector('[data-do=pause]')!.textContent = 'Play'; step(0.1); },
     watch: () => watch(false), watchBig: () => watch(true),

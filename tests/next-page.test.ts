@@ -42,6 +42,11 @@ describe('saves', () => {
       expect(readSave(toText(o, N), N)).toMatchObject({ g: o.g, lost: [] }); for (let i = 0; i < 50; i++) R.tick(o.g, N, 5); expect(R.erupt(o.g, N)).not.toBeNull();
     }
   });
+  it('keeps a near miss with the thing it lowered, and only that one', () => {
+    const s = { ...game(), g: SITUATIONS['A near miss coming'](N) }; R.erupt(s.g, N); expect([s.g.knocks, s.g.climbs]).toEqual([1, 1]); const t = toText(s, N), o = readSave(t, N); expect(R.needs(o.g, N)).toBe(R.needs(s.g, N)); expect(o.g.climbs).toBe(1);
+    const more = structuredClone(N) as typeof N; more.sky.splice(s.g.broken, 0, { ...N.sky[1], id: 'bird', height: N.sky[s.g.broken].height - 1 }); expect(readSave(t, more).g.knocks).toBe(0);
+    const first = JSON.parse(t); first.version = 1; delete first.g.aim.knocks; delete first.g.climbs; expect(readSave(JSON.stringify(first), N).g).toEqual({ ...s.g, knocks: 0, climbs: 0 });
+  });
   it('keeps a copy from before a change of format', () => { const old = text(real().find((f) => f.startsWith('next-v0-'))!); kept.set(P.KEYS.game, old); expect(P.load()).toBeNull(); expect(aside('v0')).toEqual([old]); });
   const game = () => ({ g: SITUATIONS['The Island opens'](N), played: 9, log: [], done: [], aside: noAside() });
   it('survives new things, upgrades and targets', () => {
@@ -93,6 +98,13 @@ describe('the page', () => {
   it('never writes over a save it could neither read nor keep, and notices a browser that won’t store', () => {
     kept.set(P.KEYS.game, '{'); full = true; expect(P.load()).toMatchObject({ what: 'stuck', safe: false }); full = false; P.save(); expect(kept.get(P.KEYS.game)).toBe('{');
     kept.clear(); P.load(); full = true; P.save(); expect(P.saving.ok).toBe(false); full = false; P.save(); expect(P.saving.ok).toBe(true);
+  });
+  it('never lets one tab write over another’s game', () => {
+    P.restart(SITUATIONS['Biggest crowd'](app.N), 10); kept.clear(); P.save(); const mine = kept.get(P.KEYS.game)!, other = JSON.stringify({ ...JSON.parse(mine), played: 77 });
+    kept.set(P.KEYS.game, other); app.played = 20; P.save(); expect(P.saving.elsewhere).toBe(true); expect(kept.get(P.KEYS.game)).toBe(other);
+    expect(P.choose(true)).toBe(true); expect([JSON.parse(kept.get(P.KEYS.game)!).played, P.saving.elsewhere]).toEqual([20, false]); expect(aside('swapped')).toEqual([other]); P.save(); expect(P.saving.elsewhere).toBe(false);
+    kept.set(P.KEYS.game, other); P.save(); expect(P.choose(false)).toBe(true); expect(app.played).toBe(77); expect(aside('swapped').map((t) => JSON.parse(t).played).sort()).toEqual([20, 77]);
+    kept.set(P.KEYS.game, mine); P.save(); full = true; expect(P.choose(true)).toBe(false); full = false; P.save(); expect(kept.get(P.KEYS.game)).toBe(mine); P.load();
   });
   it('starting over keeps the last three games', () => {
     for (let i = 1; i <= 5; i++) { P.restart(SITUATIONS['Biggest crowd'](app.N), i); P.startOver(); expect(app.g.eruptions).toBe(0); }

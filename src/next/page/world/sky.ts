@@ -1,6 +1,6 @@
 /** Everything above the island: things to hit and their signs, clouds, stars, and the color of the sky. */
 import * as THREE from 'three';
-import { app } from '../app';
+import { app, hangs } from '../app';
 import { climbHeight, climbY, type Mountain } from '../layout';
 import { look } from '../look';
 import { height as heightText } from '../format';
@@ -43,7 +43,8 @@ export function makeSky(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
     },
     label({ show }: Frame) {
       const { g, N } = app;
-      if (signed !== N.sky.map((s) => s.height).join()) { signed = N.sky.map((s) => s.height).join(); signs.forEach(free); signs = N.sky.map((s) => sign(`${SKY[s.id].icon} ${heightText(s.height)}`, look.paper)); flagged = -1; }
+      const heights = N.sky.map((_, i) => hangs(i));
+      if (signed !== heights.join()) { signed = heights.join(); signs.forEach(free); signs = heights.map((h, i) => sign(`${SKY[N.sky[i].id].icon} ${heightText(h)}`, look.paper)); flagged = -1; }
       const best = show ? show.before : g.best;
       if (best !== flagged) { flagged = best; if (flag) free(flag); flag = best > 0 ? sign(`🚩 Best ${heightText(best)}`, look.lavaHot) : null; }
     },
@@ -53,6 +54,8 @@ export function makeSky(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
       const aimed = show && !show.pretend && show.report.broke !== null ? g.broken - 1 : g.broken, half = Math.tan((camera.fov * Math.PI) / 360), room = far * half * camera.aspect;
       things.forEach((o, i) => {
         const at = N.sky[i]; o.visible = !!at && follow > 0.3; if (!at) return;
+        // A near miss knocks the next thing lower, while everyone watches.
+        if (i === g.broken) { const drop = clamp(((show?.at ?? 0) / (show?.seconds ?? 1) - 0.72) / 0.1), was = top(hangs(i, false)); o.userData.y = was + (top(hangs(i, true)) - was) * (show ? drop * drop : 1); }
         const breaking = show?.report.broke === i ? (stage?.hit ?? 0) : 0, gone = i < aimed ? 1 : breaking, side = i % 2 ? 1 : -1, wobble = show?.report.hit === i && stage?.hit ? Math.sin(t * 50) * 0.3 * (1 - stage.hit) : 0;
         const wide = at.id === EDGE; // the edge of space is a film across the whole sky
         // Whatever isn't next yet waits off to the side, so two close in height never sit on each other.

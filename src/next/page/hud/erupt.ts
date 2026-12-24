@@ -18,7 +18,7 @@ function askBig() {
   d.querySelector<HTMLButtonElement>('.go')!.onclick = () => { d.close(); blow(true); };
   d.showModal(); d.querySelector<HTMLButtonElement>('.no')!.focus();
 }
-export const reaches = () => { const { g, N } = app; return !R.isOver(g, N) && R.canErupt(g, N) && R.heightNow(g, N) >= N.sky[g.broken].height; };
+export const reaches = () => { const { g, N } = app; return !R.isOver(g, N) && R.canErupt(g, N) && R.heightNow(g, N) >= R.needs(g, N); };
 
 export function setupErupt() {
   $('erupt').onclick = () => blow(false);
@@ -33,5 +33,5 @@ export function drawErupt() {
   text($('erupt-note'), show || over ? '' : ready ? `Ready to hit ${skyOf(N, g.broken).the}!` : h > 0 ? `reaches about ${F.height(h)}` : 'grow something first');
   const big = $<HTMLButtonElement>('big'), known = g.broken >= R.nth(N, N.bigOne.opens);
   big.hidden = !known; big.disabled = !!show || over || !R.canBigOne(g, N); big.classList.toggle('new', !big.disabled && !app.done.has('bigOne'));
-  if (known) text($('big-note'), show || over ? '' : big.disabled ? (g.brokenSince ? 'grow something first' : 'break something new first') : `everything goes in: +${magmaNow()} Magma`);
+  if (known) text($('big-note'), show || over ? '' : big.disabled ? (!R.bigOneIn(g, N) ? 'grow something first' : `break one more, or erupt ${R.bigOneIn(g, N)}×`) : `everything goes in: +${magmaNow()} Magma`);
 }

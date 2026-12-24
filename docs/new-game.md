@@ -14,8 +14,10 @@ It has its own save, so your game at eruption.marz.gg isn't touched. The front p
 
 - **Everything does one extra thing.** Corn is quickest, chickens pay extra Ash, goats stay up there and help the next few eruptions, cows are the most size. Nothing needs corn to eat.
 - **Things in the sky are solid.** An eruption stops at the next one until it breaks. Each one gives you something.
+- **The volcano gets bored.** The more plots you give one kind of thing, the less each one counts. Which kinds you grow together never matters.
+- **Near misses count.** Get close to the next thing and it drops lower, so the next try is easier.
 - **Villagers join when you break things.** They start slow and get faster at their job. Move them to a different kind of job and they start again.
-- **The Big One** throws in the whole village: land, Ash, everything. You keep villagers, what you've opened and the upgrades inside the mountain, and the mountain grows.
+- **The Big One** throws in the whole village: land, Ash, everything. You keep villagers, what you've opened and the upgrades inside the mountain, and the mountain grows. You can press it again once you've broken something new, or after six eruptions.
 - **The beach** opens with the Island. Some of each eruption washes up there. Slide along it and the chief picks it up. There's no timer: it waits until your next eruption.
 
 ## What to notice
@@ -23,6 +25,7 @@ It has its own save, so your game at eruption.marz.gg isn't touched. The front p
 - Did you want to press the Big One a third time, or did it feel like losing your toys?
 - Is the beach fun, or a chore?
 - Was there a stretch where nothing new happened?
+- Did you grow a mix because you wanted to, or because the game told you off?
 
 At the end, press **Copy the run log** and paste it to Claude. You can also send notes with the **Feedback** button; at `/next` they go to your inbox.
 

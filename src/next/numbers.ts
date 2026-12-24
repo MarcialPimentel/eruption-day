@@ -12,7 +12,7 @@ const named = (at: object): [string, unknown][] => (Array.isArray(at) ? at.map((
 const leaves = (at: unknown, path: string[] = []): [string, number][] =>
   typeof at === 'number' ? [[path.join('.'), at]] : at && typeof at === 'object' ? named(at).flatMap(([k, v]) => leaves(v, [...path, k])) : [];
 /** Counts stay whole; everything else can move in steps of about 1%. */
-const whole = /\.(slots|cap|hits|villager|most|plots|mostPlots|orbitStay|pieces|seeds|findEvery)$/;
+const whole = /\.(slots|cap|hits|villager|most|plots|mostPlots|orbitStay|pieces|seeds|findEvery|after)$/;
 /** An upgrade always helps by at least a tenth, prices always rise, and the Big One is never smaller than an ordinary eruption. */
 const least = (path: string): number => (path === 'bigOne.boost' ? 1 : /^shop\..*\.power$|\.grow$|^bigOne\.mountain$|^tree\.(hotter|hottest|double|deepsoil|bigplots|learners|nimble|dust|trophies|swipe|armful)\.power$/.test(path) ? 1.1 : 0);
 /** Every number by its path, such as "things.corn.ripen", with a sensible range. For the balance loop and, later, the test scene. */

@@ -92,10 +92,40 @@ describe('villagers', () => {
   });
 });
 
+describe('a bored volcano', () => {
+  it('counts more plots of one kind for less each, but more is still more', () => {
+    let was = 0;
+    for (let n = 1; n <= 16; n++) { const one = R.interest(N, n); expect(one).toBeLessThanOrEqual(n === 1 ? 1 : R.interest(N, n - 1)); expect(n * one).toBeGreaterThan(was); was = n * one; }
+  });
+  it('is no recipe: which kinds are grown together never matters', () => {
+    const size = (other: R.Thing) => { const g = later(3); R.build(g, N, 'corn', 0); R.build(g, N, other, 1); return R.sizeOf(g, N, 'corn'); };
+    expect(new Set([size('chickens'), size('goats'), size('cows')])).toEqual(new Set([N.things.corn.size]));
+    const g = later(9); R.build(g, N, 'cows', 0); R.build(g, N, 'pianos', 1); expect(R.sizeOf(g, N, 'cows')).toBeLessThan(N.things.cows.size);
+  });
+});
+
+describe('near misses', () => {
+  const at = (share: number) => { const g = later(3); R.build(g, N, 'corn', 0); g.orbit = [{ size: N.sky[3].height * share, left: 9 }]; g.plots[0]!.pile = 1; return g; };
+  it('knock the next thing lower, until it can be reached', () => {
+    const g = at(N.knock.from + 0.01), first = R.needs(g, N); let tries = 0;
+    while (g.broken === 3 && tries++ < 12) { const r = R.erupt(g, N)!, under = g.orbit[0]; expect(r.near).toBe(r.hit === null); g.plots[0]!.pile = 1; g.orbit = [{ ...under, left: 9 }]; if (g.broken === 3) expect(R.needs(g, N)).toBeLessThan(first); }
+    expect(g.broken).toBe(4); expect(g.knocks).toBe(0); expect(tries).toBeGreaterThan(1);
+  });
+  it('need to be near, and never drop a thing to the last one broken', () => {
+    const far = at(N.knock.from * 0.8); expect(R.erupt(far, N)!.near).toBe(false); expect(far.knocks).toBe(0);
+    for (let i = 1; i < N.sky.length; i++) { const g = later(i); g.knocks = 99; expect(R.needs(g, N)).toBeGreaterThan(N.sky[i - 1].height); expect(R.needs(g, N)).toBeLessThanOrEqual(N.sky[i].height * 1.0001); }
+  });
+});
+
 describe('the Big One', () => {
   it('waits for the third thing to break, and for something new since the last one', () => {
     const g = later(2); R.build(g, N, 'corn', 0); fill(g, 0); expect(R.bigOne(g, N)).toBeNull();
     g.broken = 3; g.brokenSince = 0; expect(R.bigOne(g, N)).toBeNull(); g.brokenSince = 1; expect(R.canBigOne(g, N)).toBe(true);
+  });
+  it('opens again after enough eruptions, so one pressed too early is never a dead end', () => {
+    const g = later(5); g.brokenSince = 0; R.build(g, N, 'corn', 0);
+    for (let i = N.bigOne.after; i > 0; i--) { expect(R.bigOneIn(g, N)).toBe(i); fill(g, 0); expect(R.canBigOne(g, N)).toBe(false); g.plots[0]!.pile = 1; R.erupt(g, N); expect(g.broken).toBe(5); }
+    fill(g, 0); expect(R.canBigOne(g, N)).toBe(true); R.bigOne(g, N); expect(R.bigOneIn(g, N)).toBe(N.bigOne.after);
   });
   it('takes the village, keeps villagers and the tree, pays Magma and grows the mountain', () => {
     const g = later(5); for (const t of ['corn', 'cows'] as const) R.build(g, N, t, t === 'corn' ? 0 : 1); R.buyLand(g, N); R.buyItem(g, N, 'heat'); R.buyNode(g, N, 'hotter'); R.place(g, 0, 1); g.villagers[0].skill = 0.5; fill(g, 1);

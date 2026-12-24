@@ -11,7 +11,8 @@ function hint(): string {
   const { g, N, done } = app;
   if (app.show || R.isOver(g, N) || telling()) return '';
   if (app.picked) {
-    const t = app.picked, words = `${THING[t].name}: ${ROLE[R.family(N, t)]}.`;
+    const t = app.picked, same = R.plotsOf(g, N, R.family(N, t)), less = Math.round(100 * (1 - R.interest(N, same + 1)));
+    const words = less >= 5 ? `The volcano is getting bored of these: with ${same + 1} plots, each counts ${less}% less.` : `${THING[t].name}: ${ROLE[R.family(N, t)]}.`;
     return !g.plots.some(Boolean) ? `${Tap} a patch to plant corn` : g.plots.includes(null) ? `${words} ${Tap} an empty patch` : `${words} ${Tap} a plot to replace it`;
   }
   const idle = R.waiting(g);

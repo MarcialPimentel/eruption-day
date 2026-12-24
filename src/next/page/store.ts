@@ -12,6 +12,17 @@ const get = (key: string) => { try { return localStorage.getItem(key); } catch {
 export const put = (key: string, text: string): boolean => { try { localStorage.setItem(key, text); return true; } catch { return false; } };
 const drop = (key: string) => { try { localStorage.removeItem(key); } catch { /* it stays */ } };
 
+/** What this tab last read or wrote. Anything else in the slot came from another tab. */
+let last: string | null = null;
+/** The game another tab has saved since this one last looked, if any. */
+export const elsewhere = (): string | null => { const text = get(GAME); return text !== null && text !== last ? text : null; };
+/** Saves the game, unless another tab has saved since. `over` writes anyway: the caller has kept the other one. */
+export function putGame(text: string, over = false): 'saved' | 'refused' | 'elsewhere' {
+  if (!over && elsewhere() !== null) return 'elsewhere';
+  if (!put(GAME, text)) return 'refused';
+  last = text; return 'saved';
+}
+
 export function kept(): Kept[] {
   const keys: string[] = [];
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith(KEPT)) keys.push(k); } } catch { /* none to show */ }
@@ -27,7 +38,7 @@ export function keep(text: string, why: string): boolean {
   return true;
 }
 export function open(N: Numbers): Start {
-  const text = get(GAME);
+  const text = get(GAME); last = text;
   if (!text) return { kind: 'none' };
   try {
     const opened = readSave(text, N);
