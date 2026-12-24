@@ -6,6 +6,7 @@ import { asText, numbers, withChanges } from '../src/next/numbers';
 
 const kept = new Map<string, string>(); let full = false;
 Object.assign(globalThis, { localStorage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { if (full) throw new Error('full'); kept.set(k, v); }, removeItem: (k: string) => { kept.delete(k); }, key: (i: number) => [...kept.keys()][i] ?? null, get length() { return kept.size; } } });
+const F = await import('../src/next/page/format'), Live = await import('../src/game/format');
 const P = await import('../src/next/page/app'), { app } = P;
 const { KEPT } = await import('../src/next/page/store'), { readSave, SAVE_VERSION, toText, Unreadable, noAside } = await import('../src/next/save');
 const { SITUATIONS } = await import('../src/next/page/situations'), words = await import('../src/next/page/words'), Lay = await import('../src/next/page/layout');
@@ -118,6 +119,18 @@ describe('the page', () => {
     for (const t of R.thingsOf(app.N)) expect(words.THING[t].name).toBeTruthy(); for (const n of R.nodesOf(app.N)) expect(words.NODE[n].does(app.N.tree[n].power)).not.toMatch(/NaN|undefined/);
     for (const s of R.scalesOf(numbers())) expect(words.PLACE[s], s).toBeTruthy(); for (const s of app.N.sky) expect(words.SKY[s.id], s.id).toBeTruthy(); app.N.sky.forEach((_, i) => { const g = SITUATIONS['New game'](app.N); g.broken = i + 1; g.bigOnes = 1; g.villagers = Array.from({ length: i + 1 }, () => ({ job: null, skill: 0, other: null })); expect(words.gifts(g, app.N, i).length, words.skyOf(app.N, i).the).toBeGreaterThan(0); });
   });
+  it('has a drawing for every target a player can reach', async () => {
+    Object.assign(globalThis, { document: { documentElement: { style: { setProperty: () => {} } } } }); // look.ts hands its colors to the page
+    const { skyThings } = await import('../src/next/page/world/targets'), drawn = skyThings(); for (const s of app.N.sky) expect(drawn[s.id]?.children.length, s.id).toBeGreaterThan(0);
+  });
+  it('writes heights and counts from a meter to the edge of the universe', () => {
+    expect([30, 999.4, 1000, 8900, 384.4e6, 1.5e11, 4e12].map(F.height)).toEqual(['30 m', '999 m', '1 km', '8.9 km', '384,400 km', '150 million km', '4 billion km']);
+    expect([4e16, 2.4e22, 4.4e26].map(F.height)).toEqual(['4.2 light years', '2.5 million light years', '46.5 billion light years']);
+    expect([7, 99999, 100000, 2.5e6, 3e9, 4.2e12, 1e15, 1e40].map(F.count)).toEqual(['7', '99,999', '100K', '2.5M', '3.0B', '4.2T', '1.0Qa', '10000000000.0No']);
+    // The same words as the live game's for anything the first hour can show.
+    for (let i = 0; i < 400; i++) { const n = 10 ** (i / 36); expect(F.height(n)).toBe(Live.height(n)); if (n < 9e8) expect(F.count(n)).toBe(Live.count(n)); }
+  });
+  it('keeps numbers Marz changed before targets had names', () => { kept.set(P.KEYS.numbers, '{"sky.3.height":7000,"things.corn.size":3}'); P.loadNumbers(); expect([app.N.sky[3].height, app.N.things.corn.size]).toEqual([7000, 3]); });
   it('gives every plot its own place, on both layouts', () => {
     for (const wide of [true, false]) { Lay.useWide(wide); for (let i = 0; i < app.N.start.mostPlots; i++) { const p = Lay.plotAt(i); expect(Lay.plotUnder(p.x, p.z, app.N.start.mostPlots)).toBe(i); } }
   });
@@ -129,8 +142,8 @@ describe('the page', () => {
     expect(readFileSync('index.html', 'utf8')).not.toContain('next'); expect(readFileSync('vite.config.ts', 'utf8')).not.toContain('next.html'); expect(readFileSync('next.html', 'utf8')).toContain('Early version');
   });
   it('keeps every color in look.ts, and the look apart from the rules', () => {
-    const files = readdirSync('src/next/page').filter((f) => f !== 'look.ts'); expect(files.length).toBeGreaterThan(8);
-    for (const f of files) { const text = readFileSync(`src/next/page/${f}`, 'utf8'); expect(text, f).not.toMatch(/['"\s:(]#[0-9a-f]{3,8}['";\s),]|rgba?\(|hsla?\(|0x[0-9a-f]{6}/i); expect(text, f).not.toMatch(/['"]\.\.\/\.\.\/(theme|style)/); }
+    const files = (readdirSync('src/next/page', { recursive: true }) as string[]).filter((f) => /\.(ts|css)$/.test(f) && f !== 'look.ts'); expect(files.length).toBeGreaterThan(24);
+    for (const f of files) { const text = readFileSync(`src/next/page/${f}`, 'utf8'); expect(text, f).not.toMatch(/['"\s:(]#[0-9a-f]{3,8}['";\s),]|rgba?\(|hsla?\(|0x[0-9a-f]{6}/i); expect(text, f).not.toMatch(/['"](\.\.\/)+(theme|style|game|core|data)\b/); }
     for (const f of ['rules.ts', 'numbers.ts']) expect(readFileSync(`src/next/${f}`, 'utf8'), f).not.toMatch(/from ['"](three|.*page)/);
   });
 });

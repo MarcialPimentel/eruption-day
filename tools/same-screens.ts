@@ -2,6 +2,7 @@
  * npx tsx tools/same-screens.ts <old.html> <new.html>: proves a change players shouldn't see. Runs two packed copies of the new game
  * side by side in a hidden Chrome on a clock the script winds, frame by frame, and compares every pixel and every word.
  * The graphics card rounds a few pixels by one shade from run to run, so up to 2 shades of 256 counts as the same.
+ * The test scene's panel is taken out first: it's a tool, and players never see it.
  * Keep the old copy before you start: npm run new, then copy play/eruption-day-new.html somewhere.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -20,7 +21,7 @@ const sizes = { pc: { viewport: { width: 1280, height: 760 } }, phone: { viewpor
 const judge = await browser.newPage(); let same = 0, worst = 0; const wrong: string[] = [];
 for (const [who, size] of Object.entries(sizes)) {
   const pages: Page[] = [];
-  for (const f of files) { const p = await (await browser.newContext(size)).newPage(); p.setDefaultTimeout(60000); await p.addInitScript(WIND); await p.goto(`file:///${resolve(f).replaceAll('\\', '/')}`); await p.waitForFunction(() => '__new' in window, null, { polling: 100 }); await p.addStyleTag({ content: still }); pages.push(p); }
+  for (const f of files) { const p = await (await browser.newContext(size)).newPage(); p.setDefaultTimeout(60000); await p.addInitScript(WIND); await p.goto(`file:///${resolve(f).replaceAll('\\', '/')}`); await p.waitForFunction(() => '__new' in window, null, { polling: 100 }); await p.addStyleTag({ content: still }); await p.evaluate(() => document.querySelectorAll('[id^=test-scene]').forEach((e) => e.remove())); pages.push(p); }
   const both = <T>(act: (p: Page) => Promise<T>) => Promise.all(pages.map(act));
   const compare = async (name: string) => {
     const shots = await both((p) => p.screenshot({ timeout: 60000 })), words = await both((p) => p.evaluate(() => document.body.innerText + [...document.querySelectorAll('button')].map((b) => `${b.title}|${b.className}|${b.disabled}|${b.hidden}`).join('\n')));

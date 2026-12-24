@@ -126,5 +126,9 @@ export function startOver() {
   restart(); save();
 }
 export function loadNumbers() {
-  try { app.N = cut(withChanges(JSON.parse(localStorage.getItem(KEYS.numbers) ?? '{}'))); } catch { app.N = cut(numbers()); }
+  try {
+    // Numbers changed before things in the sky had names went by their place.
+    const kept = Object.entries(JSON.parse(localStorage.getItem(KEYS.numbers) ?? '{}')).map(([k, v]) => [k.replace(/^sky\.(\d+)\./, (_, i) => `sky.${numbers().sky[i]?.id}.`), v]);
+    app.N = cut(withChanges(Object.fromEntries(kept)));
+  } catch { app.N = cut(numbers()); }
 }

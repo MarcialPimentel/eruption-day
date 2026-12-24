@@ -58,4 +58,6 @@ const systemsPage = (): Plugin => ({
   },
 });
 
-export default defineConfig({ plugins: [saveTuning(), systemsPage()], build: { chunkSizeWarningLimit: 900 }, test: { include: ['tests/**/*.test.ts'] } });
+export default defineConfig({
+  assetsInclude: ['**/*.glb'],
+  plugins: [saveTuning(), systemsPage()], build: { chunkSizeWarningLimit: 900 }, test: { include: ['tests/**/*.test.ts'] } });
