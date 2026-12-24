@@ -1,5 +1,7 @@
 # Stage 3a: art direction for the new game
 
+> **Replaced on 2026-12-24.** Marz picked [Volcanic Brutalism](03b-woodcut.md) after playing its mock-up. The game moves to it one step at a time; this page describes the look it is moving away from.
+
 **Status: the carved island is picked** (Studio Head as proxy, 2026-12-24; Marz can veto). The picks are under "Marz decides" at the end and in the GDD's Decision Log. No game file was changed: the look lives in `src/art/` and the game still wears its plain shapes.
 
 Marz's words (2026-12-24): "for eruption i like the idea of a tribal, deep green, teal accents, to contrast the red, eruption, volcano colors", and "lets amke sure we're pushing the graphic capabilities with these next two games".
