@@ -4,10 +4,10 @@ import { look, world as W } from '../look';
 import { patch } from './cut';
 import { ball, box, cone, shape, tube, type Part } from './shapes';
 
-// Each keeps half its own color whatever the light, so nothing up there goes flat grey.
+// Each keeps half its own color whatever the light, so nothing up there goes flat grey, and none gets as bright as fire, which the print would turn orange.
 /** The things in the sky by their id in numbers.json, about 4 units wide, drawn where they hang. */
 export function skyThings(): Record<string, THREE.Group> {
-  const vc = () => patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 'sky-thing', {}, ['', []], ['', [['emissivemap_fragment', 'totalEmissiveRadiance += diffuseColor.rgb * 0.5;']]]), of = (...p: Part[]) => { const g = new THREE.Group(); g.add(new THREE.Mesh(shape(...p), vc())); return g; };
+  const vc = () => patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 'sky-thing', {}, ['', []], ['', [['emissivemap_fragment', 'totalEmissiveRadiance += diffuseColor.rgb * 0.5;'], ['opaque_fragment', 'gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(1.0));']]]), of = (...p: Part[]) => { const g = new THREE.Group(); g.add(new THREE.Mesh(shape(...p), vc())); return g; };
   const wing = (c: string): Part[] => [[box(2, 0.08, 0.9, -1.9), c], [box(2, 0.08, 0.9, 1.9), c]];
   const film = new THREE.Group(); film.add(new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 0.25, 40), new THREE.MeshBasicMaterial({ color: look.film, transparent: true, opacity: 0.55 })));
   return {

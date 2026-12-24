@@ -48,7 +48,7 @@ export const world = {
 /** The sky and light for each time of day, and for the minutes around an eruption. */
 export const sky = {
   day: { top: '#205d59', horizon: '#83b5a0', hemiSky: '#e6efe4', hemiGround: '#39584c', hemi: 1.15, sun: '#fff1d0', sunPower: 2.5, sea: 1 },
-  night: { top: '#08191a', horizon: '#153b30', hemiSky: '#6fa89c', hemiGround: '#2a5a4e', hemi: 1.35, sun: '#9fd0c4', sunPower: 0.8, sea: 0.34 },
+  night: { top: '#08191a', horizon: '#153b30', hemiSky: '#9db8b0', hemiGround: '#3f6a5e', hemi: 1.9, sun: '#9fd0c4', sunPower: 0.8, sea: 0.34 },
   storm: { top: '#060f10', horizon: '#153b30', hemiSky: '#6f8f88', hemiGround: '#17382f', hemi: 0.9, sun: '#ffd2a8', sunPower: 0.5, sea: 0.2 },
   glow: '#f05a24', space: '#060f10',
 };
