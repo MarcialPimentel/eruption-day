@@ -38,7 +38,7 @@ Stack: TypeScript + Vite + three.js.
 
 **Systems page:** Marz's reference for how the game works, live at `/systems` while the game runs. Its rules and numbers update themselves. **Update its words, or its published copy, only when Marz asks**, never as part of another PR. Steps: `docs/systems/README.md`.
 
-**The new game** (the GDD's redesign) is built beside the live one: rules and numbers in `src/next/`, its page in `src/next/page/` and `next.html`, its simulator in `sim/next/`. It has its own save and its own numbers, and is public at `/next` as an early version, without its test scene. The front page must not import it or link to it, and `tests/live-lock.test.ts` fails if the live game's rules or numbers change.
+**The new game** (the GDD's redesign) is built beside the live one: rules and numbers in `src/next/`, its page in `src/next/page/` and `next.html`, its simulator in `sim/next/`. Its saves are real players' saves: if the save's shape changes in `src/next/save.ts`, raise `SAVE_VERSION`, add an upgrade step, and add a real save of the old version to `tests/saves/`. Never change a target's `id`. It has its own save and its own numbers, and is public at `/next` as an early version, without its test scene. The front page must not import it or link to it, and `tests/live-lock.test.ts` fails if the live game's rules or numbers change.
 
 Where things are: rules in `src/core/rules.ts` (no graphics, shared by page, tests and sim); the live server and inbox in `server/`; every number in `src/data/tuning.json`; every color in `src/theme.ts` (the new game's in `src/next/page/look.ts`); the test scene in `src/test-scene/` ([how to use it](docs/test-bed.md)).
 

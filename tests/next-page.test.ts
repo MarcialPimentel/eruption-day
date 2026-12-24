@@ -4,11 +4,14 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import * as R from '../src/next/rules';
 import { asText, numbers, withChanges } from '../src/next/numbers';
 
-const kept = new Map<string, string>();
-Object.assign(globalThis, { localStorage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); } } });
+const kept = new Map<string, string>(); let full = false;
+Object.assign(globalThis, { localStorage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { if (full) throw new Error('full'); kept.set(k, v); }, removeItem: (k: string) => { kept.delete(k); }, key: (i: number) => [...kept.keys()][i] ?? null, get length() { return kept.size; } } });
 const P = await import('../src/next/page/app'), { app } = P;
+const { KEPT } = await import('../src/next/page/store'), { readSave, SAVE_VERSION, toText, Unreadable, noAside } = await import('../src/next/save');
 const { SITUATIONS } = await import('../src/next/page/situations'), words = await import('../src/next/page/words'), Lay = await import('../src/next/page/layout');
-beforeEach(() => { kept.clear(); app.N = P.cut(numbers()); P.restart(); });
+const aside = (why: string) => [...kept].filter(([k]) => k.startsWith(KEPT) && k.endsWith(`.${why}`)).map(([, v]) => v);
+beforeEach(() => { kept.clear(); full = false; app.N = P.cut(numbers()); P.restart(); });
+const dice = (seed: number) => () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
 const finish = () => { while (app.show) P.step(0.25); };
 
 describe('the beach', () => {
@@ -28,6 +31,43 @@ describe('the beach', () => {
   });
 });
 
+describe('saves', () => {
+  const N = P.cut(numbers()), real = () => readdirSync('tests/saves').filter((f) => f.startsWith('next-v')), text = (f: string) => readFileSync(`tests/saves/${f}`, 'utf8');
+  it('opens a real save of every version, with nothing lost', () => {
+    for (let v = 0; v <= SAVE_VERSION; v++) expect(real().some((f) => f.startsWith(`next-v${v}-`)), `a real save of version ${v}`).toBe(true);
+    for (const f of real()) {
+      const o = readSave(text(f), N), was = JSON.parse(text(f)); expect(o.lost, f).toEqual([]); expect(o.g.broken, f).toBe(was.g.broken ?? was.g.sky.length); expect(o.g.broken).toBeGreaterThan(4);
+      const { broken: _b, hits: _h, sky: _s, aim: _a, ...rest } = was.g; expect(o.g, f).toMatchObject(rest); expect([o.played, o.log, o.done]).toEqual([was.played, was.log, was.done]);
+      expect(readSave(toText(o, N), N)).toMatchObject({ g: o.g, lost: [] }); for (let i = 0; i < 50; i++) R.tick(o.g, N, 5); expect(R.erupt(o.g, N)).not.toBeNull();
+    }
+  });
+  it('keeps a copy from before a change of format', () => { const old = text(real().find((f) => f.startsWith('next-v0-'))!); kept.set(P.KEYS.game, old); expect(P.load()).toBeNull(); expect(aside('v0')).toEqual([old]); });
+  const game = () => ({ g: SITUATIONS['The Island opens'](N), played: 9, log: [], done: [], aside: noAside() });
+  it('survives new things, upgrades and targets', () => {
+    const more = structuredClone(N) as typeof N, s = game(); s.g.hits = 0;
+    Object.assign(more.shop, { bellows: { ...N.shop.heat } }); Object.assign(more.tree, { extra: { ...N.tree.hotter } }); Object.assign(more.things, { ducks: { ...N.things.chickens } });
+    more.sky.splice(2, 0, { ...N.sky[1], id: 'bird', name: 'A bird', villager: 1 }); more.sky.push({ ...N.sky[9], id: 'later' });
+    const o = readSave(toText(s, N), more); expect(o.lost).toEqual([]); expect(o.g.broken).toBe(s.g.broken + 1); expect(more.sky[o.g.broken].id).toBe(N.sky[s.g.broken].id); expect(o.g.villagers).toHaveLength(s.g.villagers.length + 1);
+    expect((o.g.shop as Record<string, number>).bellows).toBe(0); expect(o.g.plots).toEqual(s.g.plots); expect(o.g.tree).toEqual(s.g.tree);
+  });
+  it('carries what it doesn’t know, says so once, and gives it back when it can', () => {
+    const less = structuredClone(N) as typeof N, s = game(); s.g.tree = ['swipe', 'field']; s.g.shop.soil = 3;
+    delete (less.things as Partial<typeof less.things>).haystacks; delete (less.tree as Partial<typeof less.tree>).field; delete (less.shop as Partial<typeof less.shop>).soil; less.sky.splice(1, 1);
+    const o = readSave(toText(s, N), less); expect(o.lost).toEqual(['1 plot', '2 upgrades']); expect(o.g.broken).toBe(s.g.broken - 1); expect(o.g.tree).toEqual(['swipe']);
+    const again = readSave(toText(o, less), less); expect(again.lost).toEqual([]);
+    const home = readSave(toText(again, less), N); expect(home.g.broken).toBe(s.g.broken); expect(home.g.tree).toEqual(['swipe', 'field']); expect(home.g.shop).toEqual(s.g.shop); expect(home.g.villagers).toHaveLength(s.g.villagers.length);
+  });
+  it('fills in what’s missing, and never opens a game the rules can’t play', () => {
+    const roll = dice(7), whole = JSON.parse(toText(game(), N)); let opened = 0;
+    for (let i = 0; i < 400; i++) {
+      const s = structuredClone(whole), at = roll() < 0.3 ? s : s.g, keys = Object.keys(at), k = keys[Math.floor(roll() * keys.length)], v = [undefined, null, 'x', -5, [], {}, [null], [{}], 1e9][Math.floor(roll() * 9)];
+      if (v === undefined) delete at[k]; else at[k] = v;
+      try { const o = readSave(JSON.stringify(s), N); opened++; R.tick(o.g, N, 30); R.build(o.g, N, 'corn', 0); R.erupt(o.g, N); R.bigOne(o.g, N); expect(Number.isFinite(o.g.ash) && Number.isFinite(o.g.best), k).toBe(true); expect(readSave(toText(o, N), N).lost).toEqual([]); } catch (e) { expect(e, `${k} = ${JSON.stringify(v)}`).toBeInstanceOf(Unreadable); }
+    }
+    expect(opened).toBeGreaterThan(200);
+  });
+});
+
 describe('the page', () => {
   it('keeps its save apart from the live game, and brings it back exactly', () => {
     kept.set('eruption-day-sandbox-2', 'the live save'); kept.set('eruption-day-tuning-2', 'the live numbers');
@@ -37,10 +77,26 @@ describe('the page', () => {
     const live = readFileSync('src/game/app.ts', 'utf8') + readFileSync('src/game/run-log.ts', 'utf8') + readFileSync('src/test-scene/panel.ts', 'utf8');
     for (const k of Object.values(P.KEYS)) expect(live).not.toContain(`'${k}'`);
   });
-  it('puts a save it can’t read aside instead of losing it', () => {
-    for (const bad of ['{', '{"g":{"ash":"lots"},"played":1}', '{"g":null}']) { kept.set(P.KEYS.game, bad); P.load(); expect(app.g.eruptions).toBe(0); expect(kept.get(P.KEYS.before)).toBe(bad); }
+  it('keeps a save it can’t read, tells the player, and never writes over an earlier one', () => {
+    const bads = ['{', '{"g":{"ash":"lots"},"played":1}', '{"g":null}', '7'];
+    for (const bad of bads) { kept.set(P.KEYS.game, bad); expect(P.load()).toEqual({ what: 'stuck', why: 'broken', safe: true }); expect(app.g.eruptions).toBe(0); P.save(); }
+    expect(aside('unreadable').sort()).toEqual([...bads].sort());
   });
-  it('starting over keeps the last game once', () => { P.restart(SITUATIONS['Biggest crowd'](app.N)); P.save(); const was = kept.get(P.KEYS.game); P.startOver(); expect(kept.get(P.KEYS.before)).toBe(was); });
+  it('keeps a save from a newer build, and offers it back once it can be opened', () => {
+    P.restart(SITUATIONS['The Island opens'](app.N), 5000); P.save(); const n = app.g.broken, good = kept.get(P.KEYS.game)!, newer = JSON.stringify({ ...JSON.parse(good), version: SAVE_VERSION + 1 });
+    kept.set(P.KEYS.game, newer); expect(P.load()).toMatchObject({ what: 'stuck', why: 'newer', safe: true }); expect(aside('unreadable')).toEqual([newer]); P.save();
+    // Later, a build that can read it.
+    const at = [...kept.keys()].find((k) => k.endsWith('unreadable'))!; kept.set(at, good); const told = P.load(); expect(told).toMatchObject({ what: 'back', played: 5000, broken: n });
+    if (told?.what === 'back') told.go(); expect(app.g.broken).toBe(n); expect(aside('swapped')).toHaveLength(1); expect(aside('offered')).toEqual([good]); expect(P.load()).toBeNull(); expect(app.g.broken).toBe(n);
+  });
+  it('never writes over a save it could neither read nor keep, and notices a browser that won’t store', () => {
+    kept.set(P.KEYS.game, '{'); full = true; expect(P.load()).toMatchObject({ what: 'stuck', safe: false }); full = false; P.save(); expect(kept.get(P.KEYS.game)).toBe('{');
+    kept.clear(); P.load(); full = true; P.save(); expect(P.saving.ok).toBe(false); full = false; P.save(); expect(P.saving.ok).toBe(true);
+  });
+  it('starting over keeps the last three games', () => {
+    for (let i = 1; i <= 5; i++) { P.restart(SITUATIONS['Biggest crowd'](app.N), i); P.startOver(); expect(app.g.eruptions).toBe(0); }
+    expect(aside('over').map((t) => JSON.parse(t).played).sort()).toEqual([3, 4, 5]);
+  });
   it('saves an eruption even if the page closes during the show, and pays it once', () => {
     P.restart(SITUATIONS['Ready for the first eruption'](app.N)); P.blow(false); const after = structuredClone(app.g); P.load(); expect(app.g).toEqual(after); expect(app.show).toBeNull();
   });

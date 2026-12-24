@@ -35,11 +35,11 @@ export const thingsOf = (N: Numbers) => Object.keys(N.things) as Thing[];
 export const itemsOf = (N: Numbers) => Object.keys(N.shop) as ShopItem[];
 export const nodesOf = (N: Numbers) => Object.keys(N.tree) as Node[];
 export const family = (N: Numbers, t: Thing) => N.things[t].family as Family;
-const noShop = (): Record<ShopItem, number> => ({ heat: 0, soil: 0, room: 0, school: 0 });
+const noShop = (N: Numbers) => Object.fromEntries(itemsOf(N).map((s) => [s, 0])) as Record<ShopItem, number>;
 
 export const newGame = (N: Numbers): Game => ({
   time: 0, ash: N.start.ash, magma: 0, best: 0, bestSince: 0, eruptions: 0, bigOnes: 0, broken: 0, hits: 0, brokenSince: 0,
-  villagers: [], plots: Array.from({ length: N.start.plots }, () => null), shop: noShop(), tree: [], orbit: [], fallout: [],
+  villagers: [], plots: Array.from({ length: N.start.plots }, () => null), shop: noShop(N), tree: [], orbit: [], fallout: [],
 });
 export const newPlot = (N: Numbers, thing: Thing, villager: number | null = null): Plot =>
   ({ thing, spots: Array.from({ length: N.things[thing].slots }, () => 0), pile: 0, villager, effort: 0 });
@@ -209,7 +209,7 @@ export function bigOne(g: Game, N: Numbers): Report | null {
   const r = blow(g, N, N.bigOne.boost);
   r.ash = 0; r.magma = magmaFor(N, g.bestSince);
   g.magma += r.magma; g.bigOnes++; g.bestSince = 0; g.brokenSince = 0;
-  g.plots = Array.from({ length: N.start.plots }, () => null); g.shop = noShop(); g.orbit = []; g.fallout = []; g.ash = startAsh(g, N);
+  g.plots = Array.from({ length: N.start.plots }, () => null); g.shop = noShop(N); g.orbit = []; g.fallout = []; g.ash = startAsh(g, N);
   return r;
 }
 const startAsh = (g: Game, N: Numbers) => N.start.ash + node(g, N, 'field', 0);
