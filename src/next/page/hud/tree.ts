@@ -1,6 +1,7 @@
 /** Upgrades inside the mountain, bought with Magma. */
 import * as R from '../../rules';
 import { app, learn } from '../app';
+import { openSettings } from '../settings';
 import { NODE, SKY } from '../words';
 import { $ } from './dom';
 
@@ -26,7 +27,7 @@ function drawWindow() {
   const state = (n: R.Node) => (g.tree.includes(n) ? 'have' : !R.canLearn(g, N, n) ? 'shut' : g.magma >= N.tree[n].price ? 'can' : 'dear');
   const why = (n: R.Node) => (g.broken < R.nth(N, N.tree[n].opens) ? (R.nth(N, N.tree[n].opens) === Infinity ? 'Opens later in the game' : `Opens when you break ${SKY[N.tree[n].opens].the}`) : `Needs ${NODE[N.tree[n].needs as R.Node]?.name} first`);
   const p = picked;
-  d.innerHTML = `<div class="head"><h2>Inside the mountain</h2><b class="purse">🌋 ${g.magma} Magma</b></div>
+  d.innerHTML = `<div class="head"><h2>Inside the mountain</h2><button type="button" class="set">Settings</button><b class="purse">🌋 ${g.magma} Magma</b></div>
     <div class="cut"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="rock" d="M0 100 L0 30 L30 0 L70 0 L100 30 L100 100 Z"/><ellipse class="chamber" cx="50" cy="99" rx="34" ry="9"/>${pipes}</svg>
     ${R.nodesOf(N).map((n) => { const s = spot(n); return `<button type="button" data-node="${n}" class="${state(n)}${p === n ? ' on' : ''}" style="left:${s.x}%;top:${s.y}%" aria-label="${NODE[n].name}"><span>${NODE[n].icon}</span><small>${state(n) === 'have' ? '✓' : state(n) === 'shut' ? '🔒' : N.tree[n].price}</small></button>`; }).join('')}</div>
     <div class="names">${BRANCHES.map((b) => `<span>${b}</span>`).join('')}</div>
@@ -34,6 +35,7 @@ function drawWindow() {
     <div class="row"><button type="button" class="learn" ${p && state(p) === 'can' ? '' : 'disabled'}>${!p ? 'Learn' : state(p) === 'have' ? 'Yours already' : state(p) === 'shut' ? why(p) : `Learn for ${N.tree[p].price} Magma`}</button><button type="button" class="back">Back to the village</button></div>`;
   for (const b of d.querySelectorAll<HTMLButtonElement>('[data-node]')) b.onclick = () => { picked = b.dataset.node as R.Node; };
   d.querySelector<HTMLButtonElement>('.learn')!.onclick = () => { if (picked) learn(picked); };
+  d.querySelector<HTMLButtonElement>('.set')!.onclick = openSettings;
   d.querySelector<HTMLButtonElement>('.back')!.onclick = () => d.close();
 }
 export function drawTree() {

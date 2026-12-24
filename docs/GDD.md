@@ -193,7 +193,7 @@ Each one: what it is for, how it works, what feeds it and what it feeds, when it
   - **Short most times, long when it counts.** A normal eruption takes 3 to 5 seconds. The full show plays for a new record, a hit, a break and the Big One.
 - **Fed by:** growing, roles, the Magma tree. **Feeds:** Ash, the sky, fallout, the record.
 - **Opens:** at about 30 seconds.
-- **To fill in:** the show at each scale (what a planet going in looks like), sound, and the camera. Feel work comes before more content.
+- **To fill in:** the show at each scale (what a planet going in looks like) and the camera. Sound: [sound.md](sound.md). Feel work comes before more content.
 
 ### 6. The sky (goals and unlocks)
 
@@ -468,3 +468,6 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-24 | Near misses count: an eruption that gets at least 45% of the way knocks the next thing 20% lower | Studio Head (proxy), proposed by Claude; Marz can veto | It shortens the longest stretch with nothing new, and a failed try still moves you on |
 | 2026-12-24 | The Big One opens again after breaking something new or after six eruptions, instead of only the first | Studio Head (proxy), proposed by Claude; Marz can veto | Pressed at a bad moment, it could leave a player about 30 minutes with nothing new |
 | 2026-12-24 | With the game open in two tabs, the one that's behind asks which game to carry on with, and keeps the other | Studio Head (proxy), after Packet Patch #9 | Two tabs could write over each other's game |
+| 2026-12-24 | The new game's sound is wood and skin made in code and from CC0 recordings: an eruption in stages over a quiet island of surf and birds. No music until Marz chooses it | Studio Head (proxy), from the first Steam score; the sounds are Claude's; Marz can veto | It scored 1 of 10 for sound because it had none. How it sounds is for Marz's ears ([what to listen for](sound.md)) |
+| 2026-12-24 | A settings window on every screen: effects, island sounds, mute, glow, less shaking and flashing, text size. Remembered per browser, apart from the saved game | Studio Head (proxy), from the first Steam score | Players had no control over any of it |
+| 2026-12-24 | On a touch screen the first tap on an upgrade explains it and a clear button buys it. A mouse click still buys at once | Studio Head (proxy), from the first Steam score | The explanation only showed when a mouse rested on the button, so phone players bought blind |

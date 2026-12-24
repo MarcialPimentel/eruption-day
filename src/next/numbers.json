@@ -58,5 +58,7 @@
     {"id": "moon", "scale": "island", "name": "The Moon", "height": 384400000, "hits": 5, "villager": 1}
   ],
   "preview": {"ends": "spy"},
-  "show": {"usual": 4, "hit": 8, "bigOne": 14}
+  "show": {"usual": 4, "hit": 8, "bigOne": 14},
+  "sound": {"rumble": 0.9, "blast": 1, "whistle": 0.18, "whistles": 14, "break": 0.7, "patter": 0.55, "patterRate": 24, "patterLasts": 3, "plant": 0.6, "buy": 0.5, "beach": 0.5, "villager": 0.4, "surf": 0.3, "waveSeconds": 9, "birds": 0.05, "birdsEvery": 6, "hush": 0.05, "hushBack": 5},
+  "settings": {"effects": 0.8, "ambience": 0.6, "big": 1.15, "bigger": 1.3}
 }

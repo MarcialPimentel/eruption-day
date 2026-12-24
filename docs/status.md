@@ -21,7 +21,7 @@ Steam became the aim on 2026-12-23. Nothing is scored yet: the first `/steam-che
 | Game feel and feedback | Sandbox only | Art direction |
 | Balance and difficulty | Simulator covers the first two scales of the new game; 15 of 15 targets met | Step 1, then the later scales |
 | Art and visual cohesion | Plain shapes | Art direction, a later stage |
-| Audio | Not started | Art direction |
+| Audio | The new game has effects and an island bed ([sound.md](sound.md)), not yet heard by Marz. No music | Marz's ears, and Marz's choice of music |
 | UI, onboarding, tutorial | Not started | Build 1 |
 | Tech and code quality | Not scored | First `/steam-checker` run |
 | Stability and performance | Not scored. The new game's saves carry a version and survive new content | Step 3 |

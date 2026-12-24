@@ -2,11 +2,14 @@
 import './look';
 import './base.css';
 import './style.css';
+import './settings.css';
 import * as R from '../rules';
 import { app, load, loadNumbers, save, step } from './app';
 import * as hud from './hud';
 import { setupFeedback } from './feedback';
 import { listen } from './input';
+import { hear, setupSound } from './sound';
+import { setupSettings } from './settings';
 import { climbHeight, climbY, mountain } from './layout';
 import { tellElsewhere, tellSave, tellUnsaved } from './told';
 import { skyOf } from './words';
@@ -18,7 +21,7 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const TEST = import.meta.env.DEV || import.meta.env.VITE_TEST_SCENE === '1';
 if (TEST) loadNumbers();
 const told = load(); hud.setup(); setupFeedback(); tellSave(told);
-const world = makeWorld(canvas);
+const world = makeWorld(canvas); setupSound(); setupSettings((on) => { world.glow(on); });
 if (TEST) void import('./panel').then((m) => m.openPanel(world));
 listen(canvas, world.ground, world.unit, () => { if (app.show && app.show.at < app.show.seconds * 0.8) app.show.at = app.show.seconds * 0.8; });
 
@@ -47,7 +50,7 @@ function frame(now: number) {
   // Reading the upgrades or a question stops the clock, so nobody is hurried.
   const reading = !!document.querySelector('dialog[open]');
   if (!app.paused && !reading) { for (let left = real * app.speed; left > 0; left -= 0.25) step(Math.min(left, 0.25)); clock += real * Math.min(app.speed, 4); }
-  world.draw(clock, stage());
+  const acting = stage(); world.draw(clock, acting); hear(acting, real, app.paused || reading);
   if (!app.show) { hud.counts(null); hud.climb(null); }
   for (const p of app.pops.splice(0)) { const at = world.screen(p.x, p.z); hud.pop(at.x, at.y, p.words); }
   hud.draw(); hud.ending(); hud.fade(real, !app.show && !reading);

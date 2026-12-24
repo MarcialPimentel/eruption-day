@@ -4,7 +4,8 @@ import { numbers, withChanges, type Numbers } from '../numbers';
 import * as F from './format';
 import { noAside, readSave, toText, type Aside, type Opened } from '../save';
 import { back, elsewhere, GAME, keep, open, settled, putGame } from './store';
-import { beachZ, land, litterAt } from './layout';
+import { beachZ, land, litterAt, plotAt } from './layout';
+import type { Cue } from './sound';
 import { FINDS, NODE, skyOf, THING } from './words';
 
 export const KEYS = { game: GAME, numbers: 'eruption-day-new-numbers', moments: 'eruption-day-new-moments' };
@@ -21,6 +22,8 @@ export interface App {
   tree: boolean;
   /** Small words that float up from a place on the island. */
   pops: { x: number; z: number; words: string }[];
+  /** Things that just happened and can be heard. */
+  cues: { what: Cue; x?: number }[];
   /** Things in the save that this build doesn't know. */
   aside: Aside;
 }
@@ -29,7 +32,7 @@ export const cut = (N: Numbers): Numbers => ({ ...N, sky: N.sky.slice(0, R.nth(N
 
 export const app: App = {
   g: null as never, N: cut(numbers()), show: null, picked: null, carry: null, pointer: { x: 0, z: 0 }, chief: { x: 0, to: 0 },
-  played: 0, log: [], done: new Set(), speed: 1, paused: false, tree: false, pops: [], aside: noAside(),
+  played: 0, log: [], done: new Set(), speed: 1, paused: false, tree: false, pops: [], cues: [], aside: noAside(),
 };
 /** How high a thing hangs on screen. While a near miss plays, the thing it knocks hasn't dropped yet. */
 export const hangs = (i: number, dropped = !app.show || app.show.at > app.show.seconds * 0.8) => {
@@ -76,7 +79,7 @@ function walk(seconds: number) {
     if (Math.abs(at.x - chief.x) > 0.55 || Math.abs(far) < 0.01 && !app.done.has('beach')) continue;
     R.pickUp(g, N, f.spot); app.done.add('beach');
     const words = f.what === 'seed' ? 'A seed! A plot is ripe' : f.what === 'find' ? `You found ${FINDS[(g.eruptions + g.bigOnes) % FINDS.length]}! +${F.count(f.ash)}` : `+${F.count(f.ash)}`;
-    app.pops.push({ x: at.x, z: beachZ(plots), words });
+    app.pops.push({ x: at.x, z: beachZ(plots), words }); app.cues.push({ what: f.what, x: at.x });
     if (f.what !== 'ash') write(`picked up ${f.what === 'seed' ? 'a seed' : `a find worth ${F.count(f.ash)}`}`);
   }
 }
@@ -90,19 +93,21 @@ export function step(seconds: number) {
   app.played += seconds; s.at = Math.min(s.seconds, s.at + seconds);
   if (s.at < s.seconds) return;
   app.show = null;
+  if (!s.pretend && s.report.broke !== null && app.N.sky[s.report.broke].villager) app.cues.push({ what: 'villager' });
   if (s.big && !s.pretend) { app.tree = true; app.picked = 'corn'; }
   save();
 }
 
 /** Pays for something, and writes it in the run log. */
-export function buy(what: string, pay: () => boolean): boolean {
+export function buy(what: string, pay: () => boolean, cue: Cue = 'buy', x = 0): boolean {
   const had = app.g.ash, magma = app.g.magma;
   if (!pay()) return false;
+  app.cues.push({ what: cue, x });
   write(`${what} for ${magma !== app.g.magma ? `${magma - app.g.magma} Magma` : `${F.count(had - app.g.ash)}, ${F.count(app.g.ash)} Ash left`}`);
   return true;
 }
-export const plant = (t: R.Thing, plot: number) => buy(`planted ${THING[t].name} on plot ${plot + 1}`, () => R.build(app.g, app.N, t, plot));
-export const learn = (n: R.Node) => { const had = app.g.ash, ok = buy(`learned ${NODE[n].name}`, () => R.buyNode(app.g, app.N, n)); if (ok && app.g.ash !== had) app.done.add('field'); return ok; };
+export const plant = (t: R.Thing, plot: number) => buy(`planted ${THING[t].name} on plot ${plot + 1}`, () => R.build(app.g, app.N, t, plot), 'plant', plotAt(plot).x);
+export const learn = (n: R.Node) => { const had = app.g.ash, ok = buy(`learned ${NODE[n].name}`, () => R.buyNode(app.g, app.N, n), 'learn'); if (ok && app.g.ash !== had) app.done.add('field'); return ok; };
 
 /** What the last save did, so the page can tell a player whose browser won't store it. */
 export const saving = { ok: true, held: false, /** Another tab has saved a game since. */ elsewhere: false };

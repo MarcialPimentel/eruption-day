@@ -5,13 +5,17 @@ import * as R from '../../rules';
 import { app, buy } from '../app';
 import { ITEM, ROLE, SKY, THING } from '../words';
 import { $, text } from './dom';
+import { explain, shut, type Told } from './explain';
 
 type Item = { id: string; tab: 'grow' | 'better'; icon: string; name: string; title: string; open: () => boolean; near: () => boolean; needs: () => string; price: () => number | null; press: () => void; picked?: () => boolean; level?: () => number };
 let items: Item[] = [];
 const buttons = new Map<string, HTMLButtonElement>();
+/** Whether the last press was a finger. iPhones don't say so on the click itself. */
+let finger = false;
 const unlockText = (opens: string) => (R.nth(app.N, opens) <= app.N.sky.length ? `Break ${SKY[opens]?.the.replace('the ', '') ?? ''}` : 'Later');
 
 export function setupShop() {
+  addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; }, true);
   const soon = (opens: string) => { const n = R.nth(app.N, opens); return n <= app.N.sky.length && app.g.broken >= n - 1; };
   items = [
     ...R.thingsOf(app.N).map((t): Item => ({
@@ -27,9 +31,22 @@ export function setupShop() {
   for (const i of items) {
     const b = document.createElement('button'); b.type = 'button'; b.dataset.id = i.id; b.dataset.tab = i.tab; b.title = i.title;
     b.innerHTML = `<span class="icon">${icon(i.id, i.icon)}</span><span class="name"></span><span class="price"></span>`;
-    b.onclick = () => { if (!app.show) i.press(); }; buttons.set(i.id, b); $('shop').append(b);
+    b.onclick = (e) => { if (app.show) return; if (i.tab === 'better' && finger && e.detail > 0) explain(() => about(i)); else i.press(); }; buttons.set(i.id, b); $('shop').append(b);
   }
-  for (const b of document.querySelectorAll<HTMLButtonElement>('#tabs button')) b.onclick = () => { $('tray').dataset.tab = b.dataset.tab; };
+  // A locked or too dear button takes no presses, so the shop itself answers a finger there.
+  $('shop').addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'touch' || app.show) return;
+    const i = items.find((i) => { const b = buttons.get(i.id)!, r = b.getBoundingClientRect(); return b.disabled && r.width && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+    if (i) explain(() => about(i));
+  });
+  for (const b of document.querySelectorAll<HTMLButtonElement>('#tabs button')) b.onclick = () => { shut(); $('tray').dataset.tab = b.dataset.tab; };
+}
+
+/** What a button does and costs, in words, for a tap. */
+function about(i: Item): Told {
+  const { g, N } = app, open = i.open(), price = open ? i.price() : null, level = i.level?.() ?? 0, short = price === null ? 0 : price - g.ash, [name, does] = i.title.split(': ');
+  const why = !open ? i.needs() : price === null ? 'All bought' : short > 0 ? `${F.count(Math.ceil(short))} Ash short` : !g.plots.some(Boolean) ? 'Plant corn first' : '';
+  return { id: i.id, name: name + (level ? ` ${level}` : ''), does: `${does[0].toUpperCase()}${does.slice(1)}.`, buy: why || R.isOver(g, N) ? null : i.tab === 'grow' ? `Plant for ${F.count(price!)}` : `Buy for ${F.count(price!)} Ash`, why: why || 'The end', press: i.press };
 }
 
 export function drawShop() {

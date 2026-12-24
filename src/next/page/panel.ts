@@ -7,6 +7,7 @@ import { app, blow, cut, KEYS, logText, restart, save, sound, step, write } from
 import { hush } from './hud';
 import * as Lay from './layout';
 import { SITUATIONS } from './situations';
+import { engine, heard } from './sound';
 import { SKY } from './words';
 import type { makeWorld } from './world';
 
@@ -17,7 +18,7 @@ export function openPanel(world: ReturnType<typeof makeWorld>) {
   const known = settings();
   let changes: Record<string, number> = read(KEYS.numbers);
   try { withChanges(changes); } catch { changes = {}; }
-  Object.assign(window, { __new: { app, R, world, restart, SITUATIONS, blow, step, Lay } });
+  Object.assign(window, { __new: { app, R, world, restart, SITUATIONS, blow, step, Lay, engine, heard } });
 
   const key = document.createElement('button'); key.id = 'test-scene-key'; key.textContent = 'Test'; key.title = 'Test scene (` key)'; key.style.top = 'calc(134px + env(safe-area-inset-top))';
   const panel = document.createElement('aside'); panel.id = 'test-scene'; panel.hidden = true;
