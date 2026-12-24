@@ -1,4 +1,4 @@
-/** Draws the new game. The whole picture goes through the print (press.ts); the shapes under it are still the older ones, and change one step at a time. Each part has its own file; this one puts them together. */
+/** Draws the new game. The whole picture goes through the print (press.ts); the people and things under it are still the older ones, and change one step at a time. Each part has its own file; this one puts them together. */
 import * as THREE from 'three';
 import { app, plotsNow } from '../app';
 import { climbY, land, mountain, useWide, type Mountain } from '../layout';

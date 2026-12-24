@@ -41,8 +41,8 @@ export class PressPass extends Pass {
         ink = max(ink, line);
         // Flat steps of light, each with a cut edge.
         float steps = mix(6.0, 9.0, uDark), flat_ = (floor(L * steps + 0.5 + (jag(g / 34.0) - 0.5) * 0.5) ) / steps; c *= clamp(flat_ / max(L, 0.02), 0.55, 1.5);
-        // Fire is brighter than white, and only fire.
-        vec3 raw = texture2D(tColor, b).rgb; float burn = max(raw.r, raw.g), hot = step(1.02, burn) * step(raw.b * 1.35, raw.r), heat = burn + (jag(g / 20.0 + vec2(0.0, -uTime * 2.0)) - 0.5) * 0.9 + raw.g;
+        // Fire is brighter than white, and redder than sunlit paper or ripe corn ever gets.
+        vec3 raw = texture2D(tColor, b).rgb; float burn = max(raw.r, raw.g), hot = step(1.02, burn) * step(raw.b * 1.35, raw.r) * step(raw.g, raw.r * 0.75), heat = burn + (jag(g / 20.0 + vec2(0.0, -uTime * 2.0)) - 0.5) * 0.9 + raw.g;
         vec3 fire = heat > 3.6 ? ${glsl(W.core)} : heat > 2.5 ? ${glsl(W.lavaHot)} : heat > 1.55 ? ${glsl(W.lava)} : ${glsl(W.lavaRed)};
         ink *= 1.0 - hot;
         // Where the color missed the black, the paper shows. Ink misses in long thin scratches, and leaves specks.

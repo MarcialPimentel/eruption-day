@@ -50,3 +50,10 @@ export const outside = (g: Ground, x: number, z: number) => {
 export const corner = (g: Ground) => Math.min(7, (g.right - g.left) / 2 - 1, (g.front - g.back) / 2 - 1);
 export const bulge = (a: number) => 1.1 * (0.5 + 0.5 * Math.sin(3 * a + 1.3)) + 0.8 * (0.5 + 0.5 * Math.sin(5 * a + 4.1)) + 0.6 * (0.5 + 0.5 * Math.sin(2 * a + 0.4));
 export const BULGE = 'float bulge(float a){ return 1.1 * (0.5 + 0.5 * sin(3.0 * a + 1.3)) + 0.8 * (0.5 + 0.5 * sin(5.0 * a + 4.1)) + 0.6 * (0.5 + 0.5 * sin(2.0 * a + 0.4)); }';
+
+/** The knife, for the drawings made in the shaders. `tri` and `jag` are noise made of straight lines, so every edge is an angular cut. `gouge` is rows of wedge-shaped strokes: u runs along them, v across, and w is how much is cut away. */
+export const KNIFE = `float h1(float n){ return fract(sin(n * 127.1) * 43758.5453); } float tri(float x){ return abs(fract(x) - 0.5) * 2.0; }
+  float jag(vec2 p){ return tri(p.x + tri(p.y * 0.73) * 0.6) * 0.5 + tri(p.x * 1.7 - p.y * 1.3 + tri(p.x * 0.9) * 0.5) * 0.32 + tri(p.y * 2.9 + p.x * 2.1) * 0.18; }
+  float gouge(float u, float v, float w){ float i = floor(v), r = h1(i + 3.0), s = fract(u + r * 7.0); return step(abs(fract(v) - 0.5) * 2.0, w * (s < 0.3 ? s / 0.3 : (1.0 - s) / 0.7) * (0.55 + 0.9 * h1(i * 1.7 + floor(u + r * 7.0)))); }`;
+/** The same `tri`, for shapes built here. */
+export const tri = (x: number) => Math.abs(x - Math.floor(x) - 0.5) * 2;

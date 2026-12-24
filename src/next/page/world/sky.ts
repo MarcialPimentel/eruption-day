@@ -16,7 +16,7 @@ export function makeSky(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s3 = new THREE.Vector3();
   // A few big cut clouds, flat underneath: each is three uneven lumps.
   const cloudAt = (y: number, z: number) => { for (let i = 0; i < 27; i++) { const n = Math.floor(i / 3), k = i % 3, side = n % 2 ? 1 : -1, big = 1.5 + noise(n + 5) * 1.3, s = big * (k === 1 ? 1 : 0.62 + noise(i) * 0.2); clouds.setMatrixAt(i, m4.compose(v.set(side * (6 + noise(n) * 12) + (k - 1) * big * 1.25, y + noise(n + 40) * 14, z - 4 - noise(n + 9) * 14 + noise(i + 2) * 0.8), q.identity(), s3.set(s * 1.5, s * (0.75 + noise(i + 7) * 0.3), s * 1.1))); } clouds.instanceMatrix.needsUpdate = true; };
-  const lump = new THREE.IcosahedronGeometry(1, 1); { const p = lump.getAttribute('position'); for (let i = 0; i < p.count; i++) if (p.getY(i) < -0.3) p.setY(i, -0.3); lump.computeVertexNormals(); }
+  const lump = new THREE.DodecahedronGeometry(1, 0); { const p = lump.getAttribute('position'); for (let i = 0; i < p.count; i++) if (p.getY(i) < -0.3) p.setY(i, -0.3); lump.computeVertexNormals(); }
   const clouds = new THREE.InstancedMesh(lump, new THREE.MeshLambertMaterial({ color: look.cloud, flatShading: true }), 27); clouds.frustumCulled = false; scene.add(clouds);
   const stars = new Float32Array(900 * 3); for (let i = 0; i < 900; i++) stars.set([(noise(i) - 0.5) * 130, noise(i + 700) * 120, -25 - noise(i + 90) * 30], i * 3);
   const starPoints = new THREE.BufferGeometry(); starPoints.setAttribute('position', new THREE.BufferAttribute(stars, 3));
