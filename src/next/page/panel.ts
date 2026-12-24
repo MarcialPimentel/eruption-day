@@ -2,7 +2,7 @@
 import '../../test-scene/panel.css';
 import * as R from '../rules';
 import { settings, withChanges } from '../numbers';
-import * as F from '../../game/format';
+import * as F from './format';
 import { app, blow, cut, KEYS, logText, restart, save, sound, step, write } from './app';
 import { hush } from './hud';
 import * as Lay from './layout';
@@ -29,7 +29,7 @@ export function openPanel(world: ReturnType<typeof makeWorld>) {
     <h3>Jump to</h3><div class="row"><select id="ts-jump" aria-label="Moment"></select><button data-do="jump">Go</button></div>
     <div class="row"><button data-do="keep">Save this moment</button><button data-do="fill">Fill all plots</button><button data-do="ash">10× Ash</button><button data-do="magma">+10 Magma</button></div>
     <h3>Time</h3><div class="row"><button data-do="pause">Pause</button><button data-do="step">Step</button><select id="ts-speed" aria-label="Speed">${[0.25, 0.5, 1, 2, 4, 10].map((s) => `<option value="${s}"${s === 1 ? ' selected' : ''}>×${s}</option>`).join('')}</select></div>
-    <h3>Watch a show</h3><div class="row"><select id="ts-sky" aria-label="What it hits"><option value="">Hits nothing</option>${app.N.sky.map((_, i) => `<option value="${i}">Breaks ${SKY[i].the}</option>`).join('')}</select><button data-do="watch">Eruption</button><button data-do="watchBig">Big One</button></div>
+    <h3>Watch a show</h3><div class="row"><select id="ts-sky" aria-label="What it hits"><option value="">Hits nothing</option>${app.N.sky.map((s, i) => `<option value="${i}">Breaks ${SKY[s.id].the}</option>`).join('')}</select><button data-do="watch">Eruption</button><button data-do="watchBig">Big One</button></div>
     <h3>Numbers</h3><div class="row"><button data-do="save">Save to game</button><button data-do="copy">Copy changes</button><button data-do="reset">Reset all</button></div>
     <p id="ts-note" role="status"></p><textarea id="ts-text" hidden readonly aria-label="Changed numbers"></textarea><input id="ts-find" type="search" placeholder="Find a number, like: corn size" aria-label="Find a number"><div id="ts-numbers"></div>`;
   const $ = <E extends HTMLElement>(id: string) => panel.querySelector(`#${id}`) as E, note = (t: string) => { $('ts-note').textContent = t; };
@@ -42,9 +42,9 @@ export function openPanel(world: ReturnType<typeof makeWorld>) {
     for (const p of app.g.plots) if (p && p.spots.length !== app.N.things[p.thing].slots) p.spots = Array.from({ length: app.N.things[p.thing].slots }, (_, i) => p.spots[i] ?? 0);
   };
   const redraw: (() => void)[] = [], groups = new Map<string, HTMLElement>();
-  const word = (path: string) => { const [a, b, ...rest] = path.split('.'); return a === 'sky' ? { group: 'Sky', label: `${SKY[Number(b)]?.the} ${rest.join(' ')}` } : rest.length ? { group: `${a}: ${b}`, label: rest.join(' ') } : { group: a, label: b ?? a }; };
+  const word = (path: string) => { const [a, b, ...rest] = path.split('.'); return a === 'sky' ? { group: 'Sky', label: `${SKY[b]?.the} ${rest.join(' ')}` } : rest.length ? { group: `${a}: ${b}`, label: rest.join(' ') } : { group: a, label: b ?? a }; };
   for (const [path, s] of Object.entries(known)) {
-    if (path.startsWith('sky.') && Number(path.split('.')[1]) >= app.N.sky.length) continue;
+    if (path.startsWith('sky.') && R.nth(app.N, path.split('.')[1]) === Infinity) continue;
     const w = word(path);
     if (!groups.has(w.group)) { const d = document.createElement('details'); d.innerHTML = `<summary>${w.group}</summary>`; $('ts-numbers').append(d); groups.set(w.group, d); }
     const line = document.createElement('label'); line.dataset.path = `${w.group} ${w.label}`.toLowerCase();

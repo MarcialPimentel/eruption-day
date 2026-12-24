@@ -4,7 +4,7 @@
  * The mountain's slope is the same straight cone the game uses to stand things on, so nothing floats or sinks.
  */
 import * as THREE from 'three';
-import { world as W } from '../theme';
+import { world as W } from '../look';
 import { C, clamp, glsl, hash, mix, noise, outside, patch, shape, ss, type Ground, type Heat } from './cut';
 
 /** Jungle past the plots: only to look at, nothing to touch. */

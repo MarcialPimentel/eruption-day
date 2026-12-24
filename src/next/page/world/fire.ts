@@ -4,13 +4,13 @@
  * It never changes the game: how high and how long a show runs comes from the rules.
  */
 import * as THREE from 'three';
-import { world as W } from '../theme';
+import { world as W } from '../look';
 import { C, calm, clamp, glsl, hash, ss, type Ground, type Heat } from './cut';
 
 /** What the page tells the drawing about a show in progress. The same shape the game already passes. */
 export interface Show { run: number; tip: number; rise: number; hit: number; big: boolean }
 
-export function makeEruption(scene: THREE.Scene, ashCount = 3000) {
+export function makeFire(scene: THREE.Scene, ashCount = 3000) {
   const U = { uTime: { value: 0 }, uHeat: { value: 0 }, uLen: { value: 1 }, uSince: { value: -100 }, uAsh: { value: 0 }, uCrater: { value: new THREE.Vector3() }, uMid: { value: new THREE.Vector3() }, col: { value: C(W.ash) } };
   const column = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.5, 1, 20, 1, true).translate(0, 0.5, 0), new THREE.ShaderMaterial({
     uniforms: U,
@@ -29,7 +29,7 @@ export function makeEruption(scene: THREE.Scene, ashCount = 3000) {
   }));
   const head = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial());
   const SMOKE = 96, smoke = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ flatShading: true, emissive: C(W.smoke).multiplyScalar(0.45) }), SMOKE);
-  const puffs = Array.from({ length: SMOKE }, (_, i) => ({ born: i < 6 ? 0 : hash(i, 1) ** 1.4 * 7, a: hash(i, 2) * 6.283, out: 0.6 + hash(i, 3) * 3.6, up: 0.15 + hash(i, 4) * 0.85, size: 1.3 + hash(i, 5) * 1.6 }));
+  const puffs = Array.from({ length: SMOKE }, (_, i) => ({ born: i < 6 ? 0 : hash(i, 1) ** 1.4 * 7, a: hash(i, 2) * 6.283, out: 0.6 + hash(i, 3) * 3.6, up: 0.15 + hash(i, 4) * 0.85, size: 0.9 + hash(i, 5) * 1.1 }));
   const sparkGeo = new THREE.BufferGeometry(), ashGeo = new THREE.BufferGeometry();
   {
     const n = 420, v = new Float32Array(n * 3), s = new Float32Array(n); for (let i = 0; i < n; i++) { const a = hash(i, 6) * 6.283, o = hash(i, 7) * 4; v.set([Math.cos(a) * o, 6 + hash(i, 8) * 14, Math.sin(a) * o], i * 3); s[i] = hash(i, 9); }
@@ -77,7 +77,7 @@ export function makeEruption(scene: THREE.Scene, ashCount = 3000) {
     puffs.forEach((p, i) => {
       const idle = i < 6, age = idle ? ((t * 0.22 + i / 6) % 1) * 7 : since - p.born, alive = idle ? 1 - h.storm : age > 0 && age < 9 ? 1 : 0;
       if (!alive) { smoke.setMatrixAt(i, M.makeScale(0, 0, 0)); return; }
-      const out = (idle ? 0.3 : p.out * fat) * (1 - Math.exp(-age * 0.7)), rise = (idle ? 3 : p.up * reach) * (1 - Math.exp(-age * 0.5)), size = (idle ? 0.18 : p.size * g.crater * fat) * (0.6 + age * (idle ? 0.5 : 0.3)) * (1 - ss(idle ? 5 : 6.5, idle ? 7 : 9, age)) * alive;
+      const out = (idle ? 0.3 : p.out * fat) * (1 - Math.exp(-age * 0.7)), rise = (idle ? 3 : p.up * reach) * (1 - Math.exp(-age * 0.5)), size = (idle ? 0.18 : p.size * g.crater * fat) * (0.6 + age * (idle ? 0.5 : 0.3)) * (1 - ss(idle ? 5 : 6.5, idle ? 7 : 9, age)) * alive * (idle || up ? 1 : 1 - ss(0, 1.2, after));
       smoke.setMatrixAt(i, M.compose(P.set(g.x + Math.cos(p.a) * out, top + 0.6 + rise, g.z + Math.sin(p.a) * out * 0.7), Q.setFromAxisAngle(UP, p.a + age * 0.3), S.setScalar(size)));
       smoke.setColorAt(i, idle ? tint.copy(pale) : tint.copy(hot.set(W.lava).multiplyScalar(2.6)).lerp(cold, clamp(age * 1.3)));
     });

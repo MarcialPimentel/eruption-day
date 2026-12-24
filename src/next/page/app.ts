@@ -1,11 +1,11 @@
 /** Everything the new game's page shares: the game, the numbers in use and what the player is doing. Its save is its own; the live game's keys are never touched. */
 import * as R from '../rules';
 import { numbers, withChanges, type Numbers } from '../numbers';
-import * as F from '../../game/format';
+import * as F from './format';
 import { noAside, readSave, toText, type Aside, type Opened } from '../save';
 import { back, GAME, keep, open, put, settled } from './store';
 import { beachZ, land, litterAt } from './layout';
-import { FINDS, NODE, SKY, THING } from './words';
+import { FINDS, NODE, skyOf, THING } from './words';
 
 export const KEYS = { game: GAME, numbers: 'eruption-day-new-numbers', moments: 'eruption-day-new-moments' };
 
@@ -25,7 +25,7 @@ export interface App {
   aside: Aside;
 }
 /** This build stops after the first ten minutes of the Island. */
-export const cut = (N: Numbers): Numbers => ({ ...N, sky: N.sky.slice(0, N.preview.ends) });
+export const cut = (N: Numbers): Numbers => ({ ...N, sky: N.sky.slice(0, R.nth(N, N.preview.ends)) });
 
 export const app: App = {
   g: null as never, N: cut(numbers()), show: null, picked: null, carry: null, pointer: { x: 0, z: 0 }, chief: { x: 0, to: 0 },
@@ -54,7 +54,7 @@ export function blow(big: boolean): boolean {
   app.picked = null; app.carry = null; app.done.add(big ? 'bigOne' : 'erupt');
   app.show = { big, report, before, at: 0, seconds: big ? N.show.bigOne : report.hit !== null ? N.show.hit : N.show.usual, from, plots, hits: g.hits };
   write(`${big ? 'THE BIG ONE' : 'ERUPTED'} ${F.height(report.height)}, ${big ? `+${report.magma} Magma` : `+${F.count(report.ash)} Ash = ${F.count(g.ash)}`}. ${full}% full: ${what}, ${g.villagers.length} villagers${missed ? `, ${missed} left on the beach` : ''}`);
-  if (report.broke !== null) write(`BROKE ${SKY[report.broke].the}`); else if (report.hit !== null) write(`hit ${SKY[report.hit].the}, not broken yet`);
+  if (report.broke !== null) write(`BROKE ${skyOf(N, report.broke).the}`); else if (report.hit !== null) write(`hit ${skyOf(N, report.hit).the}, not broken yet`);
   save(); // an eruption counts even if the page closes during the show
   return true;
 }
@@ -126,5 +126,9 @@ export function startOver() {
   restart(); save();
 }
 export function loadNumbers() {
-  try { app.N = cut(withChanges(JSON.parse(localStorage.getItem(KEYS.numbers) ?? '{}'))); } catch { app.N = cut(numbers()); }
+  try {
+    // Numbers changed before things in the sky had names went by their place.
+    const kept = Object.entries(JSON.parse(localStorage.getItem(KEYS.numbers) ?? '{}')).map(([k, v]) => [k.replace(/^sky\.(\d+)\./, (_, i) => `sky.${numbers().sky[i]?.id}.`), v]);
+    app.N = cut(withChanges(Object.fromEntries(kept)));
+  } catch { app.N = cut(numbers()); }
 }

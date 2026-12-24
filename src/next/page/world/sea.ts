@@ -1,6 +1,6 @@
 /** The sea: one flat sheet. Stepped light like chisel marks, foam rings that walk in to the shore, the eruption's glow as a warm road, and the shock ring going out. */
 import * as THREE from 'three';
-import { sky as SKY, world as W } from '../theme';
+import { sky as SKY, world as W } from '../look';
 import { BULGE, C, corner, type Ground, type Heat } from './cut';
 import { SAND, SEA, SHORE } from './land';
 

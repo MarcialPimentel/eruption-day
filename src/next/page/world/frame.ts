@@ -1,0 +1,14 @@
+/** What every part of the picture is told, once a frame. */
+import type { Show } from '../app';
+import type { land, Mountain } from '../layout';
+
+/** During a show, `run` is how far everyone has run (0 to 1) and `tip` is the top of the eruption in meters. */
+export interface Stage { run: number; tip: number; rise: number; hit: number; big: boolean }
+export interface Frame {
+  /** Seconds on the page's own clock. */
+  t: number; stage: Stage | null; show: Show | null;
+  /** Plots to draw, the edge of the land, and the mountain as big as it is now. */
+  plots: number; edge: ReturnType<typeof land>; M: Mountain;
+  /** Where a height in meters is drawn. */
+  top: (meters: number) => number; tipY: number; rise: number;
+}

@@ -3,10 +3,10 @@
  * The only warm light is the mountain's. Lanterns and the moon are teal.
  */
 import * as THREE from 'three';
-import { sky as SKY, world as W } from '../theme';
+import { sky as SKY, world as W } from '../look';
 import { C, clamp, hash, mix, type Ground, type Heat } from './cut';
 
-export function makeSky(scene: THREE.Scene, shadowMap = 2048) {
+export function makeLight(scene: THREE.Scene, shadowMap = 2048) {
   const hemi = new THREE.HemisphereLight(W.shell, W.shell, 1), sun = new THREE.DirectionalLight(W.shell, 2), fire = new THREE.PointLight(W.lava, 0, 0, 2);
   sun.castShadow = shadowMap > 0;
   if (shadowMap) { sun.shadow.mapSize.set(shadowMap, shadowMap); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 100 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; }

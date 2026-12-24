@@ -18,6 +18,7 @@
     "balance": "node scripts/balance-loop.mjs",
     "habits": "tsx sim/habits.ts",
     "walk": "tsx tools/walk.ts",
+    "same": "tsx tools/same-screens.ts",
     "walk:new": "node tools/build-new.mjs && tsx tools/walk-new.ts",
     "walk:live": "npm run build && tsx tools/walk-live.ts",
     "art": "node tools/build-art.mjs",

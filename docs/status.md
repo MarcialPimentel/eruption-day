@@ -8,7 +8,7 @@ Short on purpose (studio standard 5). Decisions live in the GDD Decision Log; pe
 
 The aim is now a Steam game at about $7 and 6 to 8 hours long, ending with an eruption that crosses the universe and blows up the volcano. Marz has accepted the redesign in [the GDD](GDD.md) and settled its conflicts with earlier decisions (Decision Log). Today's game hasn't changed.
 
-The new game is built beside today's one. Step 0: the Village and the Island in the rules and the simulator ([results](balance/new-game.md)). Step 1: about an hour of it to play in plain shapes, the Village and the first ten minutes of the Island ([how to play it](new-game.md)). It has its own address, `/next`, labelled as an early version; the front page stays today's game until Marz has played it. Next: Marz plays it and says whether they want a third Big One; then a pre-production check, art direction (step 2) and a production run.
+The new game is built beside today's one. Step 0: the Village and the Island in the rules and the simulator ([results](balance/new-game.md)). Step 1: about an hour of it to play in plain shapes, the Village and the first ten minutes of the Island ([how to play it](new-game.md)). It has its own address, `/next`, labelled as an early version; the front page stays today's game until Marz has played it. Next: Marz plays it and says whether they want a third Big One; then art direction (step 2) and a production run. The pre-production check is done, and its groundwork is in: lasting saves, room for any number of scales, and one file per job.
 
 ## Steam checklist
 
@@ -24,7 +24,7 @@ Steam became the aim on 2026-12-23. Nothing is scored yet: the first `/steam-che
 | Audio | Not started | Art direction |
 | UI, onboarding, tutorial | Not started | Build 1 |
 | Tech and code quality | Not scored | First `/steam-checker` run |
-| Stability and performance | Not scored; no saves built for a long game | Step 3 |
+| Stability and performance | Not scored. The new game's saves carry a version and survive new content | Step 3 |
 | Steam and platform: desktop build, settings, Steam Deck, achievements, cloud saves | Not started. The game is a browser game today | The desktop wrapper (step 3); keeping the web tech is decided |
 | Store text, capsules, trailer | Not started | Art direction |
 | Steamworks app and fee | Not started | Marz, by letter |
