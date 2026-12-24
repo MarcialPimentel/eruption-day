@@ -16,7 +16,7 @@ try {
   for (const who of ['laptop', 'phone'] as const) {
     const page = await (await browser.newContext(who === 'phone' ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: counts ? 0.5 : 2 } : { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: counts ? 0.25 : 1 })).newPage();
     await page.addInitScript('window.__name = (f) => f'); page.on('pageerror', (e) => failures.push(`${who}: page error ${e.message}`));
-    await page.goto(`file:///${file.replaceAll('\\', '/')}`, { timeout: 60000 }); await page.waitForFunction(() => '__new' in window, null, { timeout: 60000 });
+    await page.goto(`file:///${file.replaceAll('\\', '/')}`, { timeout: 60000 }); await page.waitForFunction(() => '__new' in window, null, { timeout: 60000 }); await page.keyboard.press('Enter'); /* past the title screen */
     /** Starts the busiest eruption and returns the dearest frame in it. `hold` makes every frame take that long for the first 1.6 seconds. */
     const erupt = (hold: number) => page.evaluate((hold) => new Promise<{ draws: number; triangles: number; flying: number; level: number }>((done) => {
       const w = (window as never as { __new: { app: { N: unknown; show: unknown }; restart: (g: unknown) => void; SITUATIONS: Record<string, (N: unknown) => unknown>; world: { cost: () => { draws: number; triangles: number; level: number }; flying: () => Record<string, number> } } }).__new;

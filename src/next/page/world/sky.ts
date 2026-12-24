@@ -4,7 +4,7 @@ import { app, hangs } from '../app';
 import { climbHeight, climbY, type Mountain } from '../layout';
 import { look, world as W } from '../look';
 import { height as heightText } from '../format';
-import type { Frame } from './frame';
+import { clear, type Frame } from './frame';
 import { C, clamp, noise } from './shapes';
 import { skyThings } from './targets';
 import { paint } from '../hud/icons';
@@ -55,6 +55,7 @@ export function makeSky(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
       const { g, N } = app, best = show ? show.before : g.best;
       // Broken ones have been knocked aside and stay there, scorched and crooked.
       const aimed = show && !show.pretend && show.report.broke !== null ? g.broken - 1 : g.broken, half = Math.tan((camera.fov * Math.PI) / 360), room = far * half * camera.aspect;
+      clear.r = 0;
       things.forEach((o, i) => {
         const at = N.sky[i]; o.visible = !!at && follow > 0.3; if (!at) return;
         // A near miss knocks the next thing lower, while everyone watches.
@@ -63,8 +64,11 @@ export function makeSky(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
         const wide = at.id === EDGE; // the edge of space is a film across the whole sky
         // Whatever isn't next yet waits off to the side, so two close in height never sit on each other.
         const aside = i > aimed ? side * Math.min(4.5, room * 0.5) : 0;
-        o.position.set(M.x + (wide ? 0 : side * gone * Math.min(6, room * 0.6) + aside) + wobble, o.userData.y + 1.6 - gone * 0.8, M.z + (gone ? -2 : 0)); o.rotation.z = gone * side * (wide ? 0.22 : 0.7); o.scale.setScalar(wide ? 1 : 1.15 - gone * 0.35);
+        o.position.set(M.x + (wide ? 0 : side * gone * Math.min(6, room * 0.6) + aside) + wobble, o.userData.y + 1.6 - gone * 0.8, M.z + (gone ? -2 : 0)); o.rotation.z = gone * side * (wide ? 0.22 : 0.7); o.scale.setScalar(wide ? 1 : breaking ? 1.15 + Math.sin(breaking * Math.PI) * 0.9 : 1.15 - gone * 0.35);
+        const struck = show?.report.hit === i && !wide ? (stage?.hit ?? 0) : 0; if (struck > 0 && struck < 1) clear.r = Math.min(1, struck * 8) * Math.min(1, (1 - struck) * 5) * 3.4, clear.x = o.position.x, clear.y = o.position.y;
         if (show?.report.broke === i) rings.forEach((r, k) => { const e = clamp(breaking * 1.5 - k * 0.3); r.visible = e > 0 && e < 1; r.position.set(M.x, o.userData.y + 1.6, M.z + 0.5); r.scale.setScalar(1 + (1 - (1 - e) ** 2) * room * (k ? 1.5 : 2.2)); r.material.opacity = (1 - e) ** 1.5 * comfort.flash; });
+        // The thing being broken comes in front of the crowd for that moment, so it is never lost in it.
+        if (o.userData.front !== breaking > 0) { o.userData.front = breaking > 0; o.renderOrder = breaking > 0 ? 50 : 0; o.traverse((c) => { const m = (c as THREE.Mesh).material as THREE.Material | undefined; if (m) { c.renderOrder = o.renderOrder; m.depthTest = !(breaking > 0); } }); }
         if (breaking) { o.rotation.x = breaking * 5 * side; o.rotation.y = breaking * 3; } else if (i >= aimed) o.rotation.x = o.rotation.y = 0;
         const s = signs[i]; if (s) { s.visible = o.visible && i >= aimed && !gone; const k = Math.min(1, (room * 0.8) / s.userData.wide); s.scale.set(s.userData.wide * k, 1.2 * k, 1); const under = aside && !wide; /* the next one's own label goes on the side nothing waits on */ s.center.set(under ? 0.5 : side > 0 ? 0 : 1, 0.5); s.position.set(M.x + (under ? aside : side * (gone ? 2 : 3.2) * Math.min(1, room / 8)), o.userData.y + (wide ? 1.4 : under ? -0.4 : 0.4), M.z + 1); }
       });

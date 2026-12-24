@@ -16,7 +16,7 @@ async function walk(who: 'pc' | 'phone', part: 'settings' | 'moments' | 'shows')
     const context = await browser.newContext(phone ? { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 760 } });
     const page = await context.newPage(); page.setDefaultTimeout(15000); await page.addInitScript('window.__name = (f) => f');
     page.on('pageerror', (e) => failures.push(`${who}: page error ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error') failures.push(`${who}: console ${m.text()}`); });
-    const url = `file:///${resolve('play/eruption-day-new.html').replaceAll('\\', '/')}`, open = async () => { await page.goto(url, { timeout: 60000 }); await page.waitForFunction(() => '__new' in window, null, { timeout: 60000 }); await page.waitForTimeout(600); };
+    const url = `file:///${resolve('play/eruption-day-new.html').replaceAll('\\', '/')}`, open = async () => { await page.goto(url, { timeout: 60000 }); await page.waitForFunction(() => '__new' in window, null, { timeout: 60000 }); await page.keyboard.press('Enter'); /* past the title screen */ await page.waitForTimeout(600); };
     const press = (sel: string) => (phone ? page.locator(sel).first().tap() : page.locator(sel).first().click()), picture = (n: string) => page.screenshot({ path: `${shots}/extras-${who}-${n}.png` });
     const jump = (name: string) => page.evaluate((n) => { const w = (window as any).__new; w.restart(w.SITUATIONS[n](w.app.N)); }, name);
     const ask = <T>(f: string) => page.evaluate(`(() => { const { app, R, engine, heard, world, blow } = window.__new; return ${f}; })()`) as Promise<T>;

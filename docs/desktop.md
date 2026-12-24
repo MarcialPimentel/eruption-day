@@ -7,7 +7,7 @@ The new game in its own window, for Steam later. It's for this PC only: nothing 
 1. Build it (below), then open the folder `desktop\release\win-unpacked`.
 2. Double-click **Eruption Day.exe**. It fills the screen.
 3. **F11** or **Alt+Enter** switches between full screen and a window. So does **Settings > Full screen**. The app remembers.
-4. **Settings > Quit the game** closes it and saves. The window's X does the same.
+4. **Quit** on the title screen, or **Settings > Quit the game**, closes it and saves. The window's X does the same.
 
 Windows may warn about an unknown publisher, because the app isn't signed.
 

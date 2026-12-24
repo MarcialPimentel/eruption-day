@@ -19,12 +19,12 @@ const saved = () => { try { return JSON.parse(readFileSync(join(data, 'save.json
 interface App { p: ChildProcess; page: Page; said: () => string; gone: () => boolean; disconnect: () => Promise<void> }
 const started: ChildProcess[] = [];
 const run = (debug: number) => { const p = spawn(exe, debug ? [`--remote-debugging-port=${debug}`] : [], { env: { ...process.env, ERUPTION_HIDDEN: '1', ERUPTION_DATA: data, ERUPTION_SERVER: `http://127.0.0.1:${port}` } }); started.push(p); let said = '', gone = false; p.stdout!.on('data', (d) => { said += d; }); p.stderr!.on('data', (d) => { said += d; }); p.on('exit', () => { gone = true; }); return { p, said: () => said, gone: () => gone }; };
-async function open(): Promise<App> {
+async function open(play = true): Promise<App> {
   const debug = await freePort(), a = run(debug);
   for (const end = Date.now() + 30000; ;) {
     try {
       const b = await chromium.connectOverCDP(`http://127.0.0.1:${debug}`), page = b.contexts()[0].pages().find((x) => x.url().startsWith('app://'));
-      if (page) { page.setDefaultTimeout(15000); page.on('pageerror', (e) => failures.push(`page error ${e.message}`)); page.on('request', (r) => { if (!/^(app:|data:|blob:)/.test(r.url())) failures.push(`the page asked for ${r.url()}`); }); await page.waitForFunction(() => /\S/.test(document.getElementById('goal-text')?.textContent ?? '')); return { ...a, page, disconnect: () => b.close() }; }
+      if (page) { page.setDefaultTimeout(15000); page.on('pageerror', (e) => failures.push(`page error ${e.message}`)); page.on('request', (r) => { if (!/^(app:|data:|blob:)/.test(r.url())) failures.push(`the page asked for ${r.url()}`); }); await page.waitForFunction(() => /\S/.test(document.getElementById('goal-text')?.textContent ?? '')); if (play) { await page.keyboard.press('Enter'); await page.waitForFunction(() => !document.querySelector('#title')); } /* past the title screen */ return { ...a, page, disconnect: () => b.close() }; }
       await b.close();
     } catch (e) { if (Date.now() > end) throw e; }
     if (Date.now() > end) throw new Error(`the app didn't open: ${a.said()}`); await wait(150);
@@ -54,6 +54,11 @@ try {
   a = await open(); check(!a.gone(), `it opens again at once, ${first.gone() ? 'after the old one left' : 'while Windows still holds the old one'}`);
   const back = JSON.parse((await a.page.evaluate(() => localStorage.getItem('eruption-day-new-1')))!); check(back.g.plots.some(Boolean) && back.g.time >= atQuit.g.time, 'with the game where it was left');
   check(await a.page.evaluate(() => document.documentElement.dataset.text === 'big' && !document.querySelector<HTMLInputElement>('[name=full]')!.checked), 'and the settings');
+
+  // Quit from the title screen, before playing.
+  await quit(a); await until(() => a.said().includes('lock released'), 8000); a = await open(false);
+  check((await a.page.locator('#title button').allTextContents()).join() === 'Carry on,Settings,Feedback,Quit', 'the title screen offers Carry on, Settings, Feedback and Quit'); await a.page.screenshot({ path: join(shots, 'app-title.png') });
+  await a.page.click('#title [data-id=quit]').catch(() => {}); check(await until(() => a.said().includes('lock released'), 8000) && game().g.time >= atQuit.g.time, 'and Quit there closes it with the save kept'); a = await open();
 
   // No server: the game plays on, and a note isn't lost.
   server.kill(); await wait(300); await a.page.click('#feedback-key'); await a.page.fill('#feedback textarea', 'Offline note'); await a.page.click('#feedback .send'); await a.page.getByText(/without internet/).waitFor(); check(await a.page.inputValue('#feedback textarea') === 'Offline note', 'without internet it says so and keeps the note'); await a.page.click('#feedback .close');

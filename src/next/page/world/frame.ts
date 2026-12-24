@@ -3,6 +3,9 @@ import type { Show } from '../app';
 import type { land, Mountain } from '../layout';
 
 /** During a show, `run` is how far everyone has run (0 to 1) and `tip` is the top of the eruption in meters. */
+/** Where the thing being hit is right now, and how much room (`r`) the flying crowd leaves round it. The sky sets it, the crowd reads it. */
+export const clear = { x: 0, y: 0, r: 0 };
+
 export interface Stage { run: number; tip: number; rise: number; hit: number; big: boolean }
 export interface Frame {
   /** Seconds on the page's own clock. */
