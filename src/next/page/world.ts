@@ -223,7 +223,7 @@ export function makeWorld(canvas: HTMLCanvasElement) {
 
     const tipY = stage ? top(stage.tip) : 0, rise = stage?.rise ?? 0;
     // Light things still up there circle the crater.
-    if (!stage) g.orbit.forEach((o, lot) => { for (let i = 0, n = Math.min(12, 3 + Math.floor(Math.log2(1 + o.size))); i < n; i++) { const a = i * 2.4 + lot * 0.8 + t * (0.25 + noise(i) * 0.2), r = M.crater + 1.5 + noise(i + 4) * 2.4; BODY[g.broken >= N.things.balloons.opens ? 'balloons' : 'goats'].put(M.x + Math.cos(a) * r, M.height + 0.2 + lot * 0.5 + noise(i + 8), M.z + Math.sin(a) * r * 0.6, 0.45, t + i); } });
+    if (!stage) g.orbit.forEach((o, lot) => { for (let i = 0, n = Math.min(12, 3 + Math.floor(Math.log2(1 + o.size))); i < n; i++) { const a = i * 2.4 + lot * 0.8 + t * (0.25 + noise(i) * 0.2), r = M.crater + 1.5 + noise(i + 4) * 2.4; BODY[R.isOpen(g, N, 'balloons') ? 'balloons' : 'goats'].put(M.x + Math.cos(a) * r, M.height + 0.2 + lot * 0.5 + noise(i + 8), M.z + Math.sin(a) * r * 0.6, 0.45, t + i); } });
     column.visible = heart.visible = rise > 0;
     if (stage && show && stage.run < 1) for (const f of show.from) {
       const o = plotAt(f.plot), fam = R.family(N, f.thing), piled = Math.min(f.n, MOST[fam]);

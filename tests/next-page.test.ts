@@ -17,7 +17,7 @@ const finish = () => { while (app.show) P.step(0.25); };
 describe('the beach', () => {
   const N = numbers(), at = (broken: number) => { const g = R.newGame(N); R.build(g, N, 'corn', 0); g.broken = broken; g.plots[0]!.pile = 40; return g; };
   it('opens on the Island, and not before', () => {
-    for (const [broken, n] of [[N.beach.opens - 1, 0], [N.beach.opens, N.beach.pieces]]) { const g = at(broken); R.erupt(g, N); expect(g.fallout).toHaveLength(n); }
+    for (const [broken, n] of [[R.nth(N, N.beach.opens) - 1, 0], [R.nth(N, N.beach.opens), N.beach.pieces]]) { const g = at(broken); R.erupt(g, N); expect(g.fallout).toHaveLength(n); }
   });
   it('pays once for each thing picked up, waits however long you take, and is replaced by the next eruption', () => {
     const g = at(8); R.erupt(g, N); const lying = [...g.fallout]; R.tick(g, N, 36000); expect(g.fallout).toEqual(lying);
@@ -116,7 +116,7 @@ describe('the page', () => {
   });
   it('has words for everything', () => {
     for (const t of R.thingsOf(app.N)) expect(words.THING[t].name).toBeTruthy(); for (const n of R.nodesOf(app.N)) expect(words.NODE[n].does(app.N.tree[n].power)).not.toMatch(/NaN|undefined/);
-    expect(words.SKY).toHaveLength(app.N.sky.length); app.N.sky.forEach((_, i) => { const g = SITUATIONS['New game'](app.N); g.broken = i + 1; g.bigOnes = 1; g.villagers = Array.from({ length: i + 1 }, () => ({ job: null, skill: 0, other: null })); expect(words.gifts(g, app.N, i).length, words.SKY[i].the).toBeGreaterThan(0); });
+    for (const s of R.scalesOf(numbers())) expect(words.PLACE[s], s).toBeTruthy(); for (const s of app.N.sky) expect(words.SKY[s.id], s.id).toBeTruthy(); app.N.sky.forEach((_, i) => { const g = SITUATIONS['New game'](app.N); g.broken = i + 1; g.bigOnes = 1; g.villagers = Array.from({ length: i + 1 }, () => ({ job: null, skill: 0, other: null })); expect(words.gifts(g, app.N, i).length, words.skyOf(app.N, i).the).toBeGreaterThan(0); });
   });
   it('gives every plot its own place, on both layouts', () => {
     for (const wide of [true, false]) { Lay.useWide(wide); for (let i = 0; i < app.N.start.mostPlots; i++) { const p = Lay.plotAt(i); expect(Lay.plotUnder(p.x, p.z, app.N.start.mostPlots)).toBe(i); } }

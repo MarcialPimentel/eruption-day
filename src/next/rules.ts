@@ -34,6 +34,10 @@ export interface Report { size: number; height: number; ash: number; record: boo
 export const thingsOf = (N: Numbers) => Object.keys(N.things) as Thing[];
 export const itemsOf = (N: Numbers) => Object.keys(N.shop) as ShopItem[];
 export const nodesOf = (N: Numbers) => Object.keys(N.tree) as Node[];
+/** How many things must be broken before this one is, itself included. Nothing named: 0, open from the start. Not in this build's sky: never. */
+export const nth = (N: Numbers, id: string): number => { if (!id) return 0; const i = N.sky.findIndex((s) => s.id === id); return i < 0 ? Infinity : i + 1; };
+/** The scales in order, each a stretch of the sky. Add one by naming it on new things in the sky. */
+export const scalesOf = (N: Numbers): string[] => [...new Set(N.sky.map((s) => s.scale))];
 export const family = (N: Numbers, t: Thing) => N.things[t].family as Family;
 const noShop = (N: Numbers) => Object.fromEntries(itemsOf(N).map((s) => [s, 0])) as Record<ShopItem, number>;
 
@@ -48,7 +52,7 @@ const node = (g: Game, N: Numbers, n: Node, without = 1) => (g.tree.includes(n) 
 const item = (g: Game, N: Numbers, s: ShopItem) => N.shop[s].power ** g.shop[s];
 
 // Growing
-export const isOpen = (g: Game, N: Numbers, t: Thing) => g.broken >= N.things[t].opens;
+export const isOpen = (g: Game, N: Numbers, t: Thing) => g.broken >= nth(N, N.things[t].opens);
 export const capacity = (g: Game, N: Numbers, t: Thing) => Math.floor(N.things[t].cap * item(g, N, 'room') * node(g, N, 'bigplots') + 1e-9);
 export const growSpeed = (g: Game, N: Numbers) => item(g, N, 'soil') * node(g, N, 'deepsoil');
 export const isFull = (g: Game, N: Numbers, p: Plot) => p.pile >= capacity(g, N, p.thing);
@@ -128,7 +132,7 @@ export function buyLand(g: Game, N: Numbers): boolean {
   return true;
 }
 export const shopPrice = (g: Game, N: Numbers, s: ShopItem) => Math.round(N.shop[s].price * N.shop[s].grow ** g.shop[s]);
-export const inShop = (g: Game, N: Numbers, s: ShopItem) => g.broken >= N.shop[s].opens && g.shop[s] < N.shop[s].most;
+export const inShop = (g: Game, N: Numbers, s: ShopItem) => g.broken >= nth(N, N.shop[s].opens) && g.shop[s] < N.shop[s].most;
 export function buyItem(g: Game, N: Numbers, s: ShopItem): boolean {
   const price = shopPrice(g, N, s);
   if (!g.plots.some(Boolean) || !inShop(g, N, s) || g.ash < price) return false;
@@ -151,7 +155,7 @@ export const heightNow = (g: Game, N: Numbers) => stopsAt(g, N, (grownSize(g, N)
 export const ashFor = (N: Numbers, height: number) => (height > 0 ? N.ash.scale * height ** N.ash.power : 0);
 
 // The beach (the Island's own job)
-export const beachOpen = (g: Game, N: Numbers) => g.broken >= N.beach.opens;
+export const beachOpen = (g: Game, N: Numbers) => g.broken >= nth(N, N.beach.opens);
 /** What comes back down: mostly Ash, a seed or two, and now and then a find. */
 function litter(g: Game, N: Numbers, earned: number): Fallout[] {
   if (!beachOpen(g, N)) return [];
@@ -201,7 +205,7 @@ export function erupt(g: Game, N: Numbers): Report | null {
 }
 
 // The Big One
-export const canBigOne = (g: Game, N: Numbers) => g.broken >= N.bigOne.opens && g.brokenSince > 0 && canErupt(g, N);
+export const canBigOne = (g: Game, N: Numbers) => g.broken >= nth(N, N.bigOne.opens) && g.brokenSince > 0 && canErupt(g, N);
 export const magmaFor = (N: Numbers, height: number) => Math.floor(N.bigOne.magmaScale * height ** N.bigOne.magmaPower);
 /** The whole village goes in. The mountain grows, Magma is paid, and only villagers, the tree and what's been opened stay. */
 export function bigOne(g: Game, N: Numbers): Report | null {
@@ -213,7 +217,7 @@ export function bigOne(g: Game, N: Numbers): Report | null {
   return r;
 }
 const startAsh = (g: Game, N: Numbers) => N.start.ash + node(g, N, 'field', 0);
-export const canLearn = (g: Game, N: Numbers, n: Node) => !g.tree.includes(n) && g.broken >= N.tree[n].opens && (!N.tree[n].needs || g.tree.includes(N.tree[n].needs as Node));
+export const canLearn = (g: Game, N: Numbers, n: Node) => !g.tree.includes(n) && g.broken >= nth(N, N.tree[n].opens) && (!N.tree[n].needs || g.tree.includes(N.tree[n].needs as Node));
 export function buyNode(g: Game, N: Numbers, n: Node): boolean {
   if (!canLearn(g, N, n) || g.magma < N.tree[n].price) return false;
   g.magma -= N.tree[n].price; g.tree.push(n);

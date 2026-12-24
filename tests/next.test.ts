@@ -22,7 +22,10 @@ describe('numbers', () => {
   });
   it('climb: every thing in the sky is higher than the last, and every upgrade needs one that exists', () => {
     N.sky.slice(1).forEach((s, i) => expect(s.height).toBeGreaterThan(N.sky[i].height));
-    for (const n of R.nodesOf(N)) { const need = N.tree[n].needs as R.Node; if (need) expect(N.tree[need].opens).toBeLessThanOrEqual(N.tree[n].opens); }
+    for (const n of R.nodesOf(N)) { const need = N.tree[n].needs as R.Node; if (need) expect(R.nth(N, N.tree[need].opens)).toBeLessThanOrEqual(R.nth(N, N.tree[n].opens)); }
+    // Everything that opens is opened by something that exists, and each scale is one unbroken stretch of the sky.
+    for (const x of [...Object.values(N.things), ...Object.values(N.shop), ...Object.values(N.tree), N.beach, N.bigOne]) expect(R.nth(N, x.opens), x.opens).toBeLessThan(Infinity);
+    expect(R.nth(N, N.preview.ends)).toBeLessThan(Infinity); expect(new Set(N.sky.map((s) => s.id)).size).toBe(N.sky.length); expect(N.sky.filter((s, i) => s.scale !== N.sky[i - 1]?.scale).map((s) => s.scale)).toEqual(R.scalesOf(N));
     expect(R.nodesOf(N)).toHaveLength(15);
   });
 });

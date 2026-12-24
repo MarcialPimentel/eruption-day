@@ -1,8 +1,8 @@
 /** The new game's buttons, words and windows. */
-import * as F from '../../game/format';
+import * as F from './format';
 import * as R from '../rules';
 import { app, blow, buy, learn, logText, startOver } from './app';
-import { gifts, ITEM, nameOf, NODE, ROLE, SKY, THING, TOUCH } from './words';
+import { gifts, ITEM, nameOf, NODE, PLACE, ROLE, SKY, skyOf, THING, TOUCH } from './words';
 
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
 const text = (e: Element, t: string) => { if (e.textContent !== t) e.textContent = t; };
@@ -13,10 +13,10 @@ const BRANCHES = ['Crater', 'Slopes', 'Village', 'Sky', 'Chief'] as const;
 type Item = { id: string; tab: 'grow' | 'better'; icon: string; name: string; title: string; open: () => boolean; near: () => boolean; needs: () => string; price: () => number | null; press: () => void; picked?: () => boolean; level?: () => number };
 let items: Item[] = [], picked: R.Node | null = null, toast = 0;
 const buttons = new Map<string, HTMLButtonElement>();
-const unlockText = (opens: number) => (opens <= app.N.sky.length ? `Break ${SKY[opens - 1]?.the.replace('the ', '') ?? ''}` : 'Later');
+const unlockText = (opens: string) => (R.nth(app.N, opens) <= app.N.sky.length ? `Break ${SKY[opens]?.the.replace('the ', '') ?? ''}` : 'Later');
 
 export function setup() {
-  const soon = (opens: number) => opens <= app.N.sky.length && app.g.broken >= opens - 1;
+  const soon = (opens: string) => { const n = R.nth(app.N, opens); return n <= app.N.sky.length && app.g.broken >= n - 1; };
   items = [
     ...R.thingsOf(app.N).map((t): Item => ({
       id: t, tab: 'grow', icon: THING[t].icon, name: THING[t].name, title: `${THING[t].name}: ${ROLE[R.family(app.N, t)]}`, open: () => R.isOpen(app.g, app.N, t), near: () => soon(app.N.things[t].opens), needs: () => unlockText(app.N.things[t].opens),
@@ -24,7 +24,7 @@ export function setup() {
     })),
     { id: 'land', tab: 'better', icon: '🏝️', name: 'Land', title: 'Land: one more plot', open: () => app.g.eruptions + app.g.bigOnes > 0, near: () => true, needs: () => '1st eruption', price: () => (app.g.plots.length >= app.N.start.mostPlots ? null : R.landPrice(app.g, app.N)), press: () => { if (buy(`bought plot ${app.g.plots.length + 1}`, () => R.buyLand(app.g, app.N))) app.done.add('land'); }, level: () => app.g.plots.length },
     ...R.itemsOf(app.N).map((s): Item => ({
-      id: s, tab: 'better', icon: ITEM[s].icon, name: ITEM[s].name, title: `${ITEM[s].name}: ${ITEM[s].does}`, open: () => app.g.broken >= app.N.shop[s].opens, near: () => soon(app.N.shop[s].opens), needs: () => unlockText(app.N.shop[s].opens),
+      id: s, tab: 'better', icon: ITEM[s].icon, name: ITEM[s].name, title: `${ITEM[s].name}: ${ITEM[s].does}`, open: () => app.g.broken >= R.nth(app.N, app.N.shop[s].opens), near: () => soon(app.N.shop[s].opens), needs: () => unlockText(app.N.shop[s].opens),
       price: () => (app.g.shop[s] >= app.N.shop[s].most ? null : R.shopPrice(app.g, app.N, s)), press: () => { if (buy(`bought ${ITEM[s].name} ${app.g.shop[s] + 1}`, () => R.buyItem(app.g, app.N, s))) app.done.add('shop'); }, level: () => app.g.shop[s],
     })),
   ];
@@ -73,7 +73,7 @@ function drawTree() {
   const spot = (n: R.Node) => { const all = R.nodesOf(N).filter((x) => N.tree[x].branch === N.tree[n].branch); return { x: 10 + BRANCHES.indexOf(N.tree[n].branch as never) * 20, y: [72, 43, 15][all.indexOf(n)] }; };
   const pipes = R.nodesOf(N).map((n) => { const a = spot(n), need = N.tree[n].needs as R.Node, b = need ? spot(need) : { x: 50, y: 96 }; const bend = need && a.y < b.y - 30 ? 7 : 0; return `<path class="${g.tree.includes(n) ? 'lit' : ''}" d="M${b.x} ${b.y} C${b.x + bend} ${b.y - 12} ${a.x + bend} ${a.y + 14} ${a.x} ${a.y}"/>`; }).join('');
   const state = (n: R.Node) => (g.tree.includes(n) ? 'have' : !R.canLearn(g, N, n) ? 'shut' : g.magma >= N.tree[n].price ? 'can' : 'dear');
-  const why = (n: R.Node) => (g.broken < N.tree[n].opens ? (N.tree[n].opens > N.sky.length ? 'Opens later in the game' : `Opens when you break ${SKY[N.tree[n].opens - 1].the}`) : `Needs ${NODE[N.tree[n].needs as R.Node]?.name} first`);
+  const why = (n: R.Node) => (g.broken < R.nth(N, N.tree[n].opens) ? (R.nth(N, N.tree[n].opens) === Infinity ? 'Opens later in the game' : `Opens when you break ${SKY[N.tree[n].opens].the}`) : `Needs ${NODE[N.tree[n].needs as R.Node]?.name} first`);
   const p = picked;
   d.innerHTML = `<div class="head"><h2>Inside the mountain</h2><b class="purse">🌋 ${g.magma} Magma</b></div>
     <div class="cut"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="rock" d="M0 100 L0 30 L30 0 L70 0 L100 30 L100 100 Z"/><ellipse class="chamber" cx="50" cy="99" rx="34" ry="9"/>${pipes}</svg>
@@ -117,10 +117,10 @@ export function draw() {
   const label = `${ahead}|${fill.toFixed(1)}|${hits}|${over}|${landed}`;
   if ($('goal').dataset.now !== label) {
     $('goal').dataset.now = label;
-    const place = ahead < N.scaleEnds[0] ? 'The Village' : 'The Island';
-    $('goal-text').innerHTML = `<b><i>${place}: </i>${SKY[ahead].icon} ${cap(SKY[ahead].the)}</b><span>${F.height(s.height)}${s.hits > 1 ? ` · ${Math.min(hits, s.hits)}/${s.hits}` : ''}</span>`;
+    const place = PLACE[s.scale];
+    $('goal-text').innerHTML = `<b><i>${place}: </i>${SKY[s.id].icon} ${cap(SKY[s.id].the)}</b><span>${F.height(s.height)}${s.hits > 1 ? ` · ${Math.min(hits, s.hits)}/${s.hits}` : ''}</span>`;
     $('track-fill').style.width = `${fill}%`;
-    $('marks').innerHTML = N.sky.map((_, i) => `<i class="${i < ahead || (over && landed) ? 'broken' : i === ahead ? 'next' : ''}" title="${i <= ahead ? cap(SKY[i].the) : 'Something further up'}">${i <= ahead ? SKY[i].icon : '·'}</i>`).join('');
+    $('marks').innerHTML = N.sky.map((x, i) => `<i class="${i < ahead || (over && landed) ? 'broken' : i === ahead ? 'next' : ''}" title="${i <= ahead ? cap(SKY[x.id].the) : 'Something further up'}">${i <= ahead ? SKY[x.id].icon : '·'}</i>`).join('');
   }
   for (const i of items) {
     const b = buttons.get(i.id)!, open = i.open(), price = open ? i.price() : null, level = i.level?.() ?? 0;
@@ -137,8 +137,8 @@ export function draw() {
   erupt.disabled = !!show || over || !R.canErupt(g, N);
   erupt.style.setProperty('--full', show ? '0' : String(Math.round(R.fullness(g, N) * 50) / 50));
   erupt.classList.toggle('ready', ready); erupt.classList.toggle('now', ready || (!show && g.plots.some(Boolean) && g.plots.every((p) => !p || R.isFull(g, N, p))));
-  text($('erupt-note'), show || over ? '' : ready ? `Ready to hit ${SKY[g.broken].the}!` : h > 0 ? `reaches about ${F.height(h)}` : 'grow something first');
-  const big = $<HTMLButtonElement>('big'), known = g.broken >= N.bigOne.opens;
+  text($('erupt-note'), show || over ? '' : ready ? `Ready to hit ${skyOf(N, g.broken).the}!` : h > 0 ? `reaches about ${F.height(h)}` : 'grow something first');
+  const big = $<HTMLButtonElement>('big'), known = g.broken >= R.nth(N, N.bigOne.opens);
   big.hidden = !known; big.disabled = !!show || over || !R.canBigOne(g, N); big.classList.toggle('new', !big.disabled && !app.done.has('bigOne'));
   if (known) text($('big-note'), show || over ? '' : big.disabled ? (g.brokenSince ? 'grow something first' : 'break something new first') : `everything goes in: +${magmaNow()} Magma`);
   $('mountain').hidden = !g.bigOnes; $('mountain').classList.toggle('can', !show && R.nodesOf(N).some((n) => R.canLearn(g, N, n) && g.magma >= N.tree[n].price));
@@ -163,7 +163,7 @@ export function climb(meters: number | null, note = '') {
 /** What just broke, and what it gave. Stays a few seconds after the show. */
 export function tell(broke: number) {
   const el = $('news'), given = gifts(app.g, app.N, broke);
-  el.innerHTML = `<b>${SKY[broke].broke}</b>${`<span>${given.map(cap).join(' · ')}</span>`}`; toast = 8;
+  el.innerHTML = `<b>${skyOf(app.N, broke).broke}</b>${`<span>${given.map(cap).join(' · ')}</span>`}`; toast = 8;
 }
 /** Counts down only while the island is on screen: a show, a jump or an open window hides or holds it. */
 export function fade(seconds: number, showing: boolean) { if (showing) toast = Math.max(0, toast - seconds); $('news').hidden = !toast || !!app.show; }

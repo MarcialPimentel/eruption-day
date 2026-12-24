@@ -1,5 +1,5 @@
 /** The window that tells a player what happened to their saved game. */
-import * as F from '../../game/format';
+import * as F from './format';
 import { save, saving, type Told } from './app';
 
 const list = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0]);
