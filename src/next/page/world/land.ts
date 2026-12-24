@@ -25,9 +25,9 @@ export const sandWidth = (g: Ground, z: number) => SAND + (g.beach ? SHORE : 1.2
 const plain = (g: Ground, x: number, z: number) => x > g.left + JUNGLE - 0.3 && x < g.right - JUNGLE + 0.3 && z > g.z + g.base * 0.55 && z < g.front + 9;
 
 export function makeLand(scene: THREE.Scene, trees = 220) {
-  const U = { uTime: { value: 0 }, uHeat: { value: 0 }, uCharge: { value: 0 }, uFlow: { value: 0 }, uAsh: { value: 0 }, uShock: { value: -50 }, uShockAmp: { value: 0 }, uV: { value: new THREE.Vector4() }, uTop: { value: 1 } };
+  const U = { uTime: { value: 0 }, uHeat: { value: 0 }, uCharge: { value: 0 }, uFlow: { value: 0 }, uAsh: { value: 0 }, uShock: { value: -50 }, uShockAmp: { value: 0 }, uV: { value: new THREE.Vector4() }, uTop: { value: 1 }, uShake: { value: 0 } };
   const land = new THREE.Mesh(new THREE.BufferGeometry(), patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'cut-land', U,
-    ['varying vec3 vW;', [['begin_vertex', 'vW = (modelMatrix * vec4(transformed, 1.0)).xyz;']]],
+    ['varying vec3 vW; uniform float uShake;', [['begin_vertex', 'vW = (modelMatrix * vec4(transformed, 1.0)).xyz; transformed.x += uShake * smoothstep(0.3, 2.5, transformed.y);']]],
     ['varying vec3 vW; uniform float uTime, uHeat, uCharge, uFlow, uAsh, uTop; uniform vec4 uV;', [
       ['color_fragment', `vec2 q = vW.xz - uV.xy; float d = length(q); float onCone = smoothstep(uV.z, uV.z * 0.86, d) * step(0.35, vW.y);
         float ang = atan(q.y, q.x); float chan = smoothstep(0.9, 0.985, abs(sin(ang * 5.5 + sin(vW.y * 0.8) * 0.7)));
@@ -89,6 +89,8 @@ export function makeLand(scene: THREE.Scene, trees = 220) {
   }
   function update(t: number, h: Heat) {
     U.uTime.value = t; U.uHeat.value = h.heat; U.uCharge.value = h.charge; U.uFlow.value = h.flow; U.uAsh.value = h.ash; U.uShock.value = h.shock; U.uShockAmp.value = h.shockAmp;
+    // The mountain trembles harder and harder before a blast: only the raised ground moves, so plots stay put under the finger.
+    const shake = Math.sin(t * 60) * 0.09 * h.charge * h.charge; U.uShake.value = shake; if (G) pool.position.x = G.x + shake;
     (pool.material as THREE.MeshBasicMaterial).color.set(W.lava).multiplyScalar(1.3 + 0.2 * Math.sin(t * 2) + h.charge * 2.5 + h.heat * 3);
   }
   return { cut, update, ground: () => G };

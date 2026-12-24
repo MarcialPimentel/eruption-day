@@ -25,7 +25,7 @@ export function makeWorld(canvas: HTMLCanvasElement) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   // Only what is brighter than white glows, so only the fire does.
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
-  composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.6, 1.0)); composer.addPass(new OutputPass());
+  composer.addPass(new RenderPass(scene, camera)); const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.6, 1.0); composer.addPass(bloom); composer.addPass(new OutputPass());
   const size = new THREE.Vector2(), sized = new THREE.Vector2(), eye = new THREE.Vector3();
   scene.background = C(look.sky[0]);
   scene.add(camera);
@@ -48,5 +48,5 @@ export function makeWorld(canvas: HTMLCanvasElement) {
     renderer.getSize(size); if (!size.equals(sized)) { sized.copy(size); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(size.x, size.y); }
     composer.render();
   }
-  return { draw, ground: view.ground, screen: view.screen, unit: view.unit };
+  return { draw, ground: view.ground, screen: view.screen, unit: view.unit, /** Turns the fire's glow on or off. */ glow(on: boolean) { bloom.enabled = on; } };
 }

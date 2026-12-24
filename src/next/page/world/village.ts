@@ -1,7 +1,7 @@
 /** Life on the island: what grows and piles up, villagers, what the player carries, and the beach. */
 import * as R from '../../rules';
 import { app } from '../app';
-import { beachZ, benchAt, FEED, HELPER, LINE, litterAt, plotAt, spotAt } from '../layout';
+import { beachZ, benchAt, FEED, HELPER, LINE, litterAt, plotAt, spotAt, TILE } from '../layout';
 import type { Frame } from './frame';
 import { beach } from './island';
 import { MOST, SIZE, type Models } from './models';
@@ -13,11 +13,19 @@ export const pileAt = (f: R.Family, i: number, t: number) => {
   const slow = t * 0.35 + noise(i + 3) * 9, still = f === 'heavy' ? 0.25 : 1;
   return { x: -0.55 + noise(i * 3 + 1) * 1.95 + Math.sin(slow) * 0.12 * still, y: 0.08 + (f === 'light' ? 0.05 + Math.abs(Math.sin(t * 2 + i)) * 0.1 : Math.abs(Math.sin(t * 5 + i)) * 0.03), z: -1.5 + noise(i * 7 + 2) * 0.95 + Math.cos(slow) * 0.08 * still, turn: (Math.sin(slow) * 1.6 + noise(i) * 6) * still };
 };
-const treeAt = [[-1, 0.2], [-1, 0.5], [1, 0.3], [1, 0.6], [-1, 0.85], [1, 0.9]];
 
-export function drawVillage({ BODY, stalk, egg, fence, hay, planks, dot, bar, rail, villager, chief, lump, seed, find, tree }: Models, { t, stage, show, plots, edge, M }: Frame) {
+export function drawVillage({ BODY, stalk, egg, fence, hay, planks, dot, bar, rail, villager, chief, lump, seed, find, post, cap, hut, totem, lantern }: Models, { t, stage, show, plots, edge, M }: Frame) {
   const { g, N, carry, pointer } = app;
-  treeAt.forEach(([side, k], i) => tree.put(side < 0 ? Math.min(edge.left, -M.base) - 1.1 : Math.max(edge.right, M.base) + 1.1, 0, M.z + (edge.front - M.z) * k, 0.8 + noise(i) * 0.4, i));
+  // The village round the plots. At the Big One it has gone in with everything else.
+  if (!(stage?.big && stage.run > 0.35)) {
+    const h = TILE / 2 - 0.1;
+    for (let i = 0; i < plots; i++) {
+      const o = plotAt(i), p = g.plots[i], ready = !!p && (R.isFull(g, N, p) || p.spots.some((s) => s >= 1));
+      for (const [a, b] of [[-h, -h], [h, -h], [-h, h], [h, h]]) { post.put(o.x + a, 0.06, o.z + b); if (ready) cap.put(o.x + a, 0.06 + Math.abs(Math.sin(t * 3 + i)) * 0.05, o.z + b); }
+    }
+    for (let k = 0, n = plots >= 6 ? 4 : 2; k < n; k++) { const side = k % 2 ? 1 : -1, x = side < 0 ? edge.left - 1.5 : edge.right + 1.5, z = k < 2 ? 0.6 : 4.4; hut.put(x, 0, z, 1 + noise(k) * 0.15, -side * 1.25); lantern.put(x - side * 0.95, 1.05, z + 0.55); }
+    for (const side of [-1, 1]) totem.put(side < 0 ? edge.left - 0.75 : edge.right + 0.75, 0, edge.front + 0.95, 1.1);
+  }
   const helper = (i: number, x: number, z: number, y = 0, size = 0.95) => { villager.put(x, 0.08 + y, z, size); const s = g.villagers[i]?.skill ?? 0; rail.put(x, 1.55 * size + 0.1, z, 0.9, 0, 0.9, 0.8); if (s > 0.02) bar.put(x - 0.4 * (1 - s), 1.55 * size + 0.12, z + 0.03, 1, 0, 1, 0.8 * s); };
   g.plots.forEach((p, i) => {
     if (!p) return;

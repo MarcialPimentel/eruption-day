@@ -1,7 +1,7 @@
 /** Everything that is drawn many times at once: what grows, villagers, the chief, what washes up, sparks and smoke. */
 import * as THREE from 'three';
 import type * as R from '../../rules';
-import { look } from '../look';
+import { look, world as W } from '../look';
 import { ball, box, cone, shape, tube, type Part } from './shapes';
 
 /** How big one of each looks in the pile, and the most drawn on one plot. The counts on screen are always the real ones. */
@@ -12,9 +12,10 @@ export const MOST: Record<R.Family, number> = { quick: 90, many: 36, light: 30, 
 export function makeModels(scene: THREE.Scene) {
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), s3 = new THREE.Vector3();
   const all: { start(): void; end(): void }[] = [];
-  const many = (geometry: THREE.BufferGeometry, max: number) => {
-    const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true }), max);
-    mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(mesh);
+  // Everything is cut in flat faces and throws a shadow, except lights and marks (`shadow` false).
+  const many = (geometry: THREE.BufferGeometry, max: number, shadow = true) => {
+    const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), max);
+    mesh.castShadow = mesh.receiveShadow = shadow; mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(mesh);
     let n = 0;
     const o = {
       start() { n = 0; }, end() { mesh.count = n; mesh.instanceMatrix.needsUpdate = true; },
@@ -36,14 +37,21 @@ export function makeModels(scene: THREE.Scene) {
   };
   const stalk = many(shape([tube(0.06, 0.09, 0.8, 0, 0.4, 0, 6), look.stalk], [box(0.34, 0.05, 0.08, 0, 0.45), look.stalk]), 220), egg = many(shape([new THREE.SphereGeometry(0.25, 8, 6).scale(1, 1.3, 1).translate(0, 0.3, 0), look.egg]), 140);
   const fence = many(shape([box(0.09, 0.42, 0.09, 0, 0.21), look.fence], [box(0.62, 0.07, 0.05, 0.3, 0.3), look.fence]), 90), hay = many(shape([box(0.95, 0.5, 0.6, 0, 0.25), look.hay]), 40), planks = many(shape([box(1, 0.12, 0.25, 0, 0.06, -0.15), look.fence], [box(1, 0.12, 0.25, 0, 0.06, 0.15), look.basket], [box(1, 0.12, 0.25, 0, 0.18), look.fence]), 40);
-  const dot = many(shape([ball(0.13), look.corn]), 260), bar = many(shape([box(1, 0.12, 0.12), look.skill]), 40), rail = many(shape([box(1, 0.1, 0.1), look.line]), 40);
-  const body = (c: string, head: string): Part[] => [[tube(0.2, 0.36, 0.8, 0, 0.4, 0, 7), c], [ball(0.28, 0, 1), head], [box(0.08, 0.08, 0.06, -0.1, 1.03, 0.25), look.ember], [box(0.08, 0.08, 0.06, 0.1, 1.03, 0.25), look.ember]];
-  const villager = many(shape(...body(look.ashBody, look.ashHead)), 40), chief = many(shape(...body(look.chief, look.ashHead), [cone(0.3, 0.55, 0, 1.45), look.chiefHat]), 2);
+  const dot = many(shape([ball(0.13), look.corn]), 260, false), bar = many(shape([box(1, 0.12, 0.12), look.skill]), 40, false), rail = many(shape([box(1, 0.1, 0.1), look.line]), 40, false);
+  // Villagers are carved pegs: a soot-dark body, a cape in the village's teal, a round head. No faces on anything.
+  const peg = (cape: string): Part[] => [[tube(0.15, 0.24, 0.5, 0, 0.25, 0, 7), look.ashBody], [tube(0.13, 0.38, 0.5, 0, 0.62, 0, 7), cape], [tube(0.17, 0.17, 0.07, 0, 0.9, 0, 7), W.shell], [ball(0.25, 0, 1.12), look.ashHead]];
+  const villager = many(shape(...peg(W.teal)), 40), chief = many(shape(...peg(look.chief), [cone(0.12, 0.42, 0, 1.52, 0, 6), look.chiefHat], [tube(0.03, 0.03, 1.5, 0.4, 0.75, 0, 5), W.woodDark], [ball(0.1, 0.4, 1.55), W.teal]), 2);
+  // What the village builds round its plots: posts whose caps turn ripe-gold, huts, tall banded posts and teal lanterns.
+  const post = many(shape([tube(0.07, 0.09, 0.55, 0, 0.275, 0, 6), W.woodDark], [tube(0.095, 0.095, 0.08, 0, 0.4, 0, 6), W.teal]), 70), cap = many(shape([cone(0.14, 0.18, 0, 0.64, 0, 6), W.ripe]), 70, false);
+  const hut = many(shape([tube(0.75, 0.8, 0.8, 0, 0.4, 0, 8), W.woodLight], [tube(0.82, 0.82, 0.1, 0, 0.72, 0, 8), W.teal], [cone(1.15, 1.1, 0, 1.35, 0, 8), W.thatch], [cone(0.5, 0.5, 0, 1.75, 0, 8), W.fibre], [box(0.36, 0.55, 0.08, 0, 0.28, 0.78), W.woodDark]), 8);
+  // Bands only, each a different height and running right round, so nothing on a post reads as a face.
+  const totem = many(shape([tube(0.2, 0.23, 0.5, 0, 0.25, 0, 6), W.woodDark], [tube(0.22, 0.22, 0.16, 0, 0.58, 0, 6), W.teal], [tube(0.18, 0.2, 0.42, 0, 0.87, 0, 6), W.wood], [tube(0.21, 0.21, 0.09, 0, 1.125, 0, 6), W.shell], [tube(0.16, 0.18, 0.5, 0, 1.42, 0, 6), W.woodDark], [tube(0.19, 0.19, 0.07, 0, 1.7, 0, 6), W.teal], [cone(0.19, 0.3, 0, 1.89, 0, 6), W.woodLight]), 6);
+  const lantern = many(shape([box(0.16, 0.2, 0.16), W.lantern], [box(0.2, 0.04, 0.2, 0, 0.12), W.woodDark]), 12, false);
   const lump = many(shape([ball(0.4, 0, 0.3), look.soot], [ball(0.2, 0.3, 0.2, 0.2), look.ember]), 20), seed = many(shape([ball(0.3, 0, 0.3), look.seed], [cone(0.12, 0.5, 0, 0.75), look.stalk]), 20), find = many(shape([box(0.6, 0.5, 0.45, 0, 0.3), look.find], [box(0.66, 0.12, 0.5, 0, 0.58), look.corn]), 20);
-  const spark = many(shape([ball(0.55), look.lava]), 420), puff = many(shape([ball(0.9), look.smoke]), 120), tree = many(shape([tube(0.14, 0.2, 1, 0, 0.5, 0, 6), look.trunk], [cone(0.9, 2, 0, 1.8, 0, 7), look.leaf]), 30);
+  const spark = many(shape([ball(0.55), look.lava]), 420, false);
 
   return {
-    BODY, stalk, egg, fence, hay, planks, dot, bar, rail, villager, chief, lump, seed, find, spark, puff, tree,
+    BODY, stalk, egg, fence, hay, planks, dot, bar, rail, villager, chief, lump, seed, find, spark, post, cap, hut, totem, lantern,
     start() { all.forEach((o) => o.start()); }, end() { all.forEach((o) => o.end()); },
   };
 }

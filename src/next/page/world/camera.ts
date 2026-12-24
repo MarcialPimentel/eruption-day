@@ -13,8 +13,8 @@ export function makeCamera(canvas: HTMLCanvasElement, renderer: THREE.WebGLRende
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h || (w === width && h === tall)) return;
     width = w; tall = h; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-    const l = land(plots), front = beach() ? beachZ(plots) + 1 : l.front + 1.6, room = 1 - (w > 760 ? 130 : 180) / h, x = (l.left + l.right) / 2;
-    const points = [[l.left, 0, front], [l.right, 0, front], [l.left, 0, -4.8], [l.right, 0, -4.8], [M.x, M.height + 0.5, M.z]];
+    const l = land(plots), front = beach() ? beachZ(plots) + 1 : l.front + 1.6, room = 1 - (w > 760 ? 230 : 200) / h, x = (l.left + l.right) / 2;
+    const points = [[l.left, 0, front], [l.right, 0, front], [l.left, 0, -4.8], [l.right, 0, -4.8], [M.x, M.height + 1, M.z]];
     let best = 200;
     for (let z = front - 1; z > -8; z -= 0.7) for (let d = 14; d < best; d += 0.5) {
       const look = v.set(x, 0, z).clone(); camera.position.copy(look).addScaledVector(dir, d); camera.lookAt(look); camera.updateMatrixWorld();
