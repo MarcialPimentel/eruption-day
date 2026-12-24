@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 
 const out = 'walk-pictures/live/', data = mkdtempSync(join(tmpdir(), 'eruption-day-')), failures: string[] = []; mkdirSync(out, { recursive: true });
@@ -59,6 +60,9 @@ async function walk(who: 'pc' | 'phone') {
   check(who, (await fronts()) === front && front.length > 2, "and today's game keeps its own save, untouched");
   await press('#feedback-key'); await page.locator('#feedback textarea').fill(`Next version note from ${who}`); await press('#feedback .send'); await page.getByText('Thank you!').waitFor();
   await shut.goto(`${url}/feedback-inbox`); check(who, /screen: new game/.test(await shut.locator('.note', { hasText: `Next version note from ${who}` }).innerText()), 'notes from it reach the inbox, marked as the new game');
+  // A real save from the first build at /next still opens, with everything in it.
+  await page.evaluate((t) => addEventListener('pagehide', () => localStorage.setItem('eruption-day-new-1', t)), readFileSync('tests/saves/next-v0-played.json', 'utf8')); await page.reload(); await page.waitForTimeout(800);
+  check(who, /space glove/.test((await page.textContent('#goal-text'))!) && !(await page.locator('dialog[open]').count()), 'a game from the first /next build opens where it was left');
 }
 try { await Promise.all([walk('pc'), walk('phone')]); } catch (e) { failures.push((e as Error).message); }
 // The offline try leaves one expected network error in each console, and Chrome asks the bare /healthz page for an icon.

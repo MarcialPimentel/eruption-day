@@ -8,6 +8,7 @@ import * as hud from './hud';
 import { setupFeedback } from './feedback';
 import { listen } from './input';
 import { climbHeight, climbY, mountain } from './layout';
+import { tellSave, tellUnsaved } from './told';
 import { SKY } from './words';
 import { makeWorld, type Stage } from './world';
 
@@ -16,7 +17,7 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n));
 /** Marz's own copies have the test scene. The public early version doesn't, and always plays by the game's own numbers. */
 const TEST = import.meta.env.DEV || import.meta.env.VITE_TEST_SCENE === '1';
 if (TEST) loadNumbers();
-load(); hud.setup(); setupFeedback();
+const told = load(); hud.setup(); setupFeedback(); tellSave(told);
 const world = makeWorld(canvas);
 if (TEST) void import('./panel').then((m) => m.openPanel(world));
 listen(canvas, world.ground, world.unit, () => { if (app.show && app.show.at < app.show.seconds * 0.8) app.show.at = app.show.seconds * 0.8; });
@@ -52,6 +53,7 @@ function frame(now: number) {
   hud.draw(); hud.ending(); hud.fade(real, !app.show && !reading);
   unsaved += real;
   if (unsaved > 3 && !app.show && !R.isOver(app.g, app.N)) { unsaved = 0; save(); }
+  tellUnsaved();
 }
 requestAnimationFrame(frame);
 addEventListener('pagehide', () => save());
