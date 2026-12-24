@@ -8,7 +8,7 @@ import * as hud from './hud';
 import { setupFeedback } from './feedback';
 import { listen } from './input';
 import { climbHeight, climbY, mountain } from './layout';
-import { tellSave, tellUnsaved } from './told';
+import { tellElsewhere, tellSave, tellUnsaved } from './told';
 import { skyOf } from './words';
 import { makeWorld, type Stage } from './world';
 
@@ -53,7 +53,7 @@ function frame(now: number) {
   hud.draw(); hud.ending(); hud.fade(real, !app.show && !reading);
   unsaved += real;
   if (unsaved > 3 && !app.show && !R.isOver(app.g, app.N)) { unsaved = 0; save(); }
-  tellUnsaved();
+  tellUnsaved(); tellElsewhere();
 }
 requestAnimationFrame(frame);
 addEventListener('pagehide', () => save());

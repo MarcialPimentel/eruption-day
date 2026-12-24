@@ -3,7 +3,7 @@ import * as R from '../rules';
 import { numbers, withChanges, type Numbers } from '../numbers';
 import * as F from './format';
 import { noAside, readSave, toText, type Aside, type Opened } from '../save';
-import { back, GAME, keep, open, put, settled } from './store';
+import { back, elsewhere, GAME, keep, open, settled, putGame } from './store';
 import { beachZ, land, litterAt } from './layout';
 import { FINDS, NODE, skyOf, THING } from './words';
 
@@ -105,10 +105,19 @@ export const plant = (t: R.Thing, plot: number) => buy(`planted ${THING[t].name}
 export const learn = (n: R.Node) => { const had = app.g.ash, ok = buy(`learned ${NODE[n].name}`, () => R.buyNode(app.g, app.N, n)); if (ok && app.g.ash !== had) app.done.add('field'); return ok; };
 
 /** What the last save did, so the page can tell a player whose browser won't store it. */
-export const saving = { ok: true, held: false };
+export const saving = { ok: true, held: false, /** Another tab has saved a game since. */ elsewhere: false };
+const asText = () => toText({ g: app.g, played: app.played, log: app.log, done: [...app.done], aside: app.aside }, app.N);
 export function save(): void {
   if (saving.held) return; // the last game couldn't be put aside, so it isn't written over
-  saving.ok = put(KEYS.game, toText({ g: app.g, played: app.played, log: app.log, done: [...app.done], aside: app.aside }, app.N));
+  const did = putGame(asText()); saving.elsewhere = did === 'elsewhere'; if (did !== 'elsewhere') saving.ok = did === 'saved';
+}
+/** Two tabs, one saved game: carry on with this tab's or the other's. The one left is kept. False if there was no room to keep it, so nothing changed. */
+export function choose(mine: boolean): boolean {
+  const other = elsewhere(); saving.elsewhere = false;
+  if (other === null) { save(); return true; }
+  if (!keep(mine ? other : asText(), 'swapped')) { saving.held = true; return false; }
+  if (mine) saving.ok = putGame(asText(), true) === 'saved'; else load();
+  return true;
 }
 /** Is this a game the rules can play? For moments saved in the test scene. */
 export function sound(g: R.Game, N: Numbers): boolean {
@@ -128,7 +137,7 @@ export function load(): Told | null {
 export type Told = { what: 'parts'; lost: string[] } | { what: 'stuck'; why: 'newer' | 'broken'; safe: boolean } | { what: 'back'; played: number; broken: number; go: () => void; stay: () => void };
 /** Starts over, and keeps the old game in case it was a slip. */
 export function startOver() {
-  save(); const was = toText({ g: app.g, played: app.played, log: app.log, done: [...app.done], aside: app.aside }, app.N); keep(was, 'over');
+  save(); keep(asText(), 'over');
   restart(); save();
 }
 export function loadNumbers() {
