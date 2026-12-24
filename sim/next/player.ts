@@ -32,7 +32,7 @@ export function dice(seed: number) {
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 const copy = (g: R.Game): R.Game => ({
-  ...g, villagers: g.villagers.map((v) => ({ ...v, other: v.other && { ...v.other } })), shop: { ...g.shop }, tree: [...g.tree], orbit: g.orbit.map((o) => ({ ...o })),
+  ...g, villagers: g.villagers.map((v) => ({ ...v, other: v.other && { ...v.other } })), shop: { ...g.shop }, tree: [...g.tree], orbit: g.orbit.map((o) => ({ ...o })), fallout: [...g.fallout],
   plots: g.plots.map((p) => p && { ...p, spots: [...p.spots] }),
 });
 /** Quicker, for trying a purchase out: the growing itself is left behind, since only what's planted matters. */
@@ -163,9 +163,12 @@ export function play(N: Numbers, { pace = 'marz', seed = 1, plan, from, limit = 
         if (before) run.restarts.push(1); before = record; record = { height: 0, took: 0 }; cycleStart = t;
         R.build(g, N, 'corn', 0); settle(g, N, P.rests);
       } else run.eruptions.push({ at: t, height, raw, full });
+      // Everything on the beach is picked up before shopping, one walk along it.
+      const litter = g.fallout.length;
+      for (const f of [...g.fallout]) R.pickUp(g, N, f.spot);
       bought += shopping();
       // Looking around and shopping are things to do, but the island keeps growing meanwhile.
-      busy = HAND.notice + P.looks * wobble(0.5) + bought * HAND.buy; at = -1; cycle = 0; wait = 0; fill = Math.min(0.99, P.fill * wobble(0.05));
+      busy = HAND.notice + P.looks * wobble(0.5) + bought * HAND.buy + (litter ? HAND.move + litter * N.beach.hand * P.rests : 0); at = -1; cycle = 0; wait = 0; fill = Math.min(0.99, P.fill * wobble(0.05));
       continue;
     }
     let plot = -1, value = 0;

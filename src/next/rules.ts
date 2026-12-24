@@ -1,6 +1,6 @@
 /**
  * The rules of the new game (GDD, systems 1 to 9), beside the live game's in src/core. Nothing the public page loads may import this.
- * So far: the Village and the Island, twelve things to hit, roles, villagers who learn, the Big One and a 15-node tree.
+ * So far: the Village and the Island, fourteen things to hit, roles, villagers who learn, the Big One, a 15-node tree and the beach.
  * No graphics and no randomness.
  */
 import type { Numbers } from './numbers';
@@ -24,7 +24,11 @@ export interface Game {
   shop: Record<ShopItem, number>; tree: Node[];
   /** Light things still up there, and how many more eruptions each lot helps. */
   orbit: { size: number; left: number }[];
+  /** What the last eruption threw back onto the beach. It waits there until the next one. */
+  fallout: Fallout[];
 }
+/** `spot` is its place on the beach, so the rest stay put when one is picked up. */
+export interface Fallout { spot: number; what: 'ash' | 'seed' | 'find'; ash: number }
 export interface Report { size: number; height: number; ash: number; record: boolean; hit: number | null; broke: number | null; magma: number }
 
 export const thingsOf = (N: Numbers) => Object.keys(N.things) as Thing[];
@@ -35,7 +39,7 @@ const noShop = (): Record<ShopItem, number> => ({ heat: 0, soil: 0, room: 0, sch
 
 export const newGame = (N: Numbers): Game => ({
   time: 0, ash: N.start.ash, magma: 0, best: 0, bestSince: 0, eruptions: 0, bigOnes: 0, broken: 0, hits: 0, brokenSince: 0,
-  villagers: [], plots: Array.from({ length: N.start.plots }, () => null), shop: noShop(), tree: [], orbit: [],
+  villagers: [], plots: Array.from({ length: N.start.plots }, () => null), shop: noShop(), tree: [], orbit: [], fallout: [],
 });
 export const newPlot = (N: Numbers, thing: Thing, villager: number | null = null): Plot =>
   ({ thing, spots: Array.from({ length: N.things[thing].slots }, () => 0), pile: 0, villager, effort: 0 });
@@ -58,9 +62,9 @@ export const villagerSpeed = (g: Game, N: Numbers, v: Villager, t: Thing) => {
 };
 export const learnSpeed = (g: Game, N: Numbers) => item(g, N, 'school') * node(g, N, 'learners');
 
-function gather(g: Game, N: Numbers, p: Plot, most: number): number {
+function gather(g: Game, N: Numbers, p: Plot, most: number, first = 0): number {
   let n = 0;
-  for (let i = 0; i < p.spots.length && n < most && !isFull(g, N, p); i++) if (p.spots[i] >= 1) { p.spots[i] = 0; p.pile++; n++; }
+  for (let k = 0; k < p.spots.length && n < most && !isFull(g, N, p); k++) { const i = (first + k) % p.spots.length; if (p.spots[i] >= 1) { p.spots[i] = 0; p.pile++; n++; } }
   return n;
 }
 export function tick(g: Game, N: Numbers, seconds: number): void {
@@ -80,10 +84,10 @@ export function tick(g: Game, N: Numbers, seconds: number): void {
     }
   }
 }
-/** The hand job. */
-export function work(g: Game, N: Numbers, plot: number): boolean {
+/** The hand job. `spot` is the one touched; a bigger handful takes the next ripe ones too. */
+export function work(g: Game, N: Numbers, plot: number, spot = 0): boolean {
   const p = g.plots[plot];
-  return !!p && gather(g, N, p, handful(g, N)) > 0;
+  return !!p && gather(g, N, p, handful(g, N), spot) > 0;
 }
 
 // Villagers
@@ -146,6 +150,27 @@ export const stopsAt = (g: Game, N: Numbers, height: number) => (isOver(g, N) ? 
 export const heightNow = (g: Game, N: Numbers) => stopsAt(g, N, (grownSize(g, N) + orbitSize(g)) * multiplier(g, N));
 export const ashFor = (N: Numbers, height: number) => (height > 0 ? N.ash.scale * height ** N.ash.power : 0);
 
+// The beach (the Island's own job)
+export const beachOpen = (g: Game, N: Numbers) => g.broken >= N.beach.opens;
+/** What comes back down: mostly Ash, a seed or two, and now and then a find. */
+function litter(g: Game, N: Numbers, earned: number): Fallout[] {
+  if (!beachOpen(g, N)) return [];
+  const find = g.eruptions % N.beach.findEvery === 0 ? 1 : 0, lumps = Math.max(1, N.beach.pieces - N.beach.seeds - find), each = Math.max(1, Math.round((earned * N.beach.ashShare) / lumps));
+  return Array.from({ length: N.beach.pieces }, (_, spot) => (spot < find ? { spot, what: 'find' as const, ash: Math.max(1, Math.round(earned * N.beach.find)) }
+    : spot < find + N.beach.seeds ? { spot, what: 'seed' as const, ash: 0 } : { spot, what: 'ash' as const, ash: each }));
+}
+/** Picks up what lies at a place on the beach. A seed ripens everything on the plot that's furthest behind. */
+export function pickUp(g: Game, N: Numbers, spot: number): Fallout | null {
+  const f = g.fallout.find((x) => x.spot === spot);
+  if (!f) return null;
+  g.fallout = g.fallout.filter((x) => x !== f); g.ash += f.ash;
+  if (f.what === 'seed') {
+    const behind = g.plots.filter((p) => p && !isFull(g, N, p)).sort((a, b) => ready(a!) / a!.spots.length - ready(b!) / b!.spots.length)[0];
+    behind?.spots.fill(1);
+  }
+  return f;
+}
+
 function blow(g: Game, N: Numbers, boost: number): Report {
   const size = grownSize(g, N) + orbitSize(g), height = stopsAt(g, N, size * multiplier(g, N) * boost);
   const crowd = stopsAt(g, N, grownSize(g, N, 'many') * multiplier(g, N) * boost);
@@ -168,7 +193,7 @@ export const canErupt = (g: Game, N: Numbers) => grownSize(g, N) > 0;
 export function erupt(g: Game, N: Numbers): Report | null {
   if (!canErupt(g, N)) return null;
   const light = grownSize(g, N, 'light') * N.roles.orbitShare, r = blow(g, N, 1);
-  g.eruptions++; g.ash += r.ash;
+  g.eruptions++; g.ash += r.ash; g.fallout = litter(g, N, r.ash);
   g.orbit = g.orbit.map((o) => ({ ...o, left: o.left - 1 })).filter((o) => o.left > 0);
   if (light) g.orbit.push({ size: light, left: N.roles.orbitStay + node(g, N, 'longer', 0) });
   g.plots = g.plots.map((p) => p && newPlot(N, p.thing, p.villager));
@@ -184,7 +209,7 @@ export function bigOne(g: Game, N: Numbers): Report | null {
   const r = blow(g, N, N.bigOne.boost);
   r.ash = 0; r.magma = magmaFor(N, g.bestSince);
   g.magma += r.magma; g.bigOnes++; g.bestSince = 0; g.brokenSince = 0;
-  g.plots = Array.from({ length: N.start.plots }, () => null); g.shop = noShop(); g.orbit = []; g.ash = startAsh(g, N);
+  g.plots = Array.from({ length: N.start.plots }, () => null); g.shop = noShop(); g.orbit = []; g.fallout = []; g.ash = startAsh(g, N);
   return r;
 }
 const startAsh = (g: Game, N: Numbers) => N.start.ash + node(g, N, 'field', 0);

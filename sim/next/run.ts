@@ -61,7 +61,7 @@ ${N.sky.map((s, i) => `| ${s.name} | ${paces.map((p) => broke(p, i)).join(' | ')
 
 ## Is one island always best?
 
-From the same moment, each island plays on for 15 minutes. The number is how high it gets against the best one. Quick is corn and haystacks, many is chickens and chairs, light is goats and balloons, heavy is cows and barns.
+From the same moment, each island plays on for 15 minutes. The number is how high it gets against the best one. Quick is corn and haystacks, many is chickens and chairs, light is goats and balloons, heavy is cows, pianos and barns.
 
 | Moment | Best | Second | Third | Only quick | Only many | Only light | Only heavy |
 |---|---|---|---|---|---|---|---|
@@ -70,7 +70,7 @@ ${islands.map((s) => { const only = (f: string) => show(s.ranked.find((r) => pla
 ## What this doesn't cover
 
 - The World, the Solar System, the Galaxy and the Universe. Only the Village and the Island have rules so far, so there are no times for the rest.
-- The beach, special land, finds and other side systems.
+- Special land and later side systems. The beach is in, and the pretend players always pick everything up.
 - Whether any of it is fun.
 `;
 if (!changesFile) writeFileSync('docs/balance/new-game.md', text);

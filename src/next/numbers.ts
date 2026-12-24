@@ -10,7 +10,7 @@ type Tree = { [k: string]: unknown };
 const leaves = (at: unknown, path: string[] = []): [string, number][] =>
   typeof at === 'number' ? [[path.join('.'), at]] : at && typeof at === 'object' ? Object.entries(at).flatMap(([k, v]) => leaves(v, [...path, k])) : [];
 /** Counts stay whole; everything else can move in steps of about 1%. */
-const whole = /\.(slots|cap|opens|hits|villager|most|plots|mostPlots|orbitStay|scaleEnds\.\d+)$/;
+const whole = /\.(slots|cap|opens|hits|villager|most|plots|mostPlots|orbitStay|pieces|seeds|findEvery|ends|scaleEnds\.\d+)$/;
 /** An upgrade always helps by at least a tenth, prices always rise, and the Big One is never smaller than an ordinary eruption. */
 const least = (path: string): number => (path === 'bigOne.boost' ? 1 : /^shop\..*\.power$|\.grow$|^bigOne\.mountain$|^tree\.(hotter|hottest|double|deepsoil|bigplots|learners|nimble|dust|trophies|swipe|armful)\.power$/.test(path) ? 1.1 : 0);
 /** Every number by its path, such as "things.corn.ripen", with a sensible range. For the balance loop and, later, the test scene. */
@@ -21,8 +21,8 @@ export const settings = (): Record<string, Setting> => Object.fromEntries(leaves
 }));
 
 /** The numbers with some changed by path. Throws on a name that doesn't exist or a value out of range. */
-export function withChanges(changes: Record<string, unknown>): Numbers {
-  const N = numbers(), known = settings();
+export function withChanges(changes: Record<string, unknown>, from: Numbers = data): Numbers {
+  const N = structuredClone(from), known = settings();
   for (const [path, value] of Object.entries(changes)) {
     const s = Object.hasOwn(known, path) ? known[path] : undefined;
     if (!s) throw new Error(`${path} is not a setting`);
@@ -32,3 +32,10 @@ export function withChanges(changes: Record<string, unknown>): Numbers {
   }
   return N;
 }
+/** The data file's own layout: one thing, upgrade or target to a line, so a change is easy to see. */
+export const asText = (N: Numbers): string => {
+  const spaced = (v: unknown): string => (Array.isArray(v) ? `[${v.map(spaced).join(', ')}]` : v && typeof v === 'object' ? `{${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${spaced(x)}`).join(', ')}}` : JSON.stringify(v));
+  const block = (v: unknown): string => (Array.isArray(v) && typeof v[0] === 'object' ? `[\n${v.map((x) => `    ${spaced(x)}`).join(',\n')}\n  ]`
+    : v && typeof Object.values(v)[0] === 'object' ? `{\n${Object.entries(v).map(([k, x]) => `    ${JSON.stringify(k)}: ${spaced(x)}`).join(',\n')}\n  }` : spaced(v));
+  return `{\n${Object.entries(N).map(([k, v]) => `  ${JSON.stringify(k)}: ${block(v)}`).join(',\n')}\n}\n`;
+};

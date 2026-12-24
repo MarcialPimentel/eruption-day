@@ -21,7 +21,7 @@
     { "measure": "islands.runnerUp", "label": "Second-best island, against the best (worst stage)", "min": 0.8, "unit": "%", "weight": 2, "why": "GDD step 0: two or more islands are close. The 80% is Claude's reading of 'close'" }
   ],
   "knobs": [
-    "things.corn.cap", "things.chickens.size", "things.goats.size", "things.cows.size",
+    "things.corn.cap", "things.pianos.size", "beach.ashShare", "things.chickens.size", "things.goats.size", "things.cows.size",
     "roles.manyAsh", "roles.orbitShare", "ash.scale", "ash.power", "land.price", "shop.heat.price", "shop.heat.power", "shop.soil.power",
     "bigOne.mountain", "bigOne.boost", "bigOne.magmaScale", "tree.hotter.power", "tree.hottest.power", "sky.3.height", "sky.8.height", "sky.12.height"
   ]

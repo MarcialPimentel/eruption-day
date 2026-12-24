@@ -8,7 +8,7 @@ Short on purpose (studio standard 5). Decisions live in the GDD Decision Log; pe
 
 The aim is now a Steam game at about $7 and 6 to 8 hours long, ending with an eruption that crosses the universe and blows up the volcano. Marz has accepted the redesign in [the GDD](GDD.md) and settled its conflicts with earlier decisions (Decision Log). Today's game hasn't changed.
 
-The new rules for the Village and the Island now run in the simulator only, beside today's game ([results](balance/new-game.md)). Next: about an hour of the new core is built in the sandbox for Marz to play (step 1). Art direction comes after that.
+The new game is built beside today's one. Step 0: the Village and the Island in the rules and the simulator ([results](balance/new-game.md)). Step 1: about an hour of it to play in plain shapes, the Village and the first ten minutes of the Island ([how to play it](new-game.md)). It is not on the public site. Next: Marz plays it and says whether they want a third Big One; then art direction (step 2).
 
 ## Steam checklist
 
