@@ -52,7 +52,7 @@ async function walk(who: 'pc' | 'phone', part: string) {
       return did;
     };
     const tab = async (t: string) => { if (phone && (await page.getAttribute('#tray', 'data-tab')) !== t) await press(`#tabs [data-tab=${t}]`); };
-    const buy = async (id: string, t: string) => { await tab(t); await press(`#shop [data-id=${id}]`); await page.waitForTimeout(60); };
+    const buy = async (id: string, t: string) => { await tab(t); await press(`#shop [data-id=${id}]`); await page.waitForTimeout(60); if (phone && t === 'better' && await page.locator('#explain .go:enabled').isVisible()) { await press('#explain .go'); await press('#explain .shut'); } };
     const can = (id: string) => page.evaluate((id) => { const b = document.querySelector<HTMLButtonElement>(`#shop [data-id=${id}]`)!; return !b.hidden && !b.disabled; }, id);
 
     if (part === 'start') {
