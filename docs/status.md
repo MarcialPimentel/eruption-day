@@ -20,7 +20,7 @@ Steam became the aim on 2026-12-23. Outside scores on 2026-12-24: 3.6 for the `/
 | Content and longevity | About an hour; the aim is 6 to 8 hours | The later scales |
 | Game feel and feedback | Eruption, breaks and sound are in | Marz playing it |
 | Balance and difficulty | Simulator covers the first two scales of the new game; 14 of 15 targets met; the longest stretch with nothing new is about 9 minutes, and the aim is 8 | The later scales |
-| Art and visual cohesion | The carved look, on a branch; animals and buildings are still simple stand-ins | Marz's yes to the look, then the models |
+| Art and visual cohesion | Marz picked the woodcut look (2026-12-24). Step 1 of 6 is built: colours, print and lettering, on the old models ([plan](pipeline/03b-woodcut.md)) | Steps 2 to 6: land, people, things, eruption, story |
 | Audio | The new game has effects and an island bed ([sound.md](sound.md)), not yet heard by Marz. No music | Marz's ears, and Marz's choice of music |
 | UI, onboarding, tutorial | A title screen, hints, settings, and upgrades that explain themselves. No full tutorial | The tutorial |
 | Tech and code quality | Tests, release check and a drawing budget | |

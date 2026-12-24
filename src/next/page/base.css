@@ -8,32 +8,32 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 #view { position: relative; flex: 1; min-height: 0; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
 #top { position: absolute; inset: calc(8px + env(safe-area-inset-top)) 8px auto; display: flex; gap: 8px; pointer-events: none; }
-#ash, #goal, #corn { background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 6px 12px; }
+#ash, #goal, #corn { background: var(--paper); border: 2px solid var(--line); padding: 6px 12px; }
 #ash { align-self: flex-start; display: flex; align-items: baseline; gap: 5px; } #ash b { font-size: 22px; font-variant-numeric: tabular-nums; }
 #corn { align-self: flex-start; padding: 8px 10px; white-space: nowrap; } #corn b { font-variant-numeric: tabular-nums; } #corn.low { background: var(--erupt); color: var(--eruptText); border-color: var(--erupt); }
 #goal { flex: 1; min-width: 0; max-width: 460px; } #goal-text i { font-style: normal; } #goal-text { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
-#track { position: relative; height: 8px; margin-top: 5px; border-radius: 4px; background: var(--line); }
-#track-fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--lava); }
+#track { position: relative; height: 8px; margin-top: 5px; background: var(--line); }
+#track-fill { position: absolute; inset: 0 auto 0 0; background: var(--lava); }
 #ticks i { position: absolute; top: -2px; width: 3px; height: 12px; margin-left: -1px; background: var(--ink); }
-#hint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); margin: 0; padding: 7px 14px; max-width: 70%; width: max-content; border-radius: 18px; background: var(--ink); color: var(--paper); font-weight: 600; text-align: center; pointer-events: none; }
+#hint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); margin: 0; padding: 7px 14px; max-width: 70%; width: max-content; background: var(--ink); color: var(--paper); font-weight: 600; text-align: center; pointer-events: none; }
 #hint:empty { display: none; } #hint.up { bottom: auto; top: calc(66px + env(safe-area-inset-top)); }
-#feedback-key { position: absolute; right: 8px; top: calc(66px + env(safe-area-inset-top)); min-width: 44px; height: 44px; padding: 0 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); font-weight: 600; } #feedback-key span { display: none; }
-#feedback { width: min(92vw, 420px); padding: 16px; border: 2px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); } #feedback::backdrop { background: color-mix(in srgb, var(--shade) 35%, transparent); }
-#feedback h2 { margin: 0 0 10px; font-size: 20px; } #feedback p { margin: 6px 0; } #feedback .problem { color: var(--erupt); font-weight: 600; } #feedback .problem:empty { display: none; } #feedback small { color: var(--muted); }
+#feedback-key { position: absolute; right: 8px; top: calc(66px + env(safe-area-inset-top)); min-width: 44px; height: 44px; padding: 0 12px; border: 2px solid var(--line); background: var(--paper); font-weight: 600; } #feedback-key span { display: none; }
+#feedback { width: min(92vw, 420px); padding: 16px; border: 2px solid var(--line); background: var(--paper); color: var(--ink); } #feedback::backdrop { background: color-mix(in srgb, var(--shade) 35%, transparent); }
+#feedback h2 { margin: 0 0 10px; font-size: 20px; } #feedback p { margin: 6px 0; } #feedback .problem { color: var(--big); font-weight: 600; } #feedback .problem:empty { display: none; } #feedback small { color: var(--muted); }
 #feedback .row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; } #feedback .row:last-child { margin: 8px 0 0; }
-#feedback button { min-height: 44px; padding: 0 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--button); } #feedback button[aria-pressed=true] { background: var(--good); border-color: var(--good); color: var(--paper); }
+#feedback button { min-height: 44px; padding: 0 14px; border: 2px solid var(--line); background: var(--button); } #feedback button[aria-pressed=true] { background: var(--good); border-color: var(--good); color: var(--paper); }
 #feedback .send { flex: 1; background: var(--erupt); border-color: var(--erupt); color: var(--eruptText); font-weight: 700; } #feedback .send:disabled { opacity: 0.5; cursor: default; }
-#feedback textarea { display: block; width: 100%; height: 120px; padding: 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--button); color: inherit; font: inherit; font-size: 16px; resize: none; user-select: text; -webkit-user-select: text; }
-#counts { white-space: nowrap; position: absolute; left: 50%; top: 84px; transform: translateX(-50%); display: grid; grid-template-columns: auto auto; gap: 2px 14px; padding: 10px 18px; border-radius: 14px; background: var(--paper); font-size: 20px; pointer-events: none; }
+#feedback textarea { display: block; width: 100%; height: 120px; padding: 10px; border: 2px solid var(--line); background: var(--button); color: inherit; font: inherit; font-size: 16px; resize: none; user-select: text; -webkit-user-select: text; }
+#counts { white-space: nowrap; position: absolute; left: 50%; top: 84px; transform: translateX(-50%); display: grid; grid-template-columns: auto auto; gap: 2px 14px; padding: 10px 18px; background: var(--paper); font-size: 20px; pointer-events: none; }
 #counts b { text-align: right; font-variant-numeric: tabular-nums; }
 #climb { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; pointer-events: none; }
-#climb b { display: inline-block; padding: 2px 16px; border-radius: 14px; background: var(--paper); font-size: 38px; font-variant-numeric: tabular-nums; }
-#climb span { display: block; width: max-content; max-width: 90%; margin: 6px auto 0; padding: 4px 12px; border-radius: 12px; background: var(--lavaHot); font-weight: 700; } #climb span:empty { display: none; }
-#ending { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(92%, 360px); padding: 16px; border-radius: 16px; background: var(--paper); text-align: center; }
-#ending h1 { margin: 0 0 6px; font-size: 26px; } #ending p { margin: 0 0 12px; } #ending button { padding: 12px 22px; border: 0; border-radius: 12px; background: var(--erupt); color: var(--eruptText); font-weight: 700; }
+#climb b { display: inline-block; padding: 2px 16px; background: var(--paper); font-size: 38px; font-variant-numeric: tabular-nums; }
+#climb-note { display: block; width: max-content; max-width: 90%; margin: 6px auto 0; padding: 4px 12px; background: var(--lavaHot); font-weight: 700; } #climb-note:empty { display: none; }
+#ending { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(92%, 360px); padding: 16px; background: var(--paper); text-align: center; }
+#ending h1 { margin: 0 0 6px; font-size: 26px; } #ending p { margin: 0 0 12px; } #ending button { padding: 12px 22px; border: 0; background: var(--erupt); color: var(--eruptText); font-weight: 700; }
 #tray { padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 2px solid var(--line); display: grid; gap: 8px; }
-#tray button { border: 2px solid var(--line); border-radius: 12px; background: var(--button); }
-#erupt { min-height: 50px; } #tray #erupt { --full: 0; background: color-mix(in srgb, var(--lava) calc(var(--full) * 55%), var(--erupt)); color: var(--eruptText); border-color: var(--erupt); box-shadow: 0 0 calc(var(--full) * 26px) calc(var(--full) * 4px) var(--lava), inset 0 -5px 0 color-mix(in srgb, var(--shade) 22%, transparent); }
+#tray button { border: 2px solid var(--line); background: var(--button); }
+#erupt { min-height: 50px; } #tray #erupt { --full: 0; background: color-mix(in srgb, var(--lava) calc(var(--full) * 55%), var(--erupt)); color: var(--eruptText); border-color: var(--erupt); box-shadow: 0 0 calc(var(--full) * 26px) calc(var(--full) * 4px) var(--lava), 4px 5px 0 var(--ink); }
 #tray #erupt:active:not(:disabled) { transform: translateY(3px) scale(0.98); }
 #erupt b { font-size: 20px; margin-right: 10px; } #tray #erupt:disabled { background: color-mix(in srgb, var(--lava) calc(var(--full) * 45%), var(--line)); box-shadow: 0 0 calc(var(--full) * 16px) var(--lava); border-color: var(--line); color: var(--muted); }
 #erupt.now:not(:disabled) { animation: pulse 0.9s infinite alternate; } @keyframes pulse { to { transform: scale(1.045); } }

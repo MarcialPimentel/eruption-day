@@ -1,52 +1,54 @@
 /**
- * The new game's one theme file: every color and font on its page and in its world. The look is the carved island (docs/pipeline/03-art.md): a green and teal world cut from wood and stone, with red, orange and hot gold kept for the volcano.
+ * The new game's one theme file: every color and font on its page and in its world. The look is Volcanic Brutalism (docs/pipeline/03b-woodcut.md): a colored woodcut print, a cool world of jade and stone in solid black, with red and orange kept for the volcano.
  * It shares nothing with the first game's src/theme.ts, so changing it never touches /old.
  */
 export const look = {
-  sky: ['#bfe4ee', '#8cc7e6', '#3b6fb5', '#1a2452', '#0d1130'],
-  sea: '#1596a0', sand: '#e9d9a8', grass: '#2f7d4a', tile: '#3b2e22', tileFull: '#b9a24e', tileEmpty: '#58a052', tilePick: '#6ff2df',
-  rock: '#2b2f33', lava: '#ff5a1f', lavaHot: '#ffb02e', smoke: '#3a3f42',
-  stalk: '#58a052', corn: '#e6d43a', egg: '#f4ebd0', chicken: '#f8f2dd', comb: '#d99a2b', calf: '#8a5a35', cow: '#5b3a26', patch: '#f1e6cf', hay: '#e0a92e', goat: '#cfc9b8', horn: '#3d342b', fence: '#8a5a35', drop: '#fff1a8',
-  ashBody: '#5c5a63', ashHead: '#76737e', ember: '#ff7a3a', leaf: '#1e6b45', trunk: '#5a3920', cloud: '#f7f3e3', moon: '#e9e6da', crater: '#c9c5b6', mars: '#d4714a', marsDark: '#a94f33', neptune: '#4d7be0', neptuneDark: '#365bb8',
-  ink: '#0e2a25', paper: '#f4ebd0', line: '#a88f55', button: '#fbf4dd', erupt: '#c7301f', eruptText: '#fff6e3', good: '#1b6341', muted: '#44584f',
-  // Nunito and Lilita One are the picked look. Their files wait for Marz's yes to a download, so the next names in each list show until then.
-  // The tray is a plank of dark wood and its buttons are shell slabs.
-  plank: '#5a3920', plankLight: '#8a5a35', slab: '#e7d9b0',
-  font: '"Nunito", system-ui, "Segoe UI", Roboto, sans-serif', display: '"Lilita One", "Arial Black", system-ui, sans-serif',
-  chair: '#b98552', balloon: '#19b5a5', basket: '#8a5a35', piano: '#22262a', keys: '#f4ebd0', barn: '#8a5a35', roof: '#b9a24e', chief: '#f4ebd0', chiefHat: '#19b5a5',
-  soot: '#5c5a63', seed: '#58a052', find: '#7fc8e0', skill: '#19b5a5', metal: '#c3ccd6', panel: '#0c6e6a', film: '#bfeee0', glove: '#f7efe4', kite: '#19b5a5', magma: '#d42a1e',
-  light: '#ffffff', bounce: '#b9a98c', sun: '#fff3d9', star: '#ffffff', shade: '#000000', vein: '#5b463c', shut: '#b7a79a',
+  sky: ['#83b5a0', '#39877a', '#205d59', '#153b30', '#0c1719'],
+  sea: '#205d59', sand: '#eadfc0', grass: '#39877a', tile: '#153b30', tileFull: '#a9a64c', tileEmpty: '#1f5a45', tilePick: '#b9cdb0',
+  rock: '#24383a', lava: '#f05a24', lavaHot: '#ff9c39', smoke: '#24383a',
+  stalk: '#39877a', corn: '#d6d154', egg: '#eadfc0', chicken: '#eadfc0', comb: '#8c7450', calf: '#8c7450', cow: '#5e4e35', patch: '#eadfc0', hay: '#b59a5e', goat: '#94ac9f', horn: '#101e20', fence: '#8c7450', drop: '#ffd27a',
+  ashBody: '#5e7f76', ashHead: '#94ac9f', ember: '#ff9c39', leaf: '#1f5a45', trunk: '#5e4e35', cloud: '#eadfc0', moon: '#eadfc0', crater: '#94ac9f', mars: '#d4714a', marsDark: '#5e4e35', neptune: '#4d7be0', neptuneDark: '#365bb8',
+  // Menus are paper with a black key block. The hot buttons are the only hot things on them.
+  ink: '#101e20', paper: '#eadfc0', line: '#3b4f49', button: '#f4ecd6', erupt: '#ff9c39', eruptText: '#101e20', big: '#701e24', bigText: '#ffd27a', good: '#205d59', muted: '#3b4f49',
+  plank: '#101e20', plankLight: '#153b30', slab: '#eadfc0',
+  // Titles, buttons and big numbers are the game's own cut capitals (letters.ts). Nunito is the pick for reading; its file waits for Marz's yes to a download, so the next names show until then.
+  font: '"Nunito", system-ui, "Segoe UI", Roboto, sans-serif', display: '"Arial Black", system-ui, sans-serif',
+  chair: '#b59a5e', balloon: '#39877a', basket: '#8c7450', piano: '#3b4f49', keys: '#eadfc0', barn: '#8c7450', roof: '#b59a5e', chief: '#eadfc0', chiefHat: '#39877a',
+  soot: '#5e7f76', seed: '#1f5a45', find: '#83b5a0', skill: '#39877a', metal: '#94ac9f', panel: '#205d59', film: '#83b5a0', glove: '#eadfc0', kite: '#39877a', magma: '#c82d28',
+  light: '#ffffff', bounce: '#8c7450', sun: '#ffd27a', star: '#eadfc0', shade: '#101e20', vein: '#5e4e35', shut: '#94ac9f',
 };
 // The page's styles read the same colors, as var(--name).
 for (const [k, v] of Object.entries(look)) if (typeof v === 'string') document.documentElement.style.setProperty(`--${k}`, v);
 
-/** The carved world's own colors, by what they are cut from. */
+/** The world's own inks, by what they are cut from. The same ten as Marz's color note, with paper, stone, wood and ripe beside them. */
 export const world = {
+  // The black everything is cut out of
+  ink: '#101e20',
   // The island
-  jungleDark: '#0b3528', jungle: '#14503a', leaf: '#1e6b45', grass: '#2f7d4a', grassLight: '#58a052',
-  sand: '#e9d9a8', sandWet: '#c9b987', soil: '#3b2e22',
+  jungleDark: '#153b30', jungle: '#1f5a45', leaf: '#205d59', grass: '#39877a', grassLight: '#83b5a0',
+  sand: '#eadfc0', sandWet: '#94ac9f', soil: '#153b30',
   // Teal: the sea, and everything the player owns or has done (capes, paint, marks on the sky, lanterns)
-  seaShallow: '#45cdbb', sea: '#1596a0', seaDeep: '#0b5f78', foam: '#eafff6', teal: '#19b5a5', tealDark: '#0c6e6a', lantern: '#6ff2df',
+  seaShallow: '#39877a', sea: '#205d59', seaDeep: '#1a4a4a', foam: '#eadfc0', teal: '#39877a', tealDark: '#205d59', lantern: '#83b5a0',
   // Cut wood and stone
-  basalt: '#2b2f33', basaltLight: '#4a5057', wood: '#8a5a35', woodDark: '#5a3920', woodLight: '#b98552',
+  basalt: '#205d59', basaltLight: '#83b5a0', wood: '#8c7450', woodDark: '#5e4e35', woodLight: '#b59a5e',
   // Woven and bleached things
-  shell: '#f4ebd0', fibre: '#d9c48e', thatch: '#b9a24e', cloud: '#f7f3e3',
-  // Ripe: a green-gold that never reads as heat
-  ripe: '#e6d43a',
+  shell: '#eadfc0', fibre: '#c9b98f', thatch: '#94ac9f', cloud: '#eadfc0',
+  // Ripe: ready to throw, and nothing else
+  ripe: '#d6d154',
   // Heat: only the volcano
-  lavaRed: '#d42a1e', lava: '#ff5a1f', lavaHot: '#ffb02e', core: '#ffe9c2', ember: '#ff7a3a',
+  lavaRed: '#c82d28', lava: '#f05a24', lavaHot: '#ff9c39', core: '#ffd27a', ember: '#ff9c39',
   // After the blast
-  ash: '#8e9793', smoke: '#3a3f42',
+  ash: '#94ac9f', smoke: '#24383a',
   // Animals and objects, kept off red
-  hide: '#5b3a26', patch: '#f1e6cf', goat: '#cfc9b8', horn: '#3d342b', feather: '#f8f2dd', beak: '#d99a2b', piano: '#22262a',
+  hide: '#5e4e35', patch: '#eadfc0', goat: '#94ac9f', horn: '#101e20', feather: '#eadfc0', beak: '#8c7450', piano: '#101e20',
   // Villagers' capes by job. Never red.
-  capes: ['#19b5a5', '#f4ebd0', '#d9a441', '#58a052', '#7fc8e0'],
+  capes: ['#39877a', '#eadfc0', '#b59a5e', '#1f5a45', '#83b5a0'],
 };
 
 /** The sky and light for each time of day, and for the minutes around an eruption. */
 export const sky = {
-  day: { top: '#2f8fb8', horizon: '#bfeee0', hemiSky: '#dff7f0', hemiGround: '#3c6a4a', hemi: 1.15, sun: '#fff1d0', sunPower: 2.3, sea: 1 },
-  night: { top: '#04161d', horizon: '#0e4a4e', hemiSky: '#3f8f95', hemiGround: '#1f4f49', hemi: 1.0, sun: '#9fd8e6', sunPower: 0.8, sea: 0.34 },
-  storm: { top: '#020d0c', horizon: '#0b2b25', hemiSky: '#6f8f88', hemiGround: '#17382f', hemi: 0.9, sun: '#ffd2a8', sunPower: 0.5, sea: 0.2 },
-  glow: '#ff6a2a', space: '#02100e',
+  day: { top: '#205d59', horizon: '#83b5a0', hemiSky: '#e6efe4', hemiGround: '#39584c', hemi: 1.15, sun: '#fff1d0', sunPower: 2.5, sea: 1 },
+  night: { top: '#08191a', horizon: '#153b30', hemiSky: '#6fa89c', hemiGround: '#2a5a4e', hemi: 1.35, sun: '#9fd0c4', sunPower: 0.8, sea: 0.34 },
+  storm: { top: '#060f10', horizon: '#153b30', hemiSky: '#6f8f88', hemiGround: '#17382f', hemi: 0.9, sun: '#ffd2a8', sunPower: 0.5, sea: 0.2 },
+  glow: '#f05a24', space: '#060f10',
 };

@@ -4,6 +4,7 @@ import * as F from '../format';
 import * as R from '../../rules';
 import { app } from '../app';
 import { skyOf, THING } from '../words';
+import { letters } from '../letters';
 import { $, cap } from './dom';
 
 export type Row = { what: string; is: string; kind?: 'total' | 'note' };
@@ -30,7 +31,7 @@ export function setupLast() {
   $('last-key').onclick = () => {
     if (!app.last || app.show) return;
     const d = $<HTMLDialogElement>('last');
-    d.innerHTML = `<h2>${app.last.big ? 'The Big One' : 'Your last eruption'}</h2><div class="sum">${rows(app.last).map((r) => `<div class="${r.kind ?? ''}"><span>${r.what}</span><b>${r.is}</b></div>`).join('')}</div><div class="row"><button type="button">Back to the village</button></div>`;
+    d.innerHTML = `<h2>${letters(app.last.big ? 'The Big One' : 'Your last eruption')}</h2><div class="sum">${rows(app.last).map((r) => `<div class="${r.kind ?? ''}"><span>${r.what}</span><b>${r.is}</b></div>`).join('')}</div><div class="row"><button type="button">Back to the village</button></div>`;
     d.querySelector('button')!.onclick = () => d.close();
     d.showModal();
   };

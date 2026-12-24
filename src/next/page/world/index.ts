@@ -1,4 +1,4 @@
-/** Draws the new game. The island, sea, sky and fire wear the carved look; the things on it are still plain stand-ins. Each part has its own file; this one puts them together. */
+/** Draws the new game. The whole picture goes through the print (press.ts); the shapes under it are still the older ones, and change one step at a time. Each part has its own file; this one puts them together. */
 import * as THREE from 'three';
 import { app, plotsNow } from '../app';
 import { climbY, land, mountain, useWide, type Mountain } from '../layout';
@@ -17,6 +17,7 @@ import { makeIsland, makePlots } from './island';
 import { makeModels } from './models';
 import { C, clamp, noise } from './shapes';
 import { makeSky } from './sky';
+import { PressPass } from './press';
 import { drawVillage } from './village';
 import { comfort } from './comfort';
 
@@ -29,8 +30,8 @@ export function makeWorld(canvas: HTMLCanvasElement) {
   const phone = canvas.clientWidth < 760;
   renderer.shadowMap.enabled = !phone; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   // Only what is brighter than white glows, so only the fire does.
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
-  composer.addPass(new RenderPass(scene, camera)); const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.6, 1.0); composer.addPass(bloom); composer.addPass(new OutputPass());
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) }));
+  composer.addPass(new RenderPass(scene, camera)); const press = new PressPass(); composer.addPass(press); let clean = false; const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.6, 1.0); composer.addPass(bloom); composer.addPass(new OutputPass());
   let glowing = !phone; bloom.enabled = glowing;
   const size = new THREE.Vector2(), sized = new THREE.Vector2(), eye = new THREE.Vector3();
   scene.background = C(look.sky[0]);
@@ -69,7 +70,9 @@ export function makeWorld(canvas: HTMLCanvasElement) {
     const G = island.ground(), heat = fire.update(t, stage, frame.tipY, G), seen = view.follow(frame), high = sky.draw(frame, seen, view.tall());
     light.update(t, heat, frame.night, seen.follow * high, G, eye.set(M.x, 0, 2)); island.heat(t, heat, light.seaLight());
     renderer.getSize(size); if (!size.equals(sized)) { sized.copy(size); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(size.x, size.y); }
+    // The numbers file says how strong the print is; a player can ask for a clean one in Settings.
+    press.uniforms.uTime.value = t; press.uniforms.uRough.value = clean ? 0 : app.N.print.strength; press.uniforms.uDark.value = Math.max(frame.night, heat.storm); press.uniforms.uBoil.value = stage && comfort.shake ? 1 : 0;
     composer.render(); cost.draws = renderer.info.render.calls; cost.triangles = renderer.info.render.triangles;
   }
-  return { draw, ground: view.ground, screen: view.screen, unit: view.unit, zoom: view.zoom, zoomed: view.zoomed, pan: view.pan, whole: view.whole, /** Turns the fire's glow on or off. */ glow(on = !glowing) { bloom.enabled = glowing = on; return on; }, /** Less shaking and flashing: no camera shake or tremble, softer rings, and the glow's strength halved. */ calm(on: boolean) { comfort.shake = on ? 0 : 1; comfort.flash = on ? 0.35 : 1; bloom.strength = on ? 0.3 : 0.6; }, /** The title screen: dusk, and a mountain that grumbles. */ title(on: boolean) { titled = on; }, /** Holds the time of day for a picture or a test: 0 day, 1 night, null lets it run. */ night(v: number | null) { forced = v; }, /** How many of each thing are flying right now. */ flying: () => crowd.counts(), /** What the last frame cost and how far the crowd has lowered itself, for the budget check. */ cost: () => ({ ...cost, level: crowd.level() }) };
+  return { draw, ground: view.ground, screen: view.screen, unit: view.unit, zoom: view.zoom, zoomed: view.zoomed, pan: view.pan, whole: view.whole, /** Turns the fire's glow on or off. */ glow(on = !glowing) { bloom.enabled = glowing = on; return on; }, /** A clean print: flat colors and black lines, with nothing off its mark. */ clean(on: boolean) { clean = on; }, /** Less shaking and flashing: no camera shake or tremble, softer rings, and the glow's strength halved. */ calm(on: boolean) { comfort.shake = on ? 0 : 1; comfort.flash = on ? 0.35 : 1; bloom.strength = on ? 0.3 : 0.6; }, /** The title screen: dusk, and a mountain that grumbles. */ title(on: boolean) { titled = on; }, /** Holds the time of day for a picture or a test: 0 day, 1 night, null lets it run. */ night(v: number | null) { forced = v; }, /** How many of each thing are flying right now. */ flying: () => crowd.counts(), /** What the last frame cost and how far the crowd has lowered itself, for the budget check. */ cost: () => ({ ...cost, level: crowd.level() }) };
 }

@@ -80,12 +80,16 @@ Each step is its own PR, playable at the end, and safe to stop after. The playte
 
 | Step | What changes in the game | Mostly in |
 |---|---|---|
-| 1. The press | Colours, cut letters, print pass between Clean and Printed, a "Clean picture" choice in Settings, and a print strength slider in the test panel. Today's models stay, so it looks half-done | `look.ts`, `world/`, `style.css` |
+| 1. The press (built) | Colours, cut letters, print pass between Clean and Printed, a "Clean picture" choice in Settings, and a print strength slider in the test panel. Today's models stay, so it looks half-done | `look.ts`, `world/`, `style.css` |
 | 2. The land | Mountain, sea, sky, jungle, beach, night | `world/land`, `sea`, `sky`, `light` |
 | 3. The people | Stone folk, the chief, huts, the Grumblers; reactions, boredom included (note 19) | `world/models`, `village` |
 | 4. What you throw | All nine things, their icons, and the sky's targets, starting with a bird (note 6). Living things grow; made things get built (note 30) | `world/models`, `targets`, `hud/icons` |
 | 5. The eruption | Fire column, heat slabs, crowd in flat shapes, camera drop; huts assemble | `world/fire`, `crowd`, `camera` |
 | 6. The story | Carved to Painted to Awake; title screen; progress pictures | `village`, `title` |
+
+**Step 1 in the game:** [village](../art/woodcut/step-1-village.jpg), [title](../art/woodcut/step-1-title.jpg), [phone](../art/woodcut/step-1-phone.jpg). The old models are still under the print.
+
+**For step 3:** players will start with no villagers (Marz, 2026-12-24), so the village has to look right with nobody hired. Ducking and cheering at a new best, and boredom at the same height, are built here and change no numbers.
 
 **Marz plays after step 3.** That is the first point where it looks like the mock-up, and the cheapest place to change course.
 

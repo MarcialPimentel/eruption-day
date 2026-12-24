@@ -160,6 +160,20 @@ describe('the page', () => {
   });
 });
 
+describe('the printed look', () => {
+  it('keeps menu words readable: 4.5 to 1 or better', async () => {
+    const { look } = await import('../src/next/page/look'), one = (h: string) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const mixed = (a: string, b: string, k: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * k + parseInt(b.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, '0')).join('')}`;
+    const pairs: [string, string, string][] = [['words on paper', look.ink, look.paper], ['quiet words', look.muted, look.paper], ['prices', look.good, look.paper], ['a chosen button', look.paper, look.good], ['Erupt', look.eruptText, look.erupt], ['Erupt when full', look.eruptText, mixed(look.lava, look.erupt, 0.55)], ['the Big One', look.bigText, look.big], ['Magma', look.big, look.paper], ['a resting slab', look.muted, mixed(look.slab, look.plankLight, 0.85)], ['a resting Erupt', look.paper, mixed(look.lava, look.plank, 0.3)], ['Learn, resting', look.ink, look.shut], ['the hint', look.paper, look.ink]];
+    for (const [what, a, b] of pairs) { const [hi, lo] = [one(a), one(b)].sort((x, y) => y - x); expect((hi + 0.05) / (lo + 0.05), what).toBeGreaterThanOrEqual(4.5); }
+  });
+  it('cuts every letter it is asked for, and keeps the real words for screen readers', async () => {
+    const { letters } = await import('../src/next/page/letters');
+    for (const w of ['Eruption', 'Erupt!', 'The Big One', 'Carry on', 'Your last eruption', '90,000', '1.2Qa', '384,400 km', '4.2 light years']) { const html = letters(w); expect(html, w).toContain('<svg'); expect(html, w).toContain(`<span class="said">${w}</span>`); }
+    expect(letters('Pâté <b>')).toBe('Pâté &#60;b&#62;'); // a mark that isn't cut yet falls back to the plain font
+  });
+});
+
 describe('playing on after the playtest of 24 December', () => {
   const show = (name: string, big = false) => { P.restart(SITUATIONS[name](app.N)); expect(P.blow(big)).toBe(true); return app.show!; };
   it('a press hurries an ordinary eruption, and never a hit, a break or a Big One', () => {
