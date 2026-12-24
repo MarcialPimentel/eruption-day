@@ -1,4 +1,5 @@
 /** The top of the screen: Ash, Magma and the thing to hit next. */
+import { icon } from './icons';
 import * as F from '../format';
 import * as R from '../../rules';
 import { app, hangs } from '../app';
@@ -17,8 +18,8 @@ export function drawGoal() {
   if ($('goal').dataset.now !== label) {
     $('goal').dataset.now = label;
     const place = PLACE[s.scale];
-    $('goal-text').innerHTML = `<b><i>${place}: </i>${SKY[s.id].icon} ${cap(SKY[s.id].the)}</b><span>${F.height(up)}${s.hits > 1 ? ` · ${Math.min(hits, s.hits)}/${s.hits}` : ''}</span>`;
+    $('goal-text').innerHTML = `<b><i>${place}: </i>${icon(s.id, SKY[s.id].icon)} ${cap(SKY[s.id].the)}</b><span>${F.height(up)}${s.hits > 1 ? ` · ${Math.min(hits, s.hits)}/${s.hits}` : ''}</span>`;
     $('track-fill').style.width = `${fill}%`;
-    $('marks').innerHTML = N.sky.map((x, i) => `<i class="${i < ahead || (over && landed) ? 'broken' : i === ahead ? 'next' : ''}" title="${i <= ahead ? cap(SKY[x.id].the) : 'Something further up'}">${i <= ahead ? SKY[x.id].icon : '·'}</i>`).join('');
+    $('marks').innerHTML = N.sky.map((x, i) => `<i class="${i < ahead || (over && landed) ? 'broken' : i === ahead ? 'next' : ''}" title="${i <= ahead ? cap(SKY[x.id].the) : 'Something further up'}">${i <= ahead ? icon(x.id, SKY[x.id].icon) : '·'}</i>`).join('');
   }
 }

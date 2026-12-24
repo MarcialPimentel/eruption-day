@@ -1,4 +1,5 @@
 /** Words during an eruption and just after: the counts, the height, what broke, and small words that float up. */
+import { icon } from './icons';
 import * as F from '../format';
 import type * as R from '../../rules';
 import { app } from '../app';
@@ -14,7 +15,7 @@ export function counts(share: number | null) {
   if (el.hidden || share === null || !s) return;
   const line = (a: string, b: string) => `<span>${a}</span><b>${b}</b>`;
   const fed = new Map<R.Thing, number>(); for (const f of s.from) fed.set(f.thing, (fed.get(f.thing) ?? 0) + f.n + f.spots.length);
-  el.innerHTML = [...fed].map(([t, n]) => line(`${THING[t].icon} ${THING[t].name}`, F.count(n * share))).join('') + (s.big ? line('🏝️ Land', F.count(s.plots * share)) : '') + line('Size', F.count(s.report.size * share));
+  el.innerHTML = [...fed].map(([t, n]) => line(`${icon(t, THING[t].icon)} ${THING[t].name}`, F.count(n * share))).join('') + (s.big ? line(`${icon('land', '🏝️')} Land`, F.count(s.plots * share)) : '') + line('Size', F.count(s.report.size * share));
 }
 export function climb(meters: number | null, note = '') {
   $('climb').hidden = meters === null;

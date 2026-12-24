@@ -1,4 +1,5 @@
 /** The shop: what to grow, land and upgrades bought with Ash. */
+import { icon } from './icons';
 import * as F from '../format';
 import * as R from '../../rules';
 import { app, buy } from '../app';
@@ -25,7 +26,7 @@ export function setupShop() {
   ];
   for (const i of items) {
     const b = document.createElement('button'); b.type = 'button'; b.dataset.id = i.id; b.dataset.tab = i.tab; b.title = i.title;
-    b.innerHTML = `<span class="icon">${i.icon}</span><span class="name"></span><span class="price"></span>`;
+    b.innerHTML = `<span class="icon">${icon(i.id, i.icon)}</span><span class="name"></span><span class="price"></span>`;
     b.onclick = () => { if (!app.show) i.press(); }; buttons.set(i.id, b); $('shop').append(b);
   }
   for (const b of document.querySelectorAll<HTMLButtonElement>('#tabs button')) b.onclick = () => { $('tray').dataset.tab = b.dataset.tab; };

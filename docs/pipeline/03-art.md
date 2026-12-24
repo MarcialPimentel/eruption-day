@@ -187,6 +187,13 @@ Built on the groundwork branch with the balance branch merged in. No PR yet: it 
 | B9 | The crowd limit and the glow follow the screen's width. The glow is off on phones by default; the test scene has a "Glow on/off" button | Shadows and the rest by device |
 | B10 | [The carved island](../progress/2026-12-24-carved-island/) | |
 
+**Added after the first pictures** (Studio Head's notes on them):
+
+- **You can see what you fired.** The crowd fans out to fill whatever screen it is on, starts its climb just below the view so it keeps up with tall eruptions, and the first three of each kind tumble past close to the camera. Each kind has its own places, so two kinds never sit on each other. Everything flying is lit from below by the fire with a pale rim.
+- **Things in the sky have their own colors** from the palette and keep half of them whatever the light. A break throws a pale ring and then a teal one across the sky, spins the thing away, shakes harder and bursts twice as wide as a bump.
+- **The game's own icons** (`hud/icons.ts`): 24 cut shapes for what grows, the shop and the sky, in the bar, the goal strip and the eruption's list. Still emoji: Magma, the upgrade tree, and the signs that hang in the sky.
+- **Cost:** with the crowd filling the screen, a full eruption ran at 170 frames a second at laptop size (201 before) and 168 at phone size with the glow off (242 before), on this PC's desktop card with the processor at 9%.
+
 B7 and B8 are not started. The height pole is not started.
 
 **Measured** in the real game at "Biggest crowd", frame cap off, on this PC's desktop graphics card while other work kept the processor at 87%: laptop size 201 frames a second erupting with 1,496 flying and the glow on (145 calm), 278 with it off; phone size 215 with 595 flying and the glow on (150 calm), 242 with it off. No real phone, laptop without its own graphics card, or Steam Deck has been tried.
