@@ -56,13 +56,13 @@ async function walk(who: 'pc' | 'phone') {
   const tap = (x: number, y: number) => (phone ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)); let at = { x: 0, y: 0 };
   for (const [fx, fy] of [0.45, 0.55, 0.65, 0.75].flatMap((y) => [0.5, 0.4, 0.6].map((x) => [x, y]))) { at = { x: view.x + view.width * fx, y: view.y + view.height * fy }; await tap(at.x, at.y); await page.waitForTimeout(150); if (!/plant corn/.test((await page.textContent('#hint'))!)) break; }
   await page.waitForFunction(() => { const s = JSON.parse(localStorage.getItem('eruption-day-new-1') ?? 'null'); return s?.g.plots.some((p: { spots: number[] } | null) => p?.spots.some((x) => x >= 1)); }, null, { timeout: 60000 });
-  await press('#erupt'); await page.waitForFunction(() => JSON.parse(localStorage.getItem('eruption-day-new-1')!).g.eruptions === 1); await page.waitForTimeout(9000); await page.reload(); await page.waitForTimeout(800);
+  await press('#erupt'); await page.waitForFunction(() => JSON.parse(localStorage.getItem('eruption-day-new-1')!).g.eruptions === 1); await page.waitForTimeout(9000); await page.reload(); await page.waitForTimeout(800); await page.keyboard.press('Enter'); /* past the title screen */
   const s = await saved(); check(who, s.g.eruptions === 1 && (await page.textContent('#ash-count')) !== '0', 'corn grows, the volcano erupts, and it is still there after a reload');
   check(who, (await fronts()) === front && front.length > 2, "and today's game keeps its own save, untouched");
   await press('#feedback-key'); await page.locator('#feedback textarea').fill(`Next version note from ${who}`); await press('#feedback .send'); await page.getByText('Thank you!').waitFor();
   await shut.goto(`${url}/feedback-inbox`); check(who, /screen: new game/.test(await shut.locator('.note', { hasText: `Next version note from ${who}` }).innerText()), 'notes from it reach the inbox, marked as the new game');
   // A real save from the first build at /next still opens, with everything in it.
-  await page.evaluate((t) => addEventListener('pagehide', () => localStorage.setItem('eruption-day-new-1', t)), readFileSync('tests/saves/next-v0-played.json', 'utf8')); await page.reload(); await page.waitForTimeout(800);
+  await page.evaluate((t) => addEventListener('pagehide', () => localStorage.setItem('eruption-day-new-1', t)), readFileSync('tests/saves/next-v0-played.json', 'utf8')); await page.reload(); await page.waitForTimeout(800); await page.keyboard.press('Enter'); /* past the title screen */
   check(who, /space glove/.test((await page.textContent('#goal-text'))!) && !(await page.locator('dialog[open]').count()), 'a game from the first /next build opens where it was left');
 }
 try { await Promise.all([walk('pc'), walk('phone')]); } catch (e) { failures.push((e as Error).message); }

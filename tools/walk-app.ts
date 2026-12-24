@@ -57,7 +57,7 @@ try {
 
   // Quit from the title screen, before playing.
   await quit(a); await until(() => a.said().includes('lock released'), 8000); a = await open(false);
-  check((await a.page.locator('#title button').allTextContents()).join() === 'Carry on,Settings,Feedback,Quit', 'the title screen offers Carry on, Settings, Feedback and Quit'); await a.page.screenshot({ path: join(shots, 'app-title.png') });
+  check((await a.page.locator('#title button').allTextContents()).join() === 'Play,Settings,Feedback,Quit', 'the title screen offers Play, Settings, Feedback and Quit'); await wait(900); await a.page.screenshot({ path: join(shots, 'app-title.png') });
   await a.page.click('#title [data-id=quit]').catch(() => {}); check(await until(() => a.said().includes('lock released'), 8000) && game().g.time >= atQuit.g.time, 'and Quit there closes it with the save kept'); a = await open();
 
   // No server: the game plays on, and a note isn't lost.
