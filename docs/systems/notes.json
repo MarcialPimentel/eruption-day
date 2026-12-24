@@ -1,21 +1,31 @@
 {
-  "note": "What the systems page can't read from the game: open calls, open questions and the change history. Update it in the same PR as the change.",
+  "note": "What the systems page can't read from the game: open calls, open questions, playtest results and the change history. Update it only when Marz asks for a page update.",
   "calls": [
-    { "q": "Does the Erupt button show the height first?", "now": "Yes, it shows it", "other": "Hide it, so the height is a surprise", "at": "height" },
-    { "q": "Can a bigger building replace a smaller one?", "now": "Yes, with no refund", "other": "No, a plot is forever", "at": "growing" },
-    { "q": "What does a finished plot do?", "now": "Stops growing and turns gold", "other": "Keeps growing slowly past full", "at": "growing" },
-    { "q": "What happens to ripe things nobody gathered?", "now": "They go in too", "other": "They're lost, or the volcano needs feeding first", "at": "eruption" }
+    { "q": "Do chickens and cows eat corn?", "now": "Yes, so an all-cow island starves", "other": "No, animals need nothing", "at": "growing" },
+    { "q": "Can you have a villager on every plot?", "now": "No, six for nine plots", "other": "Yes, nine for nine", "at": "helpers" },
+    { "q": "Does the volcano need feeding first?", "now": "Yes, the island must be half full", "other": "No, erupt whenever you like", "at": "eruption" },
+    { "q": "What happens to ripe things nobody gathered?", "now": "They go in too", "other": "They're lost", "at": "eruption" },
+    { "q": "What does a finished plot do?", "now": "Stops growing and turns gold", "other": "Keeps growing slowly past full", "at": "growing" }
   ],
   "questions": [
+    { "q": "What is there to choose after the Moon?", "why": "Five upgrades are at their top level by then, and the simulator's last three shopping trips bought only Hotter magma and Magma core. One idea: strong upgrades where you can pick only one.", "at": "shop" },
+    { "q": "Is a full island the right reason to erupt?", "why": "Waiting for it looks like the biggest reason the playtest ran long.", "at": "playtest" },
     { "q": "Does handing jobs over stay fun?", "why": "The biggest risk: if helpers do everything, you're back to watching.", "at": "helpers" },
-    { "q": "What do animals do while they're on the island?", "why": "Set aside for now. Today they only grow and go in.", "at": "growing" },
-    { "q": "Is a full island enough reason to erupt?", "why": "It's the only thing telling you to stop growing.", "at": "eruption" },
-    { "q": "Should a full plot send in more than it holds?", "why": "Since ripe things go in by default, those left in a full plot's spots count on top of its pile.", "at": "growing" },
-    { "q": "What comes after the Moon?", "why": "Another planet would take the game to about 10 minutes.", "at": "goals" }
+    { "q": "What else do animals do while they're on the island?", "why": "Eating corn is the first try.", "at": "growing" },
+    { "q": "How long should world one be?", "why": "It was built for 10 minutes. The length and numbers stay as they are for now.", "at": "playtest" }
   ],
+  "playtest": {
+    "lead": "Marz finished world one in 48:07 with 20 eruptions, on 23 December 2026. The simulator's usual player took 9:53 and 15.",
+    "times": [["Marz", "48:07"], ["Simulator playing like Marz", "38:00"], ["Same, but notices the goal is in reach", "29:11"], ["Same, but erupts at 60% full", "15:36"], ["Simulator's usual player", "9:53"]],
+    "timeNote": "The habits were guessed from one screenshot, so trust the differences more than the times. The usual player hardly pauses, and erupts the moment a goal is in reach. The game now logs real runs, so the next one can replace these guesses.",
+    "ash": [["Hotter magma", 11691663], ["Magma core", 500000], ["Goat pens", 490233], ["All other upgrades", 225429], ["Corn, coops, cows, villagers", 4647]],
+    "ashNote": "From one 9:53 game. Its island went from coops, to a mix with three cow pastures, to five goat pens, three coops and one corn farm."
+  },
   "changes": [
-    { "pr": 11, "state": "Open, not merged", "what": "First playable: every system on this page, from an empty island to the Moon." },
-    { "pr": 11, "state": "Open, not merged", "what": "Ripe things nobody gathered now go in by default." },
-    { "pr": 11, "state": "Open, not merged", "what": "New optional rule, off by default: the volcano needs feeding before it will erupt." }
+    { "pr": 11, "state": "Merged", "what": "First playable: grow, erupt, buy, from an empty island to the Moon." },
+    { "pr": 13, "state": "Merged", "what": "World one, up to Neptune: goats, Mars, orbit, Giants and Long arms. Animals eat corn, six villagers at most, and the volcano needs feeding first." },
+    { "pr": 15, "state": "Merged", "what": "The game's own web address, with a private inbox for players' notes." },
+    { "pr": 16, "state": "Merged", "what": "A run log: what was bought, and how long each eruption took." },
+    { "pr": 17, "state": "Merged", "what": "The Erupt button turns yellow and says when the next goal is in reach." }
   ]
 }

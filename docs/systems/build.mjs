@@ -19,7 +19,7 @@ for (const n of [...notes.calls, ...notes.questions]) need(ids.has(n.at), `notes
 const code = stripTypeScriptTypes(read('src/core/rules.ts')), names = [...code.matchAll(/^export (?:const|function) (\w+)/gm)].map((m) => m[1]);
 const rules = `(()=>{${code.replace(/^export /gm, '')}\nreturn {${names.join(',')}}})()`;
 const row = read('docs/balance/report.md').match(/^\| New player, buys a mix \|(.*)\|$/m)?.[1].split('|').map((s) => s.trim());
-need(row?.length === 7, 'The simulator report has no "New player, buys a mix" row');
+need(row?.length === 9, 'The simulator report has no "New player, buys a mix" row');
 const hands = read('sim/player.ts').match(/\bnew: \{([^}]*)\}/)?.[1];
 need(hands, 'sim/player.ts has no "new" hand speeds');
 if (problems.length) { console.error(`The systems page can't be built:\n- ${problems.join('\n- ')}`); process.exit(1); }
