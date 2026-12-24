@@ -6,7 +6,7 @@ import { mkdirSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 
-const file = resolve('play/eruption-day-new.html'), out = resolve(process.argv[2] ?? 'walk-pictures/look'); statSync(file); mkdirSync(out, { recursive: true });
+const file = resolve('play/eruption-day-before.html'), out = resolve(process.argv[2] ?? 'walk-pictures/look'); statSync(file); mkdirSync(out, { recursive: true });
 const failures: string[] = [], browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
 type W = { __new: { app: { N: unknown; show: { at: number; seconds: number } | null; tree: boolean; paused: boolean }; restart: (g: unknown) => void; SITUATIONS: Record<string, (N: unknown) => unknown>; world: { night(v: number | null): void; clean(on: boolean): void }; blow(big: boolean): boolean } };
 try {

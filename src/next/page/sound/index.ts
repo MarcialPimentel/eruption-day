@@ -39,7 +39,7 @@ function whistle(show: Show) {
   engine.hiss('bandpass', 1300 * k, 560 * k, dur, g * 2.4, { q: 5, attack: dur * 0.4, pan: side, panTo: -side, at }); engine.tone(880 * k, 470 * k, dur, g * 0.35, { attack: dur * 0.4, pan: side * 0.4, at });
 }
 /** The hit: a wooden tock that's higher for each thing further up. A break adds splinters and a bell-like ring. */
-function strike(i: number, broke: boolean) {
+export function strike(i: number, broke: boolean) {
   say(broke ? 'break' : 'hit'); const g = L().break, up = note(Math.min(i, 13), 220);
   engine.take('knock', g, 1.1); engine.bar(up, g * 0.5);
   if (!broke) { engine.take('thud', g * 0.6, 1); return; }

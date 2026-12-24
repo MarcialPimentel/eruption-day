@@ -13,6 +13,23 @@ _"Eruption Day" is a working title. A light search found no game using it, but i
 - The research behind it: [docs/research/incremental-games.md](research/incremental-games.md).
 - The plan this replaces (a 30-minute browser game) is in this file's history, at commit `1ddfbde`. The game as built today is described in [test-bed.md](test-bed.md) and on the systems page.
 
+## Being playtested now: the ash loop
+
+The front page plays this, and the rest of this document describes the village version it stands beside, now at `/before`. If the playtest goes well, the sections below are rewritten around it. If not, the village version comes back ([how](deploy.md#go-back-to-the-version-before)).
+
+1. **Throw.** One pile of ash on the beach. Pull the newest thing out of it and fling it at the crater. In: a thud, a brighter crater, more heat. A miss rolls back and is free to throw again.
+2. **Erupt** whenever you like. An empty pile is the nudge. Everything on the way up breaks and pays, and what went in rains back as ash.
+3. **Calm.** Buy the next step of Fire (higher), Ash (more comes back) or Village (bigger armfuls, helpers), or nothing. Whatever ash is left is the next round's throws.
+
+Breaking things opens new things: chickens, goats at the kite, cows at the clouds, pianos and the slingshot at the mountain top. It stops at the passenger jet.
+
+**What the playtest has to answer**, and what would change it:
+
+- Marz stops early, or doesn't want one more round: the throw or the loop isn't fun, and more content won't fix it.
+- Marz buys in the same order every time: the three choices are fake.
+- Throwing is a chore by round 6: helpers come sooner, or armfuls get bigger.
+- Marz always or never spends all the ash: that choice isn't one.
+
 ## Why redesign
 
 **What Marz said after playing** (playtest notes, 2026-12-23; quoted as input, not logged as decisions):
@@ -491,3 +508,11 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-24 | Players start with no villagers. After every 2 things broken, one offers to join, and costs Ash. A test, not a fixed rule | Marz, 2026-12-24, on the three ideas brought to them: "Yes". From the playtest: "we defintley get vilagers too fast", and "i'd say something to test and see how it feels" | Doing the work by hand for longer makes handing it over feel earned (pillar 4). Runs through the simulator before anyone plays it. Other choices: every 3; or as it is now |
 | 2026-12-24 | Villagers duck and cheer at a new best height, and get bored (yawn, turn away) when eruptions keep reaching about the same height. It changes no numbers | Marz, 2026-12-24, on the three ideas brought to them: "Yes" | A hint to do a Big One that players see for themselves (pillar 1). Built with the new people, in step 3 of the woodcut plan |
 | 2026-12-24 | The upgrade tree shows what can be bought and the next step in full. Anything further is a dark shape with no name | Marz, 2026-12-24, on the three ideas brought to them: "Yes" | Always a next goal, and the surprise stays (pillar 2). Other choice: hide the rest completely |
+| 2026-12-24 | The front page is the ash loop: shape a thing from ash, throw it in by hand, erupt when you like, spend the ash that comes back. A live playtest. The village game moves to /before with its own saves, so it can come straight back | Marz, 2026-12-24, on the proposal: "Let's push these changes to the main game for the live play test instead of a separate test page", and "as long as we can revert to the older version we dont have to worry about it" | "I'm more worried that the gameplay loop is getting stale and/or is not focused". Replaces "The new game is the front page" for the length of the playtest |
+| 2026-12-24 | Things are shaped from ash and thrown in one by one, and each adds heat before the eruption. Replaces, in this version, "The player builds, grows and tends", "Each kind of plot has its own touch action", "Everything pours in together at erupt time", and flinging being ruled out as the main gameplay | Marz: "ash to make things to feed the volcano little by little increasing the heat", and "I meant shaping with ash". The rest is as in the row above | The hands stay busy every round, and the pile is the one thing to spend. Still ruled out: recipes, a pressure or timing mechanic, cards |
+| 2026-12-24 | Ash may be kept for the next round. Replaces, in this version, "Everything grown goes in at every eruption; nothing is kept back" | Claude's pick, in the version Marz said to push; they didn't name it, and can change it | Spending ash on an upgrade or throwing it is the choice each round turns on |
+| 2026-12-24 | No plots, family roles, bored volcano, Big One, beach or school in this version. Only the newest thing is made by hand; helpers throw the older ones. The full island is no longer the reason to erupt: an empty pile is | Claude's pick, in the version Marz said to push; they didn't name it, and can change it | Marz: the things' effects "didnt really make me care at all", and "the problem wiht a lot of differnet things means differnt things to allocate ash to" |
+| 2026-12-24 | An eruption breaks everything it passes, and three short lines of upgrades (Fire, Ash, Village) replace the tree | Claude's pick, in the version Marz said to push; they didn't name it, and can change it. Marz asked to "model based on the nodebuster example" | Three choices each round. The simulator checks that no buying order always wins ([results](balance/ash.md)) |
+| 2026-12-24 | Animals are flicked; pianos, the first thing bigger than an animal, go in by slingshot | The slingshot is Marz's: "I like the slingshot for bigger than animl things". Pianos, in place of the proposal's carts, are Claude's pick | A piano was already drawn and nothing for a cart was. Shoving buildings in comes later |
+| 2026-12-24 | A perfect throw looks and sounds great and gives nothing more. A miss rolls back and can be thrown again for free | Claude's pick, in the version Marz said to push; they didn't name it, and can change it | Skill feels good without punishing anyone, and keeps to the ruling against a timing mechanic |
+| 2026-12-24 | The simulator's targets for this version were set while its numbers were being tuned, and some were loosened: the jet at 9.5 minutes or later (was 12), the mountain from 7.5, the first helper by minute 8, 80 seconds with each new thing | Claude's pick | The first targets made a 7-minute game or one that dragged. How fast a real hand throws is a guess until Marz plays |

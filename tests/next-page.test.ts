@@ -149,9 +149,10 @@ describe('the page', () => {
     const text = readFileSync('src/next/numbers.json', 'utf8').replace(/\r\n/g, '\n'); expect(asText(numbers())).toBe(text);
     expect(JSON.parse(asText(withChanges({ 'things.corn.size': 3 }))).things.corn.size).toBe(3); expect(() => withChanges({ 'things.corn.size': -1 })).toThrow();
   });
-  it('is the front page, and the first game at /old is built apart from it', () => {
-    const front = readFileSync('index.html', 'utf8'), old = readFileSync('old.html', 'utf8'); expect(front).toContain('/src/next/page/main.ts'); expect(front).toContain('<title>Eruption Day</title>'); expect(front).not.toMatch(/noindex|\/src\/main\.ts/);
-    expect(old).toContain('/src/main.ts'); expect(old).toContain('noindex'); expect(old).not.toContain('src/next'); expect(readFileSync('vite.config.ts', 'utf8')).not.toContain('old.html');
+  it('is kept at /before, beside the ash loop at the front and the first game at /old', () => {
+    const front = readFileSync('index.html', 'utf8'), before = readFileSync('before.html', 'utf8'), old = readFileSync('old.html', 'utf8'); expect(front).toContain('/src/next/ash/page/main.ts'); expect(front).toContain('<title>Eruption Day</title>'); expect(front).not.toMatch(/noindex|\/src\/main\.ts|\/src\/next\/page/);
+    expect(before).toContain('/src/next/page/main.ts'); expect(before).toContain('noindex'); expect(before).not.toContain('next/ash');
+    expect(old).toContain('/src/main.ts'); expect(old).toContain('noindex'); expect(old).not.toContain('src/next'); expect(readFileSync('vite.config.ts', 'utf8')).not.toMatch(/(old|before)\.html/);
   });
   it('keeps every color in look.ts, and the look apart from the rules', () => {
     const files = (readdirSync('src/next/page', { recursive: true }) as string[]).filter((f) => /\.(ts|css)$/.test(f) && f !== 'look.ts'); expect(files.length).toBeGreaterThan(24);

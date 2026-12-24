@@ -62,9 +62,9 @@ async function answer(req, res) {
     res.writeHead(405, { allow: 'GET, HEAD' }).end();
     return;
   }
-  // The new game is the front page. The first game is kept at /old, with its own save. /next was the new game's address
+  // The newest version is the front page. The village version is kept at /before and the first game at /old, each with its own save. /next was the new game's address
   // before it went live: like any address that isn't a page, it goes to the front page, where its save is waiting.
-  const file = files.get(path === '/' ? '/index.html' : /^\/old\/?$/.test(path) ? '/old.html' : path);
+  const file = files.get(path === '/' ? '/index.html' : /^\/old\/?$/.test(path) ? '/old.html' : /^\/before\/?$/.test(path) ? '/before.html' : path);
   if (!file) {
     // A mistyped address goes to the game. A missing file is just missing.
     if (extname(path)) res.writeHead(404).end();

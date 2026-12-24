@@ -18,7 +18,7 @@ async function walk(who: 'pc' | 'phone', part: 'settings' | 'moments' | 'shows')
     const context = await browser.newContext(phone ? { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 760 } });
     const page = await context.newPage(); page.setDefaultTimeout(15000); await page.addInitScript('window.__name = (f) => f');
     page.on('pageerror', (e) => failures.push(`${who}: page error ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error') failures.push(`${who}: console ${m.text()}`); });
-    const url = `file:///${resolve('play/eruption-day-new.html').replaceAll('\\', '/')}`, open = async (play = true) => { await page.goto(url, { timeout: 60000 }); await page.waitForFunction(() => '__new' in window, null, { timeout: 60000 }); if (play) await page.keyboard.press('Enter'); /* past the title screen */ await page.waitForTimeout(600); };
+    const url = `file:///${resolve('play/eruption-day-before.html').replaceAll('\\', '/')}`, open = async (play = true) => { await page.goto(url, { timeout: 60000 }); await page.waitForFunction(() => '__new' in window, null, { timeout: 60000 }); if (play) await page.keyboard.press('Enter'); /* past the title screen */ await page.waitForTimeout(600); };
     const press = (sel: string) => (phone ? page.locator(sel).first().tap() : page.locator(sel).first().click()), picture = (n: string) => page.screenshot({ path: `${shots}/extras-${who}-${n}.png` });
     const jump = (name: string) => page.evaluate((n) => { const w = (window as any).__new; w.restart(w.SITUATIONS[n](w.app.N)); }, name);
     const ask = <T>(f: string) => page.evaluate(`(() => { const { app, R, engine, heard, world, blow } = window.__new; return ${f}; })()`) as Promise<T>;
@@ -94,7 +94,7 @@ function repeats(x: Float32Array, rate: number): { like: number; after: number }
 async function island() {
   const recorder = `registerProcessor('rec', class extends AudioWorkletProcessor { constructor() { super(); this.b = new Float32Array(48000); this.n = 0; } process(i) { for (const v of i[0][0] ?? []) { this.b[this.n++] = v; if (this.n === this.b.length) { this.port.postMessage(this.b.slice()); this.n = 0; } } return true; } })`;
   // A recorder like that can't load in a page opened from a file.
-  const server = createServer((q, r) => { const js = q.url === '/rec.js'; r.writeHead(200, { 'content-type': js ? 'text/javascript' : 'text/html' }); r.end(js ? recorder : readFileSync('play/eruption-day-new.html')); }).listen(0, '127.0.0.1'); await new Promise((r) => server.once('listening', r));
+  const server = createServer((q, r) => { const js = q.url === '/rec.js'; r.writeHead(200, { 'content-type': js ? 'text/javascript' : 'text/html' }); r.end(js ? recorder : readFileSync('play/eruption-day-before.html')); }).listen(0, '127.0.0.1'); await new Promise((r) => server.once('listening', r));
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
   try {
     const page = await browser.newPage(); await page.addInitScript('window.__name = (f) => f'); await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`); await page.waitForFunction(() => '__new' in window, null, { timeout: 60000 }); await page.keyboard.press('Enter'); await page.waitForTimeout(1500);

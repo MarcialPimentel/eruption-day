@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 
 const failures: string[] = []; let ran = 0;
-const file = resolve('play/eruption-day-new.html'), shots = resolve('walk-pictures'); statSync(file); mkdirSync(shots, { recursive: true });
+const file = resolve('play/eruption-day-before.html'), shots = resolve('walk-pictures'); statSync(file); mkdirSync(shots, { recursive: true });
 type P = { x: number; y: number };
 
 async function walk(who: 'pc' | 'phone', part: string) {

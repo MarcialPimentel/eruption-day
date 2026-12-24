@@ -6,8 +6,9 @@ import type { Plugin } from 'vite';
 import { FeedbackStore, feedbackRoutes } from './server/feedback.mjs';
 import { problems } from './src/core/tuning';
 import { asText, withChanges } from './src/next/numbers';
+import * as ash from './src/next/ash/numbers';
 
-const file = fileURLToPath(new URL('./src/data/tuning.json', import.meta.url)), newFile = fileURLToPath(new URL('./src/next/numbers.json', import.meta.url));
+const file = fileURLToPath(new URL('./src/data/tuning.json', import.meta.url)), newFile = fileURLToPath(new URL('./src/next/numbers.json', import.meta.url)), ashFile = fileURLToPath(new URL('./src/next/ash/numbers.json', import.meta.url));
 
 /** Dev only: keeps feedback notes in data/ (inbox key: dev), and lets the test scene save tuned numbers into the data file. Only this PC may do it, not a phone on the Wi-Fi. */
 const saveTuning = (): Plugin => ({
@@ -38,6 +39,7 @@ const saveTuning = (): Plugin => ({
       writeFileSync(file, `{\n${Object.entries(data).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n')}\n}\n`);
     });
     accept('/__new-numbers', (changes) => writeFileSync(newFile, asText(withChanges(changes, JSON.parse(readFileSync(newFile, 'utf8'))))));
+    accept('/__ash-numbers', (changes) => writeFileSync(ashFile, ash.asText(ash.withChanges(changes, JSON.parse(readFileSync(ashFile, 'utf8'))))));
   },
 });
 

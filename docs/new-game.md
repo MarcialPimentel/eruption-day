@@ -1,14 +1,16 @@
-# Playing the new game (step 1)
+# Playing the village version (step 1)
+
+This was the front page until the [ash loop](ash-loop.md) took its place. It's at **https://eruption.marz.gg/before**.
 
 About an hour: the whole Village, then the first ten minutes of the Island. It stops when you break the spy satellite.
 
 ## Open it
 
-**On any computer or phone, once it's deployed:** open **https://eruption.marz.gg**. It says **Early version** in the corner.
+**On any computer or phone, once it's deployed:** open **https://eruption.marz.gg/before**. It says **The version before** in the corner.
 
-**Without the internet:** double-click `eruption-day-new.html`. `npm run new` makes the file, in the `play` folder. This copy also has the **Test** button.
+**Without the internet:** double-click `eruption-day-before.html`. `npm run new` makes the file, in the `play` folder. This copy also has the **Test** button.
 
-A game you started at `/next` is still there. The first game is at **https://eruption.marz.gg/old**, with its own save, untouched. Each phone, computer or file copy keeps its own save. The game saves by itself, so you can close it and come back.
+A game you started at `/next` or on the front page is still there. The first game is at **https://eruption.marz.gg/old**, with its own save, untouched. Each phone, computer or file copy keeps its own save. The game saves by itself, so you can close it and come back.
 
 ## Title screen: what to try
 

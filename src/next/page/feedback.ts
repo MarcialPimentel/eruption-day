@@ -6,18 +6,19 @@ import { skyOf } from './words';
 
 const KINDS = [['bug', 'Bug'], ['idea', 'Idea'], ['confusing', 'Confusing'], ['other', 'Other']] as const;
 let draft = '', kind = '';
-const context = () => {
+const context = (): Record<string, unknown> => {
   const { g, N } = app;
   return {
     screen: `new game, ${app.show ? 'eruption' : app.tree ? 'mountain' : 'island'}`, goal: skyOf(N, Math.min(g.broken, N.sky.length - 1)).the, eruptions: g.eruptions + g.bigOnes, minutes: Math.floor(app.played / 60), ash: g.ash,
     plots: g.plots.map((p) => p?.thing ?? '-').join(' '), helpers: g.villagers.length, build: import.meta.env.VITE_BUILD_ID || 'new game', size: `${innerWidth}x${innerHeight}`, browser: navigator.userAgent, run: app.log.slice(-8).join('; ').slice(-RUN_MAX),
   };
 };
-export function setupFeedback() {
+/** `about` is what goes along with a note, and `runLog` what is copied where there's no inbox. */
+export function setupFeedback(about = context, runLog = logText) {
   const box = document.createElement('dialog'); box.id = 'feedback'; box.setAttribute('aria-label', 'Send feedback'); document.body.append(box);
   document.getElementById('feedback-key')!.onclick = () => {
     if (box.open) return;
-    const now = context();
+    const now = about();
     box.innerHTML = `<h2>${letters('Tell us what you think')}</h2><div class="row" role="group" aria-label="What kind of note (optional)">${KINDS.map(([id, name]) => `<button type="button" data-kind="${id}">${name}</button>`).join('')}</div>
       <textarea maxlength="${FEEDBACK_MAX}" aria-label="Your note" placeholder="What happened, or what would make it better?"></textarea><p class="problem" role="alert"></p><div class="row"><button type="button" class="send">Send</button><button type="button" class="close">Close</button></div>`;
     const area = box.querySelector('textarea')!, send = box.querySelector<HTMLButtonElement>('.send')!, problem = box.querySelector('.problem')!, kinds = [...box.querySelectorAll<HTMLButtonElement>('[data-kind]')];
@@ -32,7 +33,7 @@ export function setupFeedback() {
       const why = r && r.status !== 404 ? ((await r.json().catch(() => null)) as { error?: string } | null)?.error : null;
       if (why) { problem.textContent = why; send.disabled = false; return; }
       if (location.protocol !== 'file:' && r?.status !== 404) { problem.textContent = "Couldn't reach the server. Your note is still here: try again in a moment."; send.disabled = false; return; }
-      const all = `${kind || 'note'}: ${area.value}\n\n${logText()}`;
+      const all = `${kind || 'note'}: ${area.value}\n\n${runLog()}`;
       try { await navigator.clipboard.writeText(all); problem.textContent = 'This copy of the game has no inbox. Your note and the run log are copied: paste them to Claude.'; } catch { problem.textContent = 'This copy of the game has no inbox. Copy your note from the box and paste it to Claude.'; }
       send.disabled = false;
     };

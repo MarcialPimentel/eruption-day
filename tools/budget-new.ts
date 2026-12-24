@@ -9,7 +9,7 @@ import { statSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import limits from '../src/art/limits.json';
 
-const file = resolve('play/eruption-day-new.html'); statSync(file);
+const file = resolve('play/eruption-day-before.html'); statSync(file);
 const failures: string[] = [], counts = process.argv.includes('--counts');
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', ...(counts ? ['--disable-gpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=d3d11', '--ignore-gpu-blocklist'])] });
 try {

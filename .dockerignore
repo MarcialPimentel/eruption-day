@@ -3,6 +3,7 @@
 !server
 !src
 !index.html
+!before.html
 !old.html
 !package.json
 !package-lock.json

@@ -30,8 +30,11 @@ Stack: TypeScript + Vite + three.js.
 - `npm start`: the live version on this PC, after `npm run build`
 - `npm run check`: types, tests, release build, proof the test scene isn't in it, and the new game's drawing budget (CI runs this)
 - `npm run sim`: whole games headless, writes `docs/balance/report.md`
-- `npm run new`: packs the new game into one file to double-click, `play/eruption-day-new.html` ([how to play it](docs/new-game.md)). It's also at `/next`, live and while `npm run dev` runs
-- `npm run walk:new`: plays that file in a hidden browser with real mouse and touch input. Add `-- whole` to play all of it (several minutes)
+- `npm run new`: packs the front page, the ash loop, into one file to double-click, `play/eruption-day-new.html` ([how to play it](docs/ash-loop.md)), and the village version into `play/eruption-day-before.html` ([how to play it](docs/new-game.md))
+- `npm run walk:ash`: plays the ash loop in a hidden browser with real mouse and touch input. Add `-- pc whole` to play all of it
+- `npm run sim:ash`: the ash loop in the simulator, writes `docs/balance/ash.md`. `npx tsx sim/ash/tune.ts` looks for better numbers and prints them
+- `npm run budget:ash`: the ash loop's drawing budget
+- `npm run walk:new`: plays the village version's file in a hidden browser with real mouse and touch input. Add `-- whole` to play all of it (several minutes)
 - `npm run walk:sound`: after `npm run new`, tries the new game's sound, settings and tap-to-explain, and measures how loud each moment is ([sound.md](docs/sound.md))
 - `npm run look:new`: takes pictures of the new game's look at PC and phone size, into `walk-pictures/look`. For judging art
 - `npm run budget:new`: fails if a frame of the new game draws more than `src/art/limits.json` allows
@@ -43,7 +46,9 @@ Stack: TypeScript + Vite + three.js.
 
 **Systems page:** Marz's reference for how the game works, live at `/systems` while the game runs. Its rules and numbers update themselves. **Update its words, or its published copy, only when Marz asks**, never as part of another PR. Steps: `docs/systems/README.md`.
 
-**The new game** (the GDD's redesign) is built beside the live one: rules and numbers in `src/next/`, its page in `src/next/page/` and `next.html`, its simulator in `sim/next/`. Its saves are real players' saves: if the save's shape changes in `src/next/save.ts`, raise `SAVE_VERSION`, add an upgrade step, and add a real save of the old version to `tests/saves/`. Never change a target's `id`. It has its own save and its own numbers, and is public at `/next` as an early version, without its test scene. The front page must not import it or link to it, and `tests/live-lock.test.ts` fails if the live game's rules or numbers change.
+**The front page is the ash loop**, in a live playtest since 2026-12-24 (GDD, "Being playtested now"). Its rules, numbers and page are in `src/next/ash/`, its simulator in `sim/ash/`, and its save is `eruption-day-new-ash-1`. It borrows the village version's island, sky, sound, settings and title from `src/next/page/`, through a stand-in game that `src/next/ash/page/main.ts` fills in and never saves. A change to those shared files changes both versions. Raise `VERSION` in `src/next/ash/page/store.ts` if its save's shape changes, and keep an old one in `tests/saves/`.
+
+**The village version**, at `/before` (`before.html`), is the GDD's redesign. Where these notes say "the new game", they mean it. It is built beside the first game: rules and numbers in `src/next/`, its page in `src/next/page/` and `next.html`, its simulator in `sim/next/`. Its saves are real players' saves: if the save's shape changes in `src/next/save.ts`, raise `SAVE_VERSION`, add an upgrade step, and add a real save of the old version to `tests/saves/`. Never change a target's `id`. It has its own save and its own numbers, and is public without its test scene. The first game, at `/old`, must not import it or link to it, and `tests/live-lock.test.ts` fails if the first game's rules or numbers change.
 
 Inside it, one file per job, so several sessions can work at once:
 - `src/next/`: `rules.ts`, `numbers.json`, `save.ts`. Targets in the sky go by `id`, never by position, and each names its `scale`, so a new scale is new lines there plus its words and drawings.

@@ -52,6 +52,8 @@ export function keepIn(v: Zoom, half: { x: number; z: number }): Zoom {
 /** The mountain grows a size with every Big One. It grows away from the plots. */
 export const mountain = (sizes: number) => { const s = 1 + 0.12 * Math.min(sizes, 8); return { x: 0, z: -4.9 - 4.7 * s, base: 4.7 * s, crater: 1.1 * s, height: 6.6 * s }; };
 export type Mountain = ReturnType<typeof mountain>;
+/** How high the mountainside is at a place on the ground. */
+export const slope = (M: Mountain, x: number, z: number) => { const r = Math.hypot(x - M.x, z - M.z); return r >= M.base ? 0.05 : ((M.base - Math.max(r, M.crater)) / (M.base - M.crater)) * M.height; };
 /** Meters squeezed onto one drawable climb: every ten times higher is one step up. */
 export const climbY = (m: number, top: number) => top + 13 * Math.log10(1 + Math.max(0, m) / 12);
 export const climbHeight = (y: number, top: number) => 12 * (10 ** ((y - top) / 13) - 1);

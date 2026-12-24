@@ -3,7 +3,7 @@
  * side by side in a hidden Chrome on a clock the script winds, frame by frame, and compares every pixel and every word.
  * The graphics card rounds a few pixels by one shade from run to run, so up to 2 shades of 256 counts as the same.
  * The test scene's panel is taken out first: it's a tool, and players never see it.
- * Keep the old copy before you start: npm run new, then copy play/eruption-day-new.html somewhere.
+ * Keep the old copy before you start: npm run new, then copy play/eruption-day-before.html (the village version, the one this plays) somewhere.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';

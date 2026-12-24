@@ -1,0 +1,50 @@
+{
+  "start": {"ash": 10, "keep": 8},
+  "things": {
+    "chickens": {"opens": "", "ash": 1, "heat": 1, "basket": 14, "sling": 0},
+    "goats": {"opens": "kite", "ash": 3, "heat": 4.14, "basket": 7, "sling": 0},
+    "cows": {"opens": "clouds", "ash": 10, "heat": 19, "basket": 0, "sling": 0},
+    "pianos": {"opens": "mountain", "ash": 21, "heat": 47, "basket": 0, "sling": 1}
+  },
+  "height": {"scale": 3.36, "power": 1.21},
+  "back": {"share": 1.22},
+  "sky": [
+    {"id": "treetops", "height": 30, "prize": 2},
+    {"id": "kite", "height": 130, "prize": 33},
+    {"id": "clouds", "height": 1200, "prize": 31},
+    {"id": "mountain", "height": 4100, "prize": 67},
+    {"id": "jet", "height": 12000, "prize": 0}
+  ],
+  "hand": {"armful": 2, "pull": 3, "baskets": 1.5},
+  "trunks": {
+    "fire": {
+      "steps": [
+        {"id": "fire1", "price": 5, "power": 1.2, "opens": ""},
+        {"id": "fire2", "price": 15, "power": 1.2, "opens": ""},
+        {"id": "fire3", "price": 132, "power": 1.2, "opens": ""},
+        {"id": "fire4", "price": 151, "power": 1.2, "opens": ""}
+      ]
+    },
+    "ash": {
+      "steps": [
+        {"id": "ash1", "price": 5, "power": 1.18, "opens": ""},
+        {"id": "ash2", "price": 33, "power": 1.18, "opens": ""},
+        {"id": "ash3", "price": 75, "power": 1.18, "opens": ""},
+        {"id": "ash4", "price": 247, "power": 1.18, "opens": ""}
+      ]
+    },
+    "village": {
+      "steps": [
+        {"id": "armful", "price": 13, "power": 1, "opens": ""},
+        {"id": "helper", "price": 42, "power": 1, "opens": "kite"},
+        {"id": "baskets", "price": 28, "power": 1, "opens": ""},
+        {"id": "second", "price": 33, "power": 1, "opens": "clouds"},
+        {"id": "pull", "price": 178, "power": 1, "opens": "mountain"}
+      ]
+    }
+  },
+  "throw": {"slow": 0.3, "full": 0.65, "assist": 0.45, "mouth": 1, "great": 0.28, "flight": 0.8, "high": 3, "roll": 1.1, "spread": 0.45},
+  "slingshot": {"full": 0.16, "assist": 0.5, "mouth": 1.15, "flight": 1.15, "high": 6.5},
+  "helpers": {"walk": 2.6, "every": 0.5},
+  "show": {"seconds": 6.5, "charge": 0.14, "top": 0.64, "hit": 0.2, "fall": 2.6}
+}
