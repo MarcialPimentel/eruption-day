@@ -4,7 +4,7 @@ Short on purpose (studio standard 5). Decisions live in the GDD Decision Log; pe
 
 ## Milestone
 
-**[Sandbox](https://github.com/MarcialPimentel/eruption-day/milestone/2).** World one of a 30-minute game: about 10 minutes, from an empty island to Neptune, in plain shapes; [how to test it](test-bed.md). Next: Marz plays the 10-minute version, then art direction, then Build 1.
+**[Sandbox](https://github.com/MarcialPimentel/eruption-day/milestone/2).** World one of a 30-minute game: about 10 minutes, from an empty island to Neptune, in plain shapes; [how to test it](test-bed.md). Marz finished it on 2026-12-23 in 48:07; its length and numbers stay as they are for now (Decision Log). Next: more playtest notes from Marz, then art direction, then Build 1.
 
 ## Steam checklist
 
