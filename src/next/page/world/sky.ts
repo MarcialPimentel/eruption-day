@@ -4,10 +4,11 @@ import { app, hangs } from '../app';
 import { climbHeight, climbY, type Mountain } from '../layout';
 import { look, world as W } from '../look';
 import { height as heightText } from '../format';
-import { SKY } from '../words';
 import type { Frame } from './frame';
 import { C, clamp, noise } from './shapes';
 import { skyThings } from './targets';
+import { paint } from '../hud/icons';
+import { comfort } from './comfort';
 
 /** The edge of space is a film across the whole sky, not a thing hanging in it. */
 const EDGE = 'edge';
@@ -20,17 +21,17 @@ export function makeSky(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
   const stars = new Float32Array(900 * 3); for (let i = 0; i < 900; i++) stars.set([(noise(i) - 0.5) * 130, noise(i + 700) * 120, -25 - noise(i + 90) * 30], i * 3);
   const starPoints = new THREE.BufferGeometry(); starPoints.setAttribute('position', new THREE.BufferAttribute(stars, 3));
   const starSkin = new THREE.PointsMaterial({ color: look.star, size: 0.35, transparent: true }), starField = new THREE.Points(starPoints, starSkin); scene.add(starField);
-  // A break throws two rings across the sky: a pale flash, then the village's teal mark.
-  const rings = [W.core, W.lantern].map((c) => { const r = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 48), new THREE.MeshBasicMaterial({ color: C(c).multiplyScalar(1.6), transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); r.visible = false; r.frustumCulled = false; scene.add(r); return r; });
+  // A break throws two thin rings across the sky: a pale one, then the village's teal mark. Never brighter than the fire.
+  const rings = [W.shell, W.teal].map((c) => { const r = new THREE.Mesh(new THREE.RingGeometry(0.91, 1, 48), new THREE.MeshBasicMaterial({ color: C(c).multiplyScalar(0.6), transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); r.visible = false; r.frustumCulled = false; scene.add(r); return r; });
   const inOrder = () => { const all = skyThings(); return app.N.sky.map((s) => all[s.id] ?? new THREE.Group()); };
   const things = inOrder(); things.forEach((o) => scene.add(o));
   // The next thing to hit also hangs in the corner of the view, so there's always something to look up at.
   const corner = inOrder(); corner.forEach((o) => camera.add(o));
 
-  function sign(words: string, back: string) {
+  function sign(id: string, words: string, back: string) {
     const c = document.createElement('canvas'), x = c.getContext('2d')!, font = `700 44px ${look.font}`;
-    x.font = font; const w = Math.ceil(x.measureText(words).width) + 44; c.width = w; c.height = 96; x.font = font;
-    x.fillStyle = back; x.beginPath(); x.roundRect(0, 8, w, 80, 20); x.fill(); x.fillStyle = look.ink; x.textBaseline = 'middle'; x.fillText(words, 22, 50);
+    x.font = font; const w = Math.ceil(x.measureText(words).width) + 44 + 66; c.width = w; c.height = 96; x.font = font;
+    x.fillStyle = back; x.beginPath(); x.roundRect(0, 8, w, 80, 20); x.fill(); paint(x, id, 18, 20, 56); x.fillStyle = look.ink; x.textBaseline = 'middle'; x.fillText(words, 22 + 66, 50);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); o.userData.wide = w / 80; scene.add(o); return o;
   }
@@ -46,9 +47,9 @@ export function makeSky(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
     label({ show }: Frame) {
       const { g, N } = app;
       const heights = N.sky.map((_, i) => hangs(i));
-      if (signed !== heights.join()) { signed = heights.join(); signs.forEach(free); signs = heights.map((h, i) => sign(`${SKY[N.sky[i].id].icon} ${heightText(h)}`, look.paper)); flagged = -1; }
+      if (signed !== heights.join()) { signed = heights.join(); signs.forEach(free); signs = heights.map((h, i) => sign(N.sky[i].id, heightText(h), look.paper)); flagged = -1; }
       const best = show ? show.before : g.best;
-      if (best !== flagged) { flagged = best; if (flag) free(flag); flag = best > 0 ? sign(`🚩 Best ${heightText(best)}`, look.lavaHot) : null; }
+      if (best !== flagged) { flagged = best; if (flag) free(flag); flag = best > 0 ? sign('flag', `Best ${heightText(best)}`, look.lavaHot) : null; }
     },
     draw({ t, stage, show, M, top, tipY }: Frame, { follow, y, far }: { follow: number; y: number; far: number }, tall: number) {
       const { g, N } = app, best = show ? show.before : g.best;
@@ -63,7 +64,7 @@ export function makeSky(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
         // Whatever isn't next yet waits off to the side, so two close in height never sit on each other.
         const aside = i > aimed ? side * Math.min(4.5, room * 0.5) : 0;
         o.position.set(M.x + (wide ? 0 : side * gone * Math.min(6, room * 0.6) + aside) + wobble, o.userData.y + 1.6 - gone * 0.8, M.z + (gone ? -2 : 0)); o.rotation.z = gone * side * (wide ? 0.22 : 0.7); o.scale.setScalar(wide ? 1 : 1.15 - gone * 0.35);
-        if (show?.report.broke === i) rings.forEach((r, k) => { const e = clamp(breaking * 1.5 - k * 0.3); r.visible = e > 0 && e < 1; r.position.set(M.x, o.userData.y + 1.6, M.z + 0.5); r.scale.setScalar(1 + (1 - (1 - e) ** 2) * room * (k ? 1.5 : 2.2)); r.material.opacity = (1 - e) ** 1.5; });
+        if (show?.report.broke === i) rings.forEach((r, k) => { const e = clamp(breaking * 1.5 - k * 0.3); r.visible = e > 0 && e < 1; r.position.set(M.x, o.userData.y + 1.6, M.z + 0.5); r.scale.setScalar(1 + (1 - (1 - e) ** 2) * room * (k ? 1.5 : 2.2)); r.material.opacity = (1 - e) ** 1.5 * comfort.flash; });
         if (breaking) { o.rotation.x = breaking * 5 * side; o.rotation.y = breaking * 3; } else if (i >= aimed) o.rotation.x = o.rotation.y = 0;
         const s = signs[i]; if (s) { s.visible = o.visible && i >= aimed && !gone; const k = Math.min(1, (room * 0.8) / s.userData.wide); s.scale.set(s.userData.wide * k, 1.2 * k, 1); const under = aside && !wide; /* the next one's own label goes on the side nothing waits on */ s.center.set(under ? 0.5 : side > 0 ? 0 : 1, 0.5); s.position.set(M.x + (under ? aside : side * (gone ? 2 : 3.2) * Math.min(1, room / 8)), o.userData.y + (wide ? 1.4 : under ? -0.4 : 0.4), M.z + 1); }
       });

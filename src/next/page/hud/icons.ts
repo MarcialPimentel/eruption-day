@@ -2,6 +2,8 @@
  * The game's own icons, cut in flat faces like the world, so they look the same on every computer.
  * Each is a few shapes on a 24 by 24 square, colored by name from look.ts. Anything without one here keeps its emoji.
  */
+import { look } from '../look';
+
 type Shape = [points: string, color: string, opacity?: number];
 
 /** A shape with straight edges: "x,y x,y ...". A shape starting with "o" is a circle: "o cx cy r". */
@@ -23,7 +25,7 @@ const ICONS: Record<string, Shape[]> = {
   chairs: [['6,2 9,2 9,13 6,13', 'chair'], ['15,2 18,2 18,13 15,13', 'chair'], ['6,4 18,4 18,7 6,7', 'chair'], ['4,12 20,12 20,15 4,15', 'chair'], ['5,15 8,15 8,23 5,23', 'chair'], ['16,15 19,15 19,23 16,23', 'chair'], cut('15,2 18,2 18,12 20,12 20,15 19,15 19,23 16,23 16,15 15,15')],
   balloons: [['7,2 17,2 21,7 21,12 16,17 8,17 3,12 3,7', 'balloon'], cut('12,2 17,2 21,7 21,12 16,17 12,17'), ['7,2 12,2 10,7 5,8', 'light', 0.35], ['9,17 15,17 14,19 10,19', 'ink'], ['9,19 15,19 14,23 10,23', 'basket']],
   pianos: [['2,6 22,6 22,15 2,15', 'piano'], ['2,12 22,12 22,16 2,16', 'keys'], ['5,12 7,12 7,14.5 5,14.5', 'piano'], ['9,12 11,12 11,14.5 9,14.5', 'piano'], ['14,12 16,12 16,14.5 14,14.5', 'piano'], ['18,12 20,12 20,14.5 18,14.5', 'piano'], ['3,16 6,16 5,23 4,23', 'piano'], ['18,16 21,16 20,23 19,23', 'piano'], ['2,6 22,6 20,3 4,3', 'ashBody']],
-  barns: [['4,11 20,11 20,22 4,22', 'barn'], cut('12,11 20,11 20,22 12,22'), ['1,12 6,4 18,4 23,12', 'roof'], cut('12,4 18,4 23,12 12,12'), ['9,14 15,14 15,22 9,22', 'trunk'], ['9,14 15,22 14,22 9,15.5', 'hay'], ['15,14 9,22 10,22 15,15.5', 'hay']],
+  barns: [['4,11 20,11 20,22 4,22', 'barn'], cut('12,11 20,11 20,22 12,22'), ['1,12 6,4 18,4 23,12', 'marsDark'], cut('12,4 18,4 23,12 12,12'), ['9,14 15,14 15,22 9,22', 'trunk'], ['9,14 15,22 14,22 9,15.5', 'hay'], ['15,14 9,22 10,22 15,15.5', 'hay']],
   // What makes it better
   land: [['1,19 6,15 18,15 23,19 19,22 5,22', 'sand'], cut('12,15 18,15 23,19 19,22 12,22'), ['11,16 12,7 14,7 13,16', 'trunk'], ['13,7 4,5 8,9', 'leaf'], ['13,7 22,5 18,10', 'leaf'], ['13,7 9,1 12,5', 'stalk'], ['13,7 18,1 14,5', 'stalk']],
   heat: [['12,1 18,9 20,15 17,21 7,21 4,15 7,9 9,12', 'lava'], cut('12,1 18,9 20,15 17,21 12,21'), ['12,9 15,15 14,20 10,20 9,15', 'lavaHot'], ['12,14 13.5,18 12,20 10.5,18', 'sun']],
@@ -41,9 +43,47 @@ const ICONS: Record<string, Shape[]> = {
   station: [['8,9 16,9 17,12 16,15 8,15 7,12', 'paper'], cut('12,9 16,9 17,12 16,15 12,15'), ['1,5 6,5 6,19 1,19', 'panel'], ['18,5 23,5 23,19 18,19', 'panel'], ['6,11 8,11 8,13 6,13', 'line'], ['16,11 18,11 18,13 16,13', 'line'], ['1,11.5 6,11.5 6,12.5 1,12.5', 'corn'], ['18,11.5 23,11.5 23,12.5 18,12.5', 'corn']],
   glove: [['7,22 7,12 5,4 8,3 10,9 10,2 13,2 13,9 15,3 18,4 16,11 19,8 21,10 17,16 17,22', 'glove'], cut('13,2 13,9 15,3 18,4 16,11 19,8 21,10 17,16 17,22 12,22 12,9'), ['6,19 18,19 18,23 6,23', 'mars']],
   spy: [['9,5 15,5 16,17 8,17', 'roof'], cut('12,5 15,5 16,17 12,17'), ['9,8 15,8 15.3,10.5 8.7,10.5', 'paper'], ['8,17 16,17 18,22 6,22', 'ink'], ['o 12 21 1.6', 'tilePick'], ['0,8 7,9 7,14 0,15', 'panel'], ['24,8 17,9 17,14 24,15', 'panel']],
+  // Marks on the screen
+  magma: [['1,22 8,8 16,8 23,22', 'rock'], cut('12,8 16,8 23,22 12,22'), ['8,8 16,8 14,12 12,10 10,13', 'lava'], ['11,13 13,13 14,22 10,22', 'lava'], ['9,6 12,1 15,6 12,8', 'lavaHot']],
+  flag: [['5,2 7,2 7,23 5,23', 'ink'], ['7,3 20,7 7,12', 'erupt'], cut('7,7.5 20,7 7,12')],
+  feedback: [['3,4 21,4 21,16 12,16 7,21 7,16 3,16', 'paper'], cut('12,4 21,4 21,16 12,16'), ['o 8 10 1.4', 'ink'], ['o 12 10 1.4', 'ink'], ['o 16 10 1.4', 'ink']],
+  lock: [['5,11 19,11 19,22 5,22', 'muted'], ['7,11 7,6 10,3 14,3 17,6 17,11 14.5,11 14.5,7 13,5.5 11,5.5 9.5,7 9.5,11', 'muted'], ['o 12 16 1.8', 'paper']],
+  settings: [['10,1 14,1 15,5 18,3 21,6 19,9 23,10 23,14 19,15 21,18 18,21 15,19 14,23 10,23 9,19 6,21 3,18 5,15 1,14 1,10 5,9 3,6 6,3 9,5', 'muted'], ['o 12 12 3.6', 'paper']],
+  have: [['3,13 6,10 10,14 18,5 21,8 10,20', 'good']],
+  // Inside the mountain
+  hotter: [['3,22 9,9 15,9 21,22', 'rock'], ['9,9 15,9 13,22 11,22', 'lava'], ['12,1 16,7 12,9 8,7', 'lavaHot']],
+  hottest: [['2,5 14,9 19,14 19,19 14,22 9,19 9,14', 'lava'], ['2,5 9,14 9,10', 'lavaHot'], ['11,14 16,12 18,16 15,20 11,18', 'lavaHot'], ['13,15 16,15 15.5,18 13,18', 'sun']],
+  double: [['12,1 14,8 21,4 16,10 23,12 16,14 21,20 14,16 12,23 10,16 3,20 8,14 1,12 8,10 3,4 10,8', 'lavaHot'], ['12,6 14,10 18,12 14,14 12,18 10,14 6,12 10,10', 'lava']],
+  field: [['3,10 21,10 19,22 5,22', 'basket'], cut('12,10 21,10 19,22 12,22'), ['3,10 21,10 21,13 3,13', 'trunk'], ['7,10 9,4 15,4 17,10 15,10 14,6 10,6 9,10', 'trunk'], ['o 12 17 2.2', 'ashHead']],
+  deepsoil: [['2,8 22,8 22,13 2,13', 'tileEmpty'], ['2,13 22,13 22,18 2,18', 'tile'], ['2,18 22,18 22,23 2,23', 'rock'], ['11,8 11.5,2 12.5,2 13,8', 'stalk'], ['12,4 17,1 15,6', 'stalk'], ['11.4,8 12.6,8 12.3,20 11.7,20', 'line']],
+  bigplots: [['2,5 11,5 11,12 2,12', 'tileFull'], ['13,5 22,5 22,12 13,12', 'tileEmpty'], ['2,14 11,14 11,21 2,21', 'tileEmpty'], ['13,14 22,14 22,21 13,21', 'tileFull'], cut('13,5 22,5 22,12 13,12'), cut('13,14 22,14 22,21 13,21')],
+  learners: [['1,9 12,4 23,9 12,14', 'ink'], ['6,12 12,15 18,12 18,18 12,21 6,18', 'ink'], cut('12,15 18,12 18,18 12,21'), ['20,10 21,10 21,18 20,18', 'corn'], ['19,18 22,18 22,21 19,21', 'corn']],
+  nimble: [['o 14 4 2.6', 'ashHead'], ['9,8 17,8 15,15 10,15', 'skill'], ['10,15 15,15 19,22 16,23 12,18 8,23 5,21', 'skill'], cut('13,8 17,8 15,15 19,22 16,23 12,18'), ['9,9 3,12 4,14 10,12', 'skill'], ['16,9 22,7 22,9.5 17,12', 'skill']],
+  second: [['o 8 5 2.4', 'ashHead'], ['4,9 12,9 11,21 5,21', 'skill'], ['o 17 6 2.4', 'ashHead'], ['13,10 21,10 20,22 14,22', 'corn'], cut('17,10 21,10 20,22 17,22')],
+  dust: [['o 6 17 3.2', 'ashHead'], ['o 12 12 4', 'ashBody'], ['o 18 17 3', 'ashHead'], ['o 17 6 2.2', 'ashHead'], ['o 6 7 1.6', 'ashBody'], ['o 12 20 1.6', 'ashBody']],
+  longer: [['o 12 12 6.5', 'neptune'], cut('12,5.5 18.5,12 12,18.5'), ['1,15 12,10 23,8 23,10 12,13 1,17', 'corn'], ['o 4 5 1.1', 'paper'], ['o 20 19 1.1', 'paper']],
+  swipe: [['7,22 7,12 4,8 6,6 10,10 10,2 13,2 13,9 14,3 17,3 17,10 18,5 21,6 20,16 17,22', 'glove'], cut('13,2 13,9 14,3 17,3 17,10 18,5 21,6 20,16 17,22 12,22 12,9'), ['1,3 6,1 5,3 8,4 2,5', 'skill']],
+  deals: [['2,12 12,2 21,2 22,3 22,12 12,22', 'corn'], cut('12,2 21,2 22,3 22,12 12,22 12,12'), ['o 17.5 6.5 1.8', 'paper'], ['7,12 12,7 13.2,8.2 8.2,13.2', 'ink'], ['10,15 15,10 16.2,11.2 11.2,16.2', 'ink']],
+  armful: [['o 12 4 2.6', 'ashHead'], ['7,8 17,8 16,22 8,22', 'skill'], ['3,11 21,11 21,18 3,18', 'basket'], cut('12,11 21,11 21,18 12,18'), ['5,11 7,6 9,11', 'corn'], ['10,11 12,7 14,11', 'stalk'], ['15,11 17,6 19,11', 'corn']],
+  trophies: [['6,3 18,3 17,11 14,14 10,14 7,11', 'corn'], cut('12,3 18,3 17,11 14,14 12,14'), ['6,4 2,4 3,9 7,10 7,8 5,7.5 4.5,6 6,6', 'corn'], ['18,4 22,4 21,9 17,10 17,8 19,7.5 19.5,6 18,6', 'corn'], ['11,14 13,14 13,19 11,19', 'comb'], ['7,19 17,19 18,22 6,22', 'trunk']],
 };
 
 /** The icon for a thing, a shop item or something in the sky, or `else_` (its emoji) if none is drawn yet. */
 export const icon = (id: string, else_: string) => (ICONS[id] ? `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id].map(draw).join('')}</svg>` : else_);
 /** Which ids have a drawn icon. */
 export const drawn = () => Object.keys(ICONS);
+
+/** Paints one on a canvas, for the signs that hang in the sky. False if there is none. */
+export function paint(x: CanvasRenderingContext2D, id: string, left: number, top: number, size: number) {
+  const shapes = ICONS[id]; if (!shapes) return false;
+  const k = size / 24, colors = look as unknown as Record<string, string>;
+  for (const [points, color, opacity] of shapes) {
+    x.globalAlpha = opacity ?? 1; x.fillStyle = colors[color]; x.beginPath();
+    if (points[0] === 'o') { const [, cx, cy, r] = points.split(' ').map(Number); x.arc(left + cx * k, top + cy * k, r * k, 0, Math.PI * 2); }
+    else points.split(' ').forEach((p, i) => { const [px, py] = p.split(',').map(Number); if (i) x.lineTo(left + px * k, top + py * k); else x.moveTo(left + px * k, top + py * k); });
+    x.fill();
+  }
+  x.globalAlpha = 1; return true;
+}
+// Anything in the page marked data-ic gets its icon.
+for (const el of document.querySelectorAll<HTMLElement>('[data-ic]')) el.innerHTML = icon(el.dataset.ic!, el.innerHTML);

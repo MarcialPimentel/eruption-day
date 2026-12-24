@@ -22,16 +22,13 @@ const stored = () => { try { return localStorage.getItem(PREFS); } catch { retur
 /** Read this anywhere; it can change while the game runs. */
 export const prefs: Prefs = readPrefs(stored());
 
-const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="7" r="3.2"/><circle cx="8" cy="17" r="3.2"/></svg>';
-
-export function setupSettings(glow: (on: boolean) => void): void {
+export function setupSettings(world: { glow(on: boolean): unknown; calm(on: boolean): void }): void {
   const box = document.createElement('dialog'), key = document.getElementById('settings-key')!; box.id = 'settings'; box.setAttribute('aria-label', 'Settings'); document.body.append(box);
-  key.innerHTML = `${ICON}<span>Settings</span>`;
   const glows = () => prefs.glow ?? innerWidth >= 760;
   const use = () => {
     engine.volume(prefs.mute ? 0 : prefs.effects, prefs.mute ? 0 : prefs.ambience);
     const s = app.N.settings; document.documentElement.style.setProperty('--text', String(prefs.text === 'usual' ? 1 : s[prefs.text])); document.documentElement.classList.toggle('calm', prefs.calm); document.documentElement.dataset.text = prefs.text;
-    if (prefs.glow !== null) glow(prefs.glow);
+    world.calm(prefs.calm); if (prefs.glow !== null) world.glow(prefs.glow);
   };
   const keep = () => { use(); try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch { /* until the page closes */ } };
   box.innerHTML = `<h2>Settings</h2>

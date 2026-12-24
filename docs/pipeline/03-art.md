@@ -194,6 +194,16 @@ Built on the groundwork branch with the balance branch merged in. No PR yet: it 
 - **The game's own icons** (`hud/icons.ts`): 24 cut shapes for what grows, the shop and the sky, in the bar, the goal strip and the eruption's list. Still emoji: Magma, the upgrade tree, and the signs that hang in the sky.
 - **Cost:** with the crowd filling the screen, a full eruption ran at 170 frames a second at laptop size (201 before) and 168 at phone size with the glow off (242 before), on this PC's desktop card with the processor at 9%.
 
+**Finishing touches** (Studio Head, on those pictures):
+
+- Haystacks are a stronger gold with a dark band and barns have clay roofs, so a full village's crowd no longer reads as one beige.
+- The break's rings are thinner and in the carved teal, dimmer than the fire.
+- **The game lowers itself.** If frames run under 30 a second for about a second during an eruption, the close-up ones go first, then the crowd thins to 60% and then 35%. It never comes back up during that eruption; the next one tries one step better.
+- **Phones get the written phone settings:** no shadows, 140 trees, less ash, no glow. A frame at phone size went from 285,000 triangles to 140,000 (limit 220,000).
+- **`npm run budget:new`** fails if the busiest eruption goes over the written limits for draws, triangles or flying things at laptop or phone size, or if the crowd does not lower itself when frames are held slow. Measured: laptop 93 draws and 300,000 triangles (limits 150 and 450,000); phone 61 and 140,000 (limits 120 and 220,000).
+- The rest of the emoji are drawn: Magma, Feedback, the best-height flag, the lock and tick, all 15 upgrades inside the mountain, and the signs in the sky. 44 icons in all.
+- A slip found on the way: the list of what went in was rebuilt every frame once it had drawn icons, which halved the frame rate. It is built once a show now. A full eruption runs at 202 frames a second at laptop size and 240 at phone size.
+
 B7 and B8 are not started. The height pole is not started.
 
 **Measured** in the real game at "Biggest crowd", frame cap off, on this PC's desktop graphics card while other work kept the processor at 87%: laptop size 201 frames a second erupting with 1,496 flying and the glow on (145 calm), 278 with it off; phone size 215 with 595 flying and the glow on (150 calm), 242 with it off. No real phone, laptop without its own graphics card, or Steam Deck has been tried.

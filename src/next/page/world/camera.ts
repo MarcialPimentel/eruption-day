@@ -4,6 +4,7 @@ import { beachZ, land, type Mountain } from '../layout';
 import type { Frame } from './frame';
 import { beach } from './island';
 import { clamp, ease } from './shapes';
+import { comfort } from './comfort';
 
 export function makeCamera(canvas: HTMLCanvasElement, renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) {
   const v = new THREE.Vector3();
@@ -38,7 +39,7 @@ export function makeCamera(canvas: HTMLCanvasElement, renderer: THREE.WebGLRende
     /** Leaves the island with the eruption, and comes back after. */
     follow({ t, stage, show, rise, tipY, M }: Frame) {
       const follow = ease(clamp(rise * 2.5)), y = Math.max(tipY, M.height), shake = (rise > 0 && rise < 0.25 ? 0.12 : 0) + (stage?.hit ? (show?.report.broke != null ? 0.9 : 0.35) * (1 - stage.hit) : 0), far = stage?.big ? 32 : 26;
-      camera.position.set(atHome.x + (M.x - atHome.x) * follow + Math.sin(t * 70) * shake * (stage?.big ? 2 : 1), atHome.y + (y - 0.5 - atHome.y) * follow, atHome.z + (M.z + far - atHome.z) * follow);
+      camera.position.set(atHome.x + (M.x - atHome.x) * follow + Math.sin(t * 70) * shake * (stage?.big ? 2 : 1) * comfort.shake, atHome.y + (y - 0.5 - atHome.y) * follow, atHome.z + (M.z + far - atHome.z) * follow);
       v.set(atAim.x + (M.x - atAim.x) * follow, atAim.y + (y - 0.5 - atAim.y) * follow, atAim.z + (M.z - atAim.z) * follow); camera.lookAt(v); camera.updateMatrixWorld();
       return { follow, y, far };
     },

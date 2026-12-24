@@ -15,7 +15,13 @@ export function counts(share: number | null) {
   if (el.hidden || share === null || !s) return;
   const line = (a: string, b: string) => `<span>${a}</span><b>${b}</b>`;
   const fed = new Map<R.Thing, number>(); for (const f of s.from) fed.set(f.thing, (fed.get(f.thing) ?? 0) + f.n + f.spots.length);
-  el.innerHTML = [...fed].map(([t, n]) => line(`${icon(t, THING[t].icon)} ${THING[t].name}`, F.count(n * share))).join('') + (s.big ? line(`${icon('land', '🏝️')} Land`, F.count(s.plots * share)) : '') + line('Size', F.count(s.report.size * share));
+  // The rows are built once a show; after that only the numbers change, so the icons aren't drawn again every frame.
+  const rows: [string, string][] = [...fed].map(([t, n]): [string, string] => [`${icon(t, THING[t].icon)} ${THING[t].name}`, F.count(n * share)]);
+  if (s.big) rows.push([`${icon('land', '🏝️')} Land`, F.count(s.plots * share)]);
+  rows.push(['Size', F.count(s.report.size * share)]);
+  const key = rows.map((r) => r[0]).join('|');
+  if (el.dataset.rows !== key) { el.dataset.rows = key; el.innerHTML = rows.map(([a, b]) => line(a, b)).join(''); }
+  else el.querySelectorAll('b').forEach((b, i) => text(b, rows[i][1]));
 }
 export function climb(meters: number | null, note = '') {
   $('climb').hidden = meters === null;

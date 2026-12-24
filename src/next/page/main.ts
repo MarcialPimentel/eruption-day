@@ -21,7 +21,7 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const TEST = import.meta.env.DEV || import.meta.env.VITE_TEST_SCENE === '1';
 if (TEST) loadNumbers();
 const told = load(); hud.setup(); setupFeedback(); tellSave(told);
-const world = makeWorld(canvas); setupSound(); setupSettings((on) => { world.glow(on); });
+const world = makeWorld(canvas); setupSound(); setupSettings(world);
 if (TEST) void import('./panel').then((m) => m.openPanel(world));
 listen(canvas, world.ground, world.unit, () => { if (app.show && app.show.at < app.show.seconds * 0.8) app.show.at = app.show.seconds * 0.8; });
 
