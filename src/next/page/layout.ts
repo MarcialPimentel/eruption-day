@@ -35,6 +35,20 @@ export function spotAt(family: Family, i: number, slots: number) {
   return { x: slots === 1 ? 0 : -1.1 + (i % 3) * 1.1, z: 0.1 + Math.floor(i / 3) * 0.5 };
 }
 
+/**
+ * The player's own zoom: `by` 1 is the whole island. `x` and `z` are how far the middle of the view has moved from the usual one.
+ * Zooming keeps the place under the pointer where it is, and the view never leaves the island.
+ */
+export interface Zoom { by: number; x: number; z: number }
+export function zoomTo(was: Zoom, by: number, most: number, at: { x: number; z: number }, mid: { x: number; z: number }, half: { x: number; z: number }): Zoom {
+  const to = Math.min(most, Math.max(1, was.by * by)), k = was.by / to;
+  return keepIn({ by: to, x: at.x + (mid.x + was.x - at.x) * k - mid.x, z: at.z + (mid.z + was.z - at.z) * k - mid.z }, half);
+}
+export function keepIn(v: Zoom, half: { x: number; z: number }): Zoom {
+  const free = (1 - 1 / v.by) * 1.1, hold = (n: number, h: number) => Math.min(h * free, Math.max(-h * free, n));
+  return { by: v.by, x: hold(v.x, half.x), z: hold(v.z, half.z) };
+}
+
 /** The mountain grows a size with every Big One. It grows away from the plots. */
 export const mountain = (sizes: number) => { const s = 1 + 0.12 * Math.min(sizes, 8); return { x: 0, z: -4.9 - 4.7 * s, base: 4.7 * s, crater: 1.1 * s, height: 6.6 * s }; };
 export type Mountain = ReturnType<typeof mountain>;

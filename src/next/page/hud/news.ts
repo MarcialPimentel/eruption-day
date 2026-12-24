@@ -6,9 +6,13 @@ import { app } from '../app';
 import { gifts, skyOf, THING } from '../words';
 import { $, cap, text } from './dom';
 
-let toast = 0;
-/** Something is being told, so hints wait. */
-export const telling = () => toast > 0;
+/** The game the news belongs to. It stays up until the next eruption, or until it's tapped. */
+let told: R.Game | null = null;
+export function setupNews() {
+  $('news').onclick = hush;
+  // What hangs below it moves down by its height.
+  new ResizeObserver(() => $('view').style.setProperty('--news', `${$('news').offsetHeight ? $('news').offsetHeight + 8 : 0}px`)).observe($('news'));
+}
 /** Counts spin up while everything pours in; `share` runs 0 to 1. */
 export function counts(share: number | null) {
   const el = $('counts'), s = app.show; el.hidden = share === null || !s;
@@ -27,14 +31,13 @@ export function climb(meters: number | null, note = '') {
   $('climb').hidden = meters === null;
   if (meters !== null) { text($('climb-height'), F.height(meters)); text($('climb-note'), note); }
 }
-/** What just broke, and what it gave. Stays a few seconds after the show. */
+/** What just broke, and what it gave. Stays until the next eruption. */
 export function tell(broke: number) {
   const el = $('news'), given = gifts(app.g, app.N, broke);
-  el.innerHTML = `<b>${skyOf(app.N, broke).broke}</b>${`<span>${given.map(cap).join(' · ')}</span>`}`; toast = 8;
+  el.innerHTML = `<b>${skyOf(app.N, broke).broke}</b>${`<span>${given.map(cap).join(' · ')}</span>`}`; told = app.g;
 }
-/** Counts down only while the island is on screen: a show, a jump or an open window hides or holds it. */
-export function fade(seconds: number, showing: boolean) { if (showing) toast = Math.max(0, toast - seconds); $('news').hidden = !toast || !!app.show; }
-export const hush = () => { toast = 0; };
+export function drawNews() { $('news').hidden = told !== app.g || !!app.show; }
+export const hush = () => { told = null; };
 export function pop(x: number, y: number, words: string) {
   const el = document.createElement('div'); el.className = 'pop'; el.textContent = words; el.style.left = `${x}px`; el.style.top = `${y}px`;
   document.body.append(el); setTimeout(() => el.remove(), words.length > 8 ? 2600 : 1100);

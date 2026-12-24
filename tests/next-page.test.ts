@@ -42,10 +42,9 @@ describe('saves', () => {
       expect(readSave(toText(o, N), N)).toMatchObject({ g: o.g, lost: [] }); for (let i = 0; i < 50; i++) R.tick(o.g, N, 5); expect(R.erupt(o.g, N)).not.toBeNull();
     }
   });
-  it('keeps a near miss with the thing it lowered, and only that one', () => {
-    const s = { ...game(), g: SITUATIONS['A near miss coming'](N) }; R.erupt(s.g, N); expect([s.g.knocks, s.g.climbs]).toEqual([1, 1]); const t = toText(s, N), o = readSave(t, N); expect(R.needs(o.g, N)).toBe(R.needs(s.g, N)); expect(o.g.climbs).toBe(1);
-    const more = structuredClone(N) as typeof N; more.sky.splice(s.g.broken, 0, { ...N.sky[1], id: 'bird', height: N.sky[s.g.broken].height - 1 }); expect(readSave(t, more).g.knocks).toBe(0);
-    const first = JSON.parse(t); first.version = 1; delete first.g.aim.knocks; delete first.g.climbs; expect(readSave(JSON.stringify(first), N).g).toEqual({ ...s.g, knocks: 0, climbs: 0 });
+  it('puts a thing that near misses had lowered back at its own height, and keeps the hits on it', () => {
+    const s = { ...game(), g: SITUATIONS['Falls just short'](N) }; R.erupt(s.g, N); const old = JSON.parse(toText(s, N)); old.version = 2; old.g.aim.knocks = 3; expect(R.needs(readSave(JSON.stringify(old), N).g, N)).toBe(N.sky[s.g.broken].height);
+    old.version = 1; delete old.g.aim.knocks; delete old.g.climbs; expect(readSave(JSON.stringify(old), N).g).toEqual({ ...s.g, climbs: 0 });
   });
   it('keeps a copy from before a change of format', () => { const old = text(real().find((f) => f.startsWith('next-v0-'))!); kept.set(P.KEYS.game, old); expect(P.load()).toBeNull(); expect(aside('v0')).toEqual([old]); });
   const game = () => ({ g: SITUATIONS['The Island opens'](N), played: 9, log: [], done: [], aside: noAside() });
@@ -158,5 +157,25 @@ describe('the page', () => {
     const files = (readdirSync('src/next/page', { recursive: true }) as string[]).filter((f) => /\.(ts|css)$/.test(f) && f !== 'look.ts'); expect(files.length).toBeGreaterThan(24);
     for (const f of files) { const text = readFileSync(`src/next/page/${f}`, 'utf8'); expect(text, f).not.toMatch(/['"\s:(]#[0-9a-f]{3,8}['";\s),]|rgba?\(|hsla?\(|0x[0-9a-f]{6}/i); expect(text, f).not.toMatch(/['"](\.\.\/)+(theme|style|game|core|data)\b/); }
     for (const f of ['rules.ts', 'numbers.ts']) expect(readFileSync(`src/next/${f}`, 'utf8'), f).not.toMatch(/from ['"](three|.*page)/);
+  });
+});
+
+describe('playing on after the playtest of 24 December', () => {
+  const show = (name: string, big = false) => { P.restart(SITUATIONS[name](app.N)); expect(P.blow(big)).toBe(true); return app.show!; };
+  it('a press hurries an ordinary eruption, and never a hit, a break or a Big One', () => {
+    let s = show('Falls just short'); expect(s.report.hit).toBeNull(); P.hurry(); expect(s.at).toBe(s.seconds * 0.8); finish();
+    s = show('About to break the edge of space'); expect(s.report.hit).not.toBeNull(); for (let i = 0; i < 20; i++) { P.hurry(); P.step(0.05); } expect(s.at).toBeCloseTo(1); finish();
+    s = show('First Big One ready', true); P.hurry(); expect(s.at).toBe(0);
+  });
+  it('anything the player can pay for can go on bare land', () => {
+    const g = SITUATIONS['Just after a Big One'](app.N); g.ash = 5000; P.restart(g); expect(app.picked).toBeNull(); expect(P.plant('cows', 0)).toBe(true); expect(app.g.plots[0]?.thing).toBe('cows');
+    g.plots.fill(null); g.ash = 0; expect(R.buildPrice(g, app.N, 'corn')).toBe(0); P.restart(R.newGame(app.N)); expect(app.picked).toBe('corn');
+  });
+  it('keeps the last eruption to look at, and forgets it with the game', () => { const s = show('Falls just short'); expect(app.last).toEqual({ big: false, report: s.report }); P.restart(); expect(app.last).toBeNull(); });
+  it('zooms round the pointer, and never leaves the island', () => {
+    const half = { x: 8, z: 6 }, mid = { x: 1, z: 2 }, at = { x: 3, z: 1 }, z = Lay.zoomTo({ by: 1, x: 0, z: 0 }, 1.5, 2.5, at, mid, half);
+    expect(z.by).toBe(1.5); for (const i of ['x', 'z'] as const) expect((at[i] - mid[i] - z[i]) * z.by).toBeCloseTo(at[i] - mid[i]);
+    expect(Lay.zoomTo(z, 9, 2.5, at, mid, half).by).toBe(2.5); expect(Lay.zoomTo(z, 0.1, 2.5, at, mid, half)).toMatchObject({ by: 1 }); const home = Lay.zoomTo(z, 0.1, 2.5, at, mid, half); expect(Math.abs(home.x) + Math.abs(home.z)).toBe(0);
+    const far = Lay.keepIn({ by: 2, x: 99, z: -99 }, half); expect(far.x).toBeLessThan(half.x); expect(far.z).toBeGreaterThan(-half.z);
   });
 });

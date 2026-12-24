@@ -104,16 +104,30 @@ describe('a bored volcano', () => {
   });
 });
 
-describe('near misses', () => {
-  const at = (share: number) => { const g = later(3); R.build(g, N, 'corn', 0); g.orbit = [{ size: N.sky[3].height * share, left: 9 }]; g.plots[0]!.pile = 1; return g; };
-  it('knock the next thing lower, until it can be reached', () => {
-    const g = at(N.knock.from + 0.01), first = R.needs(g, N); let tries = 0;
-    while (g.broken === 3 && tries++ < 12) { const r = R.erupt(g, N)!, under = g.orbit[0]; expect(r.near).toBe(r.hit === null); g.plots[0]!.pile = 1; g.orbit = [{ ...under, left: 9 }]; if (g.broken === 3) expect(R.needs(g, N)).toBeLessThan(first); }
-    expect(g.broken).toBe(4); expect(g.knocks).toBe(0); expect(tries).toBeGreaterThan(1);
+describe('the next thing to hit', () => {
+  it('never moves, however close an eruption comes', () => {
+    const g = later(3); R.build(g, N, 'corn', 0);
+    for (let i = 0; i < 6; i++) { g.orbit = [{ size: N.sky[3].height * 0.9, left: 9 }]; g.plots[0]!.pile = 1; expect(R.erupt(g, N)!.hit).toBeNull(); expect(R.needs(g, N)).toBe(N.sky[3].height); }
   });
-  it('need to be near, and never drop a thing to the last one broken', () => {
-    const far = at(N.knock.from * 0.8); expect(R.erupt(far, N)!.near).toBe(false); expect(far.knocks).toBe(0);
-    for (let i = 1; i < N.sky.length; i++) { const g = later(i); g.knocks = 99; expect(R.needs(g, N)).toBeGreaterThan(N.sky[i - 1].height); expect(R.needs(g, N)).toBeLessThanOrEqual(N.sky[i].height * 1.0001); }
+});
+
+describe('the last eruption, worked out', () => {
+  it('adds up to the height and the Ash that were given', () => {
+    const g = later(8); g.bigOnes = 2; g.tree = ['hotter', 'dust', 'trophies']; g.shop.heat = 4; g.ash = 1e6; g.orbit = [{ size: 30, left: 2 }];
+    (['corn', 'haystacks', 'chickens', 'cows'] as R.Thing[]).forEach((t, i) => { R.build(g, N, t, i); g.plots[i]!.pile = 4; });
+    for (const big of [false, true]) {
+      const was = structuredClone(g), r = big ? R.bigOne(was, N)! : R.erupt(was, N)!, s = r.sum;
+      expect(s.things.map((t) => t.thing)).toEqual(['corn', 'chickens', 'cows', 'haystacks']); expect(s.things.reduce((n, t) => n + t.size, s.orbit)).toBeCloseTo(s.size); expect(s.size).toBeCloseTo(r.size);
+      expect(s.size * s.mountain * s.heat * s.tree * s.boost).toBeCloseTo(s.free); expect(r.height).toBe(R.stopsAt(g, N, s.free));
+      if (!big) expect(Math.round((s.climb + s.crowd) * s.dust * s.hit * s.trophies)).toBe(r.ash);
+    }
+  });
+});
+
+describe('a full plot', () => {
+  it('teaches its villager nothing more', () => {
+    const g = later(3); R.build(g, N, 'corn', 0); R.place(g, 0, 0); R.tick(g, N, 1); for (let i = 0; i < 40; i++) R.tick(g, N, 0.25); expect(g.villagers[0].skill).toBeGreaterThan(0);
+    fill(g, 0); const had = g.villagers[0].skill; for (let i = 0; i < 400; i++) R.tick(g, N, 0.25); expect(g.villagers[0].skill).toBe(had);
   });
 });
 

@@ -2,7 +2,9 @@
  * npm run walk:sound: tries the new game's sound, settings and tap-to-explain in a hidden Chrome with real mouse and touch input.
  * It can't hear, but it records what the game sends to the speakers and prints how loud each moment is. Run `npm run new` first.
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 
@@ -73,8 +75,40 @@ async function walk(who: 'pc' | 'phone', part: 'settings' | 'moments' | 'shows')
   } finally { await browser.close(); }
   return loud;
 }
+/** How much a recording is like itself some seconds earlier, at the delay from 2 to 20 seconds where it's most alike: 0 never repeats, 1 is a plain loop. */
+function repeats(x: Float32Array, rate: number): { like: number; after: number } {
+  // Only the changes, at an even level, so slow waves don't count as a repeat.
+  let level = 1e-9; const y = new Float64Array(x.length); for (let i = 1; i < x.length; i++) { const d = x[i] - x[i - 1]; level += (d * d - level) / 4800; y[i] = d / Math.sqrt(level + 1e-12); }
+  let n = 1; while (n < y.length * 2) n *= 2;
+  const re = new Float64Array(n), im = new Float64Array(n); re.set(y);
+  const fft = () => {
+    for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+    for (let len = 2; len <= n; len *= 2) { const h = len / 2, cos = new Float64Array(h), sin = new Float64Array(h); for (let k = 0; k < h; k++) { cos[k] = Math.cos((2 * Math.PI * k) / len); sin[k] = -Math.sin((2 * Math.PI * k) / len); }
+      for (let i = 0; i < n; i += len) for (let k = 0; k < h; k++) { const a = i + k, b = a + h, r = re[b] * cos[k] - im[b] * sin[k], m = re[b] * sin[k] + im[b] * cos[k]; re[b] = re[a] - r; im[b] = im[a] - m; re[a] += r; im[a] += m; } }
+  };
+  fft(); for (let i = 0; i < n; i++) { re[i] = re[i] ** 2 + im[i] ** 2; im[i] = 0; } fft(); // the likeness at every delay at once
+  let like = 0, after = 0; for (let d = 2 * rate; d < Math.min(20 * rate, y.length - 5 * rate); d++) { const v = (re[d] / (y.length - d)) / (re[0] / y.length); if (v > like) { like = v; after = d / rate; } }
+  return { like, after };
+}
+/** Records the quiet island for half a minute, off the page's own thread so nothing is dropped, and listens for a loop and for clicks. */
+async function island() {
+  const recorder = `registerProcessor('rec', class extends AudioWorkletProcessor { constructor() { super(); this.b = new Float32Array(48000); this.n = 0; } process(i) { for (const v of i[0][0] ?? []) { this.b[this.n++] = v; if (this.n === this.b.length) { this.port.postMessage(this.b.slice()); this.n = 0; } } return true; } })`;
+  // A recorder like that can't load in a page opened from a file.
+  const server = createServer((q, r) => { const js = q.url === '/rec.js'; r.writeHead(200, { 'content-type': js ? 'text/javascript' : 'text/html' }); r.end(js ? recorder : readFileSync('play/eruption-day-new.html')); }).listen(0, '127.0.0.1'); await new Promise((r) => server.once('listening', r));
+  const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
+  try {
+    const page = await browser.newPage(); await page.addInitScript('window.__name = (f) => f'); await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`); await page.waitForFunction(() => '__new' in window, null, { timeout: 60000 }); await page.keyboard.press('Enter'); await page.waitForTimeout(1500);
+    await page.evaluate(async () => { const { app, engine } = (window as any).__new, a: AudioContext = engine.ctx, got: Float32Array[] = []; app.N.sound.birds = 0; /* one tune is meant to repeat its notes */ Object.assign(window, { __got: got, __rate: a.sampleRate }); await a.audioWorklet.addModule('/rec.js'); const t = new AudioWorkletNode(a, 'rec'); t.port.onmessage = (e) => got.push(e.data); engine.master.connect(t); t.connect(a.destination); });
+    await page.waitForTimeout(32000);
+    const [rate, text] = await page.evaluate(() => { const got = (window as any).__got as Float32Array[]; let s = ''; for (const c of got) { const u = new Uint8Array(c.buffer); for (let k = 0; k < u.length; k += 8192) s += String.fromCharCode(...u.subarray(k, k + 8192)); } return [(window as any).__rate as number, btoa(s)] as const; });
+    const raw = Buffer.from(text, 'base64'), x = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length)), r = repeats(x, rate);
+    let clicks = 0, usual = 1e-4; for (let i = 1; i < x.length; i++) { const d = Math.abs(x[i] - x[i - 1]); if (i > rate && d > usual * 15) clicks++; usual += (d - usual) / 400; }
+    const ok = x.length > 25 * rate && r.like < 0.1 && !clicks; console.log(`island: ${ok ? 'ok' : 'FAILED'} the sea never repeats itself or clicks (${Math.round(x.length / rate)} s heard, most alike ${r.like.toFixed(2)} after ${r.after.toFixed(2)} s, ${clicks} clicks)`); if (!ok) failures.push('island: the sea repeats or clicks');
+  } finally { await browser.close(); server.close(); }
+}
 // The sound is the same on both, so it's measured once.
-const all = await Promise.all([walk('pc', 'settings'), walk('phone', 'settings'), walk('pc', 'moments'), walk('pc', 'shows')]), L = Object.assign({}, ...all);
+const quiet = island(), all = await Promise.all([walk('pc', 'settings'), walk('phone', 'settings'), walk('pc', 'moments'), walk('pc', 'shows')]), L = Object.assign({}, ...all);
 if (!(L.big?.rms > L.villager?.rms && L.usual?.rms > L.villager?.rms && L.villager?.rms > L.calm?.rms)) failures.push('bigger moments should be louder: eruption, villager, calm island'); else console.log('ok bigger moments are louder: eruption, villager, calm island');
+await quiet;
 if (failures.length) { console.error(`\n${failures.length} problems:\n${failures.join('\n')}`); process.exit(1); }
 console.log('\nSound, settings and explanations all work.');

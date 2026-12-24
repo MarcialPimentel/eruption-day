@@ -31,8 +31,7 @@ Say what's off in plain words ("too quiet", "too sharp", "late") and that one so
 | The climb | Things whistle past, left to right or right to left |
 | It hits something | A wooden tock, higher for things further up |
 | It breaks | The tock, a crack, splinters and a ring |
-| A near miss | Three wooden notes going down |
-| Afterwards | Ash patters down and fades; the island comes back over a few seconds |
+| Afterwards | A soft wash of ash swells and fades, with a few lumps landing in it; the island comes back over a few seconds |
 | Planting | Soil and a soft thump |
 | Buying land or an upgrade | A mallet tap and one wooden note |
 | Learning inside the mountain | A lower knock and two notes |
@@ -40,6 +39,8 @@ Say what's off in plain words ("too quiet", "too sharp", "late") and that one so
 | A villager arrives | Four rising wooden notes |
 
 Nothing plays before the first press, and a hidden tab goes silent. An open window or a paused game stops the eruption's sounds, not the island's.
+
+The sea is made from 47 seconds of noise, with waves that don't line up with it. It used to be 5 seconds over and over, which could be heard as a loop. `npm run walk:sound` records the quiet island and fails if the sea repeats or clicks.
 
 ## Volume
 
@@ -56,9 +57,9 @@ Nothing plays before the first press, and a hidden tab goes silent. An open wind
 | Rumble before the blast | rises from about -38 to -20 dB | |
 | Beach, planting, buying | -26 to -23 dB | -8 dB |
 | A seed, a find, learning, a villager | -20 to -18 dB | -6 dB |
-| An ordinary eruption | -11 dB | -2 dB |
-| Breaking something | -14 dB after a -10 dB blast | -2 dB |
-| The Big One | -8 dB | -1 dB |
+| An ordinary eruption | -12 dB | -4 dB |
+| Breaking something | -17 dB after a -11 dB blast | -4 dB |
+| The Big One | -11 dB | -3 dB |
 
 ## Where the recordings come from
 
