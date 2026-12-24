@@ -1,0 +1,21 @@
+{
+  "note": "What the systems page can't read from the game: open calls, open questions and the change history. Update it in the same PR as the change.",
+  "calls": [
+    { "q": "Does the Erupt button show the height first?", "now": "Yes, it shows it", "other": "Hide it, so the height is a surprise", "at": "height" },
+    { "q": "Can a bigger building replace a smaller one?", "now": "Yes, with no refund", "other": "No, a plot is forever", "at": "growing" },
+    { "q": "What does a finished plot do?", "now": "Stops growing and turns gold", "other": "Keeps growing slowly past full", "at": "growing" },
+    { "q": "What happens to ripe things nobody gathered?", "now": "They go in too", "other": "They're lost, or the volcano needs feeding first", "at": "eruption" }
+  ],
+  "questions": [
+    { "q": "Does handing jobs over stay fun?", "why": "The biggest risk: if helpers do everything, you're back to watching.", "at": "helpers" },
+    { "q": "What do animals do while they're on the island?", "why": "Set aside for now. Today they only grow and go in.", "at": "growing" },
+    { "q": "Is a full island enough reason to erupt?", "why": "It's the only thing telling you to stop growing.", "at": "eruption" },
+    { "q": "Should a full plot send in more than it holds?", "why": "Since ripe things go in by default, those left in a full plot's spots count on top of its pile.", "at": "growing" },
+    { "q": "What comes after the Moon?", "why": "Another planet would take the game to about 10 minutes.", "at": "goals" }
+  ],
+  "changes": [
+    { "pr": 11, "state": "Open, not merged", "what": "First playable: every system on this page, from an empty island to the Moon." },
+    { "pr": 11, "state": "Open, not merged", "what": "Ripe things nobody gathered now go in by default." },
+    { "pr": 11, "state": "Open, not merged", "what": "New optional rule, off by default: the volcano needs feeding before it will erupt." }
+  ]
+}

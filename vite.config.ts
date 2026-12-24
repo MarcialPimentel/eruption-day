@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
@@ -34,4 +35,21 @@ const saveTuning = (): Plugin => ({
   },
 });
 
-export default defineConfig({ plugins: [saveTuning()], build: { chunkSizeWarningLimit: 900 }, test: { include: ['tests/**/*.test.ts'] } });
+/** Dev only: the systems page at /systems, built from the current rules and numbers each time it's opened. */
+const systemsPage = (): Plugin => ({
+  name: 'systems-page',
+  apply: 'serve',
+  configureServer(server) {
+    const script = fileURLToPath(new URL('./docs/systems/build.mjs', import.meta.url));
+    server.middlewares.use('/systems', (_req, res) => {
+      execFile(process.execPath, ['--no-warnings', script, '--print'], { maxBuffer: 1e7 }, (err, page, why) => {
+        res.statusCode = err ? 500 : 200;
+        res.setHeader('Content-Type', `text/${err ? 'plain' : 'html'}; charset=utf-8`);
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(err ? why : page);
+      });
+    });
+  },
+});
+
+export default defineConfig({ plugins: [saveTuning(), systemsPage()], build: { chunkSizeWarningLimit: 900 }, test: { include: ['tests/**/*.test.ts'] } });

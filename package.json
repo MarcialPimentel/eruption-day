@@ -10,6 +10,7 @@
     "types": "tsc --noEmit",
     "build": "vite build && node tools/check-release.mjs",
     "check": "npm run types && npm test && npm run build",
+    "systems": "node docs/systems/build.mjs",
     "sim": "tsx sim/run.ts",
     "habits": "tsx sim/habits.ts",
     "walk": "tsx tools/walk.ts",
