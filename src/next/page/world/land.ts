@@ -1,6 +1,6 @@
 /**
  * The island and the mountain, cut in flat faces. Grass where the plots stand, a step down to sand, jungle round the sides and back.
- * The mountain has grooves cut round it and channels cut down it; after a blast the lava runs down the channels.
+ * The mountain has soft bands round it and channels cut down it; after a blast the lava runs down the channels.
  * The mountain's slope is the same straight cone the game uses to stand things on, so nothing floats or sinks.
  */
 import { comfort } from './comfort';
@@ -32,7 +32,7 @@ export function makeLand(scene: THREE.Scene, trees = 220) {
     ['varying vec3 vW; uniform float uTime, uHeat, uCharge, uFlow, uAsh, uTop; uniform vec4 uV;', [
       ['color_fragment', `vec2 q = vW.xz - uV.xy; float d = length(q); float onCone = smoothstep(uV.z, uV.z * 0.86, d) * step(0.35, vW.y);
         float ang = atan(q.y, q.x); float chan = smoothstep(0.9, 0.985, abs(sin(ang * 5.5 + sin(vW.y * 0.8) * 0.7)));
-        diffuseColor.rgb *= mix(1.0, mix(0.55, 1.0, smoothstep(0.0, 0.1, abs(fract(vW.y * 1.1) - 0.5))) * (1.0 - 0.4 * chan), onCone);
+        diffuseColor.rgb *= mix(1.0, mix(0.9, 1.0, smoothstep(0.0, 0.4, abs(fract(vW.y * 1.1) - 0.5))) * (1.0 - 0.4 * chan), onCone);
         diffuseColor.rgb = mix(diffuseColor.rgb, ${glsl(W.ash)} * 0.75, uAsh * 0.6);`],
       ['emissivemap_fragment', `float reach = smoothstep(uFlow * uV.z + 0.2, uFlow * uV.z - 1.2, d) * step(0.001, uFlow);
         float pulse = 0.7 + 0.3 * sin(d * 2.6 - uTime * 3.5);

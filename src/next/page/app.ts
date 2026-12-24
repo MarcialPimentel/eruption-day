@@ -24,6 +24,8 @@ export interface App {
   pops: { x: number; z: number; words: string }[];
   /** Things that just happened and can be heard. */
   cues: { what: Cue; x?: number }[];
+  /** The last eruption, for the window that shows how it was worked out. Only for this visit. */
+  last: { big: boolean; report: R.Report } | null;
   /** Things in the save that this build doesn't know. */
   aside: Aside;
 }
@@ -32,13 +34,7 @@ export const cut = (N: Numbers): Numbers => ({ ...N, sky: N.sky.slice(0, R.nth(N
 
 export const app: App = {
   g: null as never, N: cut(numbers()), show: null, picked: null, carry: null, pointer: { x: 0, z: 0 }, chief: { x: 0, to: 0 },
-  played: 0, log: [], done: new Set(), speed: 1, paused: false, tree: false, pops: [], cues: [], aside: noAside(),
-};
-/** How high a thing hangs on screen. While a near miss plays, the thing it knocks hasn't dropped yet. */
-export const hangs = (i: number, dropped = !app.show || app.show.at > app.show.seconds * 0.8) => {
-  const { g, N, show } = app;
-  if (i !== g.broken) return N.sky[i].height;
-  return R.needs(show && !show.pretend && show.report.near && !dropped ? { ...g, knocks: g.knocks - 1 } : g, N);
+  played: 0, log: [], done: new Set(), speed: 1, paused: false, tree: false, pops: [], cues: [], last: null, aside: noAside(),
 };
 /** Plots to draw: during the show, the land that is going in. */
 export const plotsNow = () => app.show?.plots ?? app.g.plots.length;
@@ -47,8 +43,8 @@ export const write = (words: string) => { app.log.push(`${F.clock(app.played).pa
 export const logText = () => [`Eruption Day, the new game. Played ${F.clock(app.played)}, ${app.g.eruptions} eruptions, ${app.g.bigOnes} Big Ones, ${app.g.broken} things broken.`, ...app.log].join('\n');
 
 export function restart(g: R.Game = R.newGame(app.N), played = 0, log: string[] = [], done: string[] = []) {
-  Object.assign(app, { g, played, log, show: null, carry: null, tree: false, pops: [], aside: noAside(), done: new Set(done) });
-  app.picked = g.plots.some(Boolean) ? null : 'corn';
+  Object.assign(app, { g, played, log, show: null, carry: null, tree: false, pops: [], last: null, aside: noAside(), done: new Set(done) });
+  app.picked = g.plots.some(Boolean) ? null : firstPick();
   app.chief.x = app.chief.to = 0;
 }
 
@@ -60,12 +56,18 @@ export function blow(big: boolean): boolean {
   const { g, N } = app, from = grown(), before = g.best, plots = g.plots.length, full = Math.round(R.fullness(g, N) * 100), what = island(), missed = g.fallout.length;
   const report = big ? R.bigOne(g, N) : R.erupt(g, N);
   if (!report) return false;
-  app.picked = null; app.carry = null; app.done.add(big ? 'bigOne' : 'erupt');
+  app.picked = null; app.carry = null; app.last = { big, report }; app.done.add(big ? 'bigOne' : 'erupt');
   app.show = { big, report, before, at: 0, seconds: big ? N.show.bigOne : report.hit !== null ? N.show.hit : N.show.usual, from, plots, hits: g.hits };
   write(`${big ? 'THE BIG ONE' : 'ERUPTED'} ${F.height(report.height)}, ${big ? `+${report.magma} Magma` : `+${F.count(report.ash)} Ash = ${F.count(g.ash)}`}. ${full}% full: ${what}, ${g.villagers.length} villagers${missed ? `, ${missed} left on the beach` : ''}`);
-  if (report.broke !== null) write(`BROKE ${skyOf(N, report.broke).the}`); else if (report.hit !== null) write(`hit ${skyOf(N, report.hit).the}, not broken yet`); else if (report.near) write(`near miss: ${skyOf(N, g.broken).the} dropped to ${F.height(R.needs(g, N))}`);
+  if (report.broke !== null) write(`BROKE ${skyOf(N, report.broke).the}`); else if (report.hit !== null) write(`hit ${skyOf(N, report.hit).the}, not broken yet`);
   save(); // an eruption counts even if the page closes during the show
   return true;
+}
+
+/** A press during a show hurries it along, but only an ordinary eruption that hits nothing: a hit, a break or a Big One always plays out. */
+export function hurry(): void {
+  const s = app.show, end = s ? s.seconds * 0.8 : 0;
+  if (s && !s.big && s.report.hit === null && s.at < end) s.at = end;
 }
 
 /** The chief walks along the beach and picks up whatever they pass. */
@@ -94,9 +96,12 @@ export function step(seconds: number) {
   if (s.at < s.seconds) return;
   app.show = null;
   if (!s.pretend && s.report.broke !== null && app.N.sky[s.report.broke].villager) app.cues.push({ what: 'villager' });
-  if (s.big && !s.pretend) { app.tree = true; app.picked = 'corn'; }
+  if (s.big && !s.pretend) { app.tree = true; app.picked = firstPick(); }
   save();
 }
+
+/** With bare land, corn is in hand already if it's all the player can plant. Otherwise the choice is theirs. */
+const firstPick = (): R.Thing | null => (R.thingsOf(app.N).some((t) => t !== 'corn' && R.isOpen(app.g, app.N, t) && R.buildPrice(app.g, app.N, t) <= app.g.ash) ? null : 'corn');
 
 /** Pays for something, and writes it in the run log. */
 export function buy(what: string, pay: () => boolean, cue: Cue = 'buy', x = 0): boolean {

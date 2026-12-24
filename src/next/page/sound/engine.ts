@@ -20,8 +20,9 @@ export class Engine {
     if (!this.ctx) {
       try { this.ctx = new AudioContext(); } catch { return; }
       const a = this.ctx, limit = a.createDynamicsCompressor();
-      limit.threshold.value = -9; limit.knee.value = 8; limit.ratio.value = 12; limit.attack.value = 0.003; limit.release.value = 0.22;
-      limit.connect(a.destination); this.master = limit;
+      limit.threshold.value = -9; limit.knee.value = 8; limit.ratio.value = 12; limit.attack.value = 0.003; limit.release.value = 0.4;
+      // The limiter turns everything up by itself, so this gives the room back: the loudest moment never touches the top.
+      const room = a.createGain(); room.gain.value = 0.8; limit.connect(room); room.connect(a.destination); this.master = room;
       this.effects = a.createGain(); this.effects.connect(limit); this.bed = a.createGain(); this.bed.connect(limit);
       this.effects.gain.value = this.levels.effects; this.bed.gain.value = this.levels.bed;
       const n = a.sampleRate * 5; this.noise = a.createBuffer(1, n, a.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
@@ -77,11 +78,13 @@ export class Engine {
   }
   /** Filtered noise that keeps going, for a rumble or the sea. Its level and pitch glide. */
   loop(bus: 'effects' | 'bed', type: BiquadFilterType, q = 0.7): Loop {
-    let g: GainNode | null = null, f: BiquadFilterNode;
+    let g: GainNode | null = null, f: BiquadFilterNode, was = { level: 0, hz: 0 };
     return { set: (level, hz, ease = 0.08) => {
       const a = this.live; if (!a) return;
       if (!g) { const s = a.createBufferSource(); s.buffer = this.noise; s.loop = true; f = a.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.value = hz; g = a.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(this[bus]); s.start(0, Math.random() * 4); }
-      g.gain.setTargetAtTime(level, a.currentTime, ease); f.frequency.setTargetAtTime(hz, a.currentTime, ease);
+      // Only when something has really changed: a new glide every frame for hours is work for nothing.
+      if (Math.abs(level - was.level) < 0.0005 && Math.abs(hz - was.hz) < 1) return;
+      was = { level, hz }; g.gain.setTargetAtTime(level, a.currentTime, ease); f.frequency.setTargetAtTime(hz, a.currentTime, ease);
     } };
   }
 }

@@ -20,8 +20,6 @@ export interface Game {
   eruptions: number; bigOnes: number;
   /** Things in the sky broken so far, in order, and hits on the next one. */
   broken: number; hits: number; brokenSince: number;
-  /** Near misses on the next thing. Each one knocked it a little lower. */
-  knocks: number;
   /** Ordinary eruptions since the last Big One. */
   climbs: number;
   villagers: Villager[]; plots: (Plot | null)[];
@@ -33,7 +31,17 @@ export interface Game {
 }
 /** `spot` is its place on the beach, so the rest stay put when one is picked up. */
 export interface Fallout { spot: number; what: 'ash' | 'seed' | 'find'; ash: number }
-export interface Report { size: number; height: number; ash: number; record: boolean; hit: number | null; broke: number | null; /** Close enough to knock the next thing lower. */ near: boolean; magma: number }
+export interface Report { size: number; height: number; ash: number; record: boolean; hit: number | null; broke: number | null; magma: number; /** How it was worked out, for the last eruption window. */ sum: Sum }
+/** An eruption's score, step by step: everything thrown in, times what makes it hotter, then the Ash it paid. */
+export interface Sum {
+  /** Each kind thrown in: how many, and what they came to after the volcano's boredom. */
+  things: { thing: Thing; n: number; size: number }[]; orbit: number; size: number;
+  mountain: number; heat: number; tree: number; boost: number;
+  /** How high it would have gone with nothing in the way. */
+  free: number;
+  /** Ash for the height, extra from the `many` family, and what each bonus multiplied it by. */
+  climb: number; crowd: number; dust: number; hit: number; trophies: number;
+}
 
 export const thingsOf = (N: Numbers) => Object.keys(N.things) as Thing[];
 export const itemsOf = (N: Numbers) => Object.keys(N.shop) as ShopItem[];
@@ -46,7 +54,7 @@ export const family = (N: Numbers, t: Thing) => N.things[t].family as Family;
 const noShop = (N: Numbers) => Object.fromEntries(itemsOf(N).map((s) => [s, 0])) as Record<ShopItem, number>;
 
 export const newGame = (N: Numbers): Game => ({
-  time: 0, ash: N.start.ash, magma: 0, best: 0, bestSince: 0, eruptions: 0, bigOnes: 0, broken: 0, hits: 0, brokenSince: 0, knocks: 0, climbs: 0,
+  time: 0, ash: N.start.ash, magma: 0, best: 0, bestSince: 0, eruptions: 0, bigOnes: 0, broken: 0, hits: 0, brokenSince: 0, climbs: 0,
   villagers: [], plots: Array.from({ length: N.start.plots }, () => null), shop: noShop(N), tree: [], orbit: [], fallout: [],
 });
 export const newPlot = (N: Numbers, thing: Thing, villager: number | null = null): Plot =>
@@ -157,8 +165,8 @@ export const roomSize = (g: Game, N: Numbers) => g.plots.reduce((n, p) => n + (p
 export const fullness = (g: Game, N: Numbers) => { const room = roomSize(g, N); return room ? Math.min(1, grownSize(g, N) / room) : 0; };
 export const multiplier = (g: Game, N: Numbers) => N.bigOne.mountain ** g.bigOnes * item(g, N, 'heat') * node(g, N, 'hotter') * node(g, N, 'hottest');
 export const isOver = (g: Game, N: Numbers) => g.broken >= N.sky.length;
-/** How high the next thing hangs now. A near miss knocks it lower, up to a limit, and never down to the last thing broken. */
-export const needs = (g: Game, N: Numbers) => Math.max(g.broken ? N.sky[g.broken - 1].height * 1.05 : 0, N.sky[g.broken].height * N.knock.lowers ** Math.min(g.knocks, N.knock.most));
+/** How high the next thing hangs. It never moves (Marz, 2026-12-24). */
+export const needs = (g: Game, N: Numbers) => N.sky[g.broken].height;
 /** Things in the sky are solid until they break, so the eruption stops at the next one. */
 export const stopsAt = (g: Game, N: Numbers, height: number) => (isOver(g, N) ? height : Math.min(height, needs(g, N)));
 export const heightNow = (g: Game, N: Numbers) => stopsAt(g, N, (grownSize(g, N) + orbitSize(g)) * multiplier(g, N));
@@ -186,24 +194,24 @@ export function pickUp(g: Game, N: Numbers, spot: number): Fallout | null {
 }
 
 function blow(g: Game, N: Numbers, boost: number): Report {
-  const size = grownSize(g, N) + orbitSize(g), height = stopsAt(g, N, size * multiplier(g, N) * boost);
+  const size = grownSize(g, N) + orbitSize(g), free = size * multiplier(g, N) * boost, height = stopsAt(g, N, free);
+  const things = thingsOf(N).flatMap((t) => { const n = g.plots.reduce((n, p) => n + (p?.thing === t ? goesIn(p) : 0), 0); return n ? [{ thing: t, n, size: n * sizeOf(g, N, t) }] : []; });
+  const sum: Sum = { things, orbit: orbitSize(g), size, mountain: N.bigOne.mountain ** g.bigOnes, heat: item(g, N, 'heat'), tree: node(g, N, 'hotter') * node(g, N, 'hottest'), boost, free, climb: 0, crowd: 0, dust: 1, hit: 1, trophies: 1 };
   const crowd = stopsAt(g, N, grownSize(g, N, 'many') * multiplier(g, N) * boost);
   const next = isOver(g, N) ? null : g.broken, hit = next !== null && height >= needs(g, N) ? next : null;
   let broke: number | null = null;
   if (hit !== null) {
     g.hits += node(g, N, 'double');
     if (g.hits >= N.sky[hit].hits) {
-      broke = hit; g.broken++; g.brokenSince++; g.hits = 0; g.knocks = 0;
+      broke = hit; g.broken++; g.brokenSince++; g.hits = 0;
       for (let i = 0; i < N.sky[hit].villager; i++) g.villagers.push({ job: null, skill: 0, other: null });
     }
   }
-  const near = next !== null && hit === null && height >= needs(g, N) * N.knock.from && g.knocks < N.knock.most;
-  if (near) g.knocks++;
-  const ash = Math.max(1, Math.round((ashFor(N, height) + N.roles.manyAsh * ashFor(N, crowd))
-    * node(g, N, 'dust') * (hit !== null ? N.ash.hitBonus : 1) * (broke !== null ? node(g, N, 'trophies') : 1)));
+  Object.assign(sum, { climb: ashFor(N, height), crowd: N.roles.manyAsh * ashFor(N, crowd), dust: node(g, N, 'dust'), hit: hit !== null ? N.ash.hitBonus : 1, trophies: broke !== null ? node(g, N, 'trophies') : 1 });
+  const ash = Math.max(1, Math.round((sum.climb + sum.crowd) * sum.dust * sum.hit * sum.trophies));
   const record = height > g.best;
   g.best = Math.max(g.best, height); g.bestSince = Math.max(g.bestSince, height);
-  return { size, height, ash, record, hit, broke, near, magma: 0 };
+  return { size, height, ash, record, hit, broke, magma: 0, sum };
 }
 export const canErupt = (g: Game, N: Numbers) => grownSize(g, N) > 0;
 export function erupt(g: Game, N: Numbers): Report | null {

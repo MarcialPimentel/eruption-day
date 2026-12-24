@@ -36,8 +36,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: 
 #erupt { min-height: 50px; } #tray #erupt { --full: 0; background: color-mix(in srgb, var(--lava) calc(var(--full) * 55%), var(--erupt)); color: var(--eruptText); border-color: var(--erupt); box-shadow: 0 0 calc(var(--full) * 26px) calc(var(--full) * 4px) var(--lava), inset 0 -5px 0 color-mix(in srgb, var(--shade) 22%, transparent); }
 #tray #erupt:active:not(:disabled) { transform: translateY(3px) scale(0.98); }
 #erupt b { font-size: 20px; margin-right: 10px; } #tray #erupt:disabled { background: color-mix(in srgb, var(--lava) calc(var(--full) * 45%), var(--line)); box-shadow: 0 0 calc(var(--full) * 16px) var(--lava); border-color: var(--line); color: var(--muted); }
-/* The next goal is in reach: a different color from the ordinary button, and the note does the talking. */
-#tray #erupt.ready { background: var(--lavaHot); color: var(--ink); border-color: var(--erupt); box-shadow: 0 0 26px 4px var(--lava), inset 0 0 0 2px var(--erupt), inset 0 -7px 0 color-mix(in srgb, var(--shade) 14%, transparent); } #erupt.ready #erupt-note { font-size: 17px; font-weight: 800; }
 #erupt.now:not(:disabled) { animation: pulse 0.9s infinite alternate; } @keyframes pulse { to { transform: scale(1.045); } }
 #shop { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 #shop button { display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 72px; min-width: 0; padding: 5px 2px; font-size: 12px; line-height: 1.1; }
@@ -49,6 +47,5 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: 
   #hint.up { left: 8px; transform: none; max-width: calc(50% - 90px); } #feedback-key { top: calc(8px + env(safe-area-inset-top)); } #feedback-key span { display: inline; }
   #tray { grid-template-columns: 210px 1fr; } #shop { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); }
   #erupt b { display: block; margin: 0; font-size: 26px; }
-  #erupt.ready #erupt-note { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { #erupt.now:not(:disabled) { animation: none; } }

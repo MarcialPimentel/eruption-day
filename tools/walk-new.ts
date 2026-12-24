@@ -1,5 +1,5 @@
 /**
- * npm run walk:new [pc|phone] [start|hands|end|whole]: plays the one-file new game in a hidden, muted Chrome with real mouse or touch input.
+ * npm run walk:new [pc|phone] [start|hands|look|end|whole]: plays the one-file new game in a hidden, muted Chrome with real mouse or touch input.
  * It reads the game to see what's ready, but every action goes through the screen. Parts run one after the other, about a minute each, so a busy PC keeps up.
  * `whole` plays all of it from nothing to the end card at 8x speed, closing and opening the game on the way. It takes several minutes, so it runs only when asked for.
  */
@@ -52,7 +52,7 @@ async function walk(who: 'pc' | 'phone', part: string) {
       return did;
     };
     const tab = async (t: string) => { if (phone && (await page.getAttribute('#tray', 'data-tab')) !== t) await press(`#tabs [data-tab=${t}]`); };
-    const buy = async (id: string, t: string) => { await tab(t); await press(`#shop [data-id=${id}]`); await page.waitForTimeout(60); };
+    const buy = async (id: string, t: string) => { await tab(t); await press(`#shop [data-id=${id}]`); await page.waitForTimeout(60); if (phone && t === 'better' && await page.locator('#explain .go:enabled').isVisible()) { await press('#explain .go'); await press('#explain .shut'); } };
     const can = (id: string) => page.evaluate((id) => { const b = document.querySelector<HTMLButtonElement>(`#shop [data-id=${id}]`)!; return !b.hidden && !b.disabled; }, id);
 
     if (part === 'start') {
@@ -124,6 +124,29 @@ async function walk(who: 'pc' | 'phone', part: string) {
       await press('#test-scene-key'); await page.fill('#ts-find', 'corn size'); await page.fill('[data-key="things.corn.size"]', '7'); check((await page.evaluate(() => (window as any).__new.app.N.things.corn.size)) === 7, 'a changed number applies while the game runs'); await press('[data-do=reset]'); check((await page.evaluate(() => (window as any).__new.app.N.things.corn.size)) !== 7, 'Reset brings it back'); await press('[data-do=close]');
       await press('#feedback-key'); await page.fill('#feedback textarea', 'A test note'); await press('#feedback .send'); await page.waitForFunction(() => document.querySelector('#feedback .problem')!.textContent!.length > 0); check(/inbox/.test((await page.textContent('#feedback .problem'))!) && (await page.inputValue('#feedback textarea')) === 'A test note', 'with no server, a note is kept and the player is told what to do');
     }
+    // What Marz's playtest of 24 December asked for.
+    if (part === 'look') {
+      const live = () => page.evaluate(() => { const { app, world } = (window as any).__new; return { eruptions: app.g.eruptions, show: app.show && { at: app.show.at, seconds: app.show.seconds }, zoom: world.zoomed() }; });
+      await jump('Just after a Big One'); await page.evaluate(() => { (window as any).__new.app.g.ash = 5000; }); await page.waitForTimeout(200); await picture('bare-land');
+      await buy('cows', 'grow'); await drag([(await see()).plots[1].mid]); check((await see()).plots[1].thing === 'cows', 'cows can go on bare land'); await page.keyboard.press('Escape');
+      await jump('The Island opens'); let s = await see(); const at = s.plots.findIndex((p: Seen['plots'][0]) => p.who !== null), spot = await page.evaluate((i) => { const { world, Lay } = (window as any).__new, o = Lay.plotAt(i); return world.screen(o.x + Lay.HELPER.x, o.z + Lay.HELPER.z); }, at);
+      await drag([spot]); await page.waitForTimeout(150); check(/skilled/.test((await page.textContent('#meet'))!) && await page.locator('#meet').isVisible(), `a tap on a villager says what they're good at: ${await page.textContent('#meet p')}`); await picture('villager-card');
+      if (!phone) { await page.keyboard.press('Escape'); await page.mouse.click(spot.x, spot.y, { button: 'right' }); await page.waitForTimeout(150); check(await page.locator('#meet').isVisible(), 'and so does a right click'); }
+      check((await see()).plots[at].who === s.plots[at].who, 'and they stay at work');
+      const mid = s.plots[0].mid;
+      if (phone) { const two = (d: number) => [{ x: mid.x - d, y: mid.y, id: 1 }, { x: mid.x + d, y: mid.y, id: 2 }]; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [two(30)[0]] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: two(30) }); for (let d = 35; d <= 60; d += 5) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: two(d) }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+      else { await page.mouse.move(mid.x, mid.y); for (let i = 0; i < 5; i++) await page.mouse.wheel(0, -100); }
+      await page.waitForTimeout(700); const near = (await see()).plots[0].mid; check((await live()).zoom > 1.5 && Math.hypot(near.x - mid.x, near.y - mid.y) < 45, `${phone ? 'a pinch' : 'the wheel'} zooms in on what's under it (×${(await live()).zoom.toFixed(2)}, ${Math.round(Math.hypot(near.x - mid.x, near.y - mid.y))} px off)`); await picture('zoomed');
+      s = await see(); const had = s.plots[0].pile; await page.waitForTimeout(1500); s = await see(); if (s.plots[0].ripe.length) { await gather({ ...s, plots: [s.plots[0]] }); check((await see()).plots[0].pile > had, 'and the hands still land where they should'); }
+      if (!phone) { for (let i = 0; i < 4; i++) await press('[data-zoom=out]'); await page.waitForTimeout(300); check((await live()).zoom === 1, 'the − button goes back to the whole island'); }
+      await page.evaluate(() => { const { app } = (window as any).__new; for (const p of app.g.plots) if (p) p.pile = 5; }); const was = (await live()).eruptions; await page.keyboard.press('Space'); await page.waitForTimeout(200); check((await live()).eruptions === was && !(await live()).show, 'the space bar never erupts');
+      await jump('About to break the edge of space'); await press('#erupt'); await page.waitForTimeout(1500); await drag([{ x: mid.x, y: mid.y }]); await page.waitForTimeout(100); check((await live()).show!.at < 3, 'a press during a hit skips nothing'); await picture('counting');
+      await page.waitForFunction(() => !(window as any).__new.app.show, null, { timeout: 20000 }); await page.waitForTimeout(9500); check(await page.locator('#news').isVisible(), 'what broke is still told ten seconds later'); await picture('news-stays');
+      await press('#last-key'); const sum = (await page.textContent('#last'))!; check(/Size/.test(sum) && /Height/.test(sum) && /Ash/.test(sum), 'the small volcano shows how the last eruption was worked out'); await picture('last-eruption'); await press('#last .row button');
+      await page.evaluate(() => { const { app } = (window as any).__new; for (const p of app.g.plots) if (p) p.pile = 5; }); await page.waitForTimeout(200); await press('#erupt'); await page.waitForTimeout(200); check(!(await page.locator('#news').isVisible()), 'and the next eruption clears it');
+      await jump('First Big One ready'); await press('#big'); await press('#ask .go'); await page.waitForTimeout(4600); await picture('big-one-counting');
+      const clearOf = await page.evaluate(() => { const { world, app } = (window as any).__new; void app; const r = document.querySelector('#counts')!.getBoundingClientRect(), c = world.screen(0, -9.6); return { right: r.right, crater: c.x, shown: r.width > 0 }; }); check(clearOf.shown && clearOf.right < clearOf.crater, `the counting stays left of the crater (${Math.round(clearOf.right)} and ${Math.round(clearOf.crater)})`);
+    }
     if (part === 'end') {
       await jump('About to break the edge of space'); await press('#erupt'); await page.waitForTimeout(6000); await picture('edge-of-space'); await page.waitForFunction(() => !(window as any).__new.app.show); await page.waitForTimeout(300);
       check(/edge of space/.test((await page.textContent('#news'))!) && await page.locator('#news').isVisible(), 'breaking something says what it gave'); check(!(await see()).g.fallout.length || (await see()).g.broken === 7, 'and the Island opens');
@@ -134,7 +157,7 @@ async function walk(who: 'pc' | 'phone', part: string) {
   } catch (e) { failures.push(`${who} ${part}: ${(e as Error).message.split('\n')[0]}`); console.log(e); } finally { await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 5000))]); }
 }
 const asked = process.argv.slice(2), pick = (all: string[]) => (all.some((x) => asked.includes(x)) ? all.filter((x) => asked.includes(x)) : all.filter((x) => x !== 'whole'));
-for (const who of pick(['pc', 'phone'])) for (const part of pick(['start', 'hands', 'end', 'whole'])) await walk(who as 'pc', part);
+for (const who of pick(['pc', 'phone'])) for (const part of pick(['start', 'hands', 'look', 'end', 'whole'])) await walk(who as 'pc', part);
 if (!ran) failures.push('nothing was played');
 console.log(failures.length ? `\nFAILED\n${[...new Set(failures)].join('\n')}` : '\nEverything passed.');
 process.exit(failures.length ? 1 : 0);

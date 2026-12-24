@@ -12,7 +12,6 @@
     "barns": {"family": "heavy", "opens": "glove", "slots": 3, "ripen": 24, "size": 220, "cap": 6, "price": 3200, "grow": 1.2, "hand": 1.5, "villager": 5}
   },
   "roles": {"manyAsh": 1.6, "orbitShare": 0.26, "orbitStay": 3, "quickLearn": 1.6, "bored": 0.03},
-  "knock": {"from": 0.45, "lowers": 0.8, "most": 8},
   "villagers": {"newSpeed": 0.39, "learnSeconds": 160, "goodSpeed": 1},
   "beach": {"opens": "edge", "pieces": 7, "seeds": 1, "findEvery": 3, "ashShare": 0.5, "find": 0.3, "hand": 0.6},
   "ash": {"scale": 7.6, "power": 0.48, "hitBonus": 1.4},
@@ -42,7 +41,7 @@
     "armful": {"branch": "Chief", "needs": "swipe", "opens": "station", "price": 15, "power": 2}
   },
   "sky": [
-    {"id": "treetops", "scale": "village", "name": "Treetops", "height": 30, "hits": 1, "villager": 0},
+    {"id": "treetops", "scale": "village", "name": "A seagull", "height": 30, "hits": 1, "villager": 0},
     {"id": "kite", "scale": "village", "name": "A kite", "height": 170, "hits": 1, "villager": 1},
     {"id": "clouds", "scale": "village", "name": "The clouds", "height": 1200, "hits": 1, "villager": 1},
     {"id": "mountain", "scale": "village", "name": "A mountain top", "height": 8000, "hits": 1, "villager": 1},
@@ -58,7 +57,8 @@
     {"id": "moon", "scale": "island", "name": "The Moon", "height": 384400000, "hits": 5, "villager": 1}
   ],
   "preview": {"ends": "spy"},
+  "zoom": {"most": 2.5, "step": 1.14},
   "show": {"usual": 4, "hit": 8, "bigOne": 14},
-  "sound": {"rumble": 0.9, "blast": 1, "whistle": 0.18, "whistles": 14, "break": 0.7, "patter": 0.55, "patterRate": 24, "patterLasts": 3, "plant": 0.6, "buy": 0.5, "beach": 0.5, "villager": 0.4, "surf": 0.3, "waveSeconds": 9, "birds": 0.05, "birdsEvery": 6, "hush": 0.05, "hushBack": 5},
+  "sound": {"rumble": 0.9, "blast": 1, "whistle": 0.18, "whistles": 14, "break": 0.7, "patter": 0.55, "patterRate": 7, "patterLasts": 3, "plant": 0.6, "buy": 0.5, "beach": 0.5, "villager": 0.4, "surf": 0.3, "waveSeconds": 9, "birds": 0.05, "birdsEvery": 6, "hush": 0.05, "hushBack": 5},
   "settings": {"effects": 0.8, "ambience": 0.6, "big": 1.15, "bigger": 1.3}
 }
