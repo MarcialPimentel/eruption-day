@@ -1,6 +1,6 @@
 # Art direction, second pass: Volcanic Brutalism
 
-**Status: a proposal. Nothing here is decided and the live game is unchanged.** It answers Marz's playtest of 2026-12-24 and would replace the [carved island](03-art.md), which was a proxy pick. The calls are under [Marz decides](#marz-decides).
+**Status: Marz said yes on 2026-12-24.** It replaces the [carved island](03-art.md). What was decided is under [Decided](#decided) and in the [GDD's Decision Log](../GDD.md). The game changes one step at a time, by the [build plan](#build-plan).
 
 Marz's words: "The color schemes are good, the models are really rough. I want a stylized look but its fine and flat for now", and "Volcanic Brutalism should look like a colored woodcut print brought to life, rather than a conventional cartoon with a rough texture applied to it."
 
@@ -76,11 +76,11 @@ Speed is in [measured.md](../art/woodcut/measured.md): inside every limit in `li
 
 ## Build plan
 
-Each step is its own PR, playable at the end, and safe to stop after. Work starts once the bug-fix session's branch has landed, because both touch `src/next/page/world/`.
+Each step is its own PR, playable at the end, and safe to stop after. The playtest fixes, which touch the same files, landed first (PRs 28 and 29).
 
 | Step | What changes in the game | Mostly in |
 |---|---|---|
-| 1. The press | Colours, cut letters, print pass, a "print strength" slider in the test panel. Today's models stay, so it looks half-done | `look.ts`, `world/`, `style.css` |
+| 1. The press | Colours, cut letters, print pass between Clean and Printed, a "Clean picture" choice in Settings, and a print strength slider in the test panel. Today's models stay, so it looks half-done | `look.ts`, `world/`, `style.css` |
 | 2. The land | Mountain, sea, sky, jungle, beach, night | `world/land`, `sea`, `sky`, `light` |
 | 3. The people | Stone folk, the chief, huts, the Grumblers; reactions, boredom included (note 19) | `world/models`, `village` |
 | 4. What you throw | All nine things, their icons, and the sky's targets, starting with a bird (note 6). Living things grow; made things get built (note 30) | `world/models`, `targets`, `hud/icons` |
@@ -91,9 +91,9 @@ Each step is its own PR, playable at the end, and safe to stop after. Work start
 
 ## What would change in the docs
 
-Nothing has been edited. On a yes, these Decision Log rows get replaced:
+These Decision Log rows are replaced by newer ones:
 
-| Today (proxy calls, 2026-12-24) | Would say |
+| Was (proxy calls, 2026-12-24) | Now |
 |---|---|
 | The look is a carved island | Volcanic Brutalism, a woodcut print |
 | No faces or masks; villagers are carved pegs | Faces on people and the Grumblers; still no real people's designs |
@@ -101,9 +101,13 @@ Nothing has been edited. On a yes, these Decision Log rows get replaced:
 
 Staying as they are: ripe is yellow-green, night lanterns are cool, the camera follows the fire, the crowd limits.
 
-## Marz decides
+## Decided
 
-A is the pick in each. "All A" is a fine answer.
+Marz, after playing the mock-up on 2026-12-24: "It looks really really good as far as the animation and vibe", "i like the zoom and i like the art direction a lot. Let's proceed with this new version". On print strength: "a mix between clean and printed would be good, and an option to just keep clean in the options".
+
+So print strength is **halfway between Clean and Printed, with Clean as a choice in Settings**. He named the direction and the camera too. He didn't name 2, 3, 4, 5 or 7 one by one: A stands there because it is what the version he said to go ahead with shows, and he can change any of them.
+
+What was asked:
 
 1. **Direction.** **A: this woodcut look replaces the carved island.** B: keep today's 3D style and only improve the models.
 2. **Faces.** **A: yes, on people and the Grumblers.** Reactions need them. B: none, as the proxy call says today.
@@ -112,7 +116,7 @@ A is the pick in each. "All A" is a fine answer.
 5. **When the art changes.** **A: Painted after the first Big One, Awake after the third.** Marz's run had four, so players would see all three. B: one stage for each new scale, which is slower.
 6. **Camera.** **A: a little lower than today, dropping further when it erupts.** B: today's height. Plots are clearest there, but the crater is off the top.
 7. **Letters.** **A: the cut capitals.** B: Lilita One, which is a download.
-8. **Print strength.** **A: Printed.** B: Clean, or Rough. All three are in the mock-up.
+8. **Print strength.** A was Printed, B Clean or Rough. **Marz: between Clean and Printed,** with Clean in Settings.
 
 ## Not checked
 

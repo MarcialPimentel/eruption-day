@@ -18,7 +18,7 @@ const rand = ((s) => () => ((s = (s * 16807) % 2147483647) / 2147483647))(4242),
 
 type View = 'low' | 'mid' | 'game';
 let time = 0;
-const state = { stage: clamp(Number(query.get('stage') ?? 0), 0, 2) as Stage, faces: true, night: false, rough: 1, ash: 620, next: 0, bored: 0, playing: false, view: 'mid' as View, title: true };
+const state = { stage: clamp(Number(query.get('stage') ?? 0), 0, 2) as Stage, faces: true, night: false, rough: .5, ash: 620, next: 0, bored: 0, playing: false, view: 'mid' as View, title: true };
 
 /* ------------------------------------------------------------ the land */
 const VZ = -9;
@@ -169,7 +169,7 @@ $('#ui').innerHTML = `
 <div id="sheet" hidden></div>`;
 const seg = (id: string, name: string, list: [string, string][], now: string) => `<fieldset><legend>${name}</legend><div class="seg" data-seg="${id}">${list.map(([v, t]) => `<button data-v="${v}" aria-pressed="${v === now}">${t}</button>`).join('')}</div></fieldset>`;
 function panel() {
-  $('#panel').innerHTML = `<p class="fake">Mock-up tools, not part of the game</p>${seg('stage', 'How far the story has got', [['0', 'Carved'], ['1', 'Painted'], ['2', 'Awake']], String(state.stage))}${seg('faces', 'Faces', [['1', 'On'], ['0', 'Off']], state.faces ? '1' : '0')}${seg('rough', 'Print', [['0', 'Clean'], ['1', 'Printed'], ['1.9', 'Rough']], String(state.rough))}${seg('view', 'Camera', [['low', 'Low'], ['mid', 'Middle'], ['game', 'Today']], state.view)}`;
+  $('#panel').innerHTML = `<p class="fake">Mock-up tools, not part of the game</p>${seg('stage', 'How far the story has got', [['0', 'Carved'], ['1', 'Painted'], ['2', 'Awake']], String(state.stage))}${seg('faces', 'Faces', [['1', 'On'], ['0', 'Off']], state.faces ? '1' : '0')}${seg('rough', 'Print', [['0', 'Clean'], ['0.5', 'Between'], ['1', 'Printed']], String(state.rough))}${seg('view', 'Camera', [['low', 'Low'], ['mid', 'Middle'], ['game', 'Today']], state.view)}`;
   document.querySelectorAll<HTMLElement>('#panel .seg button').forEach((b) => (b.onclick = () => { const v = b.dataset.v!; ({ stage: () => setStage(Number(v) as Stage), faces: () => { state.faces = v === '1'; setStage(state.stage, true); }, rough: () => (state.rough = Number(v)), view: () => { state.view = v as View; frame(); } })[b.parentElement!.dataset.seg!]!(); panel(); }));
 }
 function people() {
