@@ -1,0 +1,198 @@
+/**
+ * The rules of the new game (GDD, systems 1 to 9), beside the live game's in src/core. Nothing the public page loads may import this.
+ * So far: the Village and the Island, twelve things to hit, roles, villagers who learn, the Big One and a 15-node tree.
+ * No graphics and no randomness.
+ */
+import type { Numbers } from './numbers';
+
+export type Thing = keyof Numbers['things'];
+export type Family = 'quick' | 'many' | 'light' | 'heavy';
+export type ShopItem = keyof Numbers['shop'];
+export type Node = keyof Numbers['tree'];
+export const FAMILIES: Family[] = ['quick', 'many', 'light', 'heavy'];
+
+export interface Plot { thing: Thing; spots: number[]; pile: number; /** Index of the villager working here. */ villager: number | null; effort: number }
+/** `skill` runs from 0 to 1 for the job they're on. `other` is a second job they remember, if the tree allows it. */
+export interface Villager { job: Thing | null; skill: number; other: { job: Thing; skill: number } | null }
+export interface Game {
+  time: number; ash: number; magma: number;
+  best: number; bestSince: number;
+  eruptions: number; bigOnes: number;
+  /** Things in the sky broken so far, in order, and hits on the next one. */
+  broken: number; hits: number; brokenSince: number;
+  villagers: Villager[]; plots: (Plot | null)[];
+  shop: Record<ShopItem, number>; tree: Node[];
+  /** Light things still up there, and how many more eruptions each lot helps. */
+  orbit: { size: number; left: number }[];
+}
+export interface Report { size: number; height: number; ash: number; record: boolean; hit: number | null; broke: number | null; magma: number }
+
+export const thingsOf = (N: Numbers) => Object.keys(N.things) as Thing[];
+export const itemsOf = (N: Numbers) => Object.keys(N.shop) as ShopItem[];
+export const nodesOf = (N: Numbers) => Object.keys(N.tree) as Node[];
+export const family = (N: Numbers, t: Thing) => N.things[t].family as Family;
+const noShop = (): Record<ShopItem, number> => ({ heat: 0, soil: 0, room: 0, school: 0 });
+
+export const newGame = (N: Numbers): Game => ({
+  time: 0, ash: N.start.ash, magma: 0, best: 0, bestSince: 0, eruptions: 0, bigOnes: 0, broken: 0, hits: 0, brokenSince: 0,
+  villagers: [], plots: Array.from({ length: N.start.plots }, () => null), shop: noShop(), tree: [], orbit: [],
+});
+export const newPlot = (N: Numbers, thing: Thing, villager: number | null = null): Plot =>
+  ({ thing, spots: Array.from({ length: N.things[thing].slots }, () => 0), pile: 0, villager, effort: 0 });
+
+const node = (g: Game, N: Numbers, n: Node, without = 1) => (g.tree.includes(n) ? N.tree[n].power : without);
+const item = (g: Game, N: Numbers, s: ShopItem) => N.shop[s].power ** g.shop[s];
+
+// Growing
+export const isOpen = (g: Game, N: Numbers, t: Thing) => g.broken >= N.things[t].opens;
+export const capacity = (g: Game, N: Numbers, t: Thing) => Math.floor(N.things[t].cap * item(g, N, 'room') * node(g, N, 'bigplots') + 1e-9);
+export const growSpeed = (g: Game, N: Numbers) => item(g, N, 'soil') * node(g, N, 'deepsoil');
+export const isFull = (g: Game, N: Numbers, p: Plot) => p.pile >= capacity(g, N, p.thing);
+export const ready = (p: Plot) => p.spots.reduce((n, s) => n + (s >= 1 ? 1 : 0), 0);
+/** Things one touch of the hand brings in. */
+export const handful = (g: Game, N: Numbers) => node(g, N, 'swipe') * node(g, N, 'armful');
+/** How fast a villager works a thing: slow when new, faster with practice. */
+export const villagerSpeed = (g: Game, N: Numbers, v: Villager, t: Thing) => {
+  const skill = v.job === t ? v.skill : v.other?.job === t ? v.other.skill : 0;
+  return (N.villagers.newSpeed + (N.villagers.goodSpeed - N.villagers.newSpeed) * skill) * node(g, N, 'nimble');
+};
+export const learnSpeed = (g: Game, N: Numbers) => item(g, N, 'school') * node(g, N, 'learners');
+
+function gather(g: Game, N: Numbers, p: Plot, most: number): number {
+  let n = 0;
+  for (let i = 0; i < p.spots.length && n < most && !isFull(g, N, p); i++) if (p.spots[i] >= 1) { p.spots[i] = 0; p.pile++; n++; }
+  return n;
+}
+export function tick(g: Game, N: Numbers, seconds: number): void {
+  g.time += seconds;
+  const speed = growSpeed(g, N);
+  for (const p of g.plots) {
+    if (!p || isFull(g, N, p)) continue;
+    const t = N.things[p.thing], grown = (seconds * speed) / t.ripen;
+    for (let i = 0; i < p.spots.length; i++) p.spots[i] = Math.min(1, p.spots[i] + grown);
+    if (p.villager === null) continue;
+    const v = g.villagers[p.villager];
+    p.effort = Math.min(p.effort + seconds * villagerSpeed(g, N, v, p.thing), Math.max(t.villager, seconds * 4));
+    while (p.effort >= t.villager && gather(g, N, p, 1)) {
+      p.effort -= t.villager;
+      // Learning goes by time on the job, not things brought in. Quick things teach fastest.
+      v.skill = Math.min(1, v.skill + (learnSpeed(g, N) * t.villager * (family(N, p.thing) === 'quick' ? N.roles.quickLearn : 1)) / N.villagers.learnSeconds);
+    }
+  }
+}
+/** The hand job. */
+export function work(g: Game, N: Numbers, plot: number): boolean {
+  const p = g.plots[plot];
+  return !!p && gather(g, N, p, handful(g, N)) > 0;
+}
+
+// Villagers
+export const waiting = (g: Game) => g.villagers.map((_, i) => i).filter((i) => !g.plots.some((p) => p?.villager === i));
+/** Puts a villager on a plot, or back to waiting with null. A different kind of job starts from scratch. */
+export function place(g: Game, villager: number, plot: number | null): boolean {
+  const v = g.villagers[villager], to = plot === null ? null : g.plots[plot];
+  if (!v || (plot !== null && !to)) return false;
+  for (const p of g.plots) if (p?.villager === villager) { p.villager = null; p.effort = 0; }
+  if (!to) return true;
+  to.villager = villager; to.effort = 0;
+  if (v.job === to.thing) return true;
+  const old = v.job && { job: v.job, skill: v.skill }, back = v.other?.job === to.thing ? v.other.skill : 0;
+  v.other = g.tree.includes('second') ? old : null; v.job = to.thing; v.skill = back;
+  return true;
+}
+
+// Spending Ash
+export const buildPrice = (g: Game, N: Numbers, t: Thing) => {
+  const price = Math.round(N.things[t].price * N.things[t].grow ** g.plots.filter((p) => p?.thing === t).length);
+  // With nothing growing, corn costs what the player has, so there's always a way on.
+  return t === 'corn' && !g.plots.some(Boolean) ? Math.min(price, g.ash) : price;
+};
+/** Anything can replace anything else. The villager stays, and learns the new job. */
+export function build(g: Game, N: Numbers, t: Thing, plot: number): boolean {
+  const price = buildPrice(g, N, t), old = g.plots[plot];
+  if (old === undefined || old?.thing === t || !isOpen(g, N, t) || g.ash < price) return false;
+  const villager = old?.villager ?? null;
+  g.ash -= price; g.plots[plot] = newPlot(N, t);
+  if (villager !== null) place(g, villager, plot);
+  return true;
+}
+export const landPrice = (g: Game, N: Numbers) => Math.round(N.land.price * N.land.grow ** (g.plots.length - N.start.plots) * node(g, N, 'deals'));
+export function buyLand(g: Game, N: Numbers): boolean {
+  const price = landPrice(g, N);
+  if (!g.plots.some(Boolean) || g.plots.length >= N.start.mostPlots || g.ash < price) return false;
+  g.ash -= price; g.plots.push(null);
+  return true;
+}
+export const shopPrice = (g: Game, N: Numbers, s: ShopItem) => Math.round(N.shop[s].price * N.shop[s].grow ** g.shop[s]);
+export const inShop = (g: Game, N: Numbers, s: ShopItem) => g.broken >= N.shop[s].opens && g.shop[s] < N.shop[s].most;
+export function buyItem(g: Game, N: Numbers, s: ShopItem): boolean {
+  const price = shopPrice(g, N, s);
+  if (!g.plots.some(Boolean) || !inShop(g, N, s) || g.ash < price) return false;
+  g.ash -= price; g.shop[s]++;
+  return true;
+}
+
+// The eruption
+const goesIn = (p: Plot) => p.pile + ready(p);
+export const orbitSize = (g: Game) => g.orbit.reduce((n, o) => n + o.size, 0);
+export const grownSize = (g: Game, N: Numbers, only?: Family) =>
+  g.plots.reduce((n, p) => n + (p && (!only || family(N, p.thing) === only) ? goesIn(p) * N.things[p.thing].size : 0), 0);
+export const roomSize = (g: Game, N: Numbers) => g.plots.reduce((n, p) => n + (p ? capacity(g, N, p.thing) * N.things[p.thing].size : 0), 0);
+export const fullness = (g: Game, N: Numbers) => { const room = roomSize(g, N); return room ? Math.min(1, grownSize(g, N) / room) : 0; };
+export const multiplier = (g: Game, N: Numbers) => N.bigOne.mountain ** g.bigOnes * item(g, N, 'heat') * node(g, N, 'hotter') * node(g, N, 'hottest');
+export const isOver = (g: Game, N: Numbers) => g.broken >= N.sky.length;
+/** Things in the sky are solid until they break, so the eruption stops at the next one. */
+export const stopsAt = (g: Game, N: Numbers, height: number) => (isOver(g, N) ? height : Math.min(height, N.sky[g.broken].height));
+export const heightNow = (g: Game, N: Numbers) => stopsAt(g, N, (grownSize(g, N) + orbitSize(g)) * multiplier(g, N));
+export const ashFor = (N: Numbers, height: number) => (height > 0 ? N.ash.scale * height ** N.ash.power : 0);
+
+function blow(g: Game, N: Numbers, boost: number): Report {
+  const size = grownSize(g, N) + orbitSize(g), height = stopsAt(g, N, size * multiplier(g, N) * boost);
+  const crowd = stopsAt(g, N, grownSize(g, N, 'many') * multiplier(g, N) * boost);
+  const next = isOver(g, N) ? null : g.broken, hit = next !== null && height >= N.sky[next].height ? next : null;
+  let broke: number | null = null;
+  if (hit !== null) {
+    g.hits += node(g, N, 'double');
+    if (g.hits >= N.sky[hit].hits) {
+      broke = hit; g.broken++; g.brokenSince++; g.hits = 0;
+      for (let i = 0; i < N.sky[hit].villager; i++) g.villagers.push({ job: null, skill: 0, other: null });
+    }
+  }
+  const ash = Math.max(1, Math.round((ashFor(N, height) + N.roles.manyAsh * ashFor(N, crowd))
+    * node(g, N, 'dust') * (hit !== null ? N.ash.hitBonus : 1) * (broke !== null ? node(g, N, 'trophies') : 1)));
+  const record = height > g.best;
+  g.best = Math.max(g.best, height); g.bestSince = Math.max(g.bestSince, height);
+  return { size, height, ash, record, hit, broke, magma: 0 };
+}
+export const canErupt = (g: Game, N: Numbers) => grownSize(g, N) > 0;
+export function erupt(g: Game, N: Numbers): Report | null {
+  if (!canErupt(g, N)) return null;
+  const light = grownSize(g, N, 'light') * N.roles.orbitShare, r = blow(g, N, 1);
+  g.eruptions++; g.ash += r.ash;
+  g.orbit = g.orbit.map((o) => ({ ...o, left: o.left - 1 })).filter((o) => o.left > 0);
+  if (light) g.orbit.push({ size: light, left: N.roles.orbitStay + node(g, N, 'longer', 0) });
+  g.plots = g.plots.map((p) => p && newPlot(N, p.thing, p.villager));
+  return r;
+}
+
+// The Big One
+export const canBigOne = (g: Game, N: Numbers) => g.broken >= N.bigOne.opens && g.brokenSince > 0 && canErupt(g, N);
+export const magmaFor = (N: Numbers, height: number) => Math.floor(N.bigOne.magmaScale * height ** N.bigOne.magmaPower);
+/** The whole village goes in. The mountain grows, Magma is paid, and only villagers, the tree and what's been opened stay. */
+export function bigOne(g: Game, N: Numbers): Report | null {
+  if (!canBigOne(g, N)) return null;
+  const r = blow(g, N, N.bigOne.boost);
+  r.ash = 0; r.magma = magmaFor(N, g.bestSince);
+  g.magma += r.magma; g.bigOnes++; g.bestSince = 0; g.brokenSince = 0;
+  g.plots = Array.from({ length: N.start.plots }, () => null); g.shop = noShop(); g.orbit = []; g.ash = startAsh(g, N);
+  return r;
+}
+const startAsh = (g: Game, N: Numbers) => N.start.ash + node(g, N, 'field', 0);
+export const canLearn = (g: Game, N: Numbers, n: Node) => !g.tree.includes(n) && g.broken >= N.tree[n].opens && (!N.tree[n].needs || g.tree.includes(N.tree[n].needs as Node));
+export function buyNode(g: Game, N: Numbers, n: Node): boolean {
+  if (!canLearn(g, N, n) || g.magma < N.tree[n].price) return false;
+  g.magma -= N.tree[n].price; g.tree.push(n);
+  // Bought right after a Big One, it helps this climb too.
+  if (n === 'field') g.ash += N.tree.field.power;
+  return true;
+}

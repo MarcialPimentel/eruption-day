@@ -324,7 +324,7 @@ These become bands in `docs/balance/targets.json` when the sim is extended. The 
 
 | Step | What | It answers | Stop or change course if |
 |---|---|---|---|
-| 0 | **On paper and in the sim.** Add roles, 12 targets, earned villagers, the Big One and a 15-node tree to the rules and the simulator. No art | Can the numbers hold a new thing every 8 minutes, with no best island? | The sim can't find numbers where two or more islands are close |
+| 0 | **On paper and in the sim.** Add roles, 12 targets, earned villagers, the Big One and a 15-node tree to the rules and the simulator. No art. _Built with 14 targets, seven per scale: five couldn't fill an hour on the Island ([results](balance/new-game.md))_ | Can the numbers hold a new thing every 8 minutes, with no best island? | The sim can't find numbers where two or more islands are close |
 | 1 | **The core proof, in the sandbox, in plain shapes.** Scale 1 as above, plus the first ten minutes of scale 2 with one new job (the beach) and five objects. About an hour of game | Does Marz want a third Big One? Is the second scale more fun than the first? | The Big One feels like losing your toys, or the new job feels like a chore |
 | 2 | **Art direction and the feel of the eruption** (`/game-art-direction`), on scale 1 only | Does it look and feel like a game worth paying for? | |
 | 3 | **Scale 2 whole, the Almanac, saves, the Steam wrapper.** This is the demo | Do strangers finish the demo and wishlist? | Fewer than about 1 in 5 demo players wishlist |
