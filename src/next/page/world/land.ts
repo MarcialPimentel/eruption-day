@@ -3,6 +3,7 @@
  * The mountain has grooves cut round it and channels cut down it; after a blast the lava runs down the channels.
  * The mountain's slope is the same straight cone the game uses to stand things on, so nothing floats or sinks.
  */
+import { comfort } from './comfort';
 import * as THREE from 'three';
 import { world as W } from '../look';
 import { C, clamp, glsl, hash, mix, noise, outside, patch, shape, ss, type Ground, type Heat } from './cut';
@@ -90,7 +91,7 @@ export function makeLand(scene: THREE.Scene, trees = 220) {
   function update(t: number, h: Heat) {
     U.uTime.value = t; U.uHeat.value = h.heat; U.uCharge.value = h.charge; U.uFlow.value = h.flow; U.uAsh.value = h.ash; U.uShock.value = h.shock; U.uShockAmp.value = h.shockAmp;
     // The mountain trembles harder and harder before a blast: only the raised ground moves, so plots stay put under the finger.
-    const shake = Math.sin(t * 60) * 0.09 * h.charge * h.charge; U.uShake.value = shake; if (G) pool.position.x = G.x + shake;
+    const shake = Math.sin(t * 60) * 0.09 * h.charge * h.charge * comfort.shake; U.uShake.value = shake; if (G) pool.position.x = G.x + shake;
     (pool.material as THREE.MeshBasicMaterial).color.set(W.lava).multiplyScalar(1.3 + 0.2 * Math.sin(t * 2) + h.charge * 2.5 + h.heat * 3);
   }
   return { cut, update, ground: () => G };

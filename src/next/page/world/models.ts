@@ -30,11 +30,11 @@ export function makeModels(scene: THREE.Scene) {
     chickens: many(shape([ball(0.24, 0, 0.3), look.chicken], [ball(0.14, 0, 0.55, 0.16), look.chicken], [box(0.06, 0.12, 0.12, 0, 0.7, 0.16), look.comb], [box(0.08, 0.06, 0.12, 0, 0.53, 0.33), look.corn]), 1000),
     goats: many(shape([box(0.4, 0.42, 0.75, 0, 0.55), look.goat], [box(0.28, 0.32, 0.3, 0, 0.88, 0.45), look.goat], [box(0.05, 0.26, 0.05, -0.09, 1.14, 0.38), look.horn], [box(0.05, 0.26, 0.05, 0.09, 1.14, 0.38), look.horn], ...legs(look.goat)), 800),
     cows: many(shape([box(0.7, 0.6, 1.2, 0, 0.7), look.cow], [box(0.72, 0.3, 0.45, 0, 0.8, -0.1), look.patch], [box(0.42, 0.42, 0.42, 0, 1, 0.75), look.cow], [box(0.3, 0.2, 0.1, 0, 0.92, 1), look.patch], ...legs(look.cow)), 500),
-    haystacks: many(shape([tube(0.42, 0.5, 0.5, 0, 0.25), look.hay], [cone(0.5, 0.5, 0, 0.72), look.hay]), 2600),
+    haystacks: many(shape([tube(0.42, 0.5, 0.5, 0, 0.25), look.hay], [tube(0.47, 0.47, 0.08, 0, 0.3), look.trunk], [cone(0.5, 0.5, 0, 0.72), look.hay]), 2600),
     chairs: many(shape([box(0.5, 0.08, 0.5, 0, 0.45), look.chair], [box(0.5, 0.6, 0.08, 0, 0.8, -0.22), look.chair], ...legs(look.chair, 0.19, 0.19, 0.44)), 1000),
     balloons: many(shape([ball(0.55, 0, 1.35), look.balloon], [box(0.32, 0.26, 0.32, 0, 0.35), look.basket], [box(0.03, 0.5, 0.03, -0.14, 0.7), look.ink], [box(0.03, 0.5, 0.03, 0.14, 0.7), look.ink]), 800),
     pianos: many(shape([box(1.3, 0.35, 1, 0, 0.75), look.piano], [box(1.2, 0.08, 0.3, 0, 0.7, 0.6), look.keys], [box(1.2, 0.05, 0.9, -0.1, 1.2, -0.1), look.piano], ...legs(look.piano, 0.5, 0.35, 0.6)), 400),
-    barns: many(shape([box(1.1, 0.8, 1.2, 0, 0.4), look.barn], [new THREE.CylinderGeometry(0.75, 0.75, 1.3, 3).rotateX(Math.PI / 2).scale(1, 0.6, 1).translate(0, 0.98, 0), look.roof], [box(0.4, 0.5, 0.05, 0, 0.25, 0.6), look.patch]), 500),
+    barns: many(shape([box(1.1, 0.8, 1.2, 0, 0.4), look.barn], [new THREE.CylinderGeometry(0.75, 0.75, 1.3, 3).rotateX(Math.PI / 2).scale(1, 0.6, 1).translate(0, 0.98, 0), look.marsDark], [box(0.4, 0.5, 0.05, 0, 0.25, 0.6), look.patch]), 500),
   };
   const stalk = many(shape([tube(0.06, 0.09, 0.8, 0, 0.4, 0, 6), look.stalk], [box(0.34, 0.05, 0.08, 0, 0.45), look.stalk]), 220), egg = many(shape([new THREE.SphereGeometry(0.25, 8, 6).scale(1, 1.3, 1).translate(0, 0.3, 0), look.egg]), 140);
   const fence = many(shape([box(0.09, 0.42, 0.09, 0, 0.21), look.fence], [box(0.62, 0.07, 0.05, 0.3, 0.3), look.fence]), 90), hay = many(shape([box(0.95, 0.5, 0.6, 0, 0.25), look.hay]), 40), planks = many(shape([box(1, 0.12, 0.25, 0, 0.06, -0.15), look.fence], [box(1, 0.12, 0.25, 0, 0.06, 0.15), look.basket], [box(1, 0.12, 0.25, 0, 0.18), look.fence]), 40);

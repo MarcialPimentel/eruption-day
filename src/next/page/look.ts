@@ -6,7 +6,7 @@ export const look = {
   sky: ['#bfe4ee', '#8cc7e6', '#3b6fb5', '#1a2452', '#0d1130'],
   sea: '#1596a0', sand: '#e9d9a8', grass: '#2f7d4a', tile: '#3b2e22', tileFull: '#b9a24e', tileEmpty: '#58a052', tilePick: '#6ff2df',
   rock: '#2b2f33', lava: '#ff5a1f', lavaHot: '#ffb02e', smoke: '#3a3f42',
-  stalk: '#58a052', corn: '#e6d43a', egg: '#f4ebd0', chicken: '#f8f2dd', comb: '#d99a2b', calf: '#8a5a35', cow: '#5b3a26', patch: '#f1e6cf', hay: '#d9c48e', goat: '#cfc9b8', horn: '#3d342b', fence: '#8a5a35', drop: '#fff1a8',
+  stalk: '#58a052', corn: '#e6d43a', egg: '#f4ebd0', chicken: '#f8f2dd', comb: '#d99a2b', calf: '#8a5a35', cow: '#5b3a26', patch: '#f1e6cf', hay: '#e0a92e', goat: '#cfc9b8', horn: '#3d342b', fence: '#8a5a35', drop: '#fff1a8',
   ashBody: '#5c5a63', ashHead: '#76737e', ember: '#ff7a3a', leaf: '#1e6b45', trunk: '#5a3920', cloud: '#f7f3e3', moon: '#e9e6da', crater: '#c9c5b6', mars: '#d4714a', marsDark: '#a94f33', neptune: '#4d7be0', neptuneDark: '#365bb8',
   ink: '#0e2a25', paper: '#f4ebd0', line: '#a88f55', button: '#fbf4dd', erupt: '#c7301f', eruptText: '#fff6e3', good: '#1b6341', muted: '#44584f',
   // Nunito and Lilita One are the picked look. Their files wait for Marz's yes to a download, so the next names in each list show until then.

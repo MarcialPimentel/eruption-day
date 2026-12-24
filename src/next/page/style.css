@@ -42,3 +42,5 @@ dialog h2 { margin: 0 0 8px; font-size: 21px; } dialog p { margin: 6px 0; } dial
 
 /* The game's own icons (hud/icons.ts): cut shapes that look the same on every computer. */
 .ic { width: 1.4em; height: 1.4em; vertical-align: -0.32em; overflow: visible; } #shop .icon .ic { width: 28px; height: 28px; vertical-align: middle; filter: drop-shadow(0 1.5px 0 color-mix(in srgb, var(--plank) 45%, transparent)); } #marks .ic { width: 16px; height: 16px; vertical-align: -3px; }
+.cut button .ic { width: 24px; height: 24px; display: block; margin: 0 auto; } .cut button span { line-height: 1; } .cut button small .ic { width: 13px; height: 13px; vertical-align: -2px; } #mountain .ic { width: 26px; height: 26px; } #feedback-key i { font-style: normal; }
+#feedback-key .ic { width: 22px; height: 22px; vertical-align: -5px; }

@@ -13,8 +13,8 @@ import { C, clamp, ease, lit } from './shapes';
 export const beach = () => R.beachOpen(app.g, app.N);
 /** How high the mountainside is at a place on the ground. */
 export const slope = (M: Mountain, x: number, z: number) => { const r = Math.hypot(x - M.x, z - M.z); return r >= M.base ? 0.05 : ((M.base - Math.max(r, M.crater)) / (M.base - M.crater)) * M.height; };
-export function makeIsland(scene: THREE.Scene) {
-  const ground = makeLand(scene), sea = makeSea(scene);
+export function makeIsland(scene: THREE.Scene, trees = 220) {
+  const ground = makeLand(scene, trees), sea = makeSea(scene);
   let shaped = '', G: Ground | null = null;
   return {
     /** Forgets its shape, so the next frame builds it again. */

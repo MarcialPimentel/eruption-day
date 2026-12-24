@@ -12,10 +12,10 @@
   <canvas id="canvas" aria-label="The island"></canvas>
   <header id="top">
     <div id="ash"><b id="ash-count">0</b><span>Ash</span></div>
-    <div id="magma-box" title="Magma" hidden>🌋 <b id="magma-count">0</b></div>
+    <div id="magma-box" title="Magma" hidden><span data-ic="magma">🌋</span> <b id="magma-count">0</b></div>
     <div id="goal"><div id="goal-text"></div><div id="track"><i id="track-fill"></i></div><div id="marks"></div></div>
   </header>
-  <button id="feedback-key" type="button" aria-haspopup="dialog" aria-label="Feedback">💬 <span>Feedback</span></button>
+  <button id="feedback-key" type="button" aria-haspopup="dialog" aria-label="Feedback"><i data-ic="feedback">💬</i> <span>Feedback</span></button>
   <p id="early">Early version</p>
   <p id="hint" role="status"></p>
   <section id="counts" hidden></section>
@@ -24,7 +24,7 @@
   <section id="ending" hidden></section>
 </main>
 <footer id="tray" data-tab="grow">
-  <div id="blow"><button id="erupt" type="button"><b>Erupt!</b><span id="erupt-note"></span></button><button id="big" type="button" hidden><b>The Big One</b><span id="big-note"></span></button><button id="mountain" type="button" aria-label="Upgrades inside the mountain" hidden>🌋</button></div>
+  <div id="blow"><button id="erupt" type="button"><b>Erupt!</b><span id="erupt-note"></span></button><button id="big" type="button" hidden><b>The Big One</b><span id="big-note"></span></button><button id="mountain" type="button" aria-label="Upgrades inside the mountain" hidden><span data-ic="magma">🌋</span></button></div>
   <div id="tabs"><button type="button" data-tab="grow">Grow</button><button type="button" data-tab="better">Make it better</button></div>
   <div id="shop"></div>
 </footer>
