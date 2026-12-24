@@ -20,11 +20,12 @@ interface App { p: ChildProcess; page: Page; said: () => string; gone: () => boo
 const started: ChildProcess[] = [];
 const run = (debug: number) => { const p = spawn(exe, debug ? [`--remote-debugging-port=${debug}`] : [], { env: { ...process.env, ERUPTION_HIDDEN: '1', ERUPTION_DATA: data, ERUPTION_SERVER: `http://127.0.0.1:${port}` } }); started.push(p); let said = '', gone = false; p.stdout!.on('data', (d) => { said += d; }); p.stderr!.on('data', (d) => { said += d; }); p.on('exit', () => { gone = true; }); return { p, said: () => said, gone: () => gone }; };
 async function open(play = true): Promise<App> {
-  const debug = await freePort(), a = run(debug);
-  for (const end = Date.now() + 30000; ;) {
+  // Another game's checks can slow the whole PC, so it's patient, and says how long each opening took.
+  const debug = await freePort(), began = Date.now(), a = run(debug);
+  for (const end = Date.now() + 60000; ;) {
     try {
-      const b = await chromium.connectOverCDP(`http://127.0.0.1:${debug}`), page = b.contexts()[0].pages().find((x) => x.url().startsWith('app://'));
-      if (page) { page.setDefaultTimeout(15000); page.on('pageerror', (e) => failures.push(`page error ${e.message}`)); page.on('request', (r) => { if (!/^(app:|data:|blob:)/.test(r.url())) failures.push(`the page asked for ${r.url()}`); }); await page.waitForFunction(() => /\S/.test(document.getElementById('goal-text')?.textContent ?? '')); if (play) { await page.keyboard.press('Enter'); await page.waitForFunction(() => !document.querySelector('#title')); } /* past the title screen */ return { ...a, page, disconnect: () => b.close() }; }
+      const b = await chromium.connectOverCDP(`http://127.0.0.1:${debug}`, { timeout: 5000 }), page = b.contexts()[0].pages().find((x) => x.url().startsWith('app://'));
+      if (page) { page.setDefaultTimeout(15000); page.on('pageerror', (e) => failures.push(`page error ${e.message}`)); page.on('request', (r) => { if (!/^(app:|data:|blob:)/.test(r.url())) failures.push(`the page asked for ${r.url()}`); }); await page.waitForFunction(() => /\S/.test(document.getElementById('goal-text')?.textContent ?? '')); console.log(`   opened in ${((Date.now() - began) / 1000).toFixed(1)} s`); if (play) { await page.keyboard.press('Enter'); await page.waitForFunction(() => !document.querySelector('#title')); } /* past the title screen */ return { ...a, page, disconnect: () => b.close() }; }
       await b.close();
     } catch (e) { if (Date.now() > end) throw e; }
     if (Date.now() > end) throw new Error(`the app didn't open: ${a.said()}`); await wait(150);
@@ -45,7 +46,7 @@ try {
   await a.page.click('#settings-key'); check(await a.page.isChecked('[name=full]'), 'full screen is on from the start'); await a.page.screenshot({ path: join(shots, 'app-settings.png') });
   await a.page.click('[name=full]'); await a.page.click('[data-size=big]'); await wait(300); check(JSON.parse(readFileSync(join(data, 'window.json'), 'utf8')).fullscreen === false, 'turning it off is remembered'); await a.page.click('#settings .close');
 
-  const b = run(0); check(await until(b.gone, 15000) && await until(() => a.said().includes('second copy'), 3000) && !a.gone(), 'a second copy closes itself and calls up the first');
+  const b = run(0); check(await until(b.gone, 40000) && await until(() => a.said().includes('second copy'), 3000) && !a.gone(), 'a second copy closes itself and calls up the first');
 
   // Quit, straight after something new, and open again at once.
   const time = game().g.time as number; await quit(a); const pressed = Date.now();
