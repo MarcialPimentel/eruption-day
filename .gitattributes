@@ -1,0 +1,2 @@
+# The server scripts must keep Linux line endings, also when they are sent from a Windows PC.
+*.sh text eol=lf

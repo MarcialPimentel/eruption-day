@@ -2,15 +2,18 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import type { Plugin } from 'vite';
+import { FeedbackStore, feedbackRoutes } from './server/feedback.mjs';
 import { problems } from './src/core/tuning';
 
 const file = fileURLToPath(new URL('./src/data/tuning.json', import.meta.url));
 
-/** Dev only: lets the test scene save tuned numbers into the data file. Only this PC may do it, not a phone on the Wi-Fi. */
+/** Dev only: keeps feedback notes in data/ (inbox key: dev), and lets the test scene save tuned numbers into the data file. Only this PC may do it, not a phone on the Wi-Fi. */
 const saveTuning = (): Plugin => ({
   name: 'save-tuning',
   apply: 'serve',
   configureServer(server) {
+    const feedback = feedbackRoutes(new FeedbackStore('data/feedback.json'), 'dev');
+    server.middlewares.use((req, res, next) => { feedback(req, res, new URL(req.originalUrl ?? '/', 'http://x')).then((done) => done || next(), next); });
     server.middlewares.use('/__tuning', (req, res) => {
       const reply = (code: number, text: string) => { res.statusCode = code; res.end(text); };
       const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '');

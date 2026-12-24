@@ -1,5 +1,7 @@
 name: check
-on: pull_request
+on:
+  pull_request:
+  push: { branches: [main] }
 permissions: { contents: read }
 jobs:
   check:
@@ -11,3 +13,28 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run check
+  hub-script:
+    # Rehearses adding the game to the server, on a copy.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/hub-script.sh
+  image:
+    # The same image a deploy builds, started with the server's limits, so a broken one never reaches main.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f deploy/Dockerfile --build-arg BUILD_ID=abc1234 -t eruption-day .
+      - run: |
+          docker run -d --name game -m 128m --cpus 0.25 -v notes:/app/data -p 8080:8080 eruption-day
+          for _ in $(seq 1 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' game)" = healthy ] && break; sleep 2; done
+          docker stats --no-stream game; docker logs game
+          test "$(curl -fsS localhost:8080/healthz)" = '{"ok":true,"build":"abc1234"}'
+          curl -fsS localhost:8080/ | grep -q '<title>Eruption Day</title>'
+          curl -fsS localhost:8080/api/feedback -d '{"message":"kept over a restart"}'
+          docker restart game; sleep 5
+          docker exec game grep -q 'kept over a restart' /app/data/feedback.json
+          docker exec game ls dist dist/assets server
+          test "$(docker exec game id -un)" = node

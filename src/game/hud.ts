@@ -111,6 +111,8 @@ export function draw() {
   text($('erupt-note'), show ? '' : h > 0 && erupt.disabled && !g.won ? `still hungry: ${full}% full, needs ${T.feedingShare}%` : h > 0 ? `reaches about ${F.height(h)}` : 'grow something first');
   erupt.classList.toggle('now', h >= R.goalHeight(T, next) || (g.plots.some(Boolean) && g.plots.every((p) => !p || R.isFull(g, T, p))));
   text($('hint'), hint());
+  // The hint sits along the bottom, clear of the crater, unless something to touch is down there.
+  $('hint').classList.toggle('up', g.drops.length > 0 || R.freeHelpers(g) > 0);
 }
 
 const NAMES: Record<R.Kind, string> = { farm: '🌽 Corn', coop: '🐔 Chickens', pasture: '🐄 Cows', goat: '🐐 Goats' };

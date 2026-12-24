@@ -24,7 +24,7 @@ async function walk(who: 'pc' | 'phone', part: 'to the Moon' | 'to Neptune' | 's
     page.setDefaultTimeout(5000);
     page.on('pageerror', (e) => failures.push(`${who}: page error ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error') failures.push(`${who}: console ${m.text()}`); });
-    await page.goto(url); await page.waitForFunction(() => '__game' in window);
+    await page.goto(url, { timeout: 30000 }); await page.waitForFunction(() => '__game' in window, null, { timeout: 30000 });
     const speed = (n: number) => page.evaluate((n) => { (window as any).__game.app.speed = n; }, n);
     const see = () => page.evaluate((): Seen => {
       const { app, R } = (window as any).__game, { g, T, show } = app;
@@ -154,7 +154,7 @@ async function walk(who: 'pc' | 'phone', part: 'to the Moon' | 'to Neptune' | 's
     check(who, !wrong.length, `nothing runs off the screen, and shop buttons are finger-sized ${wrong.join(', ')}`);
     }
     ran++; console.log(`${who} ${part}: finished in ${Math.round((Date.now() - started) / 1000)} s`);
-  } catch (e) { failures.push(`${who}: ${(e as Error).message.split('\n')[0]}`); console.log(e); } finally { await browser.close(); }
+  } catch (e) { failures.push(`${who}: ${(e as Error).message.split('\n')[0]}`); console.log(e); } finally { /* a busy PC can leave Chrome hanging as it closes; it is stopped when this script ends */ await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 5000))]); }
 }
 const only = process.argv.slice(2).find((a) => a !== 'old');
 await Promise.all((['pc', 'phone'] as const).filter((w) => !only || w === only).flatMap((w) => [walk(w, 'to the Moon'), walk(w, 'to Neptune'), walk(w, 'scene')]));
