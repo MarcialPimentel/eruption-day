@@ -156,21 +156,23 @@ These cover the Village and the start of the Island. Later scales wait until Mar
 - **Area B (this work) owns:** `src/next/page/look.ts`, the drawing under `src/next/page/world/` once the groundwork PR splits `world.ts`, `base.css` and `style.css`, models and pictures.
 - **Shared, ask first:** `layout.ts` (touch depends on it), `hud.ts` and `words.ts`, and `stage()` in `main.ts`. How long a show lasts is in `numbers.json` and counts toward pacing, so the look fits inside it.
 - **Not B's:** rules, numbers, `app.ts`, `input.ts`, `panel.ts`, saves, sound, `tools/`, and the live game's `src/theme.ts`, `src/style.css` and `src/game/`.
-- **Nothing starts in the game until the groundwork PR merges** (the new game's own theme file, `world.ts` and `hud.ts` split by job, and a release that can hold fonts and models). File names below are my guess at that split and follow whatever it creates.
+- **Work in the game starts on top of the groundwork branch as soon as it is pushed** and its session says which files are ready. It does not wait for that PR to merge, since merging is paused. Until then only parts that live in new files are built; the first four (land, sea, sky, eruption) are on branch `look-build` in `src/art/world/`. The ask-first rule above stays. The groundwork is (the new game's own theme file, `world.ts` and `hud.ts` split by job, and a release that can hold fonts and models). File names below are my guess at that split and follow whatever it creates.
 - The drawing keeps `draw(clock, stage)`, `ground`, `unit` and `screen` exactly as they are, and the ids in `next.html`.
 
 | # | Item | Files it owns | Needs |
 |---|---|---|---|
-| B1 | **The look file.** The proposed colors and both fonts go into the one place they live. The mock-up's theme test moves with them | `src/next/page/look.ts`, font files | Groundwork: the release allowed to hold fonts |
-| B2 | **Styles.** Cut slabs, the plank tray, the goal bar, the title, and the four patterns | `src/next/page/style.css`, `base.css`, new `src/next/page/patterns.ts` | From the shared side: one element for the measuring pole in `next.html` and `hud.ts` |
-| B3 | **Island, sea, sky and light,** by day and by night | `world/island`, `world/sea`, `world/sky` | Groundwork split |
-| B4 | **Models for the first hour.** Corn, chickens, goats, cows, haystacks, chairs, balloons, pianos, barns; plots and the ripe caps; peg villagers and the chief; huts and the school; the things in the sky up to the spy satellite | `world/models` | Tell the other session first if plots need to be bigger in `layout.ts` |
-| B5 | **The eruption.** Column, cut smoke, sparks, Ash, the glow, lava in the channels, teal marks on the sky, the camera climb. It fits the show's four parts (run in, climb, hit, home) and their lengths | `world/eruption`, `world/camera` | Ask before any change to `stage()` |
+| B1 | **The look file.** The proposed colors and both fonts go into the one place they live (stand-in fonts until Marz allows the download). The mock-up's theme test moves with them | `src/next/page/look.ts`, font files | Groundwork: the release allowed to hold fonts |
+| B2 | **Styles.** Cut slabs, the plank tray, the goal bar, the title, and the four patterns. **Fix:** on a phone no text is cut off or spills out of a button, and sky labels stay clear of the goal box. **Fix:** the title sits above the village, over calm sky | `src/next/page/style.css`, `base.css`, new `src/next/page/patterns.ts` | From the shared side: one element for the measuring pole in `next.html` and `hud.ts` |
+| B3 | **Island, sea, sky and light,** by day and by night. **Fix:** at night the teal lanterns light the huts and paths, so the village reads | `world/island`, `world/sea`, `world/sky` | Groundwork split |
+| B4 | **Models for the first hour.** Corn, chickens, goats, cows, haystacks, chairs, balloons, pianos, barns; plots and the ripe caps; peg villagers and the chief; huts and the school; the things in the sky up to the spy satellite. **Fix:** the posts' bands are rearranged so nothing reads as eyes or a face | `world/models` | Tell the other session first if plots need to be bigger in `layout.ts` |
+| B5 | **The eruption.** Column, cut smoke, sparks, Ash, the glow, lava in the channels, teal marks on the sky, the camera climb. **Fix:** the eruption sky is deep green-black, not grey. It fits the show's four parts (run in, climb, hit, home) and their lengths | `world/eruption`, `world/camera` | Ask before any change to `stage()` |
 | B6 | **The crowd on the graphics card.** The run in, the throw and the fallout moved by one clock, as in the mock-up. Compare with the test code on draft PR #1 (`research/first-risks/crowd/motion.ts`) and keep the better. A frame budget and a speed check that fails under it | `world/crowd` | A's word on how many the counters can reach; the speed check lives in `tools/`, which is not B's |
 | B7 | **Buildings that drop into place,** and the Big One throwing the village in (the same slider, backwards and outwards) | `world/build` | None |
 | B8 | **The beach.** Finds, the chief combing, the raft | `world/beach` | `layout.ts` for where pieces lie: ask first |
 | B9 | **Laptop and phone settings** picked by the device | `world/quality` | A switch in the test panel, which is not B's |
 | B10 | **Progress pictures** of the real game in its look | `docs/progress/` | B1 to B5 done |
+
+**Next after the B items:** icons, before the tree and results screens. The menus look plain next to the world.
 
 **On the crowd:** the check found no flying crowd in the game today (24 things circle at the top) and suggests a budget of 5,000 flying at 60 frames a second on a Steam Deck. The mock-up's limit is 1,500, and it held 6,000 at 413 on this PC's desktop card. No Deck or phone has been tried, so the budget is a call below.
 
@@ -212,18 +214,7 @@ Recommendation first in each. A is the first choice in each, B the second.
 7. **Build order.** **B1 to B6 first** (look file, styles, island, models, eruption, crowd), then play it before the rest. Or: all ten in one run.
    - Decided by Studio Head as proxy: A (Marz can veto it)
 8. **Crowd budget.** **Keep 1,500 on a laptop and 600 on a phone until a Steam Deck and a real phone have been tried, then raise it.** Or: adopt the pre-production check's 5,000 at 60 on a Deck now, untested.
-   - Not decided yet.
-
-## To fix while building
-
-From the Studio Head's review of the mock-up. None needs a new mock-up.
-
-- **Night:** the village is too dark and the teal lanterns barely show. They should light the huts and paths.
-- **Eruption sky:** deep green-black, not grey, so the fire stands out.
-- **Posts:** the rings can read as eyes, which makes the posts look like totem poles. Rearrange the bands so nothing reads as a face.
-- **Phone:** "Next: the we..." is cut off, Village, Beach and Night spill out of their buttons, and the sky labels overlap the goal box.
-- **Title:** it sits over the busiest part of the village. Move it up or calm what's behind it.
-- **Menus are plain next to the world.** Icons come right after B1 to B5, ahead of the rest.
+   - Decided by Studio Head as proxy: A (Marz can veto it)
 
 ## Not confirmed
 
