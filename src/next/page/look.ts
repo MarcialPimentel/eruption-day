@@ -10,6 +10,8 @@ export const look = {
   ashBody: '#5c5a63', ashHead: '#76737e', ember: '#ff7a3a', leaf: '#1e6b45', trunk: '#5a3920', cloud: '#f7f3e3', moon: '#e9e6da', crater: '#c9c5b6', mars: '#d4714a', marsDark: '#a94f33', neptune: '#4d7be0', neptuneDark: '#365bb8',
   ink: '#0e2a25', paper: '#f4ebd0', line: '#a88f55', button: '#fbf4dd', erupt: '#c7301f', eruptText: '#fff6e3', good: '#1b6341', muted: '#44584f',
   // Nunito and Lilita One are the picked look. Their files wait for Marz's yes to a download, so the next names in each list show until then.
+  // The tray is a plank of dark wood and its buttons are shell slabs.
+  plank: '#5a3920', plankLight: '#8a5a35', slab: '#e7d9b0',
   font: '"Nunito", system-ui, "Segoe UI", Roboto, sans-serif', display: '"Lilita One", "Arial Black", system-ui, sans-serif',
   chair: '#b98552', balloon: '#19b5a5', basket: '#8a5a35', piano: '#22262a', keys: '#f4ebd0', barn: '#8a5a35', roof: '#b9a24e', chief: '#f4ebd0', chiefHat: '#19b5a5',
   soot: '#5c5a63', seed: '#58a052', find: '#7fc8e0', skill: '#19b5a5', metal: '#c3ccd6', panel: '#0c6e6a', film: '#bfeee0', glove: '#f7efe4', kite: '#19b5a5', magma: '#d42a1e',
