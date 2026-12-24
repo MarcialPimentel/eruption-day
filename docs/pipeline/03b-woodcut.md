@@ -89,6 +89,8 @@ Each step is its own PR, playable at the end, and safe to stop after. The playte
 
 **Step 1 in the game:** [village](../art/woodcut/step-1-village.jpg), [title](../art/woodcut/step-1-title.jpg), [phone](../art/woodcut/step-1-phone.jpg). The old models are still under the print.
 
+**For step 3:** players will start with no villagers (Marz, 2026-12-24), so the village has to look right with nobody hired. Ducking and cheering at a new best, and boredom at the same height, are built here and change no numbers.
+
 **Marz plays after step 3.** That is the first point where it looks like the mock-up, and the cheapest place to change course.
 
 ## What would change in the docs
