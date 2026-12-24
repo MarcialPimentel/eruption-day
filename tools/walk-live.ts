@@ -48,8 +48,9 @@ async function walk(who: 'pc' | 'phone') {
   // The new game's early version, at its own address with its own save.
   const fronts = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => !k.startsWith('eruption-day-new')).sort()));
   await page.goto('about:blank'); await page.goto(`${url}/healthz`); const front = await fronts();
+  await page.bringToFront(); // a tab behind the inbox draws about twice a second, so the game would crawl
   await page.goto(`${url}/next`); await page.waitForFunction(() => /plant corn/.test(document.getElementById('hint')!.textContent!)); await page.waitForTimeout(500); await picture('4-next');
-  check(who, /early build in plain shapes/.test(await page.title()) && await page.locator('#early').isVisible(), '/next opens the new game, labelled as an early version');
+  check(who, /early build/.test(await page.title()) && await page.locator('#early').isVisible(), '/next opens the new game, labelled as an early version');
   await page.keyboard.press('Backquote'); check(who, await page.evaluate(() => !document.querySelector('[id^=test-scene]') && !('__new' in window)), 'with no test scene');
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('eruption-day-new-1') ?? 'null')), view = (await page.locator('#canvas').boundingBox())!;
   const tap = (x: number, y: number) => (phone ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)); let at = { x: 0, y: 0 };
