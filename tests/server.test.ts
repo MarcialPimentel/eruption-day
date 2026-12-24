@@ -17,6 +17,7 @@ const folder = () => (dirs.push(mkdtempSync(join(tmpdir(), 'eruption-day-'))), d
 const dist = folder();
 mkdirSync(join(dist, 'assets'));
 writeFileSync(join(dist, 'index.html'), '<p>The island</p>');
+writeFileSync(join(dist, 'next.html'), '<p>Early version</p>');
 writeFileSync(join(dist, 'assets', 'a b.js'), 'let ash = 1;');
 
 async function start(data: string, env: Record<string, string> = {}): Promise<Server> {
@@ -82,6 +83,12 @@ describe('the live server', () => {
     for (const file of ['/package.json', '/src/main.ts', '/docs/GDD.md', '/server/index.mjs', '/data/feedback.json', '/src/data/tuning.json']) expect(await get(s, file), file).toBe(404);
     expect(await get(s, '/missing.js')).toBe(404);
     await stillUp();
+  });
+
+  it('opens the early version at /next, and leaves the front page as it is', async () => {
+    for (const at of ['/next', '/next/', '/next?x=1']) { const r = await fetch(`${s.base}${at}`, { redirect: 'manual' }); expect([r.status, await r.text(), r.headers.get('cache-control')], at).toEqual([200, '<p>Early version</p>', 'no-cache']); }
+    expect(await (await fetch(s.base)).text()).toContain('The island');
+    for (const at of ['/nextt', '/next/more']) expect(await get(s, at), at).toBe(302);
   });
 
   it('refuses malformed addresses and never leaves its folder', async () => {

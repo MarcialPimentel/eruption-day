@@ -1,5 +1,5 @@
 /** The new game's page: its own save, its own numbers file, and nothing of it in the public build. */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import * as R from '../src/next/rules';
 import { asText, numbers, withChanges } from '../src/next/numbers';
@@ -69,7 +69,12 @@ describe('the page', () => {
     const text = readFileSync('src/next/numbers.json', 'utf8').replace(/\r\n/g, '\n'); expect(asText(numbers())).toBe(text);
     expect(JSON.parse(asText(withChanges({ 'things.corn.size': 3 }))).things.corn.size).toBe(3); expect(() => withChanges({ 'things.corn.size': -1 })).toThrow();
   });
-  it('is not linked from the live page, and the release build starts from the live page only', () => {
-    expect(readFileSync('index.html', 'utf8')).not.toMatch(/new\.html|next/); expect(readFileSync('vite.config.ts', 'utf8')).not.toContain('new.html');
+  it('is not linked from the front page, and is built apart from it', () => {
+    expect(readFileSync('index.html', 'utf8')).not.toContain('next'); expect(readFileSync('vite.config.ts', 'utf8')).not.toContain('next.html'); expect(readFileSync('next.html', 'utf8')).toContain('Early version');
+  });
+  it('keeps every color in look.ts, and the look apart from the rules', () => {
+    const files = readdirSync('src/next/page').filter((f) => f !== 'look.ts'); expect(files.length).toBeGreaterThan(8);
+    for (const f of files) { const text = readFileSync(`src/next/page/${f}`, 'utf8'); expect(text, f).not.toMatch(/['"\s:(]#[0-9a-f]{3,8}['";\s),]|rgba?\(|hsla?\(|0x[0-9a-f]{6}/i); expect(text, f).not.toMatch(/['"]\.\.\/\.\.\/(theme|style)/); }
+    for (const f of ['rules.ts', 'numbers.ts']) expect(readFileSync(`src/next/${f}`, 'utf8'), f).not.toMatch(/from ['"](three|.*page)/);
   });
 });

@@ -62,7 +62,8 @@ async function answer(req, res) {
     res.writeHead(405, { allow: 'GET, HEAD' }).end();
     return;
   }
-  const file = files.get(path === '/' ? '/index.html' : path);
+  // The new game's early version has its own address. Nothing on the front page points to it.
+  const file = files.get(path === '/' ? '/index.html' : /^\/next\/?$/.test(path) ? '/next.html' : path);
   if (!file) {
     // A mistyped address goes to the game. A missing file is just missing.
     if (extname(path)) res.writeHead(404).end();
