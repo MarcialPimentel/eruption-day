@@ -1,0 +1,6 @@
+/* What the coop loop adds to the ash loop's styles. Every color comes from look.ts. */
+#heaps span { position: absolute; transform: translate(-50%, -100%); padding: 2px 9px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: 2px 3px 0 var(--ink); font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+#heaps .ic { width: 1.2em; height: 1.2em; vertical-align: -0.25em; margin-right: 4px; } #heaps span[hidden] { display: none; } #heaps small { font-weight: 600; font-size: 12px; }
+#steps button { min-height: 104px; touch-action: manipulation; } #steps small { font-variant-numeric: tabular-nums; }
+#hint.up { bottom: auto; top: calc(96px + env(safe-area-inset-top)); left: 8px; right: 68px; }
+@media (min-width: 760px) { #hint.up { right: auto; left: 118px; top: 88px; } #steps button { min-height: 66px; padding: 5px 14px; } #heaps span { font-size: 20px; } }

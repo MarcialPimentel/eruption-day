@@ -21,5 +21,7 @@ async function pack(input, to) {
   console.log(`${to}, ${Math.round(page.length / 1024)} KB`);
 }
 const only = process.argv[2];
+// npm run new:coop: only the coop test (coop.html), which isn't live.
+if (only === 'coop') { await pack('coop.html', 'play/eruption-day-coop.html'); process.exit(0); }
 if (only !== 'before') await pack('index.html', 'play/eruption-day-new.html');
 if (only !== 'front') await pack('before.html', 'play/eruption-day-before.html');

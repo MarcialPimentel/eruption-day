@@ -1,0 +1,73 @@
+/**
+ * The coop loop (coop.html), a test of a new main loop: ash buys coops, coops fill the pile, erupt whenever you like, spend what comes back.
+ * Like the ash loop, it borrows the island, sky, fire, print, sound and settings from src/next/page by giving them a stand-in game. It isn't part of the live build.
+ */
+import '../../page/look';
+import '../../page/base.css';
+import '../../page/style.css';
+import '../../page/settings.css';
+import '../../ash/page/ash.css';
+import './coop.css';
+import * as Old from '../../rules';
+import { numbers as oldNumbers, type Numbers as OldNumbers } from '../../numbers';
+import { app } from '../../page/app';
+import { setupFeedback } from '../../page/feedback';
+import * as F from '../../page/format';
+import { climbHeight, climbY, mountain } from '../../page/layout';
+import { setupSettings } from '../../page/settings';
+import { engine, hear, setupSound, strike } from '../../page/sound';
+import { setupTitle, titled } from '../../page/title';
+import { SKY } from '../../page/words';
+import { makeWorld, type Stage } from '../../page/world';
+import { withChanges } from '../numbers';
+import * as R from '../rules';
+import { LAND, load, logText, NUMBERS, play, save, step } from './game';
+import * as hud from './hud';
+import { openPanel } from './panel';
+import { makeCast } from './scene';
+
+try { play.N = withChanges(JSON.parse(localStorage.getItem(NUMBERS) ?? '{}')); } catch { /* the saved ones */ }
+load(); const M = mountain(0);
+function stand() {
+  const old = oldNumbers(), sky = play.N.sky.map((s) => ({ ...old.sky.find((o) => o.id === s.id)!, height: s.height, hits: 1 }));
+  app.N = { ...old, beach: { ...old.beach, opens: '' }, sky } as OldNumbers; app.g ??= { ...Old.newGame(old), plots: Array.from({ length: LAND }, () => null) }; app.show = null;
+}
+stand();
+const clamp = (n: number) => Math.min(1, Math.max(0, n)), canvas = document.getElementById('canvas') as HTMLCanvasElement, { cast, eye } = makeCast(canvas), world = makeWorld(canvas, cast);
+hud.setup(); setupSound(); setupSettings(world);
+setupFeedback(() => ({ screen: 'coop test', goal: SKY[(R.next(play.g, play.N) ?? play.N.sky.at(-1)!).id].the, eruptions: play.g.eruptions, minutes: Math.floor(play.played / 60), ash: Math.round(play.g.ash), build: 'coop test', size: `${innerWidth}x${innerHeight}`, browser: navigator.userAgent, run: play.log.slice(-6).join('; ').slice(-500) }), logText);
+setupTitle(world, play.g.eruptions > 0, { play: 'Buy coops. Let them pile up. Erupt whenever you like.', carry: 'Back to your coops, just as you left them.' });
+openPanel({ world, stand });
+
+let shown: typeof play.show = null, struck = -1, heat = 0, sinceShow = 99;
+/** The eruption: everything pours in, the climb through all it breaks, and home. */
+function stage(dt: number): { draw: Stage | null; hear: Stage | null } {
+  const { show: s, N, g } = play; app.g.broken = s ? s.broken : g.broken; app.g.best = g.best;
+  if (!s) {
+    if (shown) { shown = null; app.show = null; sinceShow = 0; hud.climb(null); } sinceShow += dt;
+    const t = R.next(g, N), k = t ? clamp(R.heightOf(g, N) / t.height) : 0; heat += (k - heat) * Math.min(1, dt * 2);
+    return { draw: sinceShow > 11 && heat > 0.01 ? { run: 0.2 + 0.3 * heat, tip: 0, rise: 0, hit: 0, big: false } : null, hear: null };
+  }
+  const { report: r } = s, p = s.at / s.seconds, { charge, top, hit } = N.show, big = false;
+  if (shown !== s) { shown = s; struck = -1; heat = 0; app.show = { big, before: r.before, at: 0, seconds: s.seconds, from: [], plots: LAND, hits: 0, report: { hit: null, broke: null, height: r.height, ash: 0, magma: 0, size: 0, record: r.height > r.before } as never }; }
+  const show = app.show!, up = clamp((p - charge) / (top - charge)), down = clamp((p - 0.88) / 0.12), full = climbY(r.height, M.height) - M.height, y = full * (1 - (1 - up) ** 2.2);
+  show.at = s.at; if (up > 0 && !show.from.length) show.from = R.animalsOf(N).filter((a) => r.went[a]).map((thing) => ({ thing, plot: 0, n: r.went[thing], spots: [] }));
+  const when = r.broke.map((i) => { const at = Math.min(1, (climbY(N.sky[i].height, M.height) - M.height) / full); return charge + (1 - (1 - at) ** (1 / 2.2)) * (top - charge); });
+  let now = -1; when.forEach((w, i) => { if (p >= w) now = i; });
+  if (now >= 0) { const i = r.broke[now]; app.g.broken = i + 1; show.report.hit = show.report.broke = i; if (struck < now) { struck = now; strike(i, true); } }
+  const over = now >= 0 ? clamp((p - when[now]) / hit) : 0, tip = up > 0 ? climbHeight(M.height + y, M.height) : 0;
+  hud.climb(up > 0 && down < 0.6 ? (up >= 1 ? r.height : tip) : null, now >= 0 && (over < 1 || up >= 1) ? `Broke ${SKY[N.sky[r.broke[now]].id].the}!` : up >= 1 ? `+${F.count(r.back)} Ash` : '');
+  const at: Stage = { run: up > 0 ? 1 : clamp(p / charge) * 0.99, tip, rise: up > 0 ? Math.max(0.001, up * (1 - down)) : 0, hit: over, big };
+  return { draw: at, hear: { ...at, hit: 0 } };
+}
+let last = 0, clock = 0, unsaved = 0;
+function frame(now: number) {
+  requestAnimationFrame(frame);
+  const real = Math.min(0.1, (now - last) / 1000); last = now; const still = play.paused || !!document.querySelector('dialog[open]');
+  if (!still) { if (!titled()) for (let left = real * play.speed; left > 0; left -= 0.05) step(Math.min(left, 0.05)); clock += real * Math.min(play.speed, 4); }
+  const s = stage(still ? 0 : real * play.speed); world.draw(clock, s.draw); hear(s.hear, real, still);
+  for (const x of play.sounds.splice(0)) { if (x === 'home') { engine.take('plank', 0.5, 1.1); engine.take('knock', 0.35, 1.2, { at: 0.06 }); } if (x === 'machine') app.cues.push({ what: 'learn' }); if (x === 'erupt') engine.hiss('bandpass', 400, 1600, 0.5, 0.9, { q: 1.2, attack: 0.3 }); }
+  for (const x of play.pops.splice(0)) hud.pop(x);
+  hud.draw(eye.spot); unsaved += real; if (unsaved > 3) { unsaved = 0; save(); }
+}
+requestAnimationFrame(frame); addEventListener('pagehide', () => save());

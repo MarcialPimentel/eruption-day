@@ -1,0 +1,24 @@
+{
+  "start": {"ash": 10},
+  "animals": {
+    "chickens": {"opens": "", "price": 10, "grow": 1.22, "rate": 1, "lift": 1, "ash": 1},
+    "goats": {"opens": "kite", "price": 250, "grow": 1.15, "rate": 0.2, "lift": 8, "ash": 1.5},
+    "cows": {"opens": "clouds", "price": 5000, "grow": 1.25, "rate": 0.1, "lift": 40, "ash": 25}
+  },
+  "machines": {
+    "feeder": {"opens": "treetops", "price": 220, "grow": 14, "power": 2},
+    "bellows": {"opens": "treetops", "price": 100, "grow": 11, "power": 2},
+    "sieve": {"opens": "kite", "price": 440, "grow": 8.5, "power": 2}
+  },
+  "height": {"scale": 1, "power": 1.02},
+  "sky": [
+    {"id": "treetops", "height": 30, "prize": 25},
+    {"id": "kite", "height": 250, "prize": 90},
+    {"id": "clouds", "height": 1500, "prize": 200},
+    {"id": "mountain", "height": 9000, "prize": 800},
+    {"id": "edge", "height": 100000, "prize": 5000},
+    {"id": "station", "height": 400000, "prize": 18000},
+    {"id": "glove", "height": 2000000, "prize": 0}
+  ],
+  "show": {"seconds": 4.5, "charge": 0.24, "top": 0.62, "hit": 0.14, "fall": 1.2}
+}
