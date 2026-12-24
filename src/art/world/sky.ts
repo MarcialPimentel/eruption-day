@@ -7,14 +7,14 @@ import { sky as SKY, world as W } from '../theme';
 import { C, clamp, hash, mix, type Ground, type Heat } from './cut';
 
 export function makeSky(scene: THREE.Scene, shadowMap = 2048) {
-  const hemi = new THREE.HemisphereLight(W.shell, W.shell, 1), sun = new THREE.DirectionalLight(W.shell, 2), fire = new THREE.PointLight(W.lava, 0, 0, 1);
+  const hemi = new THREE.HemisphereLight(W.shell, W.shell, 1), sun = new THREE.DirectionalLight(W.shell, 2), fire = new THREE.PointLight(W.lava, 0, 0, 2);
   sun.castShadow = shadowMap > 0;
   if (shadowMap) { sun.shadow.mapSize.set(shadowMap, shadowMap); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 100 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; }
   const U = { top: { value: C(SKY.space) }, horizon: { value: C(SKY.space) }, glowCol: { value: C(SKY.glow) }, uGlow: { value: 0 } };
   const dome = new THREE.Mesh(new THREE.SphereGeometry(900, 24, 12), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, uniforms: U,
     vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform vec3 top, horizon, glowCol; uniform float uGlow; varying vec3 vD; void main(){ vec3 d = normalize(vD); float h = clamp(d.y, 0.0, 1.0); vec3 c = mix(horizon, top, pow(h, 0.55)); c += glowCol * uGlow * exp(-h * 7.0) * (0.04 + 0.96 * pow(max(-normalize(d.xz).y, 0.0), 14.0)) * 0.3; gl_FragColor = vec4(c, 1.0); }',
+    fragmentShader: 'uniform vec3 top, horizon, glowCol; uniform float uGlow; varying vec3 vD; void main(){ vec3 d = normalize(vD); float h = clamp(d.y, 0.0, 1.0); vec3 c = mix(horizon, top, pow(h, 0.55)); c += glowCol * uGlow * exp(-h * 7.0) * (0.012 + 0.988 * pow(max(-normalize(d.xz).y, 0.0), 14.0)) * 0.3; gl_FragColor = vec4(c, 1.0); }',
   }));
   const at = new Float32Array(1200); for (let i = 0; i < 400; i++) { const a = hash(i, 1) * 6.283, e = 0.12 + hash(i, 2) * 1.35; at.set([Math.cos(a) * Math.cos(e) * 800, Math.sin(e) * 800, Math.sin(a) * Math.cos(e) * 800], i * 3); }
   const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(at, 3)), new THREE.PointsMaterial({ color: W.shell, size: 2.2, sizeAttenuation: false, transparent: true, depthWrite: false }));
@@ -32,13 +32,15 @@ export function makeSky(scene: THREE.Scene, shadowMap = 2048) {
   function update(t: number, h: Heat, night: number, high: number, g: Ground, eye: THREE.Vector3) {
     const d = SKY.day, n = SKY.night, st = SKY.storm, k = h.storm * 0.92, up = clamp(high);
     const tone = (key: 'top' | 'horizon' | 'hemiSky' | 'hemiGround' | 'sun', into: THREE.Color) => into.lerpColors(a.set(d[key]), b.set(n[key]), night).lerp(a.set(st[key]), k);
-    tone('top', U.top.value).lerp(a.set(SKY.space), up); tone('horizon', U.horizon.value).lerp(a.set(SKY.space), up * up);
+    // The sky goes all the way to the storm's green-black, so the fire is the brightest thing in view.
+    tone('top', U.top.value).lerp(a.set(st.top), h.storm).lerp(a.set(SKY.space), up); tone('horizon', U.horizon.value).lerp(a.set(st.horizon), h.storm).lerp(a.set(SKY.space), up * up);
     tone('hemiSky', hemi.color); tone('hemiGround', hemi.groundColor); tone('sun', sun.color);
     const num = (key: 'hemi' | 'sunPower' | 'sea') => mix(mix(d[key], n[key], night), st[key], k);
-    hemi.intensity = num('hemi'); sun.intensity = num('sunPower'); light = num('sea'); U.uGlow.value = (h.glow + h.charge * 0.3) * (1 - up);
+    hemi.intensity = num('hemi'); sun.intensity = num('sunPower'); light = num('sea'); U.uGlow.value = (h.glow + h.charge * 0.3) * (1 - up) ** 2;
     sun.position.set(eye.x + 16, 28, eye.z + 14); sun.target.position.set(eye.x, 0, eye.z);
     (stars.material as THREE.PointsMaterial).opacity = Math.max(night, k, up) * 0.9; clouds.rotation.y = t * 0.004; clouds.visible = up < 0.6;
-    fire.position.set(g.x, g.height + 3 + h.heat * 6, g.z + g.crater + 1); fire.intensity = h.charge * 14 + h.heat * 70;
+    fire.position.set(g.x, g.height + 3 + h.heat * 6, g.z + g.crater + 1); // The fire's light falls off with distance, so the mountain and the nearest trees take it and the beach barely does.
+    fire.intensity = h.charge * 90 + h.heat * 380;
   }
   return { update, seaLight: () => light };
 }

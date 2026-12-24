@@ -13,12 +13,14 @@ const GRASS = -0.02, BEACH = -0.2;
 
 /** How high the ground is at a point. */
 export function height(g: Ground, x: number, z: number) {
-  const d = outside(g, x, z), front = z > g.front - 2 ? SAND + (g.beach ? SHORE : 1.2) : SAND, r = Math.hypot(x - g.x, z - g.z);
+  const d = outside(g, x, z), front = sandWidth(g, z), r = Math.hypot(x - g.x, z - g.z);
   let y = d < 0 ? GRASS : d < 0.35 ? mix(GRASS, BEACH, d / 0.35) : d < front ? BEACH : mix(BEACH, SEA - 0.6, clamp((d - front) / 1.6));
   if (d < -0.4 && !plain(g, x, z)) y += (noise(x * 0.6, z * 0.6) - 0.3) * 0.7 * ss(-0.4, -1.6, d);
   if (r < g.base) y = Math.max(y, ((g.base - Math.max(r, g.crater)) / (g.base - g.crater)) * g.height - (r < g.crater ? ss(g.crater, g.crater * 0.3, r) * g.crater * 0.9 : 0));
   return y;
 }
+/** How wide the sand is: widest at the front, where the beach is. */
+export const sandWidth = (g: Ground, z: number) => SAND + (g.beach ? SHORE : 1.2) * ss(g.front - 8, g.front - 1, z);
 /** True where plots, villagers and the bench stand: kept flat and clear of trees. */
 const plain = (g: Ground, x: number, z: number) => x > g.left + JUNGLE - 0.3 && x < g.right - JUNGLE + 0.3 && z > g.z + g.base * 0.55 && z < g.front + 9;
 
@@ -43,8 +45,10 @@ export function makeLand(scene: THREE.Scene, trees = 220) {
     patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 'cut-trees', U, ['uniform float uTime, uShock, uShockAmp; uniform vec4 uV;', [['begin_vertex', `vec3 tw = instanceMatrix[3].xyz; vec2 away = normalize(tw.xz - uV.xy + 0.001);
       float sd = length(tw.xz - uV.xy) - uShock; float bow = exp(-sd * sd * 0.12) * uShockAmp;
       transformed.xz += (vec2(sin(uTime * 1.3 + tw.x * 0.7), cos(uTime * 1.1 + tw.z * 0.6)) * 0.035 + away * bow * 0.55) * position.y;`]]]), trees);
-  wood.castShadow = wood.receiveShadow = true; wood.frustumCulled = land.frustumCulled = false;
-  scene.add(land, pool, wood);
+  const frond = (j: number) => new THREE.ConeGeometry(0.2, 1.5, 4).scale(1, 1, 0.35).rotateZ(-Math.PI / 2 - 0.55).translate(0.6, -0.3, 0).rotateY(j * 1.047 + 0.3).translate(0.5, 2.75, 0);
+  const palms = new THREE.InstancedMesh(shape(...[0, 1, 2, 3].map((k): [THREE.BufferGeometry, string] => [new THREE.CylinderGeometry(0.09, 0.12, 0.72, 5).rotateZ(-0.1 * k).translate(0.045 * k * k, 0.34 + 0.68 * k, 0), W.wood]), ...[0, 1, 2, 3, 4, 5].map((j): [THREE.BufferGeometry, string] => [frond(j), j % 2 ? W.leaf : W.jungle])), wood.material, 24);
+  wood.castShadow = wood.receiveShadow = palms.castShadow = true; wood.frustumCulled = land.frustumCulled = palms.frustumCulled = false;
+  scene.add(land, pool, wood, palms);
   let key = '', G: Ground | null = null;
 
   /** Cuts the island again. Called when land is bought, the beach opens or the mountain grows. */
@@ -73,6 +77,14 @@ export function makeLand(scene: THREE.Scene, trees = 220) {
       if (d > -0.7 || plain(g, x, z) || r < g.base * 0.62) continue;
       const s = 0.8 + hash(i, 3) * 0.7; mat.compose(new THREE.Vector3(x, height(g, x, z) - 0.1, z), quat, new THREE.Vector3(s, s * (0.9 + hash(i, 4) * 0.4), s)); wood.setMatrixAt(n, mat); wood.setColorAt(n++, tint.setScalar(0.8 + hash(i, 5) * 0.45));
     }
+    // Palms lean over the sand, away from the middle of the beach where things wash up.
+    let m = 0; const mid = (g.left + g.right) / 2;
+    for (let i = 0; m < 24 && i < 900; i++) {
+      const x = x0 + hash(i, 7) * (x1 - x0), z = z0 + hash(i, 8) * (z1 - z0), d = outside(g, x, z);
+      if (d < 0.25 || d > sandWidth(g, z) - 0.5 || (z > g.front - 1 && Math.abs(x - mid) < (g.right - g.left) / 2 - JUNGLE) || Math.hypot(x - g.x, z - g.z) < g.base) continue;
+      const s = 0.85 + hash(i, 9) * 0.5; mat.compose(new THREE.Vector3(x, height(g, x, z) - 0.05, z), quat.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash(i, 10) * 6.283), new THREE.Vector3(s, s, s)); palms.setMatrixAt(m, mat); palms.setColorAt(m++, tint.setScalar(0.9 + hash(i, 11) * 0.3));
+    }
+    quat.identity(); palms.count = m; palms.instanceMatrix.needsUpdate = true; if (palms.instanceColor) palms.instanceColor.needsUpdate = true;
     wood.count = n; wood.instanceMatrix.needsUpdate = true; if (wood.instanceColor) wood.instanceColor.needsUpdate = true;
   }
   function update(t: number, h: Heat) {

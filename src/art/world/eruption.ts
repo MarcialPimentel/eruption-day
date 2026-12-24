@@ -18,12 +18,18 @@ export function makeEruption(scene: THREE.Scene, ashCount = 3000) {
     fragmentShader: `uniform float uTime, uHeat, uLen; varying vec2 vUv; varying vec3 vN;
       void main(){ float n = sin(vUv.y * uLen * 1.1 - uTime * 11.0 + sin(vUv.x * 12.566) * 1.6) * 0.5 + 0.5;
         vec3 c = mix(${glsl(W.lavaRed)}, ${glsl(W.lava)}, floor(n * 3.0) / 2.0);
-        float core = pow(max(vN.z, 0.0), 1.6); c = mix(c, ${glsl(W.lavaHot)}, core * core * 0.8);
-        gl_FragColor = vec4(c * (1.1 + core * 0.9) * uHeat, 1.0); }`,
+        float core = pow(max(vN.z, 0.0), 2.0); c = mix(c, ${glsl(W.lavaHot)}, smoothstep(0.25, 0.8, core)); c = mix(c, ${glsl(W.core)}, smoothstep(0.8, 1.0, core) * 0.6);
+        gl_FragColor = vec4(c * (1.05 + core * 0.45) * uHeat, 1.0); }`,
+  }));
+  // A soft shell of light round the column, so it glows rather than sits as a stripe.
+  const halo = new THREE.Mesh(column.geometry, new THREE.ShaderMaterial({
+    uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: 'varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float uHeat; varying vec3 vN; void main(){ float a = pow(max(vN.z, 0.0), 2.6); gl_FragColor = vec4(${glsl(W.lava)} * a * 0.16 * uHeat, 1.0); }`,
   }));
   const head = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial());
   const SMOKE = 96, smoke = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ flatShading: true, emissive: C(W.smoke).multiplyScalar(0.45) }), SMOKE);
-  const puffs = Array.from({ length: SMOKE }, (_, i) => ({ born: i < 6 ? 0 : hash(i, 1) ** 1.4 * 7, a: hash(i, 2) * 6.283, out: 0.6 + hash(i, 3) * 3.6, up: 0.15 + hash(i, 4) * 0.85, size: 0.5 + hash(i, 5) * 0.8 }));
+  const puffs = Array.from({ length: SMOKE }, (_, i) => ({ born: i < 6 ? 0 : hash(i, 1) ** 1.4 * 7, a: hash(i, 2) * 6.283, out: 0.6 + hash(i, 3) * 3.6, up: 0.15 + hash(i, 4) * 0.85, size: 1.3 + hash(i, 5) * 1.6 }));
   const sparkGeo = new THREE.BufferGeometry(), ashGeo = new THREE.BufferGeometry();
   {
     const n = 420, v = new Float32Array(n * 3), s = new Float32Array(n); for (let i = 0; i < n; i++) { const a = hash(i, 6) * 6.283, o = hash(i, 7) * 4; v.set([Math.cos(a) * o, 6 + hash(i, 8) * 14, Math.sin(a) * o], i * 3); s[i] = hash(i, 9); }
@@ -41,7 +47,7 @@ export function makeEruption(scene: THREE.Scene, ashCount = 3000) {
     vertexShader: 'uniform float uTime; uniform vec3 uMid; void main(){ vec3 p = position; p.y = mod(p.y - uTime * (1.6 + fract(position.x * 7.3) * 1.4), 34.0); p.x += sin(uTime * 0.7 + position.z) * 0.8; vec4 mv = viewMatrix * vec4(p + uMid, 1.0); gl_PointSize = (1.2 + fract(position.z * 3.1) * 1.6) * 130.0 / -mv.z; gl_Position = projectionMatrix * mv; }',
     fragmentShader: 'uniform vec3 col; uniform float uAsh; void main(){ vec2 d = gl_PointCoord - 0.5; if (abs(d.x) + abs(d.y) > 0.5) discard; gl_FragColor = vec4(col * 1.15, uAsh * 0.85); }',
   }));
-  for (const o of [column, head, smoke, sparks, ashFall]) { o.frustumCulled = false; scene.add(o); }
+  for (const o of [column, halo, head, smoke, sparks, ashFall]) { o.frustumCulled = false; scene.add(o); }
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), hot = new THREE.Color(), cold = C(W.smoke), pale = C(W.ash), tint = new THREE.Color();
   let blast = -1e9, over = -1e9, was = false, peak = 0, fat = 1;
   const h = calm();
@@ -62,8 +68,8 @@ export function makeEruption(scene: THREE.Scene, ashCount = 3000) {
 
     U.uTime.value = t; U.uHeat.value = h.heat; U.uSince.value = since; U.uAsh.value = h.ash; U.uCrater.value.set(g.x, top - 0.3, g.z); U.uMid.value.set(g.x, -1, g.z + g.base + 6);
     const len = Math.max(0.01, tipY - top + 0.5), wide = up ? (1.0 + 0.08 * Math.sin(t * 9)) * g.crater * 0.85 * fat : 0;
-    column.visible = head.visible = up; column.position.set(g.x, top - 0.5, g.z); column.scale.set(wide, len, wide); U.uLen.value = len;
-    head.position.set(g.x, tipY, g.z); head.scale.setScalar(wide * 1.25); (head.material as THREE.MeshBasicMaterial).color.set(W.lava).multiplyScalar(2.2);
+    column.visible = head.visible = halo.visible = up; column.position.set(g.x, top - 0.5, g.z); column.scale.set(wide, len, wide); halo.position.copy(column.position); halo.scale.set(wide * 2.6, len, wide * 2.6); U.uLen.value = len;
+    head.position.set(g.x, tipY, g.z); head.scale.setScalar(wide * 1.25); (head.material as THREE.MeshBasicMaterial).color.set(W.lava).multiplyScalar(1.5);
     sparks.visible = since < 12; ashFall.visible = h.ash > 0.001;
 
     // Smoke climbs with the fire: each boulder is born at the crater, rises part of the way to the top and swells.

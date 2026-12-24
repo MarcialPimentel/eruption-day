@@ -29,7 +29,7 @@ export const sky = {
   day: { top: '#2f8fb8', horizon: '#bfeee0', hemiSky: '#dff7f0', hemiGround: '#3c6a4a', hemi: 1.15, sun: '#fff1d0', sunPower: 2.3, sea: 1 },
   night: { top: '#04161d', horizon: '#0e4a4e', hemiSky: '#3f8f95', hemiGround: '#0b2a26', hemi: 0.75, sun: '#9fd8e6', sunPower: 0.7, sea: 0.34 },
   storm: { top: '#020d0c', horizon: '#0b2b25', hemiSky: '#6f8f88', hemiGround: '#17382f', hemi: 0.9, sun: '#ffd2a8', sunPower: 0.5, sea: 0.45 },
-  glow: '#ff6a2a', space: '#03090d',
+  glow: '#ff6a2a', space: '#02100e',
 };
 
 /** Menus and the HUD. Light is shell paper with deep-green ink; dark is the jungle at night with shell ink. */

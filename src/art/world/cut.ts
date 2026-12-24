@@ -42,7 +42,11 @@ export interface Ground { left: number; right: number; back: number; front: numb
 export interface Heat { charge: number; heat: number; flow: number; ash: number; storm: number; glow: number; shock: number; shockAmp: number }
 export const calm = (): Heat => ({ charge: 0, heat: 0, flow: 0, ash: 0, storm: 0, glow: 0, shock: -50, shockAmp: 0 });
 /** How far a point is outside the land's rounded edge. Below zero is on the land. */
-export const outside = (g: Ground, x: number, z: number, round = 2) => {
-  const cx = (g.left + g.right) / 2, cz = (g.back + g.front) / 2, dx = Math.abs(x - cx) - ((g.right - g.left) / 2 - round), dz = Math.abs(z - cz) - ((g.front - g.back) / 2 - round);
-  return Math.hypot(Math.max(dx, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dz), 0) - round;
+export const outside = (g: Ground, x: number, z: number) => {
+  const cx = (g.left + g.right) / 2, cz = (g.back + g.front) / 2, round = corner(g), dx = Math.abs(x - cx) - ((g.right - g.left) / 2 - round), dz = Math.abs(z - cz) - ((g.front - g.back) / 2 - round);
+  return Math.hypot(Math.max(dx, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dz), 0) - round - bulge(Math.atan2(z - cz, x - cx));
 };
+/** The coast is a natural curve: wide round corners, and bays and points that only ever add land, so nothing to touch ends up in the sea. The sea draws the same sums. */
+export const corner = (g: Ground) => Math.min(7, (g.right - g.left) / 2 - 1, (g.front - g.back) / 2 - 1);
+export const bulge = (a: number) => 1.1 * (0.5 + 0.5 * Math.sin(3 * a + 1.3)) + 0.8 * (0.5 + 0.5 * Math.sin(5 * a + 4.1)) + 0.6 * (0.5 + 0.5 * Math.sin(2 * a + 0.4));
+export const BULGE = 'float bulge(float a){ return 1.1 * (0.5 + 0.5 * sin(3.0 * a + 1.3)) + 0.8 * (0.5 + 0.5 * sin(5.0 * a + 4.1)) + 0.6 * (0.5 + 0.5 * sin(2.0 * a + 0.4)); }';
