@@ -55,9 +55,9 @@ Nothing plays before the first press, and a hidden tab goes silent. An open wind
 | Rumble before the blast | rises from about -38 to -20 dB | |
 | Beach, planting, buying | -26 to -23 dB | -8 dB |
 | A seed, a find, learning, a villager | -20 to -18 dB | -6 dB |
-| An ordinary eruption | -11 dB | -2 dB |
-| Breaking something | -14 dB after a -10 dB blast | -2 dB |
-| The Big One | -8 dB | -1 dB |
+| An ordinary eruption | -12 dB | -4 dB |
+| Breaking something | -17 dB after a -11 dB blast | -4 dB |
+| The Big One | -11 dB | -3 dB |
 
 ## Where the recordings come from
 
