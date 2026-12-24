@@ -3,8 +3,10 @@
 !server
 !src
 !index.html
+!next.html
 !package.json
 !package-lock.json
+!tools/build-next.mjs
 !tools/check-release.mjs
 !vite.config.ts
 !tsconfig.json

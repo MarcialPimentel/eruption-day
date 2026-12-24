@@ -43,6 +43,22 @@ async function walk(who: 'pc' | 'phone') {
   const shut = await context.newPage(); await shut.goto(`${url}/feedback-inbox`); check(who, !(await shut.content()).includes('More goats'), 'the inbox is shut without the key');
   await shut.fill('[name=key]', 'walk-key'); await shut.click('button'); await shut.getByText(`More goats please, from ${who}`).waitFor();
   const seen = await shut.locator('.note', { hasText: `from ${who}` }).innerText(); check(who, /idea/.test(seen) && /screen: island · goal: Over the treetops · eruptions: 0/.test(seen) && /browser: /.test(seen) && /run: \d+:\d\d played/.test(seen), 'Marz sees it, with what was going on'); await shut.screenshot({ path: `${out}${who}-3-inbox.jpg`, type: 'jpeg', quality: 75 });
+
+  // The new game's early version, at its own address with its own save.
+  const fronts = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => !k.startsWith('eruption-day-new')).sort()));
+  await page.goto('about:blank'); await page.goto(`${url}/healthz`); const front = await fronts();
+  await page.goto(`${url}/next`); await page.waitForFunction(() => /plant corn/.test(document.getElementById('hint')!.textContent!)); await page.waitForTimeout(500); await picture('4-next');
+  check(who, /early version/i.test(await page.title()) && await page.locator('#early').isVisible(), '/next opens the new game, labelled as an early version');
+  await page.keyboard.press('Backquote'); check(who, await page.evaluate(() => !document.querySelector('[id^=test-scene]') && !('__new' in window)), 'with no test scene');
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('eruption-day-new-1') ?? 'null')), view = (await page.locator('#canvas').boundingBox())!;
+  const tap = (x: number, y: number) => (phone ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)); let at = { x: 0, y: 0 };
+  for (const [fx, fy] of [0.45, 0.55, 0.65, 0.75].flatMap((y) => [0.5, 0.4, 0.6].map((x) => [x, y]))) { at = { x: view.x + view.width * fx, y: view.y + view.height * fy }; await tap(at.x, at.y); await page.waitForTimeout(150); if (!/plant corn/.test((await page.textContent('#hint'))!)) break; }
+  await page.waitForFunction(() => { const s = JSON.parse(localStorage.getItem('eruption-day-new-1') ?? 'null'); return s?.g.plots.some((p: { spots: number[] } | null) => p?.spots.some((x) => x >= 1)); }, null, { timeout: 60000 });
+  await press('#erupt'); await page.waitForFunction(() => JSON.parse(localStorage.getItem('eruption-day-new-1')!).g.eruptions === 1); await page.waitForTimeout(9000); await page.reload(); await page.waitForTimeout(800);
+  const s = await saved(); check(who, s.g.eruptions === 1 && (await page.textContent('#ash-count')) !== '0', 'corn grows, the volcano erupts, and it is still there after a reload');
+  check(who, (await fronts()) === front && front.length > 2, "and today's game keeps its own save, untouched");
+  await press('#feedback-key'); await page.locator('#feedback textarea').fill(`Next version note from ${who}`); await press('#feedback .send'); await page.getByText('Thank you!').waitFor();
+  await shut.goto(`${url}/feedback-inbox`); check(who, /screen: new game/.test(await shut.locator('.note', { hasText: `Next version note from ${who}` }).innerText()), 'notes from it reach the inbox, marked as the new game');
 }
 try { await Promise.all([walk('pc'), walk('phone')]); } catch (e) { failures.push((e as Error).message); }
 // The offline try leaves one expected network error in each console.

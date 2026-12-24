@@ -1,6 +1,7 @@
 /**
- * npm run walk:new [pc|phone] [start|hands|end]: plays the one-file new game in a hidden, muted Chrome with real mouse or touch input.
+ * npm run walk:new [pc|phone] [start|hands|end|whole]: plays the one-file new game in a hidden, muted Chrome with real mouse or touch input.
  * It reads the game to see what's ready, but every action goes through the screen. Parts run one after the other, about a minute each, so a busy PC keeps up.
+ * `whole` plays all of it from nothing to the end card at 8x speed, closing and opening the game on the way. It takes several minutes, so it runs only when asked for.
  */
 import { mkdirSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -76,6 +77,36 @@ async function walk(who: 'pc' | 'phone', part: string) {
       await drag([(await see()).plots[0].mid]); check((await see()).plots[0].thing === 'corn', 'and a new village starts');
       const g = (await see()).g; await page.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await open(); const back = (await see()).g; check(back.bigOnes === 1 && back.magma === g.magma && back.broken === g.broken, 'closing and opening the file brings the game back');
     }
+    if (part === 'whole') {
+      await drag([(await see()).plots[0].mid]); await speed(8);
+      let heard = Date.now(), lastRaw = Infinity, tries = 0, told = -1, closed = false, over = false; const end = Date.now() + 25 * 60000;
+      while (Date.now() < end && !over) {
+        const s = await see();
+        if (Date.now() - heard > 15000) { heard = Date.now(); console.log(`${who} whole:   ${Math.round(s.full * 100)}% full, ${Math.round(s.g.ash)} Ash, ${s.g.eruptions} eruptions, best ${Math.round(s.g.best)} of ${s.next}, big ${s.big}, show ${s.show}, ${s.bench.length} waiting, ${s.plots.map((p: Seen['plots'][0]) => `${p.thing?.slice(0, 4)}${p.who === null ? '' : '*'}${p.pile}`).join(' ')}`); }
+        if (s.show) { await page.waitForTimeout(100); continue; }
+        if (s.over) { over = true; break; }
+        if (s.g.broken !== told) { told = s.g.broken; tries = 0; lastRaw = Infinity; console.log(`${who} whole: ${told} broken, ${s.g.bigOnes} Big Ones, ${Math.round((await page.evaluate(() => (window as any).__new.app.played)) / 60)} min of game, ${Math.round((Date.now() - started) / 1000)} s here`); }
+        if (await page.locator('#tree').isVisible()) {
+          for (let i = 0; i < 9; i++) { const n = await page.evaluate(() => { const { app, R } = (window as any).__new; return R.nodesOf(app.N).filter((x: string) => R.canLearn(app.g, app.N, x)).sort((a: string, b: string) => app.N.tree[a].price - app.N.tree[b].price)[0]; }); if (!n) break; await press(`[data-node=${n}]`); await press('#tree .learn'); await page.waitForTimeout(80); }
+          await press('#tree .back'); await page.waitForTimeout(100); lastRaw = Infinity; tries = 0; continue;
+        }
+        if (!closed && s.g.bigOnes === 1 && s.g.broken >= 4) { closed = true; await page.evaluate(() => window.dispatchEvent(new Event('pagehide'))); const was = (await see()).g; await open(); const g = (await see()).g; check(g.bigOnes === 1 && g.broken === was.broken && g.tree.join() === was.tree.join() && g.eruptions === was.eruptions, 'closing and opening halfway carries on from the same place'); await speed(8); continue; }
+        if (s.bench.length) { const to = s.plots.filter((p: Seen['plots'][0]) => p.thing && p.who === null).pop(); if (to) await drag([s.bench[0], to.mid]); }
+        if (s.ready && (s.reach || s.full > 0.9)) {
+          const raw = await page.evaluate(() => { const { app, R } = (window as any).__new; return (R.grownSize(app.g, app.N) + R.orbitSize(app.g)) * R.multiplier(app.g, app.N); }), climbs = Math.max(1.02, raw / lastRaw);
+          if (s.big && tries >= 1 && raw < s.next && Math.log(s.next / raw) / Math.log(climbs) > 2) { await press('#big'); await press('#ask .go'); await page.waitForTimeout(100); continue; }
+          lastRaw = raw; tries++; await press('#erupt'); await page.waitForTimeout(100); continue;
+        }
+        if (s.litter.length) { const xs = s.litter.map((l: P) => l.x), y = s.litter[0].y; await drag([{ x: Math.min(...xs) - 10, y }]); await page.waitForTimeout(400); await drag([{ x: Math.max(...xs) + 10, y }]); await page.waitForTimeout(500); }
+        const pick = await page.evaluate(() => { const { app, R } = (window as any).__new, { g, N } = app, big = (t: string) => N.things[t].size * N.things[t].cap; return !g.plots.some(Boolean) ? 'corn' : R.thingsOf(N).filter((t: string) => R.isOpen(g, N, t) && R.buildPrice(g, N, t) <= Math.max(N.things.corn.price * 2, g.ash * 0.5)).sort((a: string, b: string) => big(b) - big(a))[0]; });
+        const empty = s.plots.findIndex((p: Seen['plots'][0]) => !p.thing);
+        if (empty >= 0) { if (pick && (s.picked === pick || await can(pick))) { if (s.picked !== pick) await buy(pick, 'grow'); if ((await see()).picked === pick) await drag([s.plots[empty].mid]); if ((await see()).picked) await page.keyboard.press('Escape'); } }
+        else for (const t of ['heat', 'land', 'soil', 'room', 'school']) if (await can(t)) { await buy(t, 'better'); break; }
+        if (!(await gather(s))) await page.waitForTimeout(50);
+      }
+      check(over, 'plays by hand from nothing to the end'); const g = (await see()).g; check(g.bigOnes >= 2 && closed, `with ${g.bigOnes} Big Ones on the way`);
+      await page.waitForSelector('#ending:not([hidden])'); await picture('whole-ending'); await open(); check((await see()).over && await page.locator('#ending').isVisible(), 'and the end is still there after closing and opening');
+    }
     if (part === 'hands') {
       await jump('The Island opens'); 
       let s = await see(); const n = s.g.fallout.length, ash = s.g.ash; check(n > 0, `${n} things lie on the beach`); await picture('beach');
@@ -102,8 +133,8 @@ async function walk(who: 'pc' | 'phone', part: string) {
     ran++; console.log(`${who} ${part}: finished in ${Math.round((Date.now() - started) / 1000)} s`);
   } catch (e) { failures.push(`${who} ${part}: ${(e as Error).message.split('\n')[0]}`); console.log(e); } finally { await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 5000))]); }
 }
-const asked = process.argv.slice(2), pick = (all: string[]) => (all.some((x) => asked.includes(x)) ? all.filter((x) => asked.includes(x)) : all);
-for (const who of pick(['pc', 'phone'])) for (const part of pick(['start', 'hands', 'end'])) await walk(who as 'pc', part);
+const asked = process.argv.slice(2), pick = (all: string[]) => (all.some((x) => asked.includes(x)) ? all.filter((x) => asked.includes(x)) : all.filter((x) => x !== 'whole'));
+for (const who of pick(['pc', 'phone'])) for (const part of pick(['start', 'hands', 'end', 'whole'])) await walk(who as 'pc', part);
 if (!ran) failures.push('nothing was played');
 console.log(failures.length ? `\nFAILED\n${[...new Set(failures)].join('\n')}` : '\nEverything passed.');
 process.exit(failures.length ? 1 : 0);

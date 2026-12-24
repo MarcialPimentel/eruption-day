@@ -449,3 +449,7 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-23 | Animals no longer eat corn. Roles replace that rule | Marz | "drop the corn rule" |
 | 2026-12-23 | The first two scales have 14 things to hit, seven each, instead of 12 | Studio Head (proxy) | The accepted GDD wants something new at least every 8 minutes, and Marz said "yes to all your picks". Five couldn't fill an hour on the Island |
 | 2026-12-23 | The first villager comes from the second thing hit, at about 2.5 minutes | Studio Head (proxy) | It keeps the GDD's "2 to 3 minutes" |
+| 2026-12-24 | Updates in the new direction can go public when they're ready, without asking Marz again | Marz (passed on by the Studio Head) | "feel free to push updates to eruption whenever something from the new direction is ready." |
+| 2026-12-24 | Step 1 goes public at its own address, /next, labelled as an early version with its own save. The front page keeps today's game until Marz has played the new one | Studio Head (proxy) | Keeps players' saves safe and lets Marz compare the two |
+| 2026-12-24 | Direction for the look: tribal, deep green with teal accents, against the volcano's reds | Marz (passed on by the Studio Head) | "for eruption i like the idea of a tribal, deep green, teal accents, to contrast the red, eruption, volcano colors". For the art direction stage; step 1 stays in plain shapes |
+| 2026-12-24 | Push the graphics hard | Marz (passed on by the Studio Head) | "lets amke sure we're pushing the graphic capabilities with these next two games" |

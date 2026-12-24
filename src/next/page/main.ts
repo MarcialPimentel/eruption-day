@@ -1,6 +1,6 @@
-/** The new game's page (new.html). It is not linked from the live game, and the release build leaves it out. */
-import '../../theme';
-import '../../style.css';
+/** The new game's page (next.html), at /next as an early version. The front page never links to it or loads any of it. */
+import './look';
+import './base.css';
 import './style.css';
 import * as R from '../rules';
 import { app, load, loadNumbers, save, step } from './app';
@@ -8,15 +8,17 @@ import * as hud from './hud';
 import { setupFeedback } from './feedback';
 import { listen } from './input';
 import { climbHeight, climbY, mountain } from './layout';
-import { openPanel } from './panel';
 import { SKY } from './words';
 import { makeWorld, type Stage } from './world';
 
 const canvas = document.getElementById('canvas') as HTMLCanvasElement;
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
-loadNumbers(); load(); hud.setup(); setupFeedback();
+/** Marz's own copies have the test scene. The public early version doesn't, and always plays by the game's own numbers. */
+const TEST = import.meta.env.DEV || import.meta.env.VITE_TEST_SCENE === '1';
+if (TEST) loadNumbers();
+load(); hud.setup(); setupFeedback();
 const world = makeWorld(canvas);
-openPanel(world);
+if (TEST) void import('./panel').then((m) => m.openPanel(world));
 listen(canvas, world.ground, world.unit, () => { if (app.show && app.show.at < app.show.seconds * 0.8) app.show.at = app.show.seconds * 0.8; });
 
 let broke: number | null = null;

@@ -1,4 +1,4 @@
-/** The new game's test scene: every number live, moments to jump to, time control and shows to watch. The whole page is a test build, so it's always here. */
+/** The new game's test scene: every number live, moments to jump to, time control and shows to watch. Only in Marz's own copies: the public early version leaves it out. */
 import '../../test-scene/panel.css';
 import * as R from '../rules';
 import { settings, withChanges } from '../numbers';
@@ -19,7 +19,7 @@ export function openPanel(world: ReturnType<typeof makeWorld>) {
   try { withChanges(changes); } catch { changes = {}; }
   Object.assign(window, { __new: { app, R, world, restart, SITUATIONS, blow, step, Lay } });
 
-  const key = document.createElement('button'); key.id = 'test-scene-key'; key.textContent = 'Test'; key.title = 'Test scene (` key)';
+  const key = document.createElement('button'); key.id = 'test-scene-key'; key.textContent = 'Test'; key.title = 'Test scene (` key)'; key.style.top = 'calc(134px + env(safe-area-inset-top))';
   const panel = document.createElement('aside'); panel.id = 'test-scene'; panel.hidden = true;
   const toggle = () => { panel.hidden = !panel.hidden; readout(); };
   key.onclick = toggle; addEventListener('keydown', (e) => { if (e.code === 'Backquote') { e.preventDefault(); toggle(); } });
