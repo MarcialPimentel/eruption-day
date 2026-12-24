@@ -1,4 +1,4 @@
-/** Every number in the new game. The live game doesn't read this file; its numbers are in src/data/tuning.json. */
+/** Every number in the new game. The first game doesn't read this file; its numbers are in src/data/tuning.json. */
 import data from './numbers.json';
 
 export type Numbers = typeof data;

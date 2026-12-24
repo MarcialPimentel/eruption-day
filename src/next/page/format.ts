@@ -1,4 +1,4 @@
-/** The new game's numbers in words. Its own copy, so the front page's never changes with it. */
+/** The new game's numbers in words. Its own copy, so the first game's never changes with it. */
 const short = (n: number) => (n >= 100 ? Math.round(n).toLocaleString('en-US') : String(Math.round(n * 10) / 10));
 const YEAR = 9.4607e15, UP: [number, string][] = [[1e3, 'km'], [1e9, 'million km'], [1e12, 'billion km'], [YEAR / 10, 'light years'], [YEAR * 1e6, 'million light years'], [YEAR * 1e9, 'billion light years']];
 /** Meters, up to the edge of the universe (about 46 billion light years). */

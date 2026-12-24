@@ -1,6 +1,6 @@
 # Test scene
 
-For trying numbers and situations while the game runs. It's in development builds only; `npm run build` fails if any of it gets into a release.
+For trying numbers and situations while the game runs. This is the first game's, at `/old` while `npm run dev` runs; the new game has [its own](new-game.md). It's in development builds only; `npm run build` fails if any of it gets into a release.
 
 **Open it:** press the **`** key (left of 1), or the **Test** button at the top left.
 

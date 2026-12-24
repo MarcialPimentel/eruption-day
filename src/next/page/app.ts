@@ -1,4 +1,4 @@
-/** Everything the new game's page shares: the game, the numbers in use and what the player is doing. Its save is its own; the live game's keys are never touched. */
+/** Everything the new game's page shares: the game, the numbers in use and what the player is doing. Its save is its own; the first game's keys are never touched. */
 import * as R from '../rules';
 import { numbers, withChanges, type Numbers } from '../numbers';
 import * as F from './format';

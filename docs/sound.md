@@ -1,6 +1,6 @@
 # Sound in the new game
 
-What plays, where it comes from, how loud it is, and what Marz should listen for. This is only the new game (`/next` and the one-file copy). Today's front page has no sound.
+What plays, where it comes from, how loud it is, and what Marz should listen for. This is only the new game (the front page, the one-file copy and the Windows app). The first game, at `/old`, has no sound.
 
 **Nobody has heard it yet.** It was chosen and mixed by measuring. Marz's ears decide.
 

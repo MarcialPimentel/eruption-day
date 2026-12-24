@@ -1,4 +1,4 @@
-/** The new game's test scene: every number live, moments to jump to, time control and shows to watch. Only in Marz's own copies: the public early version leaves it out. */
+/** The new game's test scene: every number live, moments to jump to, time control and shows to watch. Only in Marz's own copies: the public one leaves it out. */
 import '../../test-scene/panel.css';
 import * as R from '../rules';
 import { settings, withChanges } from '../numbers';

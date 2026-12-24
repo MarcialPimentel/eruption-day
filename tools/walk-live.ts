@@ -19,11 +19,11 @@ async function walk(who: 'pc' | 'phone') {
   page.on('pageerror', (e) => failures.push(`${who}: page error ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') failures.push(`${who}: console ${m.text()} ${m.location().url}`); });
   const picture = (name: string) => page.screenshot({ path: `${out}${who}-${name}.jpg`, type: 'jpeg', quality: 75 });
-  await page.goto(`${url}/?test`); await page.waitForFunction(() => document.getElementById('hint')!.textContent !== ''); await page.waitForTimeout(500);
+  // The first game, at /old: exactly as it was when it was the front page.
+  await page.goto(`${url}/old?test`); await page.waitForFunction(() => document.getElementById('hint')!.textContent !== ''); await page.waitForTimeout(500);
   await page.keyboard.press('Backquote');
   check(who, await page.evaluate(() => !document.querySelector('[id^=test-scene]') && !('__game' in window)), 'no test scene, with ?test in the address or with its key');
-  await page.goto(`${url}/systems`); check(who, page.url() === `${url}/` && await page.locator('#erupt').isVisible(), '/systems only opens the game');
-  await page.waitForFunction(() => document.getElementById('hint')!.textContent !== ''); await picture('1-start');
+  check(who, /first version/.test(await page.title()) && !(await page.locator('#early').count()), '/old opens the first game'); await picture('1-old');
   const inside = (id: string) => page.evaluate((id) => { const a = document.getElementById(id)!.getBoundingClientRect(); return a.width >= 44 && a.height >= 44 && a.right <= innerWidth && !['goal', 'ash', 'hint'].some((o) => { const b = document.getElementById(o)!.getBoundingClientRect(); return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }); }, id);
   check(who, await inside('feedback-key'), 'the Feedback button is finger-sized and covers nothing');
 
@@ -45,12 +45,14 @@ async function walk(who: 'pc' | 'phone') {
   await shut.fill('[name=key]', 'walk-key'); await shut.click('button'); await shut.getByText(`More goats please, from ${who}`).waitFor();
   const seen = await shut.locator('.note', { hasText: `from ${who}` }).innerText(); check(who, /idea/.test(seen) && /screen: island · goal: Over the treetops · eruptions: 0/.test(seen) && /browser: /.test(seen) && /run: \d+:\d\d played/.test(seen), 'Marz sees it, with what was going on'); await shut.screenshot({ path: `${out}${who}-3-inbox.jpg`, type: 'jpeg', quality: 75 });
 
-  // The new game's early version, at its own address with its own save.
+  // The new game, at the front page, beside the first game's save.
   const fronts = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => !k.startsWith('eruption-day-new')).sort()));
-  await page.goto('about:blank'); await page.goto(`${url}/healthz`); const front = await fronts();
+  await page.goto('about:blank'); await page.goto(`${url}/healthz`); check(who, (await page.textContent('body')) === '{"ok":true,"build":"abc1234"}', '/healthz names the build'); const front = await fronts();
+  check(who, /"eruption-day-sandbox-2"/.test(front) && /farm/.test(front), "the first game's save holds the farm planted at /old");
   await page.bringToFront(); // a tab behind the inbox draws about twice a second, so the game would crawl
-  await page.goto(`${url}/next`); await page.waitForFunction(() => /plant corn/.test(document.getElementById('hint')!.textContent!)); await page.keyboard.press('Enter'); /* past the title screen */ await page.waitForTimeout(900); await picture('4-next');
-  check(who, /early build/.test(await page.title()) && await page.locator('#early').isVisible(), '/next opens the new game, labelled as an early version');
+  await page.goto(`${url}/systems`); check(who, page.url() === `${url}/`, '/systems only opens the front page');
+  await page.goto(`${url}/?test`); await page.waitForFunction(() => /plant corn/.test(document.getElementById('hint')!.textContent!)); await page.waitForTimeout(900); await picture('4-title'); await page.keyboard.press('Enter'); /* past the title screen */ await page.waitForTimeout(900); await picture('5-front');
+  check(who, (await page.title()) === 'Eruption Day' && await page.locator('#early').isVisible() && !(await page.locator('dialog[open]').count()), 'the front page is the new game, and an old save there starts it cleanly');
   await page.keyboard.press('Backquote'); check(who, await page.evaluate(() => !document.querySelector('[id^=test-scene]') && !('__new' in window)), 'with no test scene');
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('eruption-day-new-1') ?? 'null')), view = (await page.locator('#canvas').boundingBox())!;
   const tap = (x: number, y: number) => (phone ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)); let at = { x: 0, y: 0 };
@@ -58,12 +60,19 @@ async function walk(who: 'pc' | 'phone') {
   await page.waitForFunction(() => { const s = JSON.parse(localStorage.getItem('eruption-day-new-1') ?? 'null'); return s?.g.plots.some((p: { spots: number[] } | null) => p?.spots.some((x) => x >= 1)); }, null, { timeout: 60000 });
   await press('#erupt'); await page.waitForFunction(() => JSON.parse(localStorage.getItem('eruption-day-new-1')!).g.eruptions === 1); await page.waitForTimeout(9000); await page.reload(); await page.waitForTimeout(800); await page.keyboard.press('Enter'); /* past the title screen */
   const s = await saved(); check(who, s.g.eruptions === 1 && (await page.textContent('#ash-count')) !== '0', 'corn grows, the volcano erupts, and it is still there after a reload');
-  check(who, (await fronts()) === front && front.length > 2, "and today's game keeps its own save, untouched");
-  await press('#feedback-key'); await page.locator('#feedback textarea').fill(`Next version note from ${who}`); await press('#feedback .send'); await page.getByText('Thank you!').waitFor();
-  await shut.goto(`${url}/feedback-inbox`); check(who, /screen: new game/.test(await shut.locator('.note', { hasText: `Next version note from ${who}` }).innerText()), 'notes from it reach the inbox, marked as the new game');
-  // A real save from the first build at /next still opens, with everything in it.
-  await page.evaluate((t) => addEventListener('pagehide', () => localStorage.setItem('eruption-day-new-1', t)), readFileSync('tests/saves/next-v0-played.json', 'utf8')); await page.reload(); await page.waitForTimeout(800); await page.keyboard.press('Enter'); /* past the title screen */
-  check(who, /space glove/.test((await page.textContent('#goal-text'))!) && !(await page.locator('dialog[open]').count()), 'a game from the first /next build opens where it was left');
+  check(who, (await fronts()) === front && front.length > 2, "and the first game keeps its own save, untouched");
+  await press('#feedback-key'); await page.locator('#feedback textarea').fill(`Front page note from ${who}`); await press('#feedback .send'); await page.getByText('Thank you!').waitFor();
+  await shut.goto(`${url}/feedback-inbox`); check(who, /screen: new game/.test(await shut.locator('.note', { hasText: `Front page note from ${who}` }).innerText()), 'notes from it reach the inbox, marked as the new game');
+  // A player from /next: a real save from its first build, opened by the old link, is there at the front page.
+  await page.evaluate((t) => addEventListener('pagehide', () => localStorage.setItem('eruption-day-new-1', t)), readFileSync('tests/saves/next-v0-played.json', 'utf8')); await page.goto(`${url}/next`); check(who, page.url() === `${url}/`, '/next goes to the front page'); await page.waitForTimeout(800); await page.keyboard.press('Enter'); /* past the title screen */
+  check(who, /space glove/.test((await page.textContent('#goal-text'))!) && !(await page.locator('dialog[open]').count()), 'and a game played at /next is there, where it was left');
+  // Back to the first game: its farm is still growing after all of that.
+  check(who, (await fronts()) === front, "the first game's save is still untouched");
+  const mine = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith('eruption-day-new')).sort()));
+  await page.goto(`${url}/healthz`); const news = await mine();
+  await page.goto(`${url}/old`); await page.waitForFunction(() => document.getElementById('hint')!.textContent !== ''); await page.waitForTimeout(4000); await picture('6-old-again');
+  check(who, await page.evaluate(() => JSON.parse(localStorage.getItem('eruption-day-sandbox-2')!).g.plots.some((p: { kind: string } | null) => p?.kind === 'farm')), 'the first game opens at /old with its farm');
+  await page.goto(`${url}/healthz`); check(who, (await mine()) === news, "and playing it leaves the new game's save alone");
 }
 try { await Promise.all([walk('pc'), walk('phone')]); } catch (e) { failures.push((e as Error).message); }
 // The offline try leaves one expected network error in each console, and Chrome asks the bare /healthz page for an icon.

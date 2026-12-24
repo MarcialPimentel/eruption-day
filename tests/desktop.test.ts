@@ -13,7 +13,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 describe('the Windows app', () => {
   it('keeps everything the new game stores, and nothing else', () => {
     const mine = { 'eruption-day-new-1': 'game', 'eruption-day-new-settings': 's', 'eruption-day-new-kept.5.over': 'old' };
-    expect(pick({ ...mine, 'eruption-day-sandbox': 'front page', other: 'x', 'eruption-day-new-odd': 4 })).toEqual(mine); expect(pick(null)).toEqual({});
+    expect(pick({ ...mine, 'eruption-day-sandbox': 'the first game', other: 'x', 'eruption-day-new-odd': 4 })).toEqual(mine); expect(pick(null)).toEqual({});
   });
   it('saves and loads, and puts a damaged file aside instead of writing over it', () => {
     const file = join(dir, 'new', 'save.json'), save = { 'eruption-day-new-1': 'Olm' };
@@ -21,13 +21,13 @@ describe('the Windows app', () => {
     writeFileSync(file, '{"eruption'); expect(openSave(file, 7)).toBeNull(); expect(readdirSync(join(dir, 'new'))).toEqual(['save.broken-7.json']); expect(read(join(dir, 'new', 'save.broken-7.json'))).toBe('{"eruption'); expect(readJson(file)).toBeNull();
   });
   it('opens on the new game, and serves nothing outside its folder', () => {
-    const root = resolve('.'); expect(gameFile(root, '/')).toBe(join(root, 'next.html'));
+    const root = resolve('.'); expect(gameFile(root, '/')).toBe(join(root, 'index.html'));
     for (const bad of ['/../package.json', '/..%2fpackage.json', '/..%5cpackage.json', '/%', '/nope.js', '/src']) expect(gameFile(join(root, 'src'), bad), bad).toBeNull();
   });
   it('packs what it loads and only the new game, signs and publishes nothing, and leaves the website alone', () => {
     const { build } = JSON.parse(read('desktop/package.json')) as { build: { files: (string | { filter: string[] })[]; publish?: unknown; win: { target: string[] } } }, files = build.files;
     for (const [, f] of main.matchAll(/(?:require\('\.\/|__dirname, ')([\w-]+\.\w+)'/g)) expect(files, f).toContain(f);
-    expect(files.flatMap((f) => (typeof f === 'string' ? [] : f.filter))).toEqual(['next.html', 'assets/**/*', '!assets/index-*']);
+    expect(files.flatMap((f) => (typeof f === 'string' ? [] : f.filter))).toEqual(['index.html', 'assets/**/*', '!assets/old-*']);
     expect(build.publish).toBeUndefined(); expect(build.win.target).toEqual(['dir']); expect(read('desktop/pack.mjs')).toContain('--publish never');
     expect(read('package.json')).not.toContain('electron');
   });

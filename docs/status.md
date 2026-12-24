@@ -4,11 +4,11 @@ Short on purpose (studio standard 5). Decisions live in the GDD Decision Log; pe
 
 ## Milestone
 
-**[Sandbox](https://github.com/MarcialPimentel/eruption-day/milestone/2), then a redesign for Steam.** The sandbox game, still the front page, runs from an empty island to Neptune in plain shapes; [how to test it](test-bed.md). Marz finished it on 2026-12-23 in 48:07, and again in 93:30, and said it "needs a lot of work".
+**[Sandbox](https://github.com/MarcialPimentel/eruption-day/milestone/2), then a redesign for Steam.** The sandbox game, now kept at `/old`, runs from an empty island to Neptune in plain shapes; [how to test it](test-bed.md). Marz finished it on 2026-12-23 in 48:07, and again in 93:30, and said it "needs a lot of work".
 
-The aim is now a Steam game at about $7 and 6 to 8 hours long, ending with an eruption that crosses the universe and blows up the volcano. Marz has accepted the redesign in [the GDD](GDD.md) and settled its conflicts with earlier decisions (Decision Log). Today's game hasn't changed.
+The aim is now a Steam game at about $7 and 6 to 8 hours long, ending with an eruption that crosses the universe and blows up the volcano. Marz has accepted the redesign in [the GDD](GDD.md) and settled its conflicts with earlier decisions (Decision Log). The first game hasn't changed.
 
-The new game is built beside today's one. Step 0: the Village and the Island in the rules and the simulator ([results](balance/new-game.md)). Step 1: about an hour of it to play, the Village and the first ten minutes of the Island ([how to play it](new-game.md)). It has its own address, `/next`, labelled as an early version; the front page stays today's game until Marz has played it. The `/next` online now is the plain-shapes version. Waiting on branches, not merged: the carved look, new balance, sound, settings, a title screen, and a Windows app. Next: Marz plays it and says whether they want a third Big One.
+The new game is the front page (Marz, 2026-12-24). Step 0: the Village and the Island in the rules and the simulator ([results](balance/new-game.md)). Step 1: about an hour of it to play, the Village and the first ten minutes of the Island ([how to play it](new-game.md)). It still says Early version in the corner. `/next` goes to the front page, and games saved there carry on. With it come the carved look, new balance, sound, settings, a title screen, and a Windows app for this PC. Next: Marz plays it and says whether they want a third Big One.
 
 ## Steam checklist
 

@@ -28,7 +28,7 @@ function openSave(file, now = Date.now()) {
 function gameFile(root, pathname) {
   let path;
   try { path = decodeURIComponent(pathname); } catch { return null; }
-  const file = normalize(join(root, path === '/' ? 'next.html' : path));
+  const file = normalize(join(root, path === '/' ? 'index.html' : path));
   return file.startsWith(root + sep) && extname(file) && existsSync(file) ? file : null;
 }
 module.exports = { pick, readJson, writeJson, openSave, gameFile };

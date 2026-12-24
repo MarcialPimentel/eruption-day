@@ -1,6 +1,6 @@
 /**
  * The new game's one theme file: every color and font on its page and in its world. The look is the carved island (docs/pipeline/03-art.md): a green and teal world cut from wood and stone, with red, orange and hot gold kept for the volcano.
- * It shares nothing with the live game's src/theme.ts, so changing it never touches the front page.
+ * It shares nothing with the first game's src/theme.ts, so changing it never touches /old.
  */
 export const look = {
   sky: ['#bfe4ee', '#8cc7e6', '#3b6fb5', '#1a2452', '#0d1130'],

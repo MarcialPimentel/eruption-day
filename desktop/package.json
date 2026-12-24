@@ -31,9 +31,9 @@
         "from": "../dist",
         "to": "game",
         "filter": [
-          "next.html",
+          "index.html",
           "assets/**/*",
-          "!assets/index-*"
+          "!assets/old-*"
         ]
       }
     ],

@@ -1,14 +1,14 @@
 # Playing the new game (step 1)
 
-About an hour in plain shapes: the whole Village, then the first ten minutes of the Island. It stops when you break the spy satellite.
+About an hour: the whole Village, then the first ten minutes of the Island. It stops when you break the spy satellite.
 
 ## Open it
 
-**On any computer or phone, once it's deployed:** open **https://eruption.marz.gg/next**. It says **Early version** in the corner.
+**On any computer or phone, once it's deployed:** open **https://eruption.marz.gg**. It says **Early version** in the corner.
 
 **Without the internet:** double-click `eruption-day-new.html`. `npm run new` makes the file, in the `play` folder. This copy also has the **Test** button.
 
-It has its own save, so your game at eruption.marz.gg isn't touched. The front page doesn't link to it. Each phone, computer or file copy keeps its own save. The game saves by itself, so you can close it and come back.
+A game you started at `/next` is still there. The first game is at **https://eruption.marz.gg/old**, with its own save, untouched. Each phone, computer or file copy keeps its own save. The game saves by itself, so you can close it and come back.
 
 ## Title screen: what to try
 
@@ -34,7 +34,7 @@ It has its own save, so your game at eruption.marz.gg isn't touched. The front p
 - Was there a stretch where nothing new happened?
 - Did you grow a mix because you wanted to, or because the game told you off?
 
-At the end, press **Copy the run log** and paste it to Claude. You can also send notes with the **Feedback** button; at `/next` they go to your inbox.
+At the end, press **Copy the run log** and paste it to Claude. You can also send notes with the **Feedback** button; on the website they go to your inbox.
 
 ## The Test button (only in the file, or while `npm run dev` runs)
 
@@ -44,4 +44,4 @@ At the end, press **Copy the run log** and paste it to Claude. You can also send
 
 ## Not in it yet
 
-Special land, finds that do something (they pay Ash for now), sound, art and the rest of the Island.
+Special land, finds that do something (they pay Ash for now), carved models for the animals and buildings, music, and the rest of the Island.

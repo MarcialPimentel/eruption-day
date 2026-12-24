@@ -1,5 +1,5 @@
 /**
- * The rules of the new game (GDD, systems 1 to 9), beside the live game's in src/core. Nothing the public page loads may import this.
+ * The rules of the new game (GDD, systems 1 to 9), beside the first game's in src/core. Nothing the first game loads may import this.
  * So far: the Village and the Island, fourteen things to hit, roles, villagers who learn, the Big One, a 15-node tree and the beach.
  * No graphics and no randomness.
  */

@@ -1,4 +1,4 @@
-/** The new game's page (next.html), at /next as an early version. The front page never links to it or loads any of it. */
+/** The new game's page (index.html), the front page. The first game is apart from it, at /old (old.html): neither loads any of the other. */
 import './look';
 import './base.css';
 import './style.css';
@@ -18,7 +18,7 @@ import { makeWorld, type Stage } from './world';
 
 const canvas = document.getElementById('canvas') as HTMLCanvasElement;
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
-/** Marz's own copies have the test scene. The public early version doesn't, and always plays by the game's own numbers. */
+/** Marz's own copies have the test scene. The public one doesn't, and always plays by the game's own numbers. */
 const TEST = import.meta.env.DEV || import.meta.env.VITE_TEST_SCENE === '1';
 if (TEST) loadNumbers();
 const told = load(); hud.setup(); setupFeedback(); tellSave(told);
