@@ -16,7 +16,7 @@ async function walk(who: 'pc' | 'phone') {
   const context = await browser.newContext(phone ? { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 760 } });
   const page = await context.newPage(); page.setDefaultTimeout(30000);
   page.on('pageerror', (e) => failures.push(`${who}: page error ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') failures.push(`${who}: console ${m.text()}`); });
+  page.on('console', (m) => { if (m.type() === 'error') failures.push(`${who}: console ${m.text()} ${m.location().url}`); });
   const picture = (name: string) => page.screenshot({ path: `${out}${who}-${name}.jpg`, type: 'jpeg', quality: 75 });
   await page.goto(`${url}/?test`); await page.waitForFunction(() => document.getElementById('hint')!.textContent !== ''); await page.waitForTimeout(500);
   await page.keyboard.press('Backquote');
@@ -61,8 +61,8 @@ async function walk(who: 'pc' | 'phone') {
   await shut.goto(`${url}/feedback-inbox`); check(who, /screen: new game/.test(await shut.locator('.note', { hasText: `Next version note from ${who}` }).innerText()), 'notes from it reach the inbox, marked as the new game');
 }
 try { await Promise.all([walk('pc'), walk('phone')]); } catch (e) { failures.push((e as Error).message); }
-// The offline try leaves one expected network error in each console.
-const real = failures.filter((f) => !/ERR_INTERNET_DISCONNECTED|status of 401/.test(f));
+// The offline try leaves one expected network error in each console, and Chrome asks the bare /healthz page for an icon.
+const real = failures.filter((f) => !/ERR_INTERNET_DISCONNECTED|status of 401|\/favicon\.ico$/.test(f));
 // A busy PC can leave Chrome hanging as it closes; it is stopped when this script ends.
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 5000))]); const gone = new Promise((r) => server.once('exit', r)); server.kill(); await gone; rmSync(data, { recursive: true, force: true });
 console.log(real.length ? `\nFAILED\n${[...new Set(real)].join('\n')}` : '\nEverything passed.'); process.exit(real.length ? 1 : 0);
