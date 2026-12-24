@@ -110,7 +110,7 @@ async function walk(who: 'pc' | 'phone', part: string) {
     if (part === 'hands') {
       await jump('The Island opens'); 
       let s = await see(); const n = s.g.fallout.length, ash = s.g.ash; check(n > 0, `${n} things lie on the beach`); await picture('beach');
-      const xs = s.litter.map((l: P) => l.x), y = s.litter[0].y; await drag([{ x: Math.min(...xs) - 10, y }]); await page.waitForTimeout(1600); await drag([{ x: Math.max(...xs) + 10, y }]); await page.waitForTimeout(2600);
+      const xs = s.litter.map((l: P) => l.x), y = s.litter[0].y; await drag([{ x: Math.min(...xs) - 10, y }]); await page.waitForFunction(() => { const c = (window as any).__new.app.chief; return Math.abs(c.x - c.to) < 0.01; }, null, { timeout: 20000 }); await drag([{ x: Math.max(...xs) + 10, y }]); await page.waitForFunction(() => { const c = (window as any).__new.app.chief; return Math.abs(c.x - c.to) < 0.01; }, null, { timeout: 20000 });
       s = await see(); check(!s.g.fallout.length && s.g.ash > ash, 'the chief walks where you point and picks it all up');
       check(s.bench.length > 0, 'a villager waits on the grass');
       const to = s.plots.findIndex((p: Seen['plots'][0]) => p.thing && p.who === null); await drag([s.bench[0], s.plots[to].mid]); check((await see()).plots[to].who !== null, 'and goes to work where dragged');
