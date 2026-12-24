@@ -4,11 +4,11 @@ About an hour in plain shapes: the whole Village, then the first ten minutes of 
 
 ## Open it
 
-**The easy way:** double-click `eruption-day-new.html`. It opens in your browser and needs no internet. `npm run new` makes the file, in the `play` folder.
+**On any computer or phone, once it's deployed:** open **https://eruption.marz.gg/next**. It says **Early version** in the corner.
 
-**On a phone:** in a terminal in the game's folder, run `npm run phone`. On the phone, on the same Wi-Fi, open the address it prints and add `/new.html` to the end.
+**Without the internet:** double-click `eruption-day-new.html`. `npm run new` makes the file, in the `play` folder. This copy also has the **Test** button.
 
-It has its own save, so your game at eruption.marz.gg isn't touched. It isn't on the public site and nothing links to it. The file and the phone each keep their own save. The game saves by itself, so you can close it and come back.
+It has its own save, so your game at eruption.marz.gg isn't touched. The front page doesn't link to it. Each phone, computer or file copy keeps its own save. The game saves by itself, so you can close it and come back.
 
 ## What's new
 
@@ -24,9 +24,9 @@ It has its own save, so your game at eruption.marz.gg isn't touched. It isn't on
 - Is the beach fun, or a chore?
 - Was there a stretch where nothing new happened?
 
-At the end, press **Copy the run log** and paste it to Claude. Before the end, it's under **Test**, then **Run log**, then **Copy**.
+At the end, press **Copy the run log** and paste it to Claude. You can also send notes with the **Feedback** button; at `/next` they go to your inbox.
 
-## The Test button
+## The Test button (only in the file, or while `npm run dev` runs)
 
 - **Jump to** goes to a moment, such as "First Big One ready". It replaces your current game, so press **Save this moment** first to come back to it.
 - **Numbers** changes anything while you play. **Copy changes** gives you text to paste to Claude. **Save to game** works only while `npm run dev` runs on this PC.

@@ -69,11 +69,12 @@ Only these. Anything else goes to the game or says "not found".
 | Address | What it is |
 |---|---|
 | `/` and `/assets/…` | The game: one page, one script, one style file |
+| `/next` | The new game's early version, with its own save. The front page doesn't link to it |
 | `/healthz` | Which build is live |
 | `/api/feedback` | Takes a player's note. It can't be read here |
 | `/feedback-inbox` | Marz's inbox, shut without the key |
 
-The test scene, the systems page, the docs and the source aren't in the build. `npm run build` fails if the test scene, the systems page or any unexpected file gets in, and the tests ask the server for them and check they're refused.
+The test scene, the systems page, the docs and the source aren't in the build. The two pages are built separately, so the front page's files don't change when the new game does. `npm run build` fails if the front page loads or points to the new game, or if the test scene, the systems page or any unexpected file gets in, and the tests ask the server for them and check they're refused.
 
 ## Read players' notes
 1. Get the key once, and keep it in a password manager:

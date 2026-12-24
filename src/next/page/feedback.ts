@@ -30,6 +30,7 @@ export function setupFeedback() {
       if (r?.ok) { draft = kind = ''; box.innerHTML = '<h2 role="status">Thank you! Your note is saved.</h2>'; setTimeout(() => box.close(), 1600); return; }
       const why = r && r.status !== 404 ? ((await r.json().catch(() => null)) as { error?: string } | null)?.error : null;
       if (why) { problem.textContent = why; send.disabled = false; return; }
+      if (location.protocol !== 'file:' && r?.status !== 404) { problem.textContent = "Couldn't reach the server. Your note is still here: try again in a moment."; send.disabled = false; return; }
       const all = `${kind || 'note'}: ${area.value}\n\n${logText()}`;
       try { await navigator.clipboard.writeText(all); problem.textContent = 'This copy of the game has no inbox. Your note and the run log are copied: paste them to Claude.'; } catch { problem.textContent = 'This copy of the game has no inbox. Copy your note from the box and paste it to Claude.'; }
       send.disabled = false;

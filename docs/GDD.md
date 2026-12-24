@@ -355,7 +355,7 @@ Steps 0 and 1 are small and decide everything. Nothing after them should start b
 | **Throwing in cities and planets isn't funny** | Tone | Everyone leaves first, loudly and proudly. Decide the tone before scale 3 is drawn |
 | **The zoom-out in three.js** | Very large and very small things in one scene flicker | A technical test in step 1: fake the scale by swapping scenes at each pull-back |
 | **A browser game on Steam** | Download size, Steam Deck, achievements, saves | A wrapped build of the current game on a Steam Deck, before step 3 |
-| **A long save in a game still changing** | Eight hours lost to an update | Versioned saves and a test that loads every old save, from step 3 |
+| **A long save in a game still changing** | Eight hours lost to an update | Versioned saves and a test that loads every old save. Done for /next; the desktop file comes with step 3 |
 | **The name** | Two games called "Eruption" exist on Steam, and one called "Extinction Day" | A proper check before any store page |
 
 ## Conflicts, settled by Marz
@@ -449,3 +449,15 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-23 | Animals no longer eat corn. Roles replace that rule | Marz | "drop the corn rule" |
 | 2026-12-23 | The first two scales have 14 things to hit, seven each, instead of 12 | Studio Head (proxy) | The accepted GDD wants something new at least every 8 minutes, and Marz said "yes to all your picks". Five couldn't fill an hour on the Island |
 | 2026-12-23 | The first villager comes from the second thing hit, at about 2.5 minutes | Studio Head (proxy) | It keeps the GDD's "2 to 3 minutes" |
+| 2026-12-24 | Updates in the new direction can go public when they're ready, without asking Marz again | Marz (passed on by the Studio Head) | "feel free to push updates to eruption whenever something from the new direction is ready." |
+| 2026-12-24 | Step 1 goes public at its own address, /next, labelled as an early version with its own save. The front page keeps today's game until Marz has played the new one | Studio Head (proxy) | Keeps players' saves safe and lets Marz compare the two |
+| 2026-12-24 | Direction for the look: tribal, deep green with teal accents, against the volcano's reds | Marz (passed on by the Studio Head) | "for eruption i like the idea of a tribal, deep green, teal accents, to contrast the red, eruption, volcano colors". For the art direction stage; step 1 stays in plain shapes |
+| 2026-12-24 | Push the graphics hard | Marz (passed on by the Studio Head) | "lets amke sure we're pushing the graphic capabilities with these next two games" |
+| 2026-12-24 | Saves carry a version, and record what's broken by name. A save the game can't read is kept, the player is told, and it's offered back once it can be opened | Studio Head (proxy), from the pre-production check | Players' saves start at /next, and one new upgrade would have hidden every older game |
+| 2026-12-24 | The look is a carved island: everything cut from wood and stone or woven, a cool green and teal world, and red only for the volcano. Shown in the mock-up of PR #24; details in docs/pipeline/03-art.md | Studio Head (proxy) | It is what Marz described: "tribal, deep green, teal accents, to contrast the red, eruption, volcano colors". Marz can veto it |
+| 2026-12-24 | "Tribal" means craft: four patterns invented from things in the game, no faces or masks on anything, and villagers as carved pegs. No real people's designs are copied | Studio Head (proxy) | The art brief asked for an invented style and no caricature. Marz can veto it |
+| 2026-12-24 | A ripe plot shows yellow-green caps on its posts and a woven band. Ripe is never red | Studio Head (proxy) | Red is kept for the volcano, and it has to read on a phone. Marz can veto it |
+| 2026-12-24 | Lanterns at night are teal, so the crater is the only warm light | Studio Head (proxy) | Keeps the contrast Marz asked for. Marz can veto it |
+| 2026-12-24 | The fonts' look is Lilita One for titles and numbers and Nunito for reading. The files are not added yet: that is a download and waits for Marz. The game is built with stand-ins until then | Studio Head (proxy) | Downloads need Marz's yes. Marz can veto the pick |
+| 2026-12-24 | In an eruption the camera follows the fire up, and the island leaves the frame for a few seconds | Studio Head (proxy) | The eruption is the moment that sells the game. Marz can veto it |
+| 2026-12-24 | The look is built in this order: look file, styles, island, models, eruption; then it's played; icons come right after | Studio Head (proxy) | Value early, and menus looked plain next to the world. Marz can veto it |

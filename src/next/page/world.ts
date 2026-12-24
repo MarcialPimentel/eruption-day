@@ -34,7 +34,7 @@ const MOST: Record<R.Family, number> = { quick: 90, many: 36, light: 30, heavy: 
 
 /** The things in the sky, about 4 units wide, drawn where they hang. */
 function skyThings(): THREE.Group[] {
-  const vc = () => new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#ffffff', emissiveIntensity: 0.08 }), of = (...p: Part[]) => { const g = new THREE.Group(); g.add(new THREE.Mesh(shape(...p), vc())); return g; };
+  const vc = () => new THREE.MeshLambertMaterial({ vertexColors: true, emissive: look.light, emissiveIntensity: 0.08 }), of = (...p: Part[]) => { const g = new THREE.Group(); g.add(new THREE.Mesh(shape(...p), vc())); return g; };
   const wing = (c: string): Part[] => [[box(2, 0.08, 0.9, -1.9), c], [box(2, 0.08, 0.9, 1.9), c]];
   const film = new THREE.Group(); film.add(new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 0.25, 40), new THREE.MeshBasicMaterial({ color: look.film, transparent: true, opacity: 0.55 })));
   return [
@@ -56,8 +56,8 @@ export function makeWorld(canvas: HTMLCanvasElement) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.5, 500);
   scene.background = C(look.sky[0]);
-  scene.add(camera, new THREE.HemisphereLight('#ffffff', '#b9a98c', 2.3));
-  const sun = new THREE.DirectionalLight('#fff3d9', 1.7); sun.position.set(12, 25, 16); scene.add(sun);
+  scene.add(camera, new THREE.HemisphereLight(look.light, look.bounce, 2.3));
+  const sun = new THREE.DirectionalLight(look.sun, 1.7); sun.position.set(12, 25, 16); scene.add(sun);
   const add = <M extends THREE.Material>(g: THREE.BufferGeometry, m: M) => { const o = new THREE.Mesh(g, m); scene.add(o); return o; };
   add(new THREE.CircleGeometry(260, 48).rotateX(-Math.PI / 2), lit(look.sea)).position.y = -0.9;
   const sand = add(new THREE.BufferGeometry(), lit(look.sand)), grass = add(new THREE.BufferGeometry(), lit(look.grass));
@@ -103,7 +103,7 @@ export function makeWorld(canvas: HTMLCanvasElement) {
   const clouds = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), lit(look.cloud), 60); clouds.frustumCulled = false; scene.add(clouds);
   const stars = new Float32Array(900 * 3); for (let i = 0; i < 900; i++) stars.set([(noise(i) - 0.5) * 130, noise(i + 700) * 120, -25 - noise(i + 90) * 30], i * 3);
   const starPoints = new THREE.BufferGeometry(); starPoints.setAttribute('position', new THREE.BufferAttribute(stars, 3));
-  const starSkin = new THREE.PointsMaterial({ color: '#ffffff', size: 0.35, transparent: true }), starField = new THREE.Points(starPoints, starSkin); scene.add(starField);
+  const starSkin = new THREE.PointsMaterial({ color: look.star, size: 0.35, transparent: true }), starField = new THREE.Points(starPoints, starSkin); scene.add(starField);
   const things = skyThings(); things.forEach((o) => scene.add(o));
   // The next thing to hit also hangs in the corner of the view, so there's always something to look up at.
   const corner = skyThings(); corner.forEach((o) => camera.add(o));

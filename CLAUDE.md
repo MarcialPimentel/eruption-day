@@ -30,17 +30,17 @@ Stack: TypeScript + Vite + three.js.
 - `npm start`: the live version on this PC, after `npm run build`
 - `npm run check`: types, tests, release build, and proof the test scene isn't in it (CI runs this)
 - `npm run sim`: whole games headless, writes `docs/balance/report.md`
-- `npm run new`: packs the new game into one file to double-click, `play/eruption-day-new.html` ([how to play it](docs/new-game.md)). While `npm run dev` runs, it's also at `/new.html`
-- `npm run walk:new`: plays that file in a hidden browser with real mouse and touch input
+- `npm run new`: packs the new game into one file to double-click, `play/eruption-day-new.html` ([how to play it](docs/new-game.md)). It's also at `/next`, live and while `npm run dev` runs
+- `npm run walk:new`: plays that file in a hidden browser with real mouse and touch input. Add `-- whole` to play all of it (several minutes)
 - `npm run sim:next`: the new game's rules in the simulator, writes `docs/balance/new-game.md`. `npm run balance -- --check` scores them against `docs/balance/targets.json`; without `--check` it also searches
 - `npm run walk`: plays a whole game in a hidden browser with real mouse and touch input
 - `npm run systems`: writes the interactive systems page to a file, for republishing
 
 **Systems page:** Marz's reference for how the game works, live at `/systems` while the game runs. Its rules and numbers update themselves. **Update its words, or its published copy, only when Marz asks**, never as part of another PR. Steps: `docs/systems/README.md`.
 
-**The new game** (the GDD's redesign) is built beside the live one: rules and numbers in `src/next/`, its page in `src/next/page/` and `new.html`, its simulator in `sim/next/`. It has its own save and its own numbers, and the release build leaves it out. The public game must not import it, and `tests/live-lock.test.ts` fails if the live game's rules or numbers change.
+**The new game** (the GDD's redesign) is built beside the live one: rules and numbers in `src/next/`, its page in `src/next/page/` and `next.html`, its simulator in `sim/next/`. Its saves are real players' saves: if the save's shape changes in `src/next/save.ts`, raise `SAVE_VERSION`, add an upgrade step, and add a real save of the old version to `tests/saves/`. Never change a target's `id`. It has its own save and its own numbers, and is public at `/next` as an early version, without its test scene. The front page must not import it or link to it, and `tests/live-lock.test.ts` fails if the live game's rules or numbers change.
 
-Where things are: rules in `src/core/rules.ts` (no graphics, shared by page, tests and sim); the live server and inbox in `server/`; every number in `src/data/tuning.json`; every color in `src/theme.ts`; the test scene in `src/test-scene/` ([how to use it](docs/test-bed.md)).
+Where things are: rules in `src/core/rules.ts` (no graphics, shared by page, tests and sim); the live server and inbox in `server/`; every number in `src/data/tuning.json`; every color in `src/theme.ts` (the new game's in `src/next/page/look.ts`); the test scene in `src/test-scene/` ([how to use it](docs/test-bed.md)).
 
 Players' notes: Marz reads them at https://eruption.marz.gg/feedback-inbox once the game is live. Check with Marz before planning a build. Hosting: [docs/deploy.md](docs/deploy.md).
 

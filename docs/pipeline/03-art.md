@@ -1,6 +1,6 @@
 # Stage 3a: art direction for the new game
 
-**Status: a proposal.** Nothing here is decided until Marz or the Studio Head picks from "Marz decides" at the end. No game file was changed: the look lives in `src/art/` and the game still wears its plain shapes.
+**Status: the carved island is picked** (Studio Head as proxy, 2026-12-24; Marz can veto). The picks are under "Marz decides" at the end and in the GDD's Decision Log. No game file was changed: the look lives in `src/art/` and the game still wears its plain shapes.
 
 Marz's words (2026-12-24): "for eruption i like the idea of a tribal, deep green, teal accents, to contrast the red, eruption, volcano colors", and "lets amke sure we're pushing the graphic capabilities with these next two games".
 
@@ -195,16 +195,35 @@ None found. The GDD leaves the look open. The mock-up shows a height pole and te
 
 ## Marz decides
 
-Recommendation first in each. Nothing below is decided.
+Recommendation first in each. A is the first choice in each, B the second.
 
 1. **The direction.** **Carved island: cool green and teal world, red only for the volcano** (as shown). Or: the same shapes with a warmer, sunnier island, which loses most of the contrast Marz asked for.
+   - Decided by Studio Head as proxy: A (Marz can veto it)
 2. **The word "tribal".** **Treat it as craft: invented patterns, no faces or masks, peg villagers** (as shown). Or: base the look on one real culture's craft, which I would only do with an adviser from that culture.
+   - Decided by Studio Head as proxy: A (Marz can veto it)
 3. **Ripe sign.** **Yellow-green caps on the plot's posts plus a woven band.** Or: the things themselves glow or bounce, with no caps, which is quieter but harder to read on a phone.
+   - Decided by Studio Head as proxy: A (Marz can veto it)
 4. **Night lanterns.** **Teal**, so the crater is the only warm light. Or: warm lanterns, cosier but they dilute the red.
+   - Decided by Studio Head as proxy: A (Marz can veto it)
 5. **Fonts.** **Lilita One and Nunito**, added to the repo in B1. Or: name others.
+   - Decided by Studio Head as proxy: the look of Lilita One and Nunito is picked. Adding the font files is a download, so that waits for Marz. Until then the game is built with the stand-ins, and the fonts drop in from the one theme file.
 6. **How far the eruption camera climbs.** **It follows the fire up and the island leaves the frame for a few seconds** (as shown). Or: it pulls straight back so the island stays in view, which makes the fire look smaller.
+   - Decided by Studio Head as proxy: A (Marz can veto it)
 7. **Build order.** **B1 to B6 first** (look file, styles, island, models, eruption, crowd), then play it before the rest. Or: all ten in one run.
+   - Decided by Studio Head as proxy: A (Marz can veto it)
 8. **Crowd budget.** **Keep 1,500 on a laptop and 600 on a phone until a Steam Deck and a real phone have been tried, then raise it.** Or: adopt the pre-production check's 5,000 at 60 on a Deck now, untested.
+   - Not decided yet.
+
+## To fix while building
+
+From the Studio Head's review of the mock-up. None needs a new mock-up.
+
+- **Night:** the village is too dark and the teal lanterns barely show. They should light the huts and paths.
+- **Eruption sky:** deep green-black, not grey, so the fire stands out.
+- **Posts:** the rings can read as eyes, which makes the posts look like totem poles. Rearrange the bands so nothing reads as a face.
+- **Phone:** "Next: the we..." is cut off, Village, Beach and Night spill out of their buttons, and the sky labels overlap the goal box.
+- **Title:** it sits over the busiest part of the village. Move it up or calm what's behind it.
+- **Menus are plain next to the world.** Icons come right after B1 to B5, ahead of the rest.
 
 ## Not confirmed
 
