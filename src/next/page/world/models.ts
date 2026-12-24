@@ -13,12 +13,14 @@ export function makeModels(scene: THREE.Scene) {
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), s3 = new THREE.Vector3();
   const all: { start(): void; end(): void }[] = [];
   // Everything is cut in flat faces and throws a shadow, except lights and marks (`shadow` false).
-  const many = (geometry: THREE.BufferGeometry, max: number, shadow = true) => {
-    const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), max);
+  // `bright` makes a thing its own light: it ignores the sun, and over 1 it glows.
+  const many = (geometry: THREE.BufferGeometry, max: number, shadow = true, bright = 0, see = 1) => {
+    const skin = bright ? new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color().setScalar(bright), transparent: see < 1, opacity: see, depthWrite: see >= 1, blending: see < 1 ? THREE.AdditiveBlending : THREE.NormalBlending }) : new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+    const mesh = new THREE.InstancedMesh(geometry, skin, max);
     mesh.castShadow = mesh.receiveShadow = shadow; mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(mesh);
     let n = 0;
     const o = {
-      geometry,
+      geometry, skin,
       start() { n = 0; }, end() { mesh.count = n; mesh.instanceMatrix.needsUpdate = true; },
       put(x: number, y: number, z: number, size = 1, turn = 0, tall = size, wide = size) { if (n < max) mesh.setMatrixAt(n++, m4.compose(v.set(x, y, z), q.setFromAxisAngle(up, turn), s3.set(wide, tall, size))); },
     };
@@ -47,12 +49,15 @@ export function makeModels(scene: THREE.Scene) {
   const hut = many(shape([tube(0.75, 0.8, 0.8, 0, 0.4, 0, 8), W.woodLight], [tube(0.82, 0.82, 0.1, 0, 0.72, 0, 8), W.teal], [cone(1.15, 1.1, 0, 1.35, 0, 8), W.thatch], [cone(0.5, 0.5, 0, 1.75, 0, 8), W.fibre], [box(0.36, 0.55, 0.08, 0, 0.28, 0.78), W.woodDark]), 8);
   // Bands only, each a different height and running right round, so nothing on a post reads as a face.
   const totem = many(shape([tube(0.2, 0.23, 0.5, 0, 0.25, 0, 6), W.woodDark], [tube(0.22, 0.22, 0.16, 0, 0.58, 0, 6), W.teal], [tube(0.18, 0.2, 0.42, 0, 0.87, 0, 6), W.wood], [tube(0.21, 0.21, 0.09, 0, 1.125, 0, 6), W.shell], [tube(0.16, 0.18, 0.5, 0, 1.42, 0, 6), W.woodDark], [tube(0.19, 0.19, 0.07, 0, 1.7, 0, 6), W.teal], [cone(0.19, 0.3, 0, 1.89, 0, 6), W.woodLight]), 6);
-  const lantern = many(shape([box(0.16, 0.2, 0.16), W.lantern], [box(0.2, 0.04, 0.2, 0, 0.12), W.woodDark]), 12, false);
+  const lantern = many(shape([box(0.16, 0.2, 0.16), W.lantern], [box(0.2, 0.04, 0.2, 0, 0.12), W.woodDark]), 12, false, 1);
   const lump = many(shape([ball(0.4, 0, 0.3), look.soot], [ball(0.2, 0.3, 0.2, 0.2), look.ember]), 20), seed = many(shape([ball(0.3, 0, 0.3), look.seed], [cone(0.12, 0.5, 0, 0.75), look.stalk]), 20), find = many(shape([box(0.6, 0.5, 0.45, 0, 0.3), look.find], [box(0.66, 0.12, 0.5, 0, 0.58), look.corn]), 20);
-  const spark = many(shape([ball(0.55), look.lava]), 420, false);
+  const spark = many(shape([ball(0.55), look.lava]), 420, false, 1.25), ember = many(shape([ball(0.5), look.lavaHot]), 80, false, 1.5), cinder = many(shape([ball(0.5), look.soot]), 80, false);
+  // Night: a teal flame on every post, a lit doorway on every hut, and pools of teal light on the ground.
+  const soft = (g: THREE.BufferGeometry) => { const at = g.getAttribute('position'), c = g.getAttribute('color'); for (let i = 0; i < at.count; i++) if (Math.hypot(at.getX(i), at.getZ(i)) > 0.5) c.setXYZ(i, 0, 0, 0); return g; }; // a pool of light fades to nothing at its edge
+  const flame = many(shape([cone(0.1, 0.26, 0, 0.13, 0, 5), W.lantern]), 80, false, 1.15), doorway = many(shape([box(0.26, 0.4, 0.04), W.teal]), 8, false, 1.1), pool = many(soft(shape([new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2), W.teal])), 90, false, 1, 0.5);
 
   return {
-    BODY, stalk, egg, fence, hay, planks, dot, bar, rail, villager, chief, lump, seed, find, spark, post, cap, hut, totem, lantern,
+    BODY, stalk, egg, fence, hay, planks, dot, bar, rail, villager, chief, lump, seed, find, spark, ember, cinder, flame, doorway, pool, post, cap, hut, totem, lantern,
     start() { all.forEach((o) => o.start()); }, end() { all.forEach((o) => o.end()); },
   };
 }
