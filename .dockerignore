@@ -1,0 +1,10 @@
+# Only what the live game needs goes near the image: no docs, tests, simulator or pictures.
+*
+!server
+!src
+!index.html
+!package.json
+!package-lock.json
+!tools/check-release.mjs
+!vite.config.ts
+!tsconfig.json

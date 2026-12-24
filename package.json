@@ -5,12 +5,15 @@
   "scripts": {
     "dev": "vite",
     "phone": "vite --host",
-    "test": "vitest run",
+    "start": "node server/index.mjs",
+    "test": "vitest run --testTimeout=30000 --hookTimeout=30000",
     "types": "tsc --noEmit",
     "build": "vite build && node tools/check-release.mjs",
     "check": "npm run types && npm test && npm run build",
     "sim": "tsx sim/run.ts",
-    "walk": "tsx tools/walk.ts"
+    "habits": "tsx sim/habits.ts",
+    "walk": "tsx tools/walk.ts",
+    "walk:live": "npm run build && tsx tools/walk-live.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

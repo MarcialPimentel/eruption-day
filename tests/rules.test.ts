@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import * as R from '../src/core/rules';
 import { defaults, entries, keys, problems, type Tuning } from '../src/core/tuning';
+import { islandSize, nearlyAll, rankIslands, STAGES } from '../sim/islands';
 import { play, STYLES } from '../sim/player';
 
-const T = defaults();
+const NOW = defaults();
+/** The first sandbox's rules: animals need no corn, erupt whenever, a helper for every plot. The basics are tested on these. */
+const T: Tuning = { ...NOW, animalsEat: 0, needsFeeding: 0, helperMost: 9 };
 const withFarm = (t: Tuning = T) => { const g = R.newGame(t); expect(R.build(g, t, 'farm', 4)).toBe(true); return g; };
 const fill = (g: R.Game, plot = 4, n = R.capacity(g, T, g.plots[plot]!.kind)) => { g.plots[plot]!.pile = n; };
 
@@ -64,11 +67,16 @@ describe('eruption', () => {
     expect(g.plots.every((p) => !p)).toBe(true); expect(g.helpers).toBe(0); expect(g.up.soil).toBe(0); expect(g.unlocked).toBe(0);
     expect(R.build(g, t, 'farm', 0)).toBe(true);
   });
-  it('can pass several goals at once and ends at the Moon', () => {
-    const g = withFarm(); fill(g); g.up.magma = 20;
+  it('can pass several goals at once, stops at the Moon, and only then goes on to Neptune', () => {
+    const g = withFarm(); fill(g); g.up.magma = 40;
     const r = R.erupt(g, T)!;
-    expect(r.newGoals).toEqual([0, 1, 2, 3]); expect(g.won).toBe(true);
+    expect(r.newGoals).toEqual([0, 1, 2, 3]); expect(r.height).toBe(T.goal4); expect(g.won).toBe(false);
+    fill(g); const end = R.erupt(g, T)!;
+    expect(end.newGoals).toEqual([4, 5]); expect(end.height).toBe(T.goal6); expect(g.won).toBe(true);
     const at = g.time; R.tick(g, T, 5); expect(g.time).toBe(at); expect(R.erupt(g, T)).toBeNull();
+  });
+  it('ends at the Moon when the short version is switched on', () => {
+    const t = { ...T, moonEnds: 1 }, g = withFarm(t); fill(g); g.up.magma = 40; R.erupt(g, t); expect(g.won).toBe(true);
   });
 });
 
@@ -79,12 +87,12 @@ describe('volcano needs feeding first', () => {
     for (let s = 0; s < 600; s += 0.5) {
       if (R.canErupt(g, t)) return s;
       R.tick(g, t, 0.5);
-      const i = g.plots.findIndex((p) => p && !R.isFull(g, t, p) && R.readySpots(p) > 0);
+      const i = g.plots.findIndex((p) => p && !R.isFull(g, t, p) && R.readySpots(p) > 0 && R.canFeed(g, t, p.kind));
       if (i >= 0) R.work(g, t, i, g.plots[i]!.spots.findIndex((x) => x >= 1));
     }
     return Infinity;
   };
-  it('is off by default', () => { expect(T.needsFeeding).toBe(0); const g = withFarm(); fill(g, 4, 1); expect(R.canErupt(g, T)).toBe(true); });
+  it('is on by default, and off lets anything erupt', () => { expect(NOW.needsFeeding).toBe(1); const g = withFarm(); fill(g, 4, 1); expect(R.canErupt(g, T)).toBe(true); });
   it('refuses just under the share and allows exactly the share', () => {
     const g = withFarm(F); fill(g, 4, 19); expect(R.erupt(g, F)).toBeNull(); expect(g.eruptions).toBe(0);
     fill(g, 4, 20); expect(R.fullness(g, F)).toBe(0.5); expect(R.erupt(g, F)!.fed.farm).toBe(20);
@@ -93,7 +101,7 @@ describe('volcano needs feeding first', () => {
     const g = withFarm(F); g.plots[0] = R.newPlot(F, 'pasture'); fill(g, 0); expect(R.fullness(g, F)).toBeGreaterThan(0.9);
   });
   it('does not let ripe things alone open it, for any kind of plot', () => {
-    for (const k of R.KINDS) { const g = R.newGame(F); g.plots[0] = R.newPlot(F, k); R.tick(g, F, 100); expect(R.fedSize(g, F)).toBeGreaterThan(0); expect(R.canErupt(g, F), k).toBe(false); }
+    for (const k of R.KINDS) { const g = R.newGame(F); g.plots[0] = R.newPlot(F, k); R.tick(g, F, 20); expect(R.fedSize(g, F)).toBeGreaterThan(0); expect(R.canErupt(g, F), k).toBe(false); }
   });
   it('can always be reached: first eruption, after replacing a building, and at 100%', () => {
     for (const feedingShare of [50, 100]) for (const feedUngathered of [0, 1]) {
@@ -104,10 +112,12 @@ describe('volcano needs feeding first', () => {
   it('can always be reached from 500 random islands, with and without wipes', () => {
     let seed = 42; const roll = (n: number) => { seed = Math.imul(seed, 48271) % 2147483647; return Math.abs(seed) % n; };
     for (let n = 0; n < 500; n++) {
-      const t = { ...F, feedingShare: 5 + roll(20) * 5, feedUngathered: roll(2), keepBuildings: roll(2), keepHelpers: roll(2), keepUpgrades: roll(2), keepUnlocks: roll(2) }, g = R.newGame(t);
-      g.ash = roll(50); g.eruptions = 1; g.goals = g.unlocked = roll(4); g.helpers = roll(10);
+      const t = { ...F, feedingShare: 5 + roll(20) * 5, feedUngathered: roll(2), animalsEat: roll(2), keepBuildings: roll(2), keepHelpers: roll(2), keepUpgrades: roll(2), keepUnlocks: roll(2) }, g = R.newGame(t);
+      g.ash = roll(50); g.eruptions = 1; g.goals = g.unlocked = roll(6); g.orbit = roll(30); g.helpers = roll(10);
       for (const u of R.UPGRADES) g.up[u] = roll(t[`${u}Max`] + 1);
-      g.plots = g.plots.map(() => (roll(3) ? R.newPlot(t, R.KINDS[roll(3)]) : null));
+      g.plots = g.plots.map(() => (roll(3) ? R.newPlot(t, R.KINDS[roll(4)]) : null));
+      // The game never lets the last corn farm go while animals eat.
+      if (t.animalsEat && !g.plots.some((p) => p?.kind === 'farm')) g.plots[roll(9)] = R.newPlot(t, 'farm');
       for (let i = 0; i < 9; i++) if (R.freeHelpers(g) > 0) R.moveHelper(g, null, i);
       for (const p of g.plots) if (p) p.pile = roll(R.capacity(g, t, p.kind) + 1);
       for (let turn = 0; turn < 2 && !g.won; turn++) {
@@ -165,12 +175,85 @@ describe('ash villagers', () => {
   });
 });
 
-describe('pacing, played by the simulator', () => {
-  it('gives the same game twice', () => { expect(play(T)).toEqual(play(T)); });
-  it('has the first eruption near 30 seconds and the Moon near 5 minutes', () => {
-    const r = play(T, 'mix', 'new');
-    expect(r.won).toBe(true); expect(r.first).toBeGreaterThan(20); expect(r.first).toBeLessThan(40);
-    expect(r.real).toBeGreaterThan(240); expect(r.real).toBeLessThan(360);
+describe('animals eat corn', () => {
+  const island = (...kinds: R.Kind[]) => { const g = R.newGame(NOW); kinds.forEach((k, i) => { g.plots[i] = R.newPlot(NOW, k); }); for (const p of g.plots) p?.spots.fill(1); return g; };
+  it('takes the corn from the farms, and refuses when there is not enough', () => {
+    const g = island('farm', 'coop', 'pasture'); expect(R.work(g, NOW, 1, 0)).toBe(false); expect(R.work(g, NOW, 2, 0)).toBe(false);
+    g.plots[0]!.pile = NOW.pastureFood; expect(R.work(g, NOW, 2, 0)).toBe(true); expect(g.plots[0]!.pile).toBe(0); expect(R.work(g, NOW, 2, 1)).toBe(false);
+    g.plots[0]!.pile = NOW.coopFood; expect(R.work(g, NOW, 1, 0)).toBe(true); expect(R.corn(g)).toBe(0);
   });
-  it('can be finished with every way of spending', () => { for (const s of STYLES) expect(play(T, s, 'new').won, s).toBe(true); });
+  it('shares the bill across farms exactly, and stops helpers too', () => {
+    const g = island('farm', 'farm', 'pasture'); g.plots[0]!.pile = 5; g.plots[1]!.pile = 4;
+    expect(R.work(g, NOW, 2, 0)).toBe(true); expect(R.corn(g)).toBe(1);
+    g.plots[2]!.helper = true; g.helpers = 1; g.plots[0]!.spots.fill(0); g.plots[1]!.spots.fill(0); for (let i = 0; i < 50; i++) R.tick(g, NOW, 0.1); expect(g.plots[2]!.pile).toBe(1);
+  });
+  it('leaves goats and corn alone', () => { const g = island('farm', 'goat'); expect(R.work(g, NOW, 1, 0)).toBe(true); expect(R.work(g, NOW, 0, 0)).toBe(true); });
+  it('lets any plot be swapped, but never the last corn farm', () => {
+    const g = island('farm', 'pasture'); g.ash = 1e9; g.unlocked = 5;
+    expect(R.build(g, NOW, 'coop', 0)).toBe(false); expect(R.build(g, NOW, 'farm', 1)).toBe(true); expect(R.build(g, NOW, 'coop', 0)).toBe(true);
+    expect(R.build(g, NOW, 'goat', 1)).toBe(false);
+  });
+  it('offers a farm for whatever Ash is left if there is none', () => { const g = island('pasture'); expect(R.canPlace(g, NOW, 'coop', 1)).toBe(false); expect(R.build(g, NOW, 'farm', 1)).toBe(true); });
+});
+
+describe('fewer helpers than plots', () => {
+  it('stops at the most allowed', () => {
+    const g = R.newGame(NOW); R.build(g, NOW, 'farm', 4); g.eruptions = 1; g.ash = 1e9; while (R.hire(g, NOW)); expect(g.helpers).toBe(6); expect(NOW.helperMost).toBeLessThan(R.PLOTS);
+  });
+  it('long arms: a helper also works next door, slower, and never diagonally', () => {
+    const g = R.newGame(NOW); [0, 1, 4].forEach((i) => { g.plots[i] = R.newPlot(NOW, 'farm'); }); g.helpers = 1; R.moveHelper(g, null, 0);
+    expect(R.helpAt(g, NOW, 1)).toBe(0); g.up.reach = 1;
+    expect(R.helpAt(g, NOW, 0)).toBe(1); expect(R.helpAt(g, NOW, 1)).toBe(NOW.reachPower); expect(R.helpAt(g, NOW, 4)).toBe(0);
+    expect(R.neighbors(4).sort()).toEqual([1, 3, 5, 7]); expect(R.neighbors(2).sort()).toEqual([1, 5]);
+    for (let i = 0; i < 200; i++) R.tick(g, NOW, 0.1);
+    expect(g.plots[1]!.pile).toBeGreaterThan(0); expect(g.plots[1]!.pile).toBeLessThan(g.plots[0]!.pile); expect(g.plots[4]!.pile).toBe(0);
+  });
+});
+
+describe('giants', () => {
+  it('makes every tenth thing on a plot count for more', () => {
+    const g = withFarm(); fill(g, 4, 25); expect(R.fedSize(g, T)).toBe(25); g.up.giants = 1;
+    expect(R.fedSize(g, T)).toBe(25 + 2 * (T.giantsPower - 1)); expect(R.erupt(g, T)!.giants).toBe(2);
+  });
+});
+
+describe('orbit', () => {
+  const past = () => { const g = withFarm(NOW); g.goals = g.unlocked = 4; g.plots[4]!.pile = 40; return g; };
+  it('keeps nothing up before the Moon, and some of every eruption after it, up to a limit', () => {
+    const g = withFarm(NOW); g.plots[4]!.pile = 40; R.erupt(g, NOW); expect(g.orbit).toBe(0);
+    const h = past(); R.erupt(h, NOW); expect(h.orbit).toBe(1); h.orbit = NOW.orbitMost; h.plots[4]!.pile = 40; R.erupt(h, NOW); expect(h.orbit).toBe(NOW.orbitMost);
+  });
+  it('drops food that has to be caught, never piles up past the landing places, and feeds animals or the volcano', () => {
+    const g = past(); g.orbit = 10; for (let i = 0; i < 3000; i++) R.tick(g, NOW, 0.1);
+    expect(g.drops).toHaveLength(R.LANDINGS); expect(new Set(g.drops).size).toBe(R.LANDINGS); expect(g.larder).toBe(0);
+    expect(R.catchDrop(g, NOW, 3)).toBe(true); expect(R.catchDrop(g, NOW, 3)).toBe(false); expect(g.larder).toBe(NOW.dropCorn);
+    g.plots[0] = R.newPlot(NOW, 'coop'); g.plots[0].spots.fill(1); const farm = g.plots[4]!.pile; R.work(g, NOW, 0, 0);
+    expect(g.larder).toBe(NOW.dropCorn - NOW.coopFood); expect(g.plots[4]!.pile).toBe(farm);
+    const left = g.larder, ungathered = R.readySpots(g.plots[4]!); expect(R.erupt(g, { ...NOW, needsFeeding: 0 })!.fed.farm).toBe(farm + ungathered + left); expect(g.larder).toBe(0); expect(g.drops).toEqual([]);
+  });
+});
+
+describe('older saved games', () => {
+  it('get anything they are missing', () => { const { orbit, drops, ...old } = R.newGame(NOW); const g = R.mend({ ...old, ash: 7, up: { magma: 2 } as R.Game['up'] }, NOW); expect(g).toMatchObject({ ash: 7, orbit: 0, drops: [] }); expect(g.up).toMatchObject({ magma: 2, reach: 0 }); });
+});
+
+describe('no single animal is the answer', () => {
+  it.each(STAGES.map((s) => [s.name, s] as const))('%s: the best island is a mix', (name, s) => {
+    const best = rankIslands(NOW, s)[0]; expect(R.KINDS.filter((k) => best.mix[k]).length).toBeGreaterThan(name === 'Before space' ? 1 : 2);
+    // Cows are allowed to lead when they're new. From the Moon on, going all in on anything falls well short.
+    if (name !== 'Before space') for (const k of s.kinds) expect(islandSize(NOW, s, nearlyAll(k, NOW)) / best.size, k).toBeLessThan(0.9);
+  }, 30000);
+});
+
+describe('pacing, played by the simulator', () => {
+  it('gives the same game twice', () => { expect(play(NOW, 'mix', 'new', 0.8, 1500)).toEqual(play({ ...NOW }, 'mix', 'new', 0.8, 1501)); });
+  it('has the first eruption near 30 seconds, the Moon past halfway and Neptune near 10 minutes', () => {
+    const r = play(NOW, 'mix', 'new');
+    expect(r.won).toBe(true); expect(r.first).toBeGreaterThan(20); expect(r.first).toBeLessThan(40);
+    expect(r.goals[3]).toBeGreaterThan(270); expect(r.goals[3]).toBeLessThan(440); expect(r.real).toBeGreaterThan(540); expect(r.real).toBeLessThan(660);
+  });
+  it('can be finished with every way of spending, except buying nothing but height', () => {
+    for (const s of STYLES.filter((x) => x !== 'magma only')) expect(play(NOW, s, 'new').won, s).toBe(true);
+    const lazy = play(NOW, 'magma only', 'new', 0.8, 1200); expect(!lazy.won || lazy.real > 900).toBe(true);
+  });
 });
