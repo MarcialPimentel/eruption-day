@@ -34,7 +34,7 @@ Stack: TypeScript + Vite + three.js.
 - `npm run walk:ash`: plays the ash loop in a hidden browser with real mouse and touch input. Add `-- pc whole` to play all of it
 - `npm run sim:ash`: the ash loop in the simulator, writes `docs/balance/ash.md`. `npx tsx sim/ash/tune.ts` looks for better numbers and prints them
 - `npm run budget:ash`: the ash loop's drawing budget
-- `npm run new:coop`: packs the coop test, a loop Marz is trying that isn't live, into `play/eruption-day-coop.html` ([how to play it](docs/coop-loop.md)). `npm run sim:coop` plays it in the simulator, and `npm run walk:coop -- pc|phone start|look|whole` in a hidden browser. Its code is `coop.html`, `src/next/coop/` and `sim/coop/`
+- `npm run new:coop`: packs the coop test, a loop Marz is trying that isn't live, into `play/eruption-day-direction.html` ([how to play it](docs/coop-loop.md)). `npm run sim:coop` plays it in the simulator, and `npm run walk:coop -- pc|phone start|look|whole` in a hidden browser. Its code is `coop.html`, `src/next/coop/` and `sim/coop/`
 - `npm run walk:new`: plays the village version's file in a hidden browser with real mouse and touch input. Add `-- whole` to play all of it (several minutes)
 - `npm run walk:sound`: after `npm run new`, tries the new game's sound, settings and tap-to-explain, and measures how loud each moment is ([sound.md](docs/sound.md))
 - `npm run look:new`: takes pictures of the new game's look at PC and phone size, into `walk-pictures/look`. For judging art

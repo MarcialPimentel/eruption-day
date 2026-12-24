@@ -10,7 +10,7 @@ The aim is now a Steam game at about $7 and 6 to 8 hours long, ending with an er
 
 **In a live playtest: the ash loop** (Marz, 2026-12-24), a shorter, more focused game: shape things from ash, throw them in by hand, erupt, upgrade. It is the front page. About 10 to 15 minutes, ending at the passenger jet ([how to play it](ash-loop.md), [simulator](balance/ash.md)). The village version it replaced is at `/before`, and [it can come straight back](deploy.md#go-back-to-the-version-before).
 
-**The coop test**, a file on Marz's PC and not online (2026-12-24): after playing the ash loop, Marz asked for a loop with no throwing, where coops fill a pile, you erupt when you like, and Ash buys coops and machines ([how to play it](coop-loop.md)). The ash loop stays the front page until Marz picks.
+**The direction to try**, a file on Marz's PC and not online (2026-12-24): coops fill a pile, your people herd, dig or stoke, and you choose when to erupt; Stone builds machines and Magma changes the mountain ([one page](direction.md), [how to play it](coop-loop.md)). The ash loop stays the front page until Marz picks.
 
 The village version, now at `/before`. Step 0: the Village and the Island in the rules and the simulator ([results](balance/new-game.md)). Step 1: about an hour of it to play, the Village and the first ten minutes of the Island ([how to play it](new-game.md)). Games saved at `/next` carry on there. With it come the carved look, new balance, sound, settings, a title screen, and a Windows app for this PC. It waits on what the ash loop's playtest says.
 

@@ -1,24 +1,40 @@
 {
   "start": {"ash": 10},
   "animals": {
-    "chickens": {"opens": "", "price": 10, "grow": 1.22, "rate": 1, "lift": 1, "ash": 1},
-    "goats": {"opens": "kite", "price": 250, "grow": 1.15, "rate": 0.2, "lift": 8, "ash": 1.5},
-    "cows": {"opens": "clouds", "price": 5000, "grow": 1.25, "rate": 0.1, "lift": 40, "ash": 25}
+    "chickens": {"opens": "", "price": 10, "grow": 1.21, "rate": 1, "lift": 1, "ash": 1},
+    "goats": {"opens": "kite", "price": 330, "grow": 1.2, "rate": 0.13, "lift": 35, "ash": 2},
+    "cows": {"opens": "mountain", "price": 7300, "grow": 1.1, "rate": 0.42, "lift": 18, "ash": 34}
   },
+  "joins": {"people": 2},
+  "huts": {"opens": "kite", "price": 250, "grow": 3.2},
   "machines": {
-    "feeder": {"opens": "treetops", "price": 220, "grow": 14, "power": 2},
-    "bellows": {"opens": "treetops", "price": 100, "grow": 11, "power": 2},
-    "sieve": {"opens": "kite", "price": 440, "grow": 8.5, "power": 2}
+    "feeder": {"opens": "treetops", "price": 330, "grow": 1.43, "power": 1.27},
+    "bellows": {"opens": "treetops", "price": 310, "grow": 1.59, "power": 1.55},
+    "sieve": {"opens": "treetops", "price": 170, "grow": 1.49, "power": 1.43}
   },
-  "height": {"scale": 1, "power": 1.02},
+  "gifts": {
+    "startle": {"opens": "kite", "price": 1, "step": 1, "power": 20},
+    "embers": {"opens": "clouds", "price": 1, "step": 1, "power": 0.6},
+    "quiet": {"opens": "kite", "price": 1, "step": 1, "power": 0.1}
+  },
+  "jobs": {
+    "herd": {"opens": "treetops", "power": 0.24},
+    "dig": {"opens": "treetops", "power": 1.2},
+    "stoke": {"opens": "clouds", "power": 0.36, "seconds": 135}
+  },
+  "magma": {"from": 250},
+  "height": {"scale": 1, "power": 1.09},
   "sky": [
     {"id": "treetops", "height": 30, "prize": 25},
-    {"id": "kite", "height": 250, "prize": 90},
-    {"id": "clouds", "height": 1500, "prize": 200},
-    {"id": "mountain", "height": 9000, "prize": 800},
-    {"id": "edge", "height": 100000, "prize": 5000},
-    {"id": "station", "height": 400000, "prize": 18000},
-    {"id": "glove", "height": 2000000, "prize": 0}
+    {"id": "kite", "height": 270, "prize": 18},
+    {"id": "clouds", "height": 2200, "prize": 500},
+    {"id": "mountain", "height": 8900, "prize": 360},
+    {"id": "jet", "height": 35000, "prize": 3400},
+    {"id": "balloon", "height": 120000, "prize": 9000},
+    {"id": "edge", "height": 450000, "prize": 25000},
+    {"id": "station", "height": 2000000, "prize": 57000},
+    {"id": "glove", "height": 10000000, "prize": 80000},
+    {"id": "spy", "height": 36000000, "prize": 0}
   ],
   "show": {"seconds": 4.5, "charge": 0.24, "top": 0.62, "hit": 0.14, "fall": 1.2}
 }

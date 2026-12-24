@@ -30,7 +30,7 @@ export function makeCast(canvas: HTMLCanvasElement) {
     camera = eyeOf; let coops: THREE.InstancedMesh | null = null; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p3 = new THREE.Vector3(), s3 = new THREE.Vector3();
     return { draw(models, { t, stage, edge, M, night }) {
       const { g, N, show, fresh } = play; wide = edge.right > 5;
-      if (!coops) { coops = new THREE.InstancedMesh(models.hut.geometry, models.hut.skin, 16); coops.frustumCulled = false; coops.castShadow = coops.receiveShadow = true; scene.add(coops); }
+      if (!coops) { coops = new THREE.InstancedMesh(models.hut.geometry, models.hut.skin, 24); coops.frustumCulled = false; coops.castShadow = coops.receiveShadow = true; scene.add(coops); }
       coops.count = 0; const coop = (at: V, size: number, turn: number) => { coops!.setMatrixAt(coops!.count++, m4.compose(p3.set(at.x, at.y, at.z), q.setFromAxisAngle(up, turn), s3.set(size, size, size))); };
       const hop = (thing: R.Thing, last: boolean) => (last && fresh.thing === thing && fresh.at < 0.5 ? 1 + Math.sin((fresh.at / 0.5) * Math.PI) * 0.35 : 1);
       for (const a of R.animalsOf(N)) {
@@ -59,7 +59,14 @@ export function makeCast(canvas: HTMLCanvasElement) {
       if (!stage) models.pool.skin.opacity = 0.5 * night;
       // The mountain warms with what's waiting for it.
       const aim = R.next(g, N), warm = stage || !aim ? 0 : clamp(R.heightOf(g, N) / aim.height); if (warm > 0.02) models.spark.put(M.x, M.height - 1.5 + 1.1 * warm ** 0.5, M.z, 1.1 + warm * 1.1, t, 0.7);
-      models.villager.put(wide ? -1.6 : -1.5, Math.abs(Math.sin(t * 2.2)) * 0.03, wide ? 4.6 : 7.4, 1, 0.5); models.villager.put(wide ? 1.7 : 1.6, Math.abs(Math.sin(t * 2.6 + 1)) * 0.03, wide ? 4.7 : 7.5, 1, -0.6);
+      // Where people live, and what each of them is doing: herding, digging for stone, or stoking the mountain.
+      for (let i = 0; i < Math.min(4, g.huts); i++) { const side = i % 2 ? 1 : -1, row = i >> 1, at = wide ? { x: side * (6.6 - row * 1.7), z: 3.7 } : { x: side * 3, z: 4.7 + row * 1.35 }; coop({ x: at.x, y: 0, z: at.z }, (wide ? 1.05 : 0.8) * hop('huts', i === Math.min(4, g.huts) - 1) * (1 + Math.max(0, g.huts - 4) * 0.02), -side * 0.7); if (night > 0.02 && !stage) models.pool.put(at.x, 0.075, at.z + 0.9, 1.6); }
+      const most = 9, main = heapAt('chickens');
+      for (let i = 0; i < Math.min(most, g.jobs.herd); i++) { const a = t * 0.25 + (i / Math.min(most, g.jobs.herd)) * 6.28, far = wide ? 2.7 : 2.1; models.villager.put(main.x + Math.cos(a) * far, Math.abs(Math.sin(t * 5 + i)) * 0.08, main.z + Math.sin(a) * far * 0.55, 0.9, -a); }
+      for (let i = 0; i < Math.min(most, g.jobs.dig); i++) { const swing = Math.abs(Math.sin(t * 4 + i * 1.3)); models.villager.put(-1.5 - (i % 3) * 0.55, swing * 0.16, foot + 1.5 + Math.floor(i / 3) * 0.6, 0.9, 2.6 + swing * 0.3); if (swing > 0.9) models.cinder.put(-1.6 - (i % 3) * 0.55, 0.5, foot + 1.1 + Math.floor(i / 3) * 0.6, 0.18); }
+      const stones = Math.min(34, Math.round(4 * Math.log2(1 + g.stone / 25))); for (let i = 0; i < stones; i++) { const s = HEAP[i]; models.cinder.put(-1 + s.x * 0.32, 0.12 + s.y * 0.3, foot + 2.4 + s.z * 0.28, 0.4 + noise(i) * 0.15, i); }
+      for (let i = 0; i < Math.min(most, g.jobs.stoke); i++) { const k = (t * 0.35 + noise(i + 3)) % 1, out = k < 0.5 ? k * 2 : 2 - k * 2; models.villager.put(0.8 + (i % 3) * 0.5, Math.abs(Math.sin(t * 6 + i)) * 0.07, foot + 0.7 + out * 1.4 + Math.floor(i / 3) * 0.35, 0.9, k < 0.5 ? 0 : 3.14); if (k > 0.5 && !stage) models.ember.put(0.8 + (i % 3) * 0.5, 1.45, foot + 0.6 + out * 1.4 + Math.floor(i / 3) * 0.35, 0.16); }
+      if (g.heat > 1 && !stage) for (let i = 0; i < Math.min(12, 2 + Math.log2(1 + g.heat / 15) * 2); i++) models.ember.put(M.x + Math.cos(i * 2.4) * 1.1, 0.4 + ((t * 0.8 + noise(i)) % 1) * M.height, M.z + 1.5 - ((t * 0.8 + noise(i)) % 1) * 1.2, 0.13 + noise(i) * 0.1);
       coops.instanceMatrix.needsUpdate = true;
     } };
   };

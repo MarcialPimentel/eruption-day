@@ -36,7 +36,7 @@ stand();
 const clamp = (n: number) => Math.min(1, Math.max(0, n)), canvas = document.getElementById('canvas') as HTMLCanvasElement, { cast, eye } = makeCast(canvas), world = makeWorld(canvas, cast);
 hud.setup(); setupSound(); setupSettings(world);
 setupFeedback(() => ({ screen: 'coop test', goal: SKY[(R.next(play.g, play.N) ?? play.N.sky.at(-1)!).id].the, eruptions: play.g.eruptions, minutes: Math.floor(play.played / 60), ash: Math.round(play.g.ash), build: 'coop test', size: `${innerWidth}x${innerHeight}`, browser: navigator.userAgent, run: play.log.slice(-6).join('; ').slice(-500) }), logText);
-setupTitle(world, play.g.eruptions > 0, { play: 'Buy coops. Let them pile up. Erupt whenever you like.', carry: 'Back to your coops, just as you left them.' });
+setupTitle(world, play.g.eruptions > 0, { play: 'Put your people to work. Let it pile up. Erupt whenever you like.', carry: 'Back to your coops, just as you left them.' });
 openPanel({ world, stand });
 
 let shown: typeof play.show = null, struck = -1, heat = 0, sinceShow = 99;
@@ -56,7 +56,7 @@ function stage(dt: number): { draw: Stage | null; hear: Stage | null } {
   let now = -1; when.forEach((w, i) => { if (p >= w) now = i; });
   if (now >= 0) { const i = r.broke[now]; app.g.broken = i + 1; show.report.hit = show.report.broke = i; if (struck < now) { struck = now; strike(i, true); } }
   const over = now >= 0 ? clamp((p - when[now]) / hit) : 0, tip = up > 0 ? climbHeight(M.height + y, M.height) : 0;
-  hud.climb(up > 0 && down < 0.6 ? (up >= 1 ? r.height : tip) : null, now >= 0 && (over < 1 || up >= 1) ? `Broke ${SKY[N.sky[r.broke[now]].id].the}!` : up >= 1 ? `+${F.count(r.back)} Ash` : '');
+  hud.climb(up > 0 && down < 0.6 ? (up >= 1 ? r.height : tip) : null, now >= 0 && (over < 1 || up >= 1) ? `Broke ${SKY[N.sky[r.broke[now]].id].the}!` : up >= 1 ? `+${F.count(r.back)} Ash${r.magma ? `, +${r.magma} Magma` : ''}` : '');
   const at: Stage = { run: up > 0 ? 1 : clamp(p / charge) * 0.99, tip, rise: up > 0 ? Math.max(0.001, up * (1 - down)) : 0, hit: over, big };
   return { draw: at, hear: { ...at, hit: 0 } };
 }
@@ -66,7 +66,7 @@ function frame(now: number) {
   const real = Math.min(0.1, (now - last) / 1000); last = now; const still = play.paused || !!document.querySelector('dialog[open]');
   if (!still) { if (!titled()) for (let left = real * play.speed; left > 0; left -= 0.05) step(Math.min(left, 0.05)); clock += real * Math.min(play.speed, 4); }
   const s = stage(still ? 0 : real * play.speed); world.draw(clock, s.draw); hear(s.hear, real, still);
-  for (const x of play.sounds.splice(0)) { if (x === 'home') { engine.take('plank', 0.5, 1.1); engine.take('knock', 0.35, 1.2, { at: 0.06 }); } if (x === 'machine') app.cues.push({ what: 'learn' }); if (x === 'erupt') engine.hiss('bandpass', 400, 1600, 0.5, 0.9, { q: 1.2, attack: 0.3 }); }
+  for (const x of play.sounds.splice(0)) { if (x === 'home') { engine.take('plank', 0.5, 1.1); engine.take('knock', 0.35, 1.2, { at: 0.06 }); } if (x === 'move') engine.take('knock', 0.3, 1.5); if (x === 'machine') app.cues.push({ what: 'learn' }); if (x === 'erupt') engine.hiss('bandpass', 400, 1600, 0.5, 0.9, { q: 1.2, attack: 0.3 }); }
   for (const x of play.pops.splice(0)) hud.pop(x);
   hud.draw(eye.spot); unsaved += real; if (unsaved > 3) { unsaved = 0; save(); }
 }
