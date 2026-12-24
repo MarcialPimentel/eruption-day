@@ -11,4 +11,6 @@ export interface Frame {
   plots: number; edge: ReturnType<typeof land>; M: Mountain;
   /** Where a height in meters is drawn. */
   top: (meters: number) => number; tipY: number; rise: number;
+  /** 0 by day, 1 in the middle of the night. */
+  night: number;
 }

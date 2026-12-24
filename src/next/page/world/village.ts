@@ -14,19 +14,21 @@ export const pileAt = (f: R.Family, i: number, t: number) => {
   return { x: -0.55 + noise(i * 3 + 1) * 1.95 + Math.sin(slow) * 0.12 * still, y: 0.08 + (f === 'light' ? 0.05 + Math.abs(Math.sin(t * 2 + i)) * 0.1 : Math.abs(Math.sin(t * 5 + i)) * 0.03), z: -1.5 + noise(i * 7 + 2) * 0.95 + Math.cos(slow) * 0.08 * still, turn: (Math.sin(slow) * 1.6 + noise(i) * 6) * still };
 };
 
-export function drawVillage({ BODY, stalk, egg, fence, hay, planks, dot, bar, rail, villager, chief, lump, seed, find, post, cap, hut, totem, lantern }: Models, { t, stage, show, plots, edge, M }: Frame) {
+export function drawVillage({ BODY, stalk, egg, fence, hay, planks, dot, bar, rail, villager, chief, lump, seed, find, post, cap, hut, totem, lantern, flame, doorway, pool }: Models, { t, stage, show, plots, edge, M, night }: Frame) {
   const { g, N, carry, pointer } = app;
   // The village round the plots. At the Big One it has gone in with everything else.
   if (!(stage?.big && stage.run > 0.35)) {
-    const h = TILE / 2 - 0.1;
+    const h = TILE / 2 - 0.1, lit = night * (1 - (stage ? Math.min(1, stage.run * 3) : 0));
+    pool.skin.opacity = 0.5 * lit;
     for (let i = 0; i < plots; i++) {
       const o = plotAt(i), p = g.plots[i], ready = !!p && (R.isFull(g, N, p) || p.spots.some((s) => s >= 1));
-      for (const [a, b] of [[-h, -h], [h, -h], [-h, h], [h, h]]) { post.put(o.x + a, 0.06, o.z + b); if (ready) cap.put(o.x + a, 0.06 + Math.abs(Math.sin(t * 3 + i)) * 0.05, o.z + b); }
+      for (const [a, b] of [[-h, -h], [h, -h], [-h, h], [h, h]]) { post.put(o.x + a, 0.06, o.z + b); if (lit > 0.02) { flame.put(o.x + a, 0.62, o.z + b, lit); if ((a < 0) === (b < 0)) pool.put(o.x + a, 0.075, o.z + b, 1.5); } if (ready) cap.put(o.x + a, 0.06 + Math.abs(Math.sin(t * 3 + i)) * 0.05, o.z + b); }
     }
     // Huts stand at the sides, never in front where the bar would cut them off. A few villagers only stand, sit or wander by them: looks only.
     for (let k = 0, n = plots >= 6 ? 4 : 2; k < n; k++) {
       const side = k % 2 ? 1 : -1, x = side < 0 ? edge.left - 1.5 : edge.right + 1.5, z = k < 2 ? 1 : -2.7;
-      hut.put(x, 0, z, 1 + noise(k) * 0.15, -side * 1.25); lantern.put(x - side * 0.95, 1.05, z + 0.55);
+      const big = 1 + noise(k) * 0.15, turn = -side * 1.25; hut.put(x, 0, z, big, turn); lantern.put(x - side * 0.95, 1.05, z + 0.55);
+      if (lit > 0.02) { doorway.put(x + Math.sin(turn) * 0.83 * big, 0.27 * big, z + Math.cos(turn) * 0.83 * big, big * lit, turn); pool.put(x - side * 1.1, 0.075, z + 0.7, 2.6); }
       const a = t * 0.22 + k * 1.9, walk = Math.sin(a * 0.37 + k) > -0.3;
       const w = walk ? a : Math.floor(a) + k;
       villager.put(x + side * 0.25 + Math.cos(w) * 0.75, 0.04 + (walk ? Math.abs(Math.sin(t * 7 + k)) * 0.07 : 0), z + 1.55 + Math.sin(w * 1.3) * 0.35, 0.8, w);
@@ -34,7 +36,7 @@ export function drawVillage({ BODY, stalk, egg, fence, hay, planks, dot, bar, ra
     }
     // The two tall banded posts stand clear at the foot of the mountain, either side of the way up.
     const back = 1 - PITCH - TILE / 2 - 0.35;
-    for (const side of [-1, 1]) totem.put(side * 1.15, 0, back, 2.1);
+    for (const side of [-1, 1]) { totem.put(side * 1.15, 0, back, 2.1); if (lit > 0.02) { flame.put(side * 1.15, 4.35, back, 2.4 * lit); pool.put(side * 1.15, 0.075, back + 0.6, 2.2); } }
   }
   const helper = (i: number, x: number, z: number, y = 0, size = 0.95) => { villager.put(x, 0.08 + y, z, size); const s = g.villagers[i]?.skill ?? 0; rail.put(x, 1.55 * size + 0.1, z, 0.9, 0, 0.9, 0.8); if (s > 0.02) bar.put(x - 0.4 * (1 - s), 1.55 * size + 0.12, z + 0.03, 1, 0, 1, 0.8 * s); };
   g.plots.forEach((p, i) => {

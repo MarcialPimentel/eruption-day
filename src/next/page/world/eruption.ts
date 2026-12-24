@@ -8,7 +8,7 @@ import { MOST, SIZE, type Models } from './models';
 import { clamp, noise } from './shapes';
 import { pileAt } from './village';
 
-export function makeEruption({ BODY, spark }: Models) {
+export function makeEruption({ BODY, spark, ember, cinder }: Models) {
   return ({ t, stage, show, M, tipY, rise }: Frame) => {
     const { N } = app;
     if (stage && show && stage.run < 1) for (const f of show.from) {
@@ -24,7 +24,13 @@ export function makeEruption({ BODY, spark }: Models) {
       const fat = stage.big ? 2 : 1;
       for (let i = 0; i < 26 * fat; i++) { const a = noise(i) * 6.28 + t * 2, r = (0.5 + noise(i + 60) * 1.6) * fat; spark.put(M.x + Math.cos(a) * r, tipY + (noise(i + 20) - 0.6) * 2.2 * fat, M.z + Math.sin(a) * r, (0.6 + noise(i + 30) * 1.1) * fat ** 0.5); }
     }
-    const broke = stage?.hit && show?.report.broke != null ? 2 : 1; // a break is twice the burst of a bump
-    if (stage?.hit) for (let i = 0; i < 110 * broke; i++) { const a = noise(i) * 6.28, r = (2 + noise(i + 50) * 9) * stage.hit * (broke > 1 ? 2.6 : 1); spark.put(M.x + Math.cos(a) * r, tipY + 1 + Math.sin(a) * r * 0.7 + r * 0.3, M.z + 3 + noise(i + 5) * 3, (0.35 + noise(i + 6) * 0.6) * (broke > 1 ? 0.8 : 1)); }
+    // The burst: a few small hot pieces, yellow then orange, cooling to ash as they fall. They fly behind the crowd, never in front of it.
+    if (stage?.hit) {
+      const broke = show?.report.broke != null, h = stage.hit;
+      for (let i = 0, n = broke ? 64 : 36; i < n; i++) {
+        const a = noise(i) * 6.28, r = (2 + noise(i + 50) * 7) * h * (broke ? 2 : 1), cool = 0.4 + noise(i + 7) * 0.4, fall = h * h * 5 * (0.4 + noise(i + 9));
+        (h < cool * 0.5 ? ember : h < cool ? spark : cinder).put(M.x + Math.cos(a) * r, tipY + 1 + Math.sin(a) * r * 0.7 + r * 0.3 - fall, M.z - 3 + noise(i + 5) * 2.5, (0.2 + noise(i + 6) * 0.28) * (1 - h * 0.35));
+      }
+    }
   };
 }

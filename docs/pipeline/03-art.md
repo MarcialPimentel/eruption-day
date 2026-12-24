@@ -180,7 +180,7 @@ Built on the groundwork branch with the balance branch merged in. No PR yet: it 
 |---|---|---|
 | B1 | The carved colors, the world's colors and the sky's are in `look.ts`. Font names are set | The font files (a download, which waits for Marz). Stand-in fonts show until then |
 | B2 | Wooden tray, shell slabs with a cut lower edge, chunky letters, and a dark bar during eruptions that stays legible | The four patterns, the phone text fixes beyond what the playthrough checks, a title screen |
-| B3 | Cut land with a curved coast, grooves and lava channels; sea with foam, a shock ring and the fire's mirror; sky dome, flat-bottomed clouds, sun and fire light; the tremble before a blast. In `world/cut`, `land`, `sea`, `light` | Night and the teal lanterns' light |
+| B3 | Cut land with a curved coast, grooves and lava channels; sea with foam, a shock ring and the fire's mirror; sky dome, flat-bottomed clouds, sun and fire light; the tremble before a blast. In `world/cut`, `land`, `sea`, `light` | The crater's glow on the smoke at night |
 | B4 | Peg villagers and the chief, plot posts with ripe caps, huts at the sides, two tall banded posts at the mountain's foot, lanterns, and a few villagers who only stand, sit or wander. Crops, animals and objects are recolored and flat-cut | Their new shapes, the school, the things in the sky |
 | B5 | Column with a hot core, a ragged crown, thrown rocks, crater smoke, sparks, Ash, the glow, a green-black sky. In `world/fire` | Teal marks on the sky |
 | B6 | The flying crowd moves on the graphics card (`world/crowd`): the real counts thrown in, up to 1,500 on a laptop and 600 on a phone | The run in and the fallout on the graphics card, and a speed check that fails under budget |
@@ -203,6 +203,11 @@ Built on the groundwork branch with the balance branch merged in. No PR yet: it 
 - **`npm run budget:new`** fails if the busiest eruption goes over the written limits for draws, triangles or flying things at laptop or phone size, or if the crowd does not lower itself when frames are held slow. Measured: laptop 93 draws and 300,000 triangles (limits 150 and 450,000); phone 61 and 140,000 (limits 120 and 220,000).
 - The rest of the emoji are drawn: Magma, Feedback, the best-height flag, the lock and tick, all 15 upgrades inside the mountain, and the signs in the sky. 44 icons in all.
 - A slip found on the way: the list of what went in was rebuilt every frame once it had drawn icons, which halved the frame rate. It is built once a show now. A full eruption runs at 202 frames a second at laptop size and 240 at phone size.
+
+**Last two pieces:**
+
+- **The burst** is a few small hot pieces, yellow then orange, that cool to ash as they fall. They fly behind the crowd, so nothing covers it at the break.
+- **Night (B3).** It comes by itself on a five-minute round: about three minutes of day, dusk, a minute of night, dawn. A visit always starts in day. Every post carries a teal flame, the two tall posts a big one, huts have a lit doorway, and soft pools of teal light lie on the ground, so every plot stays readable. The crater is the only warm light. Nothing flickers. During an eruption the lights go out with the village and the storm sky takes over. `world.night(0 to 1, or null)` holds the time of day for pictures and tests. The stars are there, but the camera looks down at the island, so they only show when an eruption climbs.
 
 B7 and B8 are not started. The height pole is not started.
 
