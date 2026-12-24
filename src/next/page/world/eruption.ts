@@ -23,8 +23,8 @@ export function makeEruption({ BODY, spark }: Models) {
     if (stage && show && rise > 0) {
       const fat = stage.big ? 2 : 1;
       for (let i = 0; i < 26 * fat; i++) { const a = noise(i) * 6.28 + t * 2, r = (0.5 + noise(i + 60) * 1.6) * fat; spark.put(M.x + Math.cos(a) * r, tipY + (noise(i + 20) - 0.6) * 2.2 * fat, M.z + Math.sin(a) * r, (0.6 + noise(i + 30) * 1.1) * fat ** 0.5); }
-      if (show.from.length) for (let i = 0; i < 24; i++) { const f = show.from[i % show.from.length], a = noise(i + 11) * 6.28 + t * 1.3, r = (1.8 + noise(i + 12) * 1.6) * fat ** 0.6; BODY[f.thing].put(M.x + Math.cos(a) * r, tipY + Math.sin(t * 2 + i) * 1.2, M.z + Math.sin(a) * r, SIZE[f.thing] * 1.5, t * 4 + i); }
     }
-    if (stage?.hit) for (let i = 0; i < 110; i++) { const a = noise(i) * 6.28, r = (2 + noise(i + 50) * 9) * stage.hit; spark.put(M.x + Math.cos(a) * r, tipY + 1 + Math.sin(a) * r * 0.7 + r * 0.3, M.z + 3 + noise(i + 5) * 3, 0.35 + noise(i + 6) * 0.6); }
+    const broke = stage?.hit && show?.report.broke != null ? 2 : 1; // a break is twice the burst of a bump
+    if (stage?.hit) for (let i = 0; i < 110 * broke; i++) { const a = noise(i) * 6.28, r = (2 + noise(i + 50) * 9) * stage.hit * broke; spark.put(M.x + Math.cos(a) * r, tipY + 1 + Math.sin(a) * r * 0.7 + r * 0.3, M.z + 3 + noise(i + 5) * 3, (0.35 + noise(i + 6) * 0.6) * broke ** 0.7); }
   };
 }

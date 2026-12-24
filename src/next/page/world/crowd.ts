@@ -12,21 +12,34 @@ import { SIZE, type Models } from './models';
 /** The most drawn at once. Set first, then measured (docs/pipeline/03-art.md). */
 export const MOST_FLYING = { laptop: 1500, phone: 600 };
 
+/** How many of each kind pass close to the camera. */
+const HEROES = 3;
+
 export function makeCrowd(scene: THREE.Scene, { BODY }: Models, canvas: HTMLCanvasElement) {
-  const clock = { value: -1 }, tipY = { value: 0 }, wide = { value: 1 }, crater = { value: new THREE.Vector3() };
+  const clock = { value: -1 }, tipY = { value: 0 }, wide = { value: 1 }, crater = { value: new THREE.Vector3() }, half = { value: new THREE.Vector2(8, 9) }, far = { value: 26 };
   const things = Object.keys(BODY) as R.Thing[], most = MOST_FLYING.laptop;
   const seeds = new Float32Array(most * 4); for (let i = 0; i < seeds.length; i++) { const s = Math.sin((i + 1) * 91.7) * 43758.5453; seeds[i] = s - Math.floor(s); }
-  const flock = Object.fromEntries(things.map((thing) => {
+  const flock = Object.fromEntries(things.map((thing, kind) => {
     const geometry = new THREE.InstancedBufferGeometry().copy(BODY[thing].geometry as unknown as THREE.InstancedBufferGeometry); geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds, 4)); geometry.instanceCount = 0;
-    const material = patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 'flying-crowd', { uS: clock, uTipY: tipY, uWide: wide, uCrater: crater, uSize: { value: SIZE[thing] * 1.25 } },
-      ['attribute vec4 aSeed; uniform float uS, uTipY, uWide, uSize; uniform vec3 uCrater;', [['begin_vertex', `
-        float life = 2.2 + aSeed.y * 1.4, tt = uS - aSeed.x * life, p = fract(tt / life);
+    // The crowd fans out to fill the screen it is on. The first few of each kind tumble past close to the camera, big enough to know.
+    const material = patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 'flying-crowd', { uS: clock, uTipY: tipY, uWide: wide, uCrater: crater, uHalf: half, uFar: far, uKind: { value: kind }, uSize: { value: SIZE[thing] * 1.5 } },
+      ['attribute vec4 aSeed; uniform float uS, uTipY, uWide, uSize, uFar, uKind; uniform vec3 uCrater; uniform vec2 uHalf;', [['begin_vertex', `
+        vec4 sd = fract(aSeed + uKind * vec4(0.37, 0.61, 0.13, 0.79));
+        float hero = step(float(gl_InstanceID), ${HEROES - 0.5});
+        float life = mix(2.2 + sd.y * 1.4, 5.5 + sd.y * 2.5, hero), tt = uS - sd.x * life * (1.0 - hero * 0.7), p = fract(tt / life);
         float on = step(0.0, tt) * smoothstep(0.0, 0.06, p) * smoothstep(1.0, 0.85, p);
-        float spin = uS * 4.0 * (aSeed.w + 0.3) + aSeed.z * 9.0, c = cos(spin), s = sin(spin);
+        float spin = uS * mix(4.0, 1.4, hero) * (sd.w + 0.3) + sd.z * 9.0, c = cos(spin), s = sin(spin);
         transformed.xy = mat2(c, -s, s, c) * transformed.xy; transformed.yz = mat2(c, -s, s, c) * transformed.yz;
-        transformed *= on * uSize * (0.7 + aSeed.w * 0.6);
-        float a = aSeed.z * 6.2832 + p * 1.5, up = 1.0 - (1.0 - p) * (1.0 - p), out_ = (0.4 + aSeed.w) * uWide + p * p * (1.5 + aSeed.y * 7.0);
-        transformed += vec3(uCrater.x + cos(a) * out_, mix(uCrater.y, uTipY + 1.0 + aSeed.z * 5.0 - p * p * 3.0, up), uCrater.z + sin(a) * out_ * 0.6);`]]]);
+        transformed *= on * uSize * (0.7 + sd.w * 0.6);
+        float a = sd.z * 6.2832 + p * 1.5, up = 1.0 - (1.0 - p) * (1.0 - p), out_ = (0.5 + sd.w * 1.5) * uWide + pow(p, 1.1) * (0.2 + sd.y * 0.75) * uHalf.x;
+        vec3 flock = vec3(uCrater.x + cos(a) * out_, mix(max(uCrater.y, uTipY - uHalf.y * 1.3), uTipY + (fract(sd.z * 7.3 + sd.x) - 0.45) * uHalf.y * 0.9, up), uCrater.z + sin(a) * out_ * 0.5);
+        float lane = (floor(fract(sd.x * 3.1 + uKind * 0.29) * 6.0) + 0.5) / 3.0 - 1.0;
+        vec3 near = vec3(uCrater.x + lane * uHalf.x * 0.42 + sin(uS * 0.7 + sd.z * 6.0) * 0.4, uTipY + (p - 0.5) * uHalf.y * 0.95, uCrater.z + uFar * 0.5);
+        transformed += mix(flock, near, hero);`]]],
+      // Lit from below by the fire, with a pale rim, so nothing turns into a black shape.
+      ['', [['emissivemap_fragment', `
+        float rim = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0);
+        totalEmissiveRadiance += diffuseColor.rgb * 0.42 + vec3(1.0, 0.92, 0.75) * rim * 0.28 + vec3(1.0, 0.45, 0.15) * max(0.0, -normal.y) * 0.3;`]]]);
     const mesh = new THREE.Mesh(geometry, material); mesh.frustumCulled = false; mesh.visible = false; scene.add(mesh);
     return [thing, mesh];
   })) as unknown as Record<R.Thing, THREE.Mesh<THREE.InstancedBufferGeometry>>;
@@ -41,11 +54,11 @@ export function makeCrowd(scene: THREE.Scene, { BODY }: Models, canvas: HTMLCanv
       // Share the limit out by how many of each really went in.
       const thrown = new Map<R.Thing, number>(); for (const f of show!.from) thrown.set(f.thing, (thrown.get(f.thing) ?? 0) + f.n + f.spots.length);
       const all = [...thrown.values()].reduce((a, b) => a + b, 0), limit = canvas.clientWidth < 760 ? MOST_FLYING.phone : MOST_FLYING.laptop, k = Math.min(1, limit / Math.max(1, all));
-      for (const thing of things) { const n = Math.floor((thrown.get(thing) ?? 0) * k); flock[thing].geometry.instanceCount = n; flock[thing].visible = n > 0; }
+      for (const thing of things) { const had = thrown.get(thing) ?? 0, n = Math.max(Math.min(had, HEROES), Math.floor(had * k)); flock[thing].geometry.instanceCount = n; flock[thing].visible = n > 0; }
     }
     if (!up && flying) for (const thing of things) flock[thing].visible = false;
     flying = up;
-    if (up) { clock.value = t - began; tipY.value = top; wide.value = M.crater * 0.85 * (stage!.big ? 2 : 1); crater.value.set(M.x, M.height, M.z); }
+    if (up) { clock.value = t - began; tipY.value = top; wide.value = M.crater * 0.85 * (stage!.big ? 2 : 1); crater.value.set(M.x, M.height, M.z); far.value = stage!.big ? 32 : 26; half.value.set(far.value * 0.364 * Math.min(2.2, canvas.clientWidth / Math.max(1, canvas.clientHeight)), far.value * 0.364); }
   }
   return { draw, counts };
 }
