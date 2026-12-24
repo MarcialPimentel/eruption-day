@@ -26,6 +26,8 @@
     "walk:app": "tsx tools/walk-app.ts",
     "walk:live": "npm run build && tsx tools/walk-live.ts",
     "art": "node tools/build-art.mjs",
+    "art:woodcut": "node tools/build-art.mjs woodcut.html woodcut-mockup.html woodcut-size.json",
+    "art:woodcut:measure": "npm run -s art:woodcut && tsx tools/measure-woodcut.ts",
     "art:measure": "node tools/build-art.mjs && tsx tools/measure-art.ts"
   },
   "devDependencies": {
