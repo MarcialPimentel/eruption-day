@@ -10,6 +10,13 @@ About an hour in plain shapes: the whole Village, then the first ten minutes of 
 
 It has its own save, so your game at eruption.marz.gg isn't touched. The front page doesn't link to it. Each phone, computer or file copy keeps its own save. The game saves by itself, so you can close it and come back.
 
+## Title screen: what to try
+
+1. Open the game. You should see the island at dusk with **Eruption Day** over it and three buttons. The mountain coughs sparks every few seconds and now and then tosses something up.
+2. Press **Enter** (or tap **Play**). You are in the game at once, with nothing else to press.
+3. Play a little, then reload the page. The first button now says **Carry on**.
+4. On a computer, press the down arrow, then Enter. Settings opens. Escape closes it and the title is still there.
+
 ## What's new
 
 - **Everything does one extra thing.** Corn is quickest, chickens pay extra Ash, goats stay up there and help the next few eruptions, cows are the most size. Nothing needs corn to eat.

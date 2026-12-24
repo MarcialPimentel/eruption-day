@@ -15,7 +15,7 @@ import { makeEruption } from './eruption';
 import type { Frame, Stage } from './frame';
 import { makeIsland, makePlots } from './island';
 import { makeModels } from './models';
-import { C, clamp } from './shapes';
+import { C, clamp, noise } from './shapes';
 import { makeSky } from './sky';
 import { drawVillage } from './village';
 import { comfort } from './comfort';
@@ -42,7 +42,18 @@ export function makeWorld(canvas: HTMLCanvasElement) {
   // Night comes slowly and by itself: about three minutes of day, then dusk, a minute of night, and dawn. The first minutes of a visit are always day.
   let forced: number | null = null;
   const DAY = 300, ss = (a: number, b: number, x: number) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
-  const nightAt = (t: number) => { if (forced !== null) return forced; const p = (t % DAY) / DAY; return ss(0.58, 0.7, p) * (1 - ss(0.9, 0.99, p)); };
+  let titled = false;
+  const nightAt = (t: number) => { if (forced !== null) return forced; if (titled) return 0.62; const p = (t % DAY) / DAY; return ss(0.58, 0.7, p) * (1 - ss(0.9, 0.99, p)); };
+
+  // On the title screen the mountain grumbles: every few seconds it coughs up sparks, and now and then one of the village's own things. For looks only.
+  const THINGS = Object.keys(models.BODY) as (keyof typeof models.BODY)[];
+  function toss({ t, M, top }: Frame) {
+    const every = 5.5, n = Math.floor(t / every), p = (t % every) / 2.2, y0 = top(M.height);
+    if (p >= 1) return;
+    const up = 4 * p * (1 - p), side = n % 2 ? 1 : -1;
+    for (let i = 0; i < 7; i++) { const a = noise(n * 9 + i) * 6.28, r = p * (0.6 + noise(n + i * 3) * 1.6); models.ember.put(M.x + Math.cos(a) * r, y0 + up * (1.5 + noise(i + n) * 2.5), M.z + Math.sin(a) * r, 0.16 * (1 - p)); }
+    if (n % 2 === 0) models.BODY[THINGS[n / 2 % THINGS.length]].put(M.x + side * p * 2.6, y0 - 0.4 + up * 4.2, M.z + p * 1.5, 0.9, t * 5);
+  }
 
   function draw(t: number, stage: Stage | null) {
     renderer.info.reset();
@@ -54,11 +65,11 @@ export function makeWorld(canvas: HTMLCanvasElement) {
     view.ease(plots, M, dt);
     const top = (m: number) => climbY(m, M.height), frame: Frame = { t, stage, show, plots, edge: land(plots), M, top, tipY: stage ? top(stage.tip) : 0, rise: stage?.rise ?? 0, night: nightAt(t) };
     sky.label(frame);
-    models.start(); tiles.color(frame); drawVillage(models, frame); eruption(frame); tiles.move(frame); models.end(); crowd.draw(frame);
+    models.start(); tiles.color(frame); drawVillage(models, frame); eruption(frame); if (titled && !stage) toss(frame); tiles.move(frame); models.end(); crowd.draw(frame);
     const G = island.ground(), heat = fire.update(t, stage, frame.tipY, G), seen = view.follow(frame), high = sky.draw(frame, seen, view.tall());
     light.update(t, heat, frame.night, seen.follow * high, G, eye.set(M.x, 0, 2)); island.heat(t, heat, light.seaLight());
     renderer.getSize(size); if (!size.equals(sized)) { sized.copy(size); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(size.x, size.y); }
     composer.render(); cost.draws = renderer.info.render.calls; cost.triangles = renderer.info.render.triangles;
   }
-  return { draw, ground: view.ground, screen: view.screen, unit: view.unit, /** Turns the fire's glow on or off. */ glow(on = !glowing) { bloom.enabled = glowing = on; return on; }, /** Less shaking and flashing: no camera shake or tremble, softer rings, and the glow's strength halved. */ calm(on: boolean) { comfort.shake = on ? 0 : 1; comfort.flash = on ? 0.35 : 1; bloom.strength = on ? 0.3 : 0.6; }, /** Holds the time of day for a picture or a test: 0 day, 1 night, null lets it run. */ night(v: number | null) { forced = v; }, /** How many of each thing are flying right now. */ flying: () => crowd.counts(), /** What the last frame cost and how far the crowd has lowered itself, for the budget check. */ cost: () => ({ ...cost, level: crowd.level() }) };
+  return { draw, ground: view.ground, screen: view.screen, unit: view.unit, /** Turns the fire's glow on or off. */ glow(on = !glowing) { bloom.enabled = glowing = on; return on; }, /** Less shaking and flashing: no camera shake or tremble, softer rings, and the glow's strength halved. */ calm(on: boolean) { comfort.shake = on ? 0 : 1; comfort.flash = on ? 0.35 : 1; bloom.strength = on ? 0.3 : 0.6; }, /** The title screen: dusk, and a mountain that grumbles. */ title(on: boolean) { titled = on; }, /** Holds the time of day for a picture or a test: 0 day, 1 night, null lets it run. */ night(v: number | null) { forced = v; }, /** How many of each thing are flying right now. */ flying: () => crowd.counts(), /** What the last frame cost and how far the crowd has lowered itself, for the budget check. */ cost: () => ({ ...cost, level: crowd.level() }) };
 }

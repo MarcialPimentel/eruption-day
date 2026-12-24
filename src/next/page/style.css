@@ -24,7 +24,7 @@ dialog h2 { margin: 0 0 8px; font-size: 21px; } dialog p { margin: 6px 0; } dial
   #hint.up { left: 68px; right: 58px; width: fit-content; max-width: none; margin: 0 auto; transform: none; }
   #erupt b { display: block; margin: 0; } #erupt-note { font-size: 13px; } #tray #erupt.ready #erupt-note { font-size: 14px; }
   #tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } #tabs button { min-height: 40px; font-weight: 600; } #tabs button[aria-pressed=true] { background: var(--good); border-color: var(--good); color: var(--paper); }
-  #tray[data-tab=grow] #shop [data-tab=better], #tray[data-tab=better] #shop [data-tab=grow] { display: none; } #shop button { min-height: 62px; } #magma-box { padding: 8px 7px; } #ash { padding: 6px 8px; } #ash span { display: none; } #ash::before { content: '🌫️'; } #marks { gap: 0; font-size: 12px; }
+  #tray[data-tab=grow] #shop [data-tab=better], #tray[data-tab=better] #shop [data-tab=grow] { display: none; } #shop button { min-height: 62px; } #magma-box { padding: 8px 7px; } #ash { padding: 6px 8px; } #ash span { display: none; } #marks { gap: 0; font-size: 12px; }
 }
 @media (min-width: 760px) { #tray { grid-template-columns: 340px 1fr; } #blow { flex-wrap: wrap; } #blow #erupt { flex: 1 0 100%; } #news { top: 76px; left: 96px; transform: none; max-width: 330px; } #hint.up { left: 96px; transform: none; max-width: 330px; top: 76px; } #feedback-key { top: calc(8px + env(safe-area-inset-top)); } }
 @media (prefers-reduced-motion: reduce) { #big.new { animation: none; } .pop { animation-name: none; } }
@@ -44,3 +44,6 @@ dialog h2 { margin: 0 0 8px; font-size: 21px; } dialog p { margin: 6px 0; } dial
 .ic { width: 1.4em; height: 1.4em; vertical-align: -0.32em; overflow: visible; } #shop .icon .ic { width: 28px; height: 28px; vertical-align: middle; filter: drop-shadow(0 1.5px 0 color-mix(in srgb, var(--plank) 45%, transparent)); } #marks .ic { width: 16px; height: 16px; vertical-align: -3px; }
 .cut button .ic { width: 24px; height: 24px; display: block; margin: 0 auto; } .cut button span { line-height: 1; } .cut button small .ic { width: 13px; height: 13px; vertical-align: -2px; } #mountain .ic { width: 26px; height: 26px; } #feedback-key i { font-style: normal; }
 #feedback-key .ic { width: 22px; height: 22px; vertical-align: -5px; }
+#ash .ic { align-self: center; }
+/* On a phone the goal's name drops its "The" and everything in the top bar is a little smaller, so long names fit. */
+@media (max-width: 500px) { #goal { padding: 6px 8px; } #goal-text { gap: 5px; font-size: 12px; } #ash b { font-size: 19px; } #ash { gap: 3px; } }

@@ -21,7 +21,7 @@ const sizes = { pc: { viewport: { width: 1280, height: 760 } }, phone: { viewpor
 const judge = await browser.newPage(); let same = 0, worst = 0; const wrong: string[] = [];
 for (const [who, size] of Object.entries(sizes)) {
   const pages: Page[] = [];
-  for (const f of files) { const p = await (await browser.newContext(size)).newPage(); p.setDefaultTimeout(60000); await p.addInitScript(WIND); await p.goto(`file:///${resolve(f).replaceAll('\\', '/')}`); await p.waitForFunction(() => '__new' in window, null, { polling: 100 }); await p.addStyleTag({ content: still }); await p.evaluate(() => document.querySelectorAll('[id^=test-scene]').forEach((e) => e.remove())); pages.push(p); }
+  for (const f of files) { const p = await (await browser.newContext(size)).newPage(); p.setDefaultTimeout(60000); await p.addInitScript(WIND); await p.goto(`file:///${resolve(f).replaceAll('\\', '/')}`); await p.waitForFunction(() => '__new' in window, null, { polling: 100 }); await p.keyboard.press('Enter'); await p.addStyleTag({ content: still }); await p.evaluate(() => document.querySelectorAll('[id^=test-scene]').forEach((e) => e.remove())); pages.push(p); }
   const both = <T>(act: (p: Page) => Promise<T>) => Promise.all(pages.map(act));
   const compare = async (name: string) => {
     const shots = await both((p) => p.screenshot({ timeout: 60000 })), words = await both((p) => p.evaluate(() => document.body.innerText + [...document.querySelectorAll('button')].map((b) => `${b.title}|${b.className}|${b.disabled}|${b.hidden}`).join('\n')));

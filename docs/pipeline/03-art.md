@@ -209,6 +209,12 @@ Built on the groundwork branch with the balance branch merged in. No PR yet: it 
 - **The burst** is a few small hot pieces, yellow then orange, that cool to ash as they fall. They fly behind the crowd, so nothing covers it at the break.
 - **Night (B3).** It comes by itself on a five-minute round: about three minutes of day, dusk, a minute of night, dawn. A visit always starts in day. Every post carries a teal flame, the two tall posts a big one, huts have a lit doorway, and soft pools of teal light lie on the ground, so every plot stays readable. The crater is the only warm light. Nothing flickers. During an eruption the lights go out with the village and the storm sky takes over. `world.night(0 to 1, or null)` holds the time of day for pictures and tests. The stars are there, but the camera looks down at the island, so they only show when an eruption climbs.
 
+**Title screen and three fixes (branch `title-screen`):**
+
+- **Title screen** (`title.ts`, `title.css`). The island at dusk, the name in the display face, and three plates: Play or Carry on, Settings, Feedback. Arrow keys or W and S move the light, Enter or Space picks, a mouse lights what it is over, and a touch picks. `world.title(on)` holds dusk and makes the mountain cough sparks every few seconds, with one of the village's things every other time.
+- The thing being hit comes in front of the flying crowd and grows for the moment it breaks, and the crowd leaves a clear space round it.
+- On phones the Ash counter has a drawn icon, and the goal drops its "The" so long names fit.
+
 B7 and B8 are not started. The height pole is not started.
 
 **Measured** in the real game at "Biggest crowd", frame cap off, on this PC's desktop graphics card while other work kept the processor at 87%: laptop size 201 frames a second erupting with 1,496 flying and the glow on (145 calm), 278 with it off; phone size 215 with 595 flying and the glow on (150 calm), 242 with it off. No real phone, laptop without its own graphics card, or Steam Deck has been tried.

@@ -19,7 +19,7 @@ async function walk(who: 'pc' | 'phone', part: string) {
     const context = await browser.newContext(phone ? { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 760 } });
     const page = await context.newPage(), cdp = await context.newCDPSession(page); page.setDefaultTimeout(15000); await page.addInitScript('window.__name = (f) => f'); // tsx wraps named functions in this
     page.on('pageerror', (e) => failures.push(`${who}: page error ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error' && !/api\/feedback/.test(m.text() + m.location().url)) failures.push(`${who}: console ${m.text()}`); });
-    const url = `file:///${file.replaceAll('\\', '/')}`, open = async () => { await page.goto(url, { timeout: 60000 }); await page.waitForFunction(() => '__new' in window, null, { timeout: 60000 }); await page.waitForTimeout(500); };
+    const url = `file:///${file.replaceAll('\\', '/')}`, open = async () => { await page.goto(url, { timeout: 60000 }); await page.waitForFunction(() => '__new' in window, null, { timeout: 60000 }); await page.keyboard.press('Enter'); /* past the title screen */ await page.waitForTimeout(500); };
     await open();
     const picture = (name: string) => page.screenshot({ path: `${shots}/new-${who}-${name}.png`, timeout: 30000 });
     /** Presses along a path of screen points, by mouse or finger. */
