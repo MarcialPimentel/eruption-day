@@ -1,0 +1,69 @@
+/** Everything above the island: things to hit and their signs, clouds, stars, and the color of the sky. */
+import * as THREE from 'three';
+import { app } from '../app';
+import { climbHeight, climbY, type Mountain } from '../layout';
+import { look } from '../look';
+import { height as heightText } from '../format';
+import { SKY } from '../words';
+import type { Frame } from './frame';
+import { C, clamp, lit, noise } from './shapes';
+import { skyThings } from './targets';
+
+/** The edge of space is a film across the whole sky, not a thing hanging in it. */
+const EDGE = 'edge';
+export function makeSky(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s3 = new THREE.Vector3();
+  const cloudAt = (y: number, z: number) => { for (let i = 0; i < 60; i++) { const n = Math.floor(i / 5), side = n % 2 ? 1 : -1; clouds.setMatrixAt(i, m4.compose(v.set(side * (5 + noise(n) * 13) + (i % 5) * 1.3 - 2.6, y + noise(n + 40) * 14 + noise(i) * 0.7, z - 4 - noise(n + 9) * 14), q.identity(), s3.setScalar(0.9 + noise(i + 5) * 0.9))); } clouds.instanceMatrix.needsUpdate = true; };
+  const clouds = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), lit(look.cloud), 60); clouds.frustumCulled = false; scene.add(clouds);
+  const stars = new Float32Array(900 * 3); for (let i = 0; i < 900; i++) stars.set([(noise(i) - 0.5) * 130, noise(i + 700) * 120, -25 - noise(i + 90) * 30], i * 3);
+  const starPoints = new THREE.BufferGeometry(); starPoints.setAttribute('position', new THREE.BufferAttribute(stars, 3));
+  const starSkin = new THREE.PointsMaterial({ color: look.star, size: 0.35, transparent: true }), starField = new THREE.Points(starPoints, starSkin); scene.add(starField);
+  const inOrder = () => { const all = skyThings(); return app.N.sky.map((s) => all[s.id] ?? new THREE.Group()); };
+  const things = inOrder(); things.forEach((o) => scene.add(o));
+  // The next thing to hit also hangs in the corner of the view, so there's always something to look up at.
+  const corner = inOrder(); corner.forEach((o) => camera.add(o));
+
+  function sign(words: string, back: string) {
+    const c = document.createElement('canvas'), x = c.getContext('2d')!, font = `700 44px ${look.font}`;
+    x.font = font; const w = Math.ceil(x.measureText(words).width) + 44; c.width = w; c.height = 96; x.font = font;
+    x.fillStyle = back; x.beginPath(); x.roundRect(0, 8, w, 80, 20); x.fill(); x.fillStyle = look.ink; x.textBaseline = 'middle'; x.fillText(words, 22, 50);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); o.userData.wide = w / 80; scene.add(o); return o;
+  }
+  const free = (o: THREE.Sprite) => { scene.remove(o); o.material.map?.dispose(); o.material.dispose(); };
+  let signs: THREE.Sprite[] = [], signed = '', flag: THREE.Sprite | null = null, flagged = -1;
+  return {
+    /** Hangs everything at its height again, after the mountain has grown. */
+    hang(M: Mountain) {
+      const top = (m: number) => climbY(m, M.height);
+      things.forEach((o, i) => { o.userData.y = top(app.N.sky[i]?.height ?? 1e12); o.userData.z = M.z; });
+      cloudAt(top(700), M.z); starField.position.set(0, top(60000), M.z); signed = '';
+    },
+    label({ show }: Frame) {
+      const { g, N } = app;
+      if (signed !== N.sky.map((s) => s.height).join()) { signed = N.sky.map((s) => s.height).join(); signs.forEach(free); signs = N.sky.map((s) => sign(`${SKY[s.id].icon} ${heightText(s.height)}`, look.paper)); flagged = -1; }
+      const best = show ? show.before : g.best;
+      if (best !== flagged) { flagged = best; if (flag) free(flag); flag = best > 0 ? sign(`🚩 Best ${heightText(best)}`, look.lavaHot) : null; }
+    },
+    draw({ t, stage, show, M, top, tipY }: Frame, { follow, y, far }: { follow: number; y: number; far: number }, tall: number) {
+      const { g, N } = app, best = show ? show.before : g.best;
+      // Broken ones have been knocked aside and stay there, scorched and crooked.
+      const aimed = show && !show.pretend && show.report.broke !== null ? g.broken - 1 : g.broken, half = Math.tan((camera.fov * Math.PI) / 360), room = far * half * camera.aspect;
+      things.forEach((o, i) => {
+        const at = N.sky[i]; o.visible = !!at && follow > 0.3; if (!at) return;
+        const breaking = show?.report.broke === i ? (stage?.hit ?? 0) : 0, gone = i < aimed ? 1 : breaking, side = i % 2 ? 1 : -1, wobble = show?.report.hit === i && stage?.hit ? Math.sin(t * 50) * 0.3 * (1 - stage.hit) : 0;
+        const wide = at.id === EDGE; // the edge of space is a film across the whole sky
+        // Whatever isn't next yet waits off to the side, so two close in height never sit on each other.
+        const aside = i > aimed ? side * Math.min(4.5, room * 0.5) : 0;
+        o.position.set(M.x + (wide ? 0 : side * gone * Math.min(6, room * 0.6) + aside) + wobble, o.userData.y + 1.6 - gone * 0.8, M.z + (gone ? -2 : 0)); o.rotation.z = gone * side * (wide ? 0.22 : 0.7); o.scale.setScalar(wide ? 1 : 1.15 - gone * 0.35);
+        const s = signs[i]; if (s) { s.visible = o.visible && i >= aimed && !gone; const k = Math.min(1, (room * 0.8) / s.userData.wide); s.scale.set(s.userData.wide * k, 1.2 * k, 1); const under = aside && !wide; /* the next one's own label goes on the side nothing waits on */ s.center.set(under ? 0.5 : side > 0 ? 0 : 1, 0.5); s.position.set(M.x + (under ? aside : side * (gone ? 2 : 3.2) * Math.min(1, room / 8)), o.userData.y + (wide ? 1.4 : under ? -0.4 : 0.4), M.z + 1); }
+      });
+      if (flag) { flag.visible = follow > 0.3 && tipY < top(best) + 2; const k = Math.min(1, (room * 0.8) / flag.userData.wide); flag.scale.set(flag.userData.wide * k, 1.2 * k, 1); flag.center.set(1, 1.4); flag.position.set(M.x - 1.6, top(best), M.z + 1); }
+      corner.forEach((o, i) => { o.visible = i === g.broken && !!N.sky[i] && follow < 0.05 && !show; if (!o.visible) return; const d = 30; o.position.set(d * half * camera.aspect * 0.8, d * half * (1 - 330 / Math.max(tall, 400)) + Math.sin(t) * 0.15, -d); o.rotation.set(N.sky[i]?.id === EDGE ? 0.4 : 0, N.sky[i]?.id === EDGE ? 0 : Math.sin(t * 0.5) * 0.5, 0); o.scale.setScalar(N.sky[i]?.id === EDGE ? 0.2 : 0.62); });
+
+      const altitude = follow * climbHeight(y, M.height), part = clamp((top(altitude) - M.height) / 60), stops = [0, 0.42, 0.62, 0.85, 1.05]; let i = 0; while (i < 3 && part > stops[i + 1]) i++;
+      (scene.background as THREE.Color).copy(C(look.sky[i])).lerp(C(look.sky[i + 1]), clamp((part - stops[i]) / (stops[i + 1] - stops[i])));
+      starSkin.opacity = clamp((part - 0.65) * 5);
+    },
+  };
+}
