@@ -1,27 +1,27 @@
 /* On top of base.css: what the new game adds. Every color comes from look.ts. */
-#early { position: absolute; right: 8px; top: calc(186px + env(safe-area-inset-top)); margin: 0; width: min-content; padding: 4px 8px; border: 2px dashed var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1.15; text-align: center; pointer-events: none; }
-#magma-box { align-self: flex-start; background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 8px 10px; white-space: nowrap; }
+#early { position: absolute; right: 8px; top: calc(186px + env(safe-area-inset-top)); margin: 0; width: min-content; padding: 4px 8px; border: 2px dashed var(--line); background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1.15; text-align: center; pointer-events: none; }
+#magma-box { align-self: flex-start; background: var(--paper); border: 2px solid var(--line); padding: 8px 10px; white-space: nowrap; }
 #marks { display: flex; gap: 3px; margin-top: 5px; font-size: 13px; line-height: 1; } #marks i { font-style: normal; min-width: 15px; text-align: center; opacity: 0.35; } #marks .next { opacity: 1; } #marks .broken { opacity: 1; filter: grayscale(1) brightness(0.75); transform: rotate(24deg); }
 #goal { max-width: 560px; } #goal-text b { overflow: hidden; text-overflow: ellipsis; }
 #feedback-key, #hint.up { top: calc(84px + env(safe-area-inset-top)); }
 /* What goes in is counted at the side, so the volcano stays in sight. */
 #counts { left: 8px; transform: none; top: calc(84px + env(safe-area-inset-top)); font-size: 14px; padding: 7px 10px; gap: 1px 10px; }
-#last-key { position: absolute; left: 8px; top: calc(84px + env(safe-area-inset-top)); width: 48px; height: 48px; padding: 0; border: 2px solid var(--plank); border-radius: 7px; background: var(--paper); box-shadow: 0 3px 0 color-mix(in srgb, var(--shade) 25%, transparent); } #last-key i { font-style: normal; } #last-key .ic { width: 32px; height: 32px; vertical-align: middle; }
+#last-key { position: absolute; left: 8px; top: calc(84px + env(safe-area-inset-top)); width: 48px; height: 48px; padding: 0; border: 2px solid var(--plank); background: var(--paper); box-shadow: 3px 4px 0 var(--ink); } #last-key i { font-style: normal; } #last-key .ic { width: 32px; height: 32px; vertical-align: middle; }
 .sum div { display: flex; justify-content: space-between; gap: 14px; padding: 2px 0; } .sum b { white-space: nowrap; font-variant-numeric: tabular-nums; } .sum small { color: var(--muted); } .sum .total { border-top: 2px solid var(--line); margin: 3px 0 9px; padding-top: 4px; font-weight: 700; } .sum .note { color: var(--muted); margin-top: -8px; padding-bottom: 8px; }
-#meet { position: fixed; z-index: 4; width: max-content; max-width: 250px; padding: 9px 14px; border: 2px solid var(--plank); border-radius: 7px; background: var(--paper); box-shadow: 0 3px 0 color-mix(in srgb, var(--shade) 25%, transparent); font-size: calc(14px * var(--text, 1)); } #meet p { margin: 2px 0 0; } #meet small { display: block; color: var(--muted); } #meet small:empty { display: none; }
-#zoom { position: absolute; right: 8px; bottom: 8px; display: grid; gap: 6px; } #zoom button { width: 44px; height: 44px; padding: 0; border: 2px solid var(--plank); border-radius: 7px; background: var(--paper); font: 400 24px/1 var(--display); box-shadow: 0 3px 0 color-mix(in srgb, var(--shade) 25%, transparent); } #zoom button:disabled { color: var(--line); cursor: default; }
+#meet { position: fixed; z-index: 4; width: max-content; max-width: 250px; padding: 9px 14px; border: 2px solid var(--plank); background: var(--paper); box-shadow: 3px 4px 0 var(--ink); font-size: calc(14px * var(--text, 1)); } #meet p { margin: 2px 0 0; } #meet small { display: block; color: var(--muted); } #meet small:empty { display: none; }
+#zoom { position: absolute; right: 8px; bottom: 8px; display: grid; gap: 6px; } #zoom button { width: 44px; height: 44px; padding: 0; border: 2px solid var(--plank); background: var(--paper); font: 400 24px/1 var(--display); box-shadow: 3px 4px 0 var(--ink); } #zoom button:disabled { color: var(--line); cursor: default; }
 /* A finger pinches instead. */
 @media (pointer: coarse) { #zoom { display: none; } }
-#news { position: absolute; left: 64px; right: 60px; top: calc(84px + env(safe-area-inset-top)); width: fit-content; margin: 0 auto; font-size: 14px; padding: 10px 16px; border-radius: 14px; background: var(--paper); border: 2px solid var(--lavaHot); text-align: center; cursor: pointer; } #news span { display: block; margin-top: 4px; color: var(--good); font-weight: 600; }
-.pop { position: fixed; z-index: 5; transform: translate(-50%, -100%); padding: 2px 9px; border-radius: 10px; background: var(--paper); font-weight: 700; white-space: nowrap; pointer-events: none; animation: pop 2.6s ease-out forwards; } @keyframes pop { 80% { opacity: 1; } to { opacity: 0; margin-top: -46px; } }
+#news { position: absolute; left: 64px; right: 60px; top: calc(84px + env(safe-area-inset-top)); width: fit-content; margin: 0 auto; font-size: 14px; padding: 10px 16px; background: var(--paper); border: 2px solid var(--lavaHot); text-align: center; cursor: pointer; } #news span { display: block; margin-top: 4px; color: var(--good); font-weight: 600; }
+.pop { position: fixed; z-index: 5; transform: translate(-50%, -100%); padding: 2px 9px; background: var(--paper); font-weight: 700; white-space: nowrap; pointer-events: none; animation: pop 2.6s ease-out forwards; } @keyframes pop { 80% { opacity: 1; } to { opacity: 0; margin-top: -46px; } }
 #blow { display: flex; gap: 8px; } #blow button { flex: 1; min-width: 0; }
-#tray #big { background: var(--magma); color: var(--eruptText); border-color: var(--magma); box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--shade) 22%, transparent); } #big b { display: block; font-size: 16px; } #big span { font-size: 12px; } #tray #big:disabled { background: var(--line); border-color: var(--line); color: var(--muted); } #big.new { animation: pulse 0.9s infinite alternate; }
+#tray #big { background: var(--big); color: var(--bigText); border-color: var(--ink); box-shadow: 4px 5px 0 var(--ink); } #big b { display: block; font-size: 16px; } #big span { font-size: 12px; } #tray #big:disabled { background: var(--line); border-color: var(--line); color: var(--muted); } #big.new { animation: pulse 0.9s infinite alternate; }
 #tray #mountain { flex: 0 0 56px; font-size: 22px; } #mountain.can { border-color: var(--lava); box-shadow: 0 0 12px var(--lava); }
 #tabs { display: none; } #shop .name { overflow-wrap: anywhere; } #shop .locked .icon { filter: grayscale(1); } #shop .locked .price { font-weight: 500; font-size: 11px; }
-dialog { color: var(--ink); background: var(--paper); border: 2px solid var(--line); border-radius: 16px; padding: 16px; width: min(94vw, 520px); max-height: 94dvh; overflow: auto; } dialog::backdrop { background: color-mix(in srgb, var(--shade) 35%, transparent); }
-dialog h2 { margin: 0 0 8px; font-size: 21px; } dialog p { margin: 6px 0; } dialog .row, #ending .row { display: flex; gap: 8px; margin-top: 10px; } dialog .row button { flex: 1; min-height: 46px; padding: 4px 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--button); font-weight: 600; }
-#feedback .row { flex-wrap: wrap; } #ask .go, #tree .learn { background: var(--magma); border-color: var(--magma); color: var(--eruptText); } #tree .learn:disabled { background: var(--line); border-color: var(--line); color: var(--ink); } .gain { color: var(--magma); font-weight: 700; }
-#tree .head { display: flex; justify-content: space-between; align-items: baseline; } .purse { color: var(--magma); white-space: nowrap; }
+dialog { color: var(--ink); background: var(--paper); border: 2px solid var(--line); padding: 16px; width: min(94vw, 520px); max-height: 94dvh; overflow: auto; } dialog::backdrop { background: color-mix(in srgb, var(--shade) 35%, transparent); }
+dialog h2 { margin: 0 0 8px; font-size: 21px; } dialog p { margin: 6px 0; } dialog .row, #ending .row { display: flex; gap: 8px; margin-top: 10px; } dialog .row button { flex: 1; min-height: 46px; padding: 4px 10px; border: 2px solid var(--line); background: var(--button); font-weight: 600; }
+#feedback .row { flex-wrap: wrap; } #ask .go, #tree .learn { background: var(--big); border-color: var(--ink); color: var(--bigText); } #tree .learn:disabled { background: var(--shut); border-color: var(--line); color: var(--ink); } .gain { color: var(--big); font-weight: 700; }
+#tree .head { display: flex; justify-content: space-between; align-items: baseline; } .purse { color: var(--big); white-space: nowrap; }
 .cut { position: relative; height: min(330px, 46dvh); } .cut > svg { position: absolute; inset: 0; width: 100%; height: 100%; } .cut .rock { fill: var(--rock); } .cut .chamber { fill: var(--lava); } .cut path:not(.rock) { fill: none; stroke: var(--vein); stroke-width: 5; vector-effect: non-scaling-stroke; } .cut path.lit { stroke: var(--lava); }
 .cut button { position: absolute; transform: translate(-50%, -50%); width: 56px; height: 56px; padding: 0; border-radius: 50%; border: 3px solid var(--line); background: var(--paper); display: grid; place-content: center; line-height: 1.05; } .cut button span { font-size: 20px; } .cut button small { font-size: 12px; font-weight: 700; }
 .cut .shut { background: var(--shut); } .cut .shut span { opacity: 0.5; } .cut .can { border-color: var(--lava); box-shadow: 0 0 12px var(--lavaHot); } .cut .have { background: var(--lavaHot); border-color: var(--lava); } .cut .on { outline: 4px solid var(--ink); }
@@ -31,7 +31,7 @@ dialog h2 { margin: 0 0 8px; font-size: 21px; } dialog p { margin: 6px 0; } dial
   #hint.up { top: calc(84px + var(--news, 0px) + env(safe-area-inset-top)); left: 64px; right: 60px; width: fit-content; max-width: none; margin: 0 auto; transform: none; }
   #erupt b { display: block; margin: 0; } #erupt-note { font-size: 13px; }
   #tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } #tabs button { min-height: 40px; font-weight: 600; } #tabs button[aria-pressed=true] { background: var(--good); border-color: var(--good); color: var(--paper); }
-  #tray[data-tab=grow] #shop [data-tab=better], #tray[data-tab=better] #shop [data-tab=grow] { display: none; } #shop button { min-height: 62px; } #magma-box { padding: 8px 7px; } #ash { padding: 6px 8px; } #ash span { display: none; } #marks { gap: 0; font-size: 12px; }
+  #tray[data-tab=grow] #shop [data-tab=better], #tray[data-tab=better] #shop [data-tab=grow] { display: none; } #shop button { min-height: 62px; } #magma-box { padding: 8px 7px; } #ash { padding: 6px 8px; } #ash > span { display: none; } #marks { gap: 0; font-size: 12px; }
 }
 @media (min-width: 760px) {
   /* Erupt stands in the middle, above everything it can be fed. */
@@ -40,16 +40,25 @@ dialog h2 { margin: 0 0 8px; font-size: 21px; } dialog p { margin: 6px 0; } dial
 }
 @media (prefers-reduced-motion: reduce) { #big.new { animation: none; } .pop { animation-name: none; } }
 
-/* The carved look: a wooden tray, shell slabs with a cut lower edge, and chunky letters for names and numbers. */
-#tray { background: linear-gradient(var(--plankLight), var(--plank)); border-top: 3px solid var(--plank); box-shadow: inset 0 3px 0 color-mix(in srgb, var(--paper) 18%, transparent); }
-#tray button { border-radius: 7px; background: var(--slab); border-color: var(--plank); box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--shade) 14%, transparent); }
-#ash, #goal, #corn, #magma-box, #feedback-key, #counts, #news { border-radius: 7px; border-color: var(--plank); box-shadow: 0 3px 0 color-mix(in srgb, var(--shade) 25%, transparent); }
-#ash b, #erupt b, #big b, #climb b, #ending h1, #feedback h2, #counts b { font-family: var(--display); font-weight: 400; letter-spacing: 0.02em; }
-#climb b { border-radius: 7px; box-shadow: 0 4px 0 color-mix(in srgb, var(--shade) 25%, transparent); }
-#track { background: color-mix(in srgb, var(--plank) 30%, var(--paper)); }
-/* While an eruption runs the tray rests: dark wood and dimmed slabs, still easy to read. */
-#shop button:disabled { opacity: 1; color: var(--muted); background: color-mix(in srgb, var(--slab) 62%, var(--plankLight)); box-shadow: none; } #shop button:disabled .icon { opacity: 0.55; }
-#tray #erupt:disabled, #tray #big:disabled { background: color-mix(in srgb, var(--lava) calc(var(--full, 0) * 45%), var(--plank)); border-color: color-mix(in srgb, var(--plank) 70%, var(--shade)); color: var(--paper); box-shadow: inset 0 3px 0 color-mix(in srgb, var(--shade) 25%, transparent); }
+/* The printed look: paper slabs with a black key block showing past the edge, straight cuts, and the game's own capitals (letters.ts). */
+#tray { background: var(--plankLight); border-top: 4px solid var(--ink); }
+#tray button { background: var(--slab); border-color: var(--ink); box-shadow: 2px 3px 0 var(--ink); }
+#ash, #goal, #magma-box, #feedback-key, #counts, #news, #meet, #zoom button, #last-key, dialog, #ending { border: 2px solid var(--ink); box-shadow: 3px 4px 0 var(--ink); }
+#zoom button { font-weight: 700; } #track { background: color-mix(in srgb, var(--ink) 30%, var(--paper)); }
+#climb b { border: 2px solid var(--ink); box-shadow: 4px 5px 0 var(--ink); padding: 8px 18px; } #climb .letters { flex-wrap: nowrap; }
+/* Slightly uneven sides, as if cut by hand. Only what never needs its outline outside the shape. */
+#shop button { clip-path: polygon(0 1.5%, 48% 0, 100% 2%, 99% 52%, 100% 99%, 54% 100%, 0 98%, 1% 47%); } #shop button:focus-visible { outline-offset: -5px; }
+/* While an eruption runs the tray rests: dimmed slabs, still easy to read. */
+#shop button:disabled { opacity: 1; color: var(--muted); background: color-mix(in srgb, var(--slab) 85%, var(--plankLight)); box-shadow: none; } #shop button:disabled .icon { opacity: 0.55; }
+#shop button.picked { background: var(--good); color: var(--paper); }
+#tray #erupt { border-color: var(--ink); }
+#tray #erupt:disabled, #tray #big:disabled { background: color-mix(in srgb, var(--lava) calc(var(--full, 0) * 30%), var(--plank)); border-color: var(--ink); color: var(--paper); box-shadow: none; }
+
+/* Cut capitals: as tall as the text around them. The plain words stay for screen readers. */
+.letters { display: inline-flex; flex-wrap: wrap; gap: 0.16em 0.34em; vertical-align: middle; } .glyphs { display: block; height: 1em; width: auto; overflow: visible; }
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#erupt b { font-size: 24px; } #ash b { align-self: center; } #magma-box { display: flex; align-items: center; gap: 5px; } dialog h2 .letters { font-size: 24px; }
+@media (min-width: 760px) { #erupt b { font-size: 30px; } }
 
 /* The game's own icons (hud/icons.ts): cut shapes that look the same on every computer. */
 .ic { width: 1.4em; height: 1.4em; vertical-align: -0.32em; overflow: visible; } #shop .icon .ic { width: 28px; height: 28px; vertical-align: middle; filter: drop-shadow(0 1.5px 0 color-mix(in srgb, var(--plank) 45%, transparent)); } #marks .ic { width: 16px; height: 16px; vertical-align: -3px; }

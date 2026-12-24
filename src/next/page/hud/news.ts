@@ -4,6 +4,7 @@ import * as F from '../format';
 import type * as R from '../../rules';
 import { app } from '../app';
 import { gifts, skyOf, THING } from '../words';
+import { write } from '../letters';
 import { $, cap, text } from './dom';
 
 /** The game the news belongs to. It stays up until the next eruption, or until it's tapped. */
@@ -29,7 +30,7 @@ export function counts(share: number | null) {
 }
 export function climb(meters: number | null, note = '') {
   $('climb').hidden = meters === null;
-  if (meters !== null) { text($('climb-height'), F.height(meters)); text($('climb-note'), note); }
+  if (meters !== null) { write($('climb-height'), F.height(meters)); text($('climb-note'), note); }
 }
 /** What just broke, and what it gave. Stays until the next eruption. */
 export function tell(broke: number) {

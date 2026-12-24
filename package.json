@@ -20,6 +20,7 @@
     "walk": "tsx tools/walk.ts",
     "same": "tsx tools/same-screens.ts",
     "walk:new": "node tools/build-new.mjs && tsx tools/walk-new.ts",
+    "look:new": "node tools/build-new.mjs && tsx tools/look-new.ts",
     "walk:sound": "tsx tools/walk-sound.ts",
     "budget:new": "node tools/build-new.mjs && tsx tools/budget-new.ts",
     "app": "node desktop/pack.mjs",

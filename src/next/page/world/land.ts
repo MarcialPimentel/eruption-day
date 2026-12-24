@@ -37,7 +37,7 @@ export function makeLand(scene: THREE.Scene, trees = 220) {
       ['emissivemap_fragment', `float reach = smoothstep(uFlow * uV.z + 0.2, uFlow * uV.z - 1.2, d) * step(0.001, uFlow);
         float pulse = 0.7 + 0.3 * sin(d * 2.6 - uTime * 3.5);
         totalEmissiveRadiance += mix(${glsl(W.lavaRed)}, ${glsl(W.lava)}, pulse) * 3.2 * chan * onCone * reach * uHeat;
-        totalEmissiveRadiance += ${glsl(W.lava)} * smoothstep(uV.w * 1.45, uV.w * 0.95, d) * step(uTop * 0.8, vW.y) * (0.25 + uCharge * 1.8 + uHeat * 2.4);`],
+        totalEmissiveRadiance += ${glsl(W.lava)} * step(d, uV.w * (1.16 + 0.2 * sin(ang * 9.0) + 0.12 * sin(ang * 23.0 + 1.0))) * step(uTop * 0.6, vW.y) * (1.3 + uCharge * 1.6 + uHeat * 1.8);`],
     ]]));
   land.receiveShadow = land.castShadow = true;
   const pool = new THREE.Mesh(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial());

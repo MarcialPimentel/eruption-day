@@ -12,12 +12,12 @@ const heard = () => app.cues.splice(0).map((c) => c.what);
 
 describe('settings', () => {
   it('keeps what a player chose', () => {
-    const mine = { effects: 0.25, ambience: 0, mute: true, glow: false, calm: true, text: 'bigger' };
+    const mine = { effects: 0.25, ambience: 0, mute: true, glow: false, clean: true, calm: true, text: 'bigger' };
     expect(S.readPrefs(JSON.stringify(mine))).toEqual(mine);
   });
   it('falls back to the usual for anything missing or odd', () => {
-    const usual = S.readPrefs(null); expect(usual).toEqual({ effects: 0.8, ambience: 0.6, mute: false, glow: null, calm: false, text: 'usual' });
-    for (const odd of ['', 'null', '[]', '{oops', '{"effects":9,"ambience":"loud","mute":1,"glow":"yes","calm":null,"text":"huge"}']) expect(S.readPrefs(odd), odd).toEqual(usual);
+    const usual = S.readPrefs(null); expect(usual).toEqual({ effects: 0.8, ambience: 0.6, mute: false, glow: null, clean: false, calm: false, text: 'usual' });
+    for (const odd of ['', 'null', '[]', '{oops', '{"effects":9,"ambience":"loud","mute":1,"glow":"yes","clean":"very","calm":null,"text":"huge"}']) expect(S.readPrefs(odd), odd).toEqual(usual);
   });
   it('has a key of its own, apart from the saved game', () => { expect(Object.values(P.KEYS)).not.toContain(S.PREFS); });
 });

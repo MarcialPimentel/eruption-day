@@ -33,6 +33,7 @@ Stack: TypeScript + Vite + three.js.
 - `npm run new`: packs the new game into one file to double-click, `play/eruption-day-new.html` ([how to play it](docs/new-game.md)). It's also at `/next`, live and while `npm run dev` runs
 - `npm run walk:new`: plays that file in a hidden browser with real mouse and touch input. Add `-- whole` to play all of it (several minutes)
 - `npm run walk:sound`: after `npm run new`, tries the new game's sound, settings and tap-to-explain, and measures how loud each moment is ([sound.md](docs/sound.md))
+- `npm run look:new`: takes pictures of the new game's look at PC and phone size, into `walk-pictures/look`. For judging art
 - `npm run budget:new`: fails if a frame of the new game draws more than `src/art/limits.json` allows
 - `npm run app`: packs the new game as a Windows app for this PC, never signed or published. `npm run walk:app` tries it with no window. First time: `npm ci` in `desktop/` ([desktop.md](docs/desktop.md))
 - `npm run sim:next`: the new game's rules in the simulator, writes `docs/balance/new-game.md`. `npm run balance -- --check` scores them against `docs/balance/targets.json`; without `--check` it also searches
@@ -46,8 +47,8 @@ Stack: TypeScript + Vite + three.js.
 
 Inside it, one file per job, so several sessions can work at once:
 - `src/next/`: `rules.ts`, `numbers.json`, `save.ts`. Targets in the sky go by `id`, never by position, and each names its `scale`, so a new scale is new lines there plus its words and drawings.
-- `src/next/page/world/`: the picture (`targets.ts` things in the sky, `models.ts`, `island.ts`, `village.ts`, `eruption.ts`, `sky.ts`, `camera.ts`).
-- `src/next/page/hud/`: the screen (`goal`, `shop`, `erupt`, `tree`, `hint`, `news`, `ending`).
+- `src/next/page/world/`: the picture (`targets.ts` things in the sky, `models.ts`, `island.ts`, `village.ts`, `eruption.ts`, `sky.ts`, `camera.ts`). `press.ts` is the print that goes over all of it.
+- `src/next/page/hud/`: the screen (`goal`, `shop`, `erupt`, `tree`, `hint`, `news`, `ending`). Titles and big numbers use the game's own capitals, `letters.ts`.
 - `src/next/page/sound/` (what it sounds like) and `settings.ts` (the player's own settings: read `prefs` anywhere).
 - `src/next/page/look.ts` is its only theme file, and `format.ts` its own number format. Nothing here may import the live game's look or helpers; a test checks.
 - `src/next/assets/`: its fonts, pictures, models and sound, with size limits ([how](src/next/assets/README.md)).

@@ -1,6 +1,7 @@
 /** The Feedback button on the new game's page (studio standard 3). Where there's no server to take the note, it's copied instead, so nothing is lost. */
 import { FEEDBACK_MAX, RUN_MAX } from '../../../server/limits.mjs';
 import { app, logText } from './app';
+import { letters } from './letters';
 import { skyOf } from './words';
 
 const KINDS = [['bug', 'Bug'], ['idea', 'Idea'], ['confusing', 'Confusing'], ['other', 'Other']] as const;
@@ -17,7 +18,7 @@ export function setupFeedback() {
   document.getElementById('feedback-key')!.onclick = () => {
     if (box.open) return;
     const now = context();
-    box.innerHTML = `<h2>Tell us what you think</h2><div class="row" role="group" aria-label="What kind of note (optional)">${KINDS.map(([id, name]) => `<button type="button" data-kind="${id}">${name}</button>`).join('')}</div>
+    box.innerHTML = `<h2>${letters('Tell us what you think')}</h2><div class="row" role="group" aria-label="What kind of note (optional)">${KINDS.map(([id, name]) => `<button type="button" data-kind="${id}">${name}</button>`).join('')}</div>
       <textarea maxlength="${FEEDBACK_MAX}" aria-label="Your note" placeholder="What happened, or what would make it better?"></textarea><p class="problem" role="alert"></p><div class="row"><button type="button" class="send">Send</button><button type="button" class="close">Close</button></div>`;
     const area = box.querySelector('textarea')!, send = box.querySelector<HTMLButtonElement>('.send')!, problem = box.querySelector('.problem')!, kinds = [...box.querySelectorAll<HTMLButtonElement>('[data-kind]')];
     const draw = () => { kinds.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === kind))); send.disabled = area.value.trim().length < 3; };
