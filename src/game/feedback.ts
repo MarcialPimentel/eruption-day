@@ -1,7 +1,7 @@
-import { FEEDBACK_MAX } from '../../server/limits.mjs';
+import { FEEDBACK_MAX, RUN_MAX } from '../../server/limits.mjs';
 import * as R from '../core/rules';
 import { app } from './app';
-import { GOAL_NAMES } from './hud';
+import { GOAL_NAMES, short } from './run-log';
 
 /** The Feedback button (studio standard 3). One page, so one button is there on every screen. The server keeps the notes (server/feedback.mjs). */
 const KINDS = [['bug', 'Bug'], ['idea', 'Idea'], ['confusing', 'Confusing'], ['other', 'Other']] as const;
@@ -21,7 +21,7 @@ const context = () => {
   const { g, T, show } = app;
   return {
     screen: show ? (show.report.won && show.at >= show.seconds ? 'ending' : 'eruption') : 'island', goal: GOAL_NAMES[Math.min(g.goals, R.goalCount(T) - 1)], eruptions: g.eruptions, minutes: Math.floor(app.played / 60),
-    ash: g.ash, plots: g.plots.map((p) => p?.kind ?? '-').join(' '), helpers: g.helpers, build: import.meta.env.VITE_BUILD_ID || 'dev', size: `${innerWidth}x${innerHeight}`, browser: navigator.userAgent,
+    ash: g.ash, plots: g.plots.map((p) => p?.kind ?? '-').join(' '), helpers: g.helpers, build: import.meta.env.VITE_BUILD_ID || 'dev', size: `${innerWidth}x${innerHeight}`, browser: navigator.userAgent, run: short(app.run, RUN_MAX),
   };
 };
 

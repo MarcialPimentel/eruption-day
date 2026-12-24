@@ -42,7 +42,7 @@ async function walk(who: 'pc' | 'phone') {
   await page.waitForFunction(() => !(document.getElementById('feedback') as HTMLDialogElement).open);
   const shut = await context.newPage(); await shut.goto(`${url}/feedback-inbox`); check(who, !(await shut.content()).includes('More goats'), 'the inbox is shut without the key');
   await shut.fill('[name=key]', 'walk-key'); await shut.click('button'); await shut.getByText(`More goats please, from ${who}`).waitFor();
-  const seen = await shut.locator('.note', { hasText: `from ${who}` }).innerText(); check(who, /idea/.test(seen) && /screen: island · goal: Over the treetops · eruptions: 0/.test(seen) && /browser: /.test(seen), 'Marz sees it, with what was going on'); await shut.screenshot({ path: `${out}${who}-3-inbox.jpg`, type: 'jpeg', quality: 75 });
+  const seen = await shut.locator('.note', { hasText: `from ${who}` }).innerText(); check(who, /idea/.test(seen) && /screen: island · goal: Over the treetops · eruptions: 0/.test(seen) && /browser: /.test(seen) && /run: \d+:\d\d played/.test(seen), 'Marz sees it, with what was going on'); await shut.screenshot({ path: `${out}${who}-3-inbox.jpg`, type: 'jpeg', quality: 75 });
 }
 try { await Promise.all([walk('pc'), walk('phone')]); } catch (e) { failures.push((e as Error).message); }
 // The offline try leaves one expected network error in each console.

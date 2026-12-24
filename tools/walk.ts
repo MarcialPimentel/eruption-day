@@ -143,6 +143,8 @@ async function walk(who: 'pc' | 'phone', part: 'to the Moon' | 'to Neptune' | 's
 
     // The test scene
     await press('#test-scene-key'); await page.selectOption('#ts-jump', 'Biggest crowd'); await press('[data-do=jump]'); check(who, (await see()).orbit === 30, 'jumps to a saved moment');
+    await press('[data-do=log]'); const log = await page.inputValue('#ts-log'); check(who, /^Eruption Day run, started .*\n.*JUMPED in the test scene to: Biggest crowd/.test(log), `the run log says what happened ${/JUMPED/.test(log) ? '' : JSON.stringify(log.slice(0, 400))}`);
+    await page.selectOption('#ts-run', { index: 1 }); await press('[data-do=log]'); check(who, (await page.inputValue('#ts-run')) !== '' && /^Eruption Day run, started/.test(await page.inputValue('#ts-log')), 'earlier runs can be read'); await picture('9-run-log');
     await page.locator('summary', { hasText: 'Corn farm' }).click(); await page.fill('[data-key=farmSize]', '7');
     check(who, (await page.evaluate(() => (window as any).__game.app.T.farmSize)) === 7, 'a changed number applies while the game runs');
     await page.locator('label.changed:has([data-key=farmSize])').scrollIntoViewIfNeeded(); await picture('7-test-scene');
