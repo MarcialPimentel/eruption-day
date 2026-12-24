@@ -44,7 +44,7 @@ _"Eruption Day" is a working title. A light search found no game using it, but i
   - _Katamari Damacy_: the zoom-out. What was the whole screen becomes a dot, and every object is a joke.
   - _Universal Paperclips_: each stage plays differently, and it ends at the size of the universe.
   - _Cookie Clicker_: small side systems that open one at a time.
-- **The twist that makes it ours:** you don't sell what you grow, you watch it get blown into the sky. The height shows on a ruler that runs from the treetops to the far side of the universe, and what you hit up there falls back as your next thing to grow.
+- **The twist that makes it ours:** you don't sell what you grow, you watch it get blown into the sky. The height shows on a ruler that runs from a passing seagull to the far side of the universe, and what you hit up there falls back as your next thing to grow.
 
 ## Player fantasy
 
@@ -103,7 +103,7 @@ Heights use rounded real distances. Every name, number and time below is a start
 
 | # | Scale | The sky you climb | What goes in | The player's own job | New system | Time |
 |---|---|---|---|---|---|---|
-| 1 | **The Village** | Treetops (30 m) to the edge of space (100 km) | Crops and animals: corn, chickens, goats, cows | Farmhand: gather, hatch and feed by hand | Roles; the first ash villagers; the first Big One | 45 min |
+| 1 | **The Village** | A seagull (30 m) to the edge of space (100 km) | Crops and animals: corn, chickens, goats, cows | Farmhand: gather, hatch and feed by hand | Roles; the first ash villagers; the first Big One | 45 min |
 | 2 | **The Island** | Space station (400 km) to the Moon (384,400 km) | Objects and buildings: haystacks, carts, a piano, the tour bus, barns, the windmill, the lighthouse, the chief's own statue | Foreman: place and train villagers, comb the beach for what fell back | Villager jobs; fallout; the Almanac | 60 min |
 | 3 | **The World** | Past the Moon to Venus, Mars and the Sun's distance (150 million km) | Scenery: forests, glaciers, mountains, cities (emptied first), the neighbour islands, **other volcanoes** | Chief of chiefs: each old island is now one plot run by a foreman; you pick who grows what | Rival volcanoes | 75 min |
 | 4 | **The Solar System** | Asteroid belt, Jupiter, Saturn, Neptune (4.5 billion km), Pluto, out to the nearest star (4.2 light years) | Moons, comets, Saturn's rings, planets you have knocked loose. Pluto first ("it had it coming") | Orbit keeper: arrange what stays in orbit around the mountain | The orbit ring; space animals | 90 min |
@@ -205,7 +205,7 @@ Each one: what it is for, how it works, what feeds it and what it feeds, when it
   - Each scale ends on a **big target** (the edge of space, the Moon, the Sun's distance, the nearest star, the next galaxy, your own volcano). Breaking it opens the next scale.
 - **Fed by:** height. **Feeds:** villagers, things, land, side systems, the Almanac.
 - **Opens:** at the start.
-- **To fill in:** the full list of 45 with a joke each, hits to break, and what each one gives. Example for scale 1: treetops, a kite, the clouds, a mountain top, a passenger jet (unharmed, annoyed), a weather balloon, the edge of space.
+- **To fill in:** the full list of 45 with a joke each, hits to break, and what each one gives. Example for scale 1: a seagull, a kite, the clouds, a mountain top, a passenger jet (unharmed, annoyed), a weather balloon, the edge of space.
 
 ### 7. Currencies
 
@@ -475,3 +475,9 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-24 | A first Windows app of the new game, built with Electron: fullscreen by default, Quit, and the save in a file. On this PC only: not signed, uploaded or published | Studio Head (proxy), from the second Steam score; keeping the web tech was already decided | Being only a web page was what held the Steam score down |
 | 2026-12-24 | The new game opens on a title screen: the live island at dusk with the name carved over it, a mountain that grumbles and now and then tosses something up, and Play (or Carry on for a returning player), Settings and Feedback. One press starts play; the game's clock waits behind it. It shows once per visit | Studio Head (proxy): "Decided by Studio Head as proxy: A; Marz can veto it" | The second Steam score. Claude's calls: no separate "press any key" splash, so it is never two presses to play; the scene is for looks only and changes nothing in the game; stand-in fonts stay |
 | 2026-12-24 | The new game is the front page at eruption.marz.gg. The first game stays at /old, with its code and saves unchanged. /next goes to the front page, and games saved there carry on. Replaces "the front page keeps today's game until Marz has played the new one" | Marz: "Change it, then merge everything. Also for eruption day, make sure the new version is the live version at eruption.marz.gg." (said to the Studio Head, who passed it on) | Marz gave no reason. Claude's calls, which Marz can veto: "Early version" stays in the corner, since the game stops after about an hour; search engines may list the front page and are asked to skip /old; neither game links to the other |
+| 2026-12-24 | Things in the sky never drop after a near miss. Replaces "Near misses count" (Studio Head, proxy), which Marz vetoed | Marz, playtest of 2026-12-24 (104:36, 32 eruptions): "we shouldnt be moving things like that for players" | It feels like the game playing for you. The cost is a longer dry stretch in the simulator; see [the results](balance/new-game.md) |
+| 2026-12-24 | The Erupt button no longer says when the next thing is in reach | Marz, playtest of 2026-12-24 (104:36, 32 eruptions): players "should see it themselves" | Seeing it is part of the fun. It still says how high the eruption would go |
+| 2026-12-24 | The space bar doesn't erupt, and a press can't skip an eruption that hits something, or a Big One | Marz, playtest of 2026-12-24 (104:36, 32 eruptions): "make sure players cant accidently fast forward them breaking a milestone" | Both happened by accident. An ordinary eruption that hits nothing can still be hurried |
+| 2026-12-24 | Anything the player can afford can go on bare land, not only corn | Marz, playtest of 2026-12-24 (104:36, 32 eruptions) | Corn was forced. Corn still costs only what the player has when nothing is planted, so nobody gets stuck |
+| 2026-12-24 | The first thing to hit is a seagull, not the treetops. Its height and what it opens stay the same | Marz, playtest of 2026-12-24 (104:36, 32 eruptions): "a tree floating doesnt make sense" | Which bird is Claude's call |
+| 2026-12-24 | Erupt sits in the middle above the shop; what broke is told until the next eruption; the counting moves to the side; a window shows how the last eruption was worked out; players can zoom; a villager says what they're good at; the dark rings on the volcano go | Marz, playtest of 2026-12-24 (104:36, 32 eruptions) | Claude's calls: the window opens from a small volcano under the Ash, zoom goes to ×2.5, and a tap does what a right click does |

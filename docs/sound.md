@@ -31,8 +31,7 @@ Say what's off in plain words ("too quiet", "too sharp", "late") and that one so
 | The climb | Things whistle past, left to right or right to left |
 | It hits something | A wooden tock, higher for things further up |
 | It breaks | The tock, a crack, splinters and a ring |
-| A near miss | Three wooden notes going down |
-| Afterwards | Ash patters down and fades; the island comes back over a few seconds |
+| Afterwards | A soft wash of ash swells and fades, with a few lumps landing in it; the island comes back over a few seconds |
 | Planting | Soil and a soft thump |
 | Buying land or an upgrade | A mallet tap and one wooden note |
 | Learning inside the mountain | A lower knock and two notes |

@@ -9,12 +9,12 @@
 #tree .set { margin-left: auto; margin-right: 12px; min-height: 44px; padding: 0 10px; border: 2px solid var(--line); border-radius: 7px; background: var(--button); font-weight: 600; } #tree .head { align-items: center; }
 
 /* Text size: the words and buttons grow, the island doesn't. */
-#top, #early, #hint, #feedback-key, #settings-key, #counts, #news, #climb, #ending, #tray, dialog { zoom: var(--text, 1); } .pop { font-size: calc(15px * var(--text, 1)); }
+#top, #early, #hint, #feedback-key, #settings-key, #last-key, #zoom, #counts, #news, #climb, #ending, #tray, dialog { zoom: var(--text, 1); } .pop { font-size: calc(15px * var(--text, 1)); }
 dialog { width: min(calc(94vw / var(--text, 1)), 520px); max-height: calc(94dvh / var(--text, 1)); } #feedback { width: min(calc(92vw / var(--text, 1)), 420px); }
 
 /* On a phone, bigger words need the goal on a line of its own, and what hangs below moves down. */
 @media (max-width: 759px) {
-  :is([data-text=big], [data-text=bigger]) { & #top { flex-wrap: wrap; } & #goal { flex: 1 0 100%; order: 1; } & :is(#early, #feedback-key, #hint.up) { top: calc(140px + env(safe-area-inset-top)); } & #settings-key, & #news { top: calc(190px + env(safe-area-inset-top)); } & #counts { top: 152px; } & #shop .name { font-size: 9.8px; } }
+  :is([data-text=big], [data-text=bigger]) { & #top { flex-wrap: wrap; } & #goal { flex: 1 0 100%; order: 1; } & :is(#last-key, #feedback-key, #news, #counts) { top: calc(140px + env(safe-area-inset-top)); } & #hint.up { top: calc(140px + var(--news, 0px) + env(safe-area-inset-top)); } & #settings-key { top: calc(190px + env(safe-area-inset-top)); } & #early { top: calc(242px + env(safe-area-inset-top)); } & #shop .name { font-size: 9.8px; } }
 }
 
 #tray { position: relative; }

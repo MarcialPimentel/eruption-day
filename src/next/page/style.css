@@ -1,11 +1,18 @@
 /* On top of base.css: what the new game adds. Every color comes from look.ts. */
-#early { position: absolute; left: 8px; top: calc(84px + env(safe-area-inset-top)); margin: 0; width: min-content; padding: 4px 8px; border: 2px dashed var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1.15; text-align: center; pointer-events: none; }
+#early { position: absolute; right: 8px; top: calc(186px + env(safe-area-inset-top)); margin: 0; width: min-content; padding: 4px 8px; border: 2px dashed var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1.15; text-align: center; pointer-events: none; }
 #magma-box { align-self: flex-start; background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 8px 10px; white-space: nowrap; }
 #marks { display: flex; gap: 3px; margin-top: 5px; font-size: 13px; line-height: 1; } #marks i { font-style: normal; min-width: 15px; text-align: center; opacity: 0.35; } #marks .next { opacity: 1; } #marks .broken { opacity: 1; filter: grayscale(1) brightness(0.75); transform: rotate(24deg); }
 #goal { max-width: 560px; } #goal-text b { overflow: hidden; text-overflow: ellipsis; }
 #feedback-key, #hint.up { top: calc(84px + env(safe-area-inset-top)); }
-#counts { top: 96px; font-size: 17px; }
-#news { position: absolute; left: 50%; top: calc(134px + env(safe-area-inset-top)); transform: translateX(-50%); width: max-content; max-width: min(94%, 440px); font-size: 14px; padding: 10px 16px; border-radius: 14px; background: var(--paper); border: 2px solid var(--lavaHot); text-align: center; pointer-events: none; } #news span { display: block; margin-top: 4px; color: var(--good); font-weight: 600; }
+/* What goes in is counted at the side, so the volcano stays in sight. */
+#counts { left: 8px; transform: none; top: calc(84px + env(safe-area-inset-top)); font-size: 14px; padding: 7px 10px; gap: 1px 10px; }
+#last-key { position: absolute; left: 8px; top: calc(84px + env(safe-area-inset-top)); width: 48px; height: 48px; padding: 0; border: 2px solid var(--plank); border-radius: 7px; background: var(--paper); box-shadow: 0 3px 0 color-mix(in srgb, var(--shade) 25%, transparent); } #last-key i { font-style: normal; } #last-key .ic { width: 32px; height: 32px; vertical-align: middle; }
+.sum div { display: flex; justify-content: space-between; gap: 14px; padding: 2px 0; } .sum b { white-space: nowrap; font-variant-numeric: tabular-nums; } .sum small { color: var(--muted); } .sum .total { border-top: 2px solid var(--line); margin: 3px 0 9px; padding-top: 4px; font-weight: 700; } .sum .note { color: var(--muted); margin-top: -8px; padding-bottom: 8px; }
+#meet { position: fixed; z-index: 4; width: max-content; max-width: 250px; padding: 9px 14px; border: 2px solid var(--plank); border-radius: 7px; background: var(--paper); box-shadow: 0 3px 0 color-mix(in srgb, var(--shade) 25%, transparent); font-size: calc(14px * var(--text, 1)); } #meet p { margin: 2px 0 0; } #meet small { display: block; color: var(--muted); } #meet small:empty { display: none; }
+#zoom { position: absolute; right: 8px; bottom: 8px; display: grid; gap: 6px; } #zoom button { width: 44px; height: 44px; padding: 0; border: 2px solid var(--plank); border-radius: 7px; background: var(--paper); font: 400 24px/1 var(--display); box-shadow: 0 3px 0 color-mix(in srgb, var(--shade) 25%, transparent); } #zoom button:disabled { color: var(--line); cursor: default; }
+/* A finger pinches instead. */
+@media (pointer: coarse) { #zoom { display: none; } }
+#news { position: absolute; left: 64px; right: 60px; top: calc(84px + env(safe-area-inset-top)); width: fit-content; margin: 0 auto; font-size: 14px; padding: 10px 16px; border-radius: 14px; background: var(--paper); border: 2px solid var(--lavaHot); text-align: center; cursor: pointer; } #news span { display: block; margin-top: 4px; color: var(--good); font-weight: 600; }
 .pop { position: fixed; z-index: 5; transform: translate(-50%, -100%); padding: 2px 9px; border-radius: 10px; background: var(--paper); font-weight: 700; white-space: nowrap; pointer-events: none; animation: pop 2.6s ease-out forwards; } @keyframes pop { 80% { opacity: 1; } to { opacity: 0; margin-top: -46px; } }
 #blow { display: flex; gap: 8px; } #blow button { flex: 1; min-width: 0; }
 #tray #big { background: var(--magma); color: var(--eruptText); border-color: var(--magma); box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--shade) 22%, transparent); } #big b { display: block; font-size: 16px; } #big span { font-size: 12px; } #tray #big:disabled { background: var(--line); border-color: var(--line); color: var(--muted); } #big.new { animation: pulse 0.9s infinite alternate; }
@@ -21,12 +28,16 @@ dialog h2 { margin: 0 0 8px; font-size: 21px; } dialog p { margin: 6px 0; } dial
 .names { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; font-size: 12px; color: var(--muted); margin-top: 4px; } .about { min-height: 62px; margin-top: 8px; }
 #ending { width: min(94%, 440px); } #ending button { flex: 1; } #ending .log { background: var(--button); color: var(--ink); border: 2px solid var(--line); } #ending textarea { width: 100%; height: 90px; }
 @media (max-width: 759px) {
-  #hint.up { left: 68px; right: 58px; width: fit-content; max-width: none; margin: 0 auto; transform: none; }
-  #erupt b { display: block; margin: 0; } #erupt-note { font-size: 13px; } #tray #erupt.ready #erupt-note { font-size: 14px; }
+  #hint.up { top: calc(84px + var(--news, 0px) + env(safe-area-inset-top)); left: 64px; right: 60px; width: fit-content; max-width: none; margin: 0 auto; transform: none; }
+  #erupt b { display: block; margin: 0; } #erupt-note { font-size: 13px; }
   #tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } #tabs button { min-height: 40px; font-weight: 600; } #tabs button[aria-pressed=true] { background: var(--good); border-color: var(--good); color: var(--paper); }
   #tray[data-tab=grow] #shop [data-tab=better], #tray[data-tab=better] #shop [data-tab=grow] { display: none; } #shop button { min-height: 62px; } #magma-box { padding: 8px 7px; } #ash { padding: 6px 8px; } #ash span { display: none; } #marks { gap: 0; font-size: 12px; }
 }
-@media (min-width: 760px) { #tray { grid-template-columns: 340px 1fr; } #blow { flex-wrap: wrap; } #blow #erupt { flex: 1 0 100%; } #news { top: 76px; left: 96px; transform: none; max-width: 330px; } #hint.up { left: 96px; transform: none; max-width: 330px; top: 76px; } #feedback-key { top: calc(8px + env(safe-area-inset-top)); } }
+@media (min-width: 760px) {
+  /* Erupt stands in the middle, above everything it can be fed. */
+  #tray { grid-template-columns: 1fr; } #blow { display: grid; grid-template-columns: 1fr 320px 1fr; gap: 10px; } #blow button { grid-row: 1; min-height: 58px; } #blow #erupt { grid-column: 2; } #blow #big { grid-column: 1; justify-self: end; min-width: 230px; padding: 0 14px; } #blow #mountain { grid-column: 3; justify-self: start; width: 62px; }
+  #counts { top: 76px; font-size: 16px; } #last-key { top: 76px; } #early { top: 112px; } #news { top: 76px; right: auto; margin: 0; max-width: 330px; } #hint.up { left: 64px; transform: none; max-width: 330px; top: calc(76px + var(--news, 0px)); } #feedback-key { top: calc(8px + env(safe-area-inset-top)); }
+}
 @media (prefers-reduced-motion: reduce) { #big.new { animation: none; } .pop { animation-name: none; } }
 
 /* The carved look: a wooden tray, shell slabs with a cut lower edge, and chunky letters for names and numbers. */

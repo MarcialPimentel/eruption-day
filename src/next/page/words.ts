@@ -20,7 +20,7 @@ export const ITEM: Record<ShopItem, { icon: string; name: string; does: string }
 };
 /** By the target's id in numbers.json. A test checks that every target a player can reach is here. */
 export const SKY: Record<string, { icon: string; the: string; broke: string }> = {
-  treetops: { icon: '🌳', the: 'the treetops', broke: 'The treetops are now stumps. Nobody misses them.' },
+  treetops: { icon: '🐦', the: 'the seagull', broke: 'The seagull is fine. It smells of toast and will not talk about it.' },
   kite: { icon: '🪁', the: 'the kite', broke: "Somebody's kite is gone. The string is still up there." },
   clouds: { icon: '☁️', the: 'the clouds', broke: 'There is a hole in the cloud. It rains sideways now.' },
   mountain: { icon: '🏔️', the: 'the mountain top', broke: 'The next mountain over is a bit shorter.' },

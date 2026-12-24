@@ -2,7 +2,6 @@
 import * as F from '../format';
 import * as R from '../../rules';
 import { app, blow } from '../app';
-import { skyOf } from '../words';
 import { $, text } from './dom';
 
 const magmaNow = () => { const { g, N } = app; return R.magmaFor(N, Math.max(g.bestSince, R.stopsAt(g, N, (R.grownSize(g, N) + R.orbitSize(g)) * R.multiplier(g, N) * N.bigOne.boost))); };
@@ -18,6 +17,7 @@ function askBig() {
   d.querySelector<HTMLButtonElement>('.go')!.onclick = () => { d.close(); blow(true); };
   d.showModal(); d.querySelector<HTMLButtonElement>('.no')!.focus();
 }
+/** The next thing is in reach. Only the very first hint uses it: after that players see it for themselves (Marz, 2026-12-24). */
 export const reaches = () => { const { g, N } = app; return !R.isOver(g, N) && R.canErupt(g, N) && R.heightNow(g, N) >= R.needs(g, N); };
 
 export function setupErupt() {
@@ -26,11 +26,11 @@ export function setupErupt() {
 }
 export function drawErupt() {
   const { g, N, show } = app, over = R.isOver(g, N);
-  const h = R.heightNow(g, N), erupt = $<HTMLButtonElement>('erupt'), ready = !show && reaches();
+  const h = R.heightNow(g, N), erupt = $<HTMLButtonElement>('erupt');
   erupt.disabled = !!show || over || !R.canErupt(g, N);
   erupt.style.setProperty('--full', show ? '0' : String(Math.round(R.fullness(g, N) * 50) / 50));
-  erupt.classList.toggle('ready', ready); erupt.classList.toggle('now', ready || (!show && g.plots.some(Boolean) && g.plots.every((p) => !p || R.isFull(g, N, p))));
-  text($('erupt-note'), show || over ? '' : ready ? `Ready to hit ${skyOf(N, g.broken).the}!` : h > 0 ? `reaches about ${F.height(h)}` : 'grow something first');
+  erupt.classList.toggle('now', !show && g.plots.some(Boolean) && g.plots.every((p) => !p || R.isFull(g, N, p)));
+  text($('erupt-note'), show || over ? '' : h > 0 ? `reaches about ${F.height(h)}` : 'grow something first');
   const big = $<HTMLButtonElement>('big'), known = g.broken >= R.nth(N, N.bigOne.opens);
   big.hidden = !known; big.disabled = !!show || over || !R.canBigOne(g, N); big.classList.toggle('new', !big.disabled && !app.done.has('bigOne'));
   if (known) text($('big-note'), show || over ? '' : big.disabled ? (!R.bigOneIn(g, N) ? 'grow something first' : `break one more, or erupt ${R.bigOneIn(g, N)}×`) : `everything goes in: +${magmaNow()} Magma`);

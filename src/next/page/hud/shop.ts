@@ -45,7 +45,7 @@ export function setupShop() {
 /** What a button does and costs, in words, for a tap. */
 function about(i: Item): Told {
   const { g, N } = app, open = i.open(), price = open ? i.price() : null, level = i.level?.() ?? 0, short = price === null ? 0 : price - g.ash, [name, does] = i.title.split(': ');
-  const why = !open ? i.needs() : price === null ? 'All bought' : short > 0 ? `${F.count(Math.ceil(short))} Ash short` : !g.plots.some(Boolean) ? 'Plant corn first' : '';
+  const why = !open ? i.needs() : price === null ? 'All bought' : short > 0 ? `${F.count(Math.ceil(short))} Ash short` : i.tab === 'better' && !g.plots.some(Boolean) ? 'Plant something first' : '';
   return { id: i.id, name: name + (level ? ` ${level}` : ''), does: `${does[0].toUpperCase()}${does.slice(1)}.`, buy: why || R.isOver(g, N) ? null : i.tab === 'grow' ? `Plant for ${F.count(price!)}` : `Buy for ${F.count(price!)} Ash`, why: why || 'The end', press: i.press };
 }
 
@@ -56,7 +56,7 @@ export function drawShop() {
     b.hidden = !open && !i.near(); b.classList.toggle('locked', !open);
     text(b.querySelector('.name')!, i.name + (level ? ` ${level}` : ''));
     text(b.querySelector('.price')!, !open ? i.needs() : price === null ? 'Done' : F.count(price));
-    const can = open && price !== null && g.ash >= price && (i.id === 'corn' || g.plots.some(Boolean)) && !show && !over;
+    const can = open && price !== null && g.ash >= price && (i.tab === 'grow' || g.plots.some(Boolean)) && !show && !over;
     b.disabled = !can; b.classList.toggle('picked', !!i.picked?.());
     if (!can && i.picked?.()) app.picked = null; // never stay in build mode with nothing to build
   }
