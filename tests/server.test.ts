@@ -18,6 +18,7 @@ const dist = folder();
 mkdirSync(join(dist, 'assets'));
 writeFileSync(join(dist, 'index.html'), '<p>The island</p>');
 writeFileSync(join(dist, 'old.html'), '<p>The first game</p>');
+writeFileSync(join(dist, 'before.html'), '<p>The village version</p>');
 writeFileSync(join(dist, 'assets', 'a b.js'), 'let ash = 1;');
 
 async function start(data: string, env: Record<string, string> = {}): Promise<Server> {
@@ -85,11 +86,12 @@ describe('the live server', () => {
     await stillUp();
   });
 
-  it('keeps the first game at /old, and sends /next to the front page', async () => {
+  it('keeps the village version at /before and the first game at /old, and sends /next to the front page', async () => {
+    for (const at of ['/before', '/before/', '/before?x=1']) { const r = await fetch(`${s.base}${at}`, { redirect: 'manual' }); expect([r.status, await r.text(), r.headers.get('cache-control')], at).toEqual([200, '<p>The village version</p>', 'no-cache']); }
     for (const at of ['/old', '/old/', '/old?x=1']) { const r = await fetch(`${s.base}${at}`, { redirect: 'manual' }); expect([r.status, await r.text(), r.headers.get('cache-control')], at).toEqual([200, '<p>The first game</p>', 'no-cache']); }
     for (const at of ['/next', '/next/', '/next?x=1', '/next/more']) { const r = await fetch(`${s.base}${at}`, { redirect: 'manual' }); expect([r.status, r.headers.get('location')], at).toEqual([302, '/']); }
     expect(await (await fetch(`${s.base}/next`)).text()).toContain('The island');
-    for (const at of ['/older', '/old/more']) expect(await get(s, at), at).toBe(302);
+    for (const at of ['/older', '/old/more', '/before/more']) expect(await get(s, at), at).toBe(302);
   });
 
   it('refuses malformed addresses and never leaves its folder', async () => {

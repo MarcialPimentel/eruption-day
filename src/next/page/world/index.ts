@@ -14,7 +14,7 @@ import { makeCrowd } from './crowd';
 import { makeEruption } from './eruption';
 import type { Frame, Stage } from './frame';
 import { makeIsland, makePlots } from './island';
-import { makeModels } from './models';
+import { makeModels, type Models } from './models';
 import { C, clamp, noise } from './shapes';
 import { makeSky } from './sky';
 import { PressPass } from './press';
@@ -22,7 +22,9 @@ import { drawVillage } from './village';
 import { comfort } from './comfort';
 
 export type { Stage } from './frame';
-export function makeWorld(canvas: HTMLCanvasElement) {
+/** What stands on the island instead of the plots and the village, for the ash loop (src/next/ash). It fills the models once a frame. */
+export interface Cast { draw(models: Models, frame: Frame): void }
+export function makeWorld(canvas: HTMLCanvasElement, cast?: (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => Cast) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.5, 2000);
   renderer.info.autoReset = false; const cost = { draws: 0, triangles: 0 };
@@ -37,7 +39,7 @@ export function makeWorld(canvas: HTMLCanvasElement) {
   scene.background = C(look.sky[0]);
   scene.add(camera);
   const light = makeLight(scene, phone ? 0 : 2048), fire = makeFire(scene, phone ? 1200 : 3000);
-  const island = makeIsland(scene, phone ? 140 : 220), models = makeModels(scene), tiles = makePlots(scene), eruption = makeEruption(models), crowd = makeCrowd(scene, models, canvas), sky = makeSky(scene, camera), view = makeCamera(canvas, renderer, camera);
+  const island = makeIsland(scene, phone ? 140 : 220), models = makeModels(scene), tiles = cast ? null : makePlots(scene), acting = cast?.(scene, camera), eruption = makeEruption(models), crowd = makeCrowd(scene, models, canvas), sky = makeSky(scene, camera), view = makeCamera(canvas, renderer, camera);
   let M: Mountain = mountain(0), sizes = 0, before = 0;
 
   // Night comes slowly and by itself: about three minutes of day, then dusk, a minute of night, and dawn. The first minutes of a visit are always day.
@@ -66,12 +68,12 @@ export function makeWorld(canvas: HTMLCanvasElement) {
     view.ease(plots, M, dt);
     const top = (m: number) => climbY(m, M.height), frame: Frame = { t, stage, show, plots, edge: land(plots), M, top, tipY: stage ? top(stage.tip) : 0, rise: stage?.rise ?? 0, night: nightAt(t) };
     sky.label(frame);
-    models.start(); tiles.color(frame); drawVillage(models, frame); eruption(frame); if (titled && !stage) toss(frame); tiles.move(frame); models.end(); crowd.draw(frame);
+    models.start(); if (acting) acting.draw(models, frame); else { tiles!.color(frame); drawVillage(models, frame); } eruption(frame); if (titled && !stage) toss(frame); tiles?.move(frame); models.end(); crowd.draw(frame);
     const G = island.ground(), heat = fire.update(t, stage, frame.tipY, G), seen = view.follow(frame), high = sky.draw(frame, seen, view.tall());
     light.update(t, heat, frame.night, seen.follow * high, G, eye.set(M.x, 0, 2)); island.heat(t, heat, light.seaLight());
     renderer.getSize(size); if (!size.equals(sized)) { sized.copy(size); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(size.x, size.y); }
     // The numbers file says how strong the print is; a player can ask for a clean one in Settings.
-    press.uniforms.uTime.value = t; press.uniforms.uRough.value = clean ? 0 : app.N.print.strength; press.uniforms.uDark.value = Math.max(frame.night, heat.storm); press.uniforms.uBoil.value = stage && comfort.shake ? 1 : 0;
+    press.uniforms.uTime.value = t; press.uniforms.uRough.value = clean ? 0 : app.N.print.strength; press.uniforms.uDark.value = Math.max(frame.night, heat.storm); press.uniforms.uBoil.value = show && comfort.shake ? 1 : 0;
     composer.render(); cost.draws = renderer.info.render.calls; cost.triangles = renderer.info.render.triangles;
   }
   return { draw, ground: view.ground, screen: view.screen, unit: view.unit, zoom: view.zoom, zoomed: view.zoomed, pan: view.pan, whole: view.whole, /** Turns the fire's glow on or off. */ glow(on = !glowing) { bloom.enabled = glowing = on; return on; }, /** A clean print: flat colors and black lines, with nothing off its mark. */ clean(on: boolean) { clean = on; }, /** Less shaking and flashing: no camera shake or tremble, softer rings, and the glow's strength halved. */ calm(on: boolean) { comfort.shake = on ? 0 : 1; comfort.flash = on ? 0.35 : 1; bloom.strength = on ? 0.3 : 0.6; }, /** The title screen: dusk, and a mountain that grumbles. */ title(on: boolean) { titled = on; }, /** Holds the time of day for a picture or a test: 0 day, 1 night, null lets it run. */ night(v: number | null) { forced = v; }, /** How many of each thing are flying right now. */ flying: () => crowd.counts(), /** What the last frame cost and how far the crowd has lowered itself, for the budget check. */ cost: () => ({ ...cost, level: crowd.level() }) };

@@ -8,7 +8,7 @@ The mood comes from the [art direction](pipeline/03-art.md#mood-for-sound): wood
 
 ## What Marz should listen for
 
-Run `npm run new` and open `play/eruption-day-new.html`, with headphones or real speakers. The Test button's "Jump to" and "Watch a show" get you to each moment quickly.
+Run `npm run new` and open `play/eruption-day-before.html` (the village version; the ash loop shares its volcano and island sounds), with headphones or real speakers. The Test button's "Jump to" and "Watch a show" get you to each moment quickly.
 
 1. **The eruption, first.** The island goes quiet, a rumble builds, then one big low hit. Is the hit big enough? Is the wait before it tense, or just quiet?
 2. **Things whistling past** on the way up. Funny, or annoying? Pianos and barns should sound lower and slower than corn.

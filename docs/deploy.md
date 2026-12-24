@@ -59,16 +59,24 @@ It ends by checking that https://eruption.marz.gg answers with a real certificat
 
 ## 5. Check it's live
 1. Open https://eruption.marz.gg/healthz. The build should match the first 7 characters of the newest commit on main.
-2. Open https://eruption.marz.gg, plant some corn and send a test note with **Feedback**. Read it in the inbox (below).
+2. Open https://eruption.marz.gg, throw a chicken in and send a test note with **Feedback**. Read it in the inbox (below).
 3. Check that the other games still open.
 4. Copy the new service, volume and Caddy block into the hub repo in a pull request.
+
+## Go back to the version before
+
+Saves are separate, so going back loses nobody's game.
+
+- **Just to play it:** open https://eruption.marz.gg/before, or press **Last version** on the title screen.
+- **To make it the front page again:** tell Claude "put the village version back", or do it yourself. Open the pull request that added the ash loop on GitHub, scroll to the bottom, click **Revert**, then **Create pull request**, then merge that one. It goes live by itself in a few minutes.
 
 ## What the live site serves
 Only these. Anything else goes to the game or says "not found".
 
 | Address | What it is |
 |---|---|
-| `/` and `/assets/…` | The new game, with its fonts, pictures and sound |
+| `/` and `/assets/…` | The ash loop, with its fonts, pictures and sound |
+| `/before` | The village version it replaced, with its own save. Search engines are asked to skip it |
 | `/old` | The first game, with its own save. The front page doesn't link to it, and search engines are asked to skip it |
 | `/next` | Where the new game was before it became the front page. It goes to `/`, and a game saved there is still there |
 | `/healthz` | Which build is live |

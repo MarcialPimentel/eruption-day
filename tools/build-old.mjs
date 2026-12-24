@@ -1,6 +1,6 @@
 // @ts-nocheck
-// Part of npm run build: adds the first game to dist/ as old.html, which the server opens at /old.
-// It is built on its own, after the front page, so the two games share no files. The test scene is left out.
+// Part of npm run build: adds the earlier versions to dist/. before.html is the village version, which the server opens at /before,
+// and old.html the first game, at /old. Each is built on its own, after the front page. The test scenes are left out.
 import { build } from 'vite';
 delete process.env.VITE_TEST_SCENE;
-await build({ logLevel: 'warn', build: { emptyOutDir: false, chunkSizeWarningLimit: 900, rolldownOptions: { input: 'old.html' } } });
+for (const input of ['before.html', 'old.html']) await build({ logLevel: 'warn', build: { emptyOutDir: false, chunkSizeWarningLimit: 900, rolldownOptions: { input } } });

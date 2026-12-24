@@ -27,7 +27,7 @@ describe('the Windows app', () => {
   it('packs what it loads and only the new game, signs and publishes nothing, and leaves the website alone', () => {
     const { build } = JSON.parse(read('desktop/package.json')) as { build: { files: (string | { filter: string[] })[]; publish?: unknown; win: { target: string[] } } }, files = build.files;
     for (const [, f] of main.matchAll(/(?:require\('\.\/|__dirname, ')([\w-]+\.\w+)'/g)) expect(files, f).toContain(f);
-    expect(files.flatMap((f) => (typeof f === 'string' ? [] : f.filter))).toEqual(['index.html', 'assets/**/*', '!assets/old-*']);
+    expect(files.flatMap((f) => (typeof f === 'string' ? [] : f.filter))).toEqual(['index.html', 'assets/**/*', '!assets/before-*', '!assets/old-*']);
     expect(build.publish).toBeUndefined(); expect(build.win.target).toEqual(['dir']); expect(read('desktop/pack.mjs')).toContain('--publish never');
     expect(read('package.json')).not.toContain('electron');
   });

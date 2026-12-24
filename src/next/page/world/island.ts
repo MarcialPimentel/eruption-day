@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import * as R from '../../rules';
 import { app } from '../app';
-import { land, plotAt, TILE, type Mountain } from '../layout';
+import { land, plotAt, slope, TILE, type Mountain } from '../layout';
 import { look } from '../look';
 import type { Frame } from './frame';
 import { type Ground, type Heat } from './cut';
@@ -11,8 +11,7 @@ import { makeSea } from './sea';
 import { C, clamp, ease, lit } from './shapes';
 
 export const beach = () => R.beachOpen(app.g, app.N);
-/** How high the mountainside is at a place on the ground. */
-export const slope = (M: Mountain, x: number, z: number) => { const r = Math.hypot(x - M.x, z - M.z); return r >= M.base ? 0.05 : ((M.base - Math.max(r, M.crater)) / (M.base - M.crater)) * M.height; };
+export { slope } from '../layout';
 export function makeIsland(scene: THREE.Scene, trees = 220) {
   const ground = makeLand(scene, trees), sea = makeSea(scene);
   let shaped = '', G: Ground | null = null;

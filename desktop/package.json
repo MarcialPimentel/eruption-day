@@ -33,6 +33,7 @@
         "filter": [
           "index.html",
           "assets/**/*",
+          "!assets/before-*",
           "!assets/old-*"
         ]
       }
