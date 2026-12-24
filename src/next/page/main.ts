@@ -32,7 +32,7 @@ function stage(): Stage | null {
   const eased = 1 - (1 - up) ** 2.2, tip = up > 0 ? climbHeight(tall + (climbY(r.height, tall) - tall) * eased, tall) : 0, hit = r.hit !== null ? clamp((p - top) / 0.2) : 0;
   hud.counts(p < runs + 0.04 ? clamp(run * 1.15) : null);
   const hits = r.hit !== null ? app.N.sky[r.hit].hits : 0;
-  const note = up < 1 ? '' : r.broke !== null ? `Broke ${SKY[r.broke].the}!` : r.hit !== null ? `Hit ${SKY[r.hit].the}! ${Math.min(hits, s.hits)} of ${hits}` : r.record && s.before > 0 ? 'New best!' : '';
+  const note = up < 1 ? '' : r.broke !== null ? `Broke ${SKY[r.broke].the}!` : r.hit !== null ? `Hit ${SKY[r.hit].the}! ${Math.min(hits, s.hits)} of ${hits}` : r.near ? `So close! ${SKY[app.g.broken].the.replace(/^./, (c) => c.toUpperCase())} dropped lower` : r.record && s.before > 0 ? 'New best!' : '';
   hud.climb(up > 0 && down < 0.6 ? (up >= 1 ? r.height : tip) : null, note);
   hud.hush();
   if (!s.pretend && r.broke !== null) broke = r.broke;

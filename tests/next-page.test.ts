@@ -37,6 +37,10 @@ describe('the page', () => {
     const live = readFileSync('src/game/app.ts', 'utf8') + readFileSync('src/game/run-log.ts', 'utf8') + readFileSync('src/test-scene/panel.ts', 'utf8');
     for (const k of Object.values(P.KEYS)) expect(live).not.toContain(`'${k}'`);
   });
+  it('opens a save from before near misses counted', () => {
+    P.restart(SITUATIONS['The Island opens'](app.N)); const { knocks: _k, climbs: _c, ...old } = structuredClone(app.g);
+    kept.set(P.KEYS.game, JSON.stringify({ g: old, played: 60, log: [], done: [] })); P.load(); expect(app.g).toEqual({ ...old, knocks: 0, climbs: 0 });
+  });
   it('puts a save it can’t read aside instead of losing it', () => {
     for (const bad of ['{', '{"g":{"ash":"lots"},"played":1}', '{"g":null}']) { kept.set(P.KEYS.game, bad); P.load(); expect(app.g.eruptions).toBe(0); expect(kept.get(P.KEYS.before)).toBe(bad); }
   });

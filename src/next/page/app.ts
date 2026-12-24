@@ -28,6 +28,12 @@ export const app: App = {
   g: null as never, N: cut(numbers()), show: null, picked: null, carry: null, pointer: { x: 0, z: 0 }, chief: { x: 0, to: 0 },
   played: 0, log: [], done: new Set(), speed: 1, paused: false, tree: false, pops: [], news: null,
 };
+/** How high a thing hangs on screen. While a near miss plays, the thing it knocks hasn't dropped yet. */
+export const hangs = (i: number, dropped = !app.show || app.show.at > app.show.seconds * 0.8) => {
+  const { g, N, show } = app;
+  if (i !== g.broken) return N.sky[i].height;
+  return R.needs(show && !show.pretend && show.report.near && !dropped ? { ...g, knocks: g.knocks - 1 } : g, N);
+};
 /** Plots to draw: during the show, the land that is going in. */
 export const plotsNow = () => app.show?.plots ?? app.g.plots.length;
 
@@ -51,7 +57,7 @@ export function blow(big: boolean): boolean {
   app.picked = null; app.carry = null; app.done.add(big ? 'bigOne' : 'erupt');
   app.show = { big, report, before, at: 0, seconds: big ? N.show.bigOne : report.hit !== null ? N.show.hit : N.show.usual, from, plots, hits: g.hits };
   write(`${big ? 'THE BIG ONE' : 'ERUPTED'} ${F.height(report.height)}, ${big ? `+${report.magma} Magma` : `+${F.count(report.ash)} Ash = ${F.count(g.ash)}`}. ${full}% full: ${what}, ${g.villagers.length} villagers${missed ? `, ${missed} left on the beach` : ''}`);
-  if (report.broke !== null) write(`BROKE ${SKY[report.broke].the}`); else if (report.hit !== null) write(`hit ${SKY[report.hit].the}, not broken yet`);
+  if (report.broke !== null) write(`BROKE ${SKY[report.broke].the}`); else if (report.hit !== null) write(`hit ${SKY[report.hit].the}, not broken yet`); else if (report.near) write(`near miss: ${SKY[g.broken].the} dropped to ${F.height(R.needs(g, N))}`);
   save(); // an eruption counts even if the page closes during the show
   return true;
 }
@@ -101,7 +107,7 @@ export function save() {
 /** Is this really a saved game? Every number the rules use must be there. */
 export function sound(g: R.Game, N: Numbers): boolean {
   const n = (...v: unknown[]) => v.every((x) => typeof x === 'number' && Number.isFinite(x));
-  return !!g && n(g.time, g.ash, g.magma, g.best, g.bestSince, g.eruptions, g.bigOnes, g.broken, g.hits, g.brokenSince) && Array.isArray(g.plots) && g.plots.length >= N.start.plots && g.plots.length <= N.start.mostPlots
+  return !!g && n(g.time, g.ash, g.magma, g.best, g.bestSince, g.eruptions, g.bigOnes, g.broken, g.hits, g.brokenSince, g.knocks, g.climbs) && Array.isArray(g.plots) && g.plots.length >= N.start.plots && g.plots.length <= N.start.mostPlots
     && g.plots.every((p) => p === null || (Object.hasOwn(N.things, p.thing) && Array.isArray(p.spots) && n(p.pile, p.effort, ...p.spots) && (p.villager === null || !!g.villagers[p.villager])))
     && Array.isArray(g.villagers) && g.villagers.every((v) => n(v.skill)) && Array.isArray(g.orbit) && Array.isArray(g.fallout) && Array.isArray(g.tree) && R.itemsOf(N).every((s) => n(g.shop?.[s]));
 }
@@ -110,6 +116,8 @@ export function load() {
   try {
     kept = localStorage.getItem(KEYS.game);
     const s = JSON.parse(kept ?? '');
+    // Saves from before near misses counted.
+    if (s.g) { s.g.knocks ??= 0; s.g.climbs ??= 0; }
     if (!sound(s.g, app.N) || typeof s.played !== 'number') throw new Error('not a saved game');
     restart(s.g, s.played, s.log, s.done);
   } catch {

@@ -1,7 +1,7 @@
 /** The new game's buttons, words and windows. */
 import * as F from '../../game/format';
 import * as R from '../rules';
-import { app, blow, buy, learn, logText, startOver } from './app';
+import { app, blow, buy, hangs, learn, logText, startOver } from './app';
 import { gifts, ITEM, nameOf, NODE, ROLE, SKY, THING, TOUCH } from './words';
 
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
@@ -91,7 +91,8 @@ function hint(): string {
   const { g, N, done } = app;
   if (app.show || R.isOver(g, N) || toast > 0) return '';
   if (app.picked) {
-    const t = app.picked, words = `${THING[t].name}: ${ROLE[R.family(N, t)]}.`;
+    const t = app.picked, same = R.plotsOf(g, N, R.family(N, t)), less = Math.round(100 * (1 - R.interest(N, same + 1)));
+    const words = less >= 5 ? `The volcano is getting bored of these: with ${same + 1} plots, each counts ${less}% less.` : `${THING[t].name}: ${ROLE[R.family(N, t)]}.`;
     return !g.plots.some(Boolean) ? `${Tap} a patch to plant corn` : g.plots.includes(null) ? `${words} ${Tap} an empty patch` : `${words} ${Tap} a plot to replace it`;
   }
   const idle = R.waiting(g);
@@ -104,7 +105,7 @@ function hint(): string {
   if (!done.has('bigOne') && R.canBigOne(g, N)) return 'When the climb slows down, try the Big One';
   return '';
 }
-const reaches = () => { const { g, N } = app; return !R.isOver(g, N) && R.canErupt(g, N) && R.heightNow(g, N) >= N.sky[g.broken].height; };
+const reaches = () => { const { g, N } = app; return !R.isOver(g, N) && R.canErupt(g, N) && R.heightNow(g, N) >= R.needs(g, N); };
 
 export function draw() {
   const { g, N, show } = app, over = R.isOver(g, N);
@@ -112,13 +113,13 @@ export function draw() {
   const landed = !show || show.at > show.seconds * 0.8 || !!show.pretend, ahead = Math.min(N.sky.length - 1, landed ? g.broken : g.broken - (show!.report.broke !== null ? 1 : 0));
   text($('ash-count'), F.count(landed || show!.big ? g.ash : g.ash - show!.report.ash));
   $('magma-box').hidden = !g.bigOnes; text($('magma-count'), F.count(landed ? g.magma : g.magma - show!.report.magma));
-  const s = N.sky[ahead], from = ahead ? N.sky[ahead - 1].height : 1, best = landed ? g.best : show!.before, hits = landed && !over ? g.hits : 0;
-  const fill = over && landed ? 100 : Math.min(100, Math.max(0, (100 * Math.log(Math.max(1, Math.max(best, 1) / from))) / Math.log(s.height / from)));
-  const label = `${ahead}|${fill.toFixed(1)}|${hits}|${over}|${landed}`;
+  const s = N.sky[ahead], from = ahead ? N.sky[ahead - 1].height : 1, up = over && landed ? s.height : hangs(ahead), best = landed ? g.best : show!.before, hits = landed && !over ? g.hits : 0;
+  const fill = over && landed ? 100 : Math.min(100, Math.max(0, (100 * Math.log(Math.max(1, Math.max(best, 1) / from))) / Math.log(up / from)));
+  const label = `${up}|${ahead}|${fill.toFixed(1)}|${hits}|${over}|${landed}`;
   if ($('goal').dataset.now !== label) {
     $('goal').dataset.now = label;
     const place = ahead < N.scaleEnds[0] ? 'The Village' : 'The Island';
-    $('goal-text').innerHTML = `<b><i>${place}: </i>${SKY[ahead].icon} ${cap(SKY[ahead].the)}</b><span>${F.height(s.height)}${s.hits > 1 ? ` · ${Math.min(hits, s.hits)}/${s.hits}` : ''}</span>`;
+    $('goal-text').innerHTML = `<b><i>${place}: </i>${SKY[ahead].icon} ${cap(SKY[ahead].the)}</b><span>${F.height(up)}${s.hits > 1 ? ` · ${Math.min(hits, s.hits)}/${s.hits}` : ''}</span>`;
     $('track-fill').style.width = `${fill}%`;
     $('marks').innerHTML = N.sky.map((_, i) => `<i class="${i < ahead || (over && landed) ? 'broken' : i === ahead ? 'next' : ''}" title="${i <= ahead ? cap(SKY[i].the) : 'Something further up'}">${i <= ahead ? SKY[i].icon : '·'}</i>`).join('');
   }
@@ -140,7 +141,7 @@ export function draw() {
   text($('erupt-note'), show || over ? '' : ready ? `Ready to hit ${SKY[g.broken].the}!` : h > 0 ? `reaches about ${F.height(h)}` : 'grow something first');
   const big = $<HTMLButtonElement>('big'), known = g.broken >= N.bigOne.opens;
   big.hidden = !known; big.disabled = !!show || over || !R.canBigOne(g, N); big.classList.toggle('new', !big.disabled && !app.done.has('bigOne'));
-  if (known) text($('big-note'), show || over ? '' : big.disabled ? (g.brokenSince ? 'grow something first' : 'break something new first') : `everything goes in: +${magmaNow()} Magma`);
+  if (known) text($('big-note'), show || over ? '' : big.disabled ? (!R.bigOneIn(g, N) ? 'grow something first' : `break one more, or erupt ${R.bigOneIn(g, N)}×`) : `everything goes in: +${magmaNow()} Magma`);
   $('mountain').hidden = !g.bigOnes; $('mountain').classList.toggle('can', !show && R.nodesOf(N).some((n) => R.canLearn(g, N, n) && g.magma >= N.tree[n].price));
   text($('hint'), hint());
   // The hint sits along the bottom, clear of the crater, unless something to touch is down there.

@@ -11,7 +11,8 @@
     "pianos": {"family": "heavy", "opens": 8, "slots": 1, "ripen": 16, "size": 240, "cap": 4, "price": 2000, "grow": 1.2, "hand": 1.2, "villager": 5},
     "barns": {"family": "heavy", "opens": 9, "slots": 3, "ripen": 24, "size": 220, "cap": 6, "price": 3200, "grow": 1.2, "hand": 1.5, "villager": 5}
   },
-  "roles": {"manyAsh": 1.6, "orbitShare": 0.26, "orbitStay": 3, "quickLearn": 1.6},
+  "roles": {"manyAsh": 1.6, "orbitShare": 0.26, "orbitStay": 3, "quickLearn": 1.6, "bored": 0.03},
+  "knock": {"from": 0.45, "lowers": 0.8, "most": 8},
   "villagers": {"newSpeed": 0.39, "learnSeconds": 160, "goodSpeed": 1},
   "beach": {"opens": 7, "pieces": 7, "seeds": 1, "findEvery": 3, "ashShare": 0.5, "find": 0.3, "hand": 0.6},
   "ash": {"scale": 7.6, "power": 0.48, "hitBonus": 1.4},
@@ -22,7 +23,7 @@
     "room": {"price": 69, "grow": 3, "power": 1.2, "most": 8, "opens": 2},
     "school": {"price": 60, "grow": 3, "power": 1.6, "most": 3, "opens": 3}
   },
-  "bigOne": {"opens": 3, "boost": 1.2, "mountain": 3.6, "magmaScale": 1.2, "magmaPower": 0.16},
+  "bigOne": {"opens": 3, "after": 6, "boost": 1.2, "mountain": 3.6, "magmaScale": 1.2, "magmaPower": 0.16},
   "tree": {
     "hotter": {"branch": "Crater", "needs": "", "opens": 0, "price": 3, "power": 1.5},
     "hottest": {"branch": "Crater", "needs": "hotter", "opens": 7, "price": 14, "power": 2.2},
@@ -43,18 +44,18 @@
   "sky": [
     {"name": "Treetops", "height": 30, "hits": 1, "villager": 0},
     {"name": "A kite", "height": 170, "hits": 1, "villager": 1},
-    {"name": "The clouds", "height": 1000, "hits": 1, "villager": 1},
-    {"name": "A mountain top", "height": 8900, "hits": 1, "villager": 1},
+    {"name": "The clouds", "height": 1200, "hits": 1, "villager": 1},
+    {"name": "A mountain top", "height": 8000, "hits": 1, "villager": 1},
     {"name": "A passenger jet", "height": 11000, "hits": 1, "villager": 1},
-    {"name": "A weather balloon", "height": 35000, "hits": 1, "villager": 1},
+    {"name": "A weather balloon", "height": 32000, "hits": 1, "villager": 1},
     {"name": "The edge of space", "height": 100000, "hits": 2, "villager": 1},
-    {"name": "The space station", "height": 400000, "hits": 1, "villager": 1},
-    {"name": "A lost space glove", "height": 1900000, "hits": 1, "villager": 1},
-    {"name": "A spy satellite", "height": 5000000, "hits": 1, "villager": 1},
+    {"name": "The space station", "height": 400000, "hits": 3, "villager": 1},
+    {"name": "A lost space glove", "height": 2600000, "hits": 2, "villager": 1},
+    {"name": "A spy satellite", "height": 8000000, "hits": 1, "villager": 1},
     {"name": "The map satellites", "height": 20200000, "hits": 1, "villager": 1},
     {"name": "A TV satellite", "height": 35800000, "hits": 1, "villager": 1},
-    {"name": "A probe to the Moon", "height": 100000000, "hits": 1, "villager": 1},
-    {"name": "The Moon", "height": 384400000, "hits": 3, "villager": 1}
+    {"name": "A probe to the Moon", "height": 90000000, "hits": 1, "villager": 1},
+    {"name": "The Moon", "height": 384400000, "hits": 5, "villager": 1}
   ],
   "scaleEnds": [7, 14],
   "preview": {"ends": 10},

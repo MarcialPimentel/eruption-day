@@ -35,7 +35,7 @@ async function walk(who: 'pc' | 'phone', part: string) {
       const { app, R, world, Lay } = (window as any).__new, { g, N } = app, n = g.plots.length, at = (o: any, q: any) => world.screen(o.x + q.x, o.z + q.z);
       const over = R.isOver(g, N);
       return {
-        g: structuredClone(g), show: !!app.show, picked: app.picked, over, big: R.canBigOne(g, N), reach: !over && R.canErupt(g, N) && R.heightNow(g, N) >= N.sky[g.broken].height, full: R.fullness(g, N), ready: R.canErupt(g, N), next: over ? 0 : N.sky[g.broken].height,
+        g: structuredClone(g), show: !!app.show, picked: app.picked, over, big: R.canBigOne(g, N), reach: !over && R.canErupt(g, N) && R.heightNow(g, N) >= R.needs(g, N), full: R.fullness(g, N), ready: R.canErupt(g, N), next: over ? 0 : R.needs(g, N),
         plots: g.plots.map((p: any, i: number) => { const o = Lay.plotAt(i), f = p && R.family(N, p.thing); return { mid: world.screen(o.x, o.z), thing: p?.thing ?? null, family: f, pile: p?.pile ?? 0, full: !!p && R.isFull(g, N, p), who: p?.villager ?? null, line: p && world.screen(o.x, o.z + Lay.LINE - 0.5), feed: p && at(o, Lay.FEED), ripe: p ? p.spots.flatMap((s: number, j: number) => (s >= 1 ? [at(o, Lay.spotAt(f, j, p.spots.length))] : [])) : [] }; }),
         bench: R.waiting(g).map((_: number, i: number) => { const b = Lay.benchAt(i, n); return world.screen(b.x, b.z); }), litter: g.fallout.map((f: any) => { const l = Lay.litterAt(f.spot, n); return world.screen(l.x, Lay.beachZ(n)); }),
       };

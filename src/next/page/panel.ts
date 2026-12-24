@@ -62,7 +62,7 @@ export function openPanel(world: ReturnType<typeof makeWorld>) {
     if (app.show) { note('Wait for this eruption first'); return; }
     const pick = $<HTMLSelectElement>('ts-sky').value, i = pick === '' ? null : Number(pick), { N, g } = app, from = g.plots.flatMap((p, plot) => (p?.pile ? [{ thing: p.thing, plot, n: p.pile, spots: [] }] : []));
     // Only the show: the game's Ash, sky and plots don't change.
-    app.show = { big, pretend: true, before: g.best, at: 0, plots: g.plots.length, hits: i === null ? 0 : N.sky[i].hits, seconds: big ? N.show.bigOne : i !== null ? N.show.hit : N.show.usual, from: from.length ? from : [{ thing: 'corn', plot: 0, n: 40, spots: [] }], report: { size: 0, height: i === null ? (N.sky[Math.min(g.broken, N.sky.length - 1)].height * 0.5) : N.sky[i].height, ash: 0, record: false, hit: i, broke: i, magma: 0 } };
+    app.show = { big, pretend: true, before: g.best, at: 0, plots: g.plots.length, hits: i === null ? 0 : N.sky[i].hits, seconds: big ? N.show.bigOne : i !== null ? N.show.hit : N.show.usual, from: from.length ? from : [{ thing: 'corn', plot: 0, n: 40, spots: [] }], report: { size: 0, height: i === null ? (N.sky[Math.min(g.broken, N.sky.length - 1)].height * 0.5) : N.sky[i].height, ash: 0, record: false, near: false, hit: i, broke: i, magma: 0 } };
   };
   const acts: Record<string, () => void | Promise<void>> = {
     close: toggle,
