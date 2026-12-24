@@ -18,6 +18,7 @@ export function makeModels(scene: THREE.Scene) {
     mesh.castShadow = mesh.receiveShadow = shadow; mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(mesh);
     let n = 0;
     const o = {
+      geometry,
       start() { n = 0; }, end() { mesh.count = n; mesh.instanceMatrix.needsUpdate = true; },
       put(x: number, y: number, z: number, size = 1, turn = 0, tall = size, wide = size) { if (n < max) mesh.setMatrixAt(n++, m4.compose(v.set(x, y, z), q.setFromAxisAngle(up, turn), s3.set(wide, tall, size))); },
     };

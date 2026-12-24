@@ -10,6 +10,7 @@ import { look } from '../look';
 import { makeFire } from './fire';
 import { makeLight } from './light';
 import { makeCamera } from './camera';
+import { makeCrowd } from './crowd';
 import { makeEruption } from './eruption';
 import type { Frame, Stage } from './frame';
 import { makeIsland, makePlots } from './island';
@@ -30,7 +31,7 @@ export function makeWorld(canvas: HTMLCanvasElement) {
   scene.background = C(look.sky[0]);
   scene.add(camera);
   const light = makeLight(scene), fire = makeFire(scene);
-  const island = makeIsland(scene), models = makeModels(scene), tiles = makePlots(scene), eruption = makeEruption(models), sky = makeSky(scene, camera), view = makeCamera(canvas, renderer, camera);
+  const island = makeIsland(scene), models = makeModels(scene), tiles = makePlots(scene), eruption = makeEruption(models), crowd = makeCrowd(scene, models, canvas), sky = makeSky(scene, camera), view = makeCamera(canvas, renderer, camera);
   let M: Mountain = mountain(0), sizes = 0, before = 0;
 
   function draw(t: number, stage: Stage | null) {
@@ -42,11 +43,11 @@ export function makeWorld(canvas: HTMLCanvasElement) {
     view.ease(plots, M, dt);
     const top = (m: number) => climbY(m, M.height), frame: Frame = { t, stage, show, plots, edge: land(plots), M, top, tipY: stage ? top(stage.tip) : 0, rise: stage?.rise ?? 0 };
     sky.label(frame);
-    models.start(); tiles.color(frame); drawVillage(models, frame); eruption(frame); tiles.move(frame); models.end();
+    models.start(); tiles.color(frame); drawVillage(models, frame); eruption(frame); tiles.move(frame); models.end(); crowd.draw(frame);
     const G = island.ground(), heat = fire.update(t, stage, frame.tipY, G), seen = view.follow(frame), high = sky.draw(frame, seen, view.tall());
     light.update(t, heat, 0, seen.follow * high, G, eye.set(M.x, 0, 2)); island.heat(t, heat, light.seaLight());
     renderer.getSize(size); if (!size.equals(sized)) { sized.copy(size); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(size.x, size.y); }
     composer.render();
   }
-  return { draw, ground: view.ground, screen: view.screen, unit: view.unit, /** Turns the fire's glow on or off. */ glow(on: boolean) { bloom.enabled = on; } };
+  return { draw, ground: view.ground, screen: view.screen, unit: view.unit, /** Turns the fire's glow on or off. */ glow(on: boolean) { bloom.enabled = on; }, /** How many of each thing are flying right now. */ flying: () => crowd.counts() };
 }
