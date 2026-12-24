@@ -1,0 +1,6 @@
+{
+  "note": "The limits the look has to fit inside. Set before the mock-up was built; npm run art:measure checks them. A crowd is how many thrown things fly at once.",
+  "laptop": { "fps": 60, "crowd": 1500, "drawCalls": 150, "triangles": 450000, "pixelRatio": 2, "shadowMap": 2048, "bloomScale": 0.5, "trees": 260, "ash": 3000 },
+  "phone": { "fps": 30, "crowd": 600, "drawCalls": 120, "triangles": 220000, "pixelRatio": 1.5, "shadowMap": 0, "bloomScale": 0.25, "trees": 140, "ash": 1200 },
+  "page": { "scriptGzipKB": 260 }
+}

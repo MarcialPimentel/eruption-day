@@ -1,0 +1,72 @@
+/* The art mock-up's menus. Every color comes from src/art/theme.ts as a variable; the cut patterns come from src/art/patterns.ts. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font: 600 15px/1.25 var(--body); -webkit-tap-highlight-color: transparent; }
+body { display: flex; flex-direction: column; }
+[hidden] { display: none !important; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+#view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#flash { position: absolute; inset: 0; background: var(--w-lavaHot); opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+
+/* A slab: a piece of cut wood with a woven edge along the bottom. */
+.slab { background: var(--paper); border: 3px solid var(--wood); border-radius: 6px 14px 6px 14px; box-shadow: 0 4px 0 var(--wood), 0 8px 14px rgb(0 0 0 / 0.25); padding: 8px 12px; position: relative; }
+.slab::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: 2px; height: 6px; background: var(--cut-weave) 0 0 / 12px 12px; opacity: 0.55; border-radius: 2px; }
+#top { position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 10px; align-items: flex-start; padding: calc(10px + env(safe-area-inset-top)) 12px 0; pointer-events: none; }
+#top > * { pointer-events: auto; }
+#ash { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+#ash b { font: 400 26px/1 var(--display); letter-spacing: 0.5px; } #ash span { color: var(--muted); }
+#goal { flex: 1; max-width: 520px; min-width: 0; }
+#goal-text { display: flex; gap: 8px; justify-content: space-between; white-space: nowrap; } #goal-text span { color: var(--accentText); font-family: var(--display); font-weight: 400; } #goal-text b { overflow: hidden; text-overflow: ellipsis; }
+#track { height: 12px; margin: 6px 0 6px; border-radius: 3px; background: var(--paper2); border: 2px solid var(--line); overflow: hidden; }
+#track-fill { display: block; height: 100%; width: 0; background: var(--accent) var(--cut-rise) 0 0 / 12px 12px; }
+#feedback-key { margin-left: auto; padding-bottom: 12px; }
+
+/* The measuring pole: how high this eruption is, with a notch for each thing in the sky. */
+#pole { position: absolute; right: 14px; top: 92px; bottom: 22px; width: 22px; border: 3px solid var(--wood); border-radius: 5px; background: var(--paper2) var(--cut-ring) 0 0 / 16px 16px; box-shadow: 3px 4px 0 rgb(0 0 0 / 0.25); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+#pole.on { opacity: 1; }
+#pole-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(to top, var(--w-lavaRed), var(--w-lava) 60%, var(--w-lavaHot)); }
+#pole span { position: absolute; right: 26px; transform: translateY(50%); padding: 2px 8px; border-radius: 4px 10px 4px 10px; background: var(--paper); border: 2px solid var(--wood); white-space: nowrap; font-size: 12px; }
+#pole span.hit { background: var(--accent); color: var(--onAccent); border-color: var(--onAccent); }
+#pole span[data-at='0'] { bottom: 32%; } #pole span[data-at='1'] { bottom: 64%; } #pole span[data-at='2'] { bottom: 100%; }
+#pole b { position: absolute; right: 26px; bottom: 0; font: 400 24px/1 var(--display); color: var(--shell, #f4ebd0); text-shadow: 0 2px 0 #06201c, 0 0 12px #06201c; white-space: nowrap; }
+
+#tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.tag { position: absolute; transform: translate(38px, -50%); padding: 2px 9px; border-radius: 4px 10px 4px 10px; background: var(--paper); border: 2px solid var(--wood); white-space: nowrap; font-size: 13px; }
+.tag.hit { background: var(--accent); color: var(--onAccent); }
+.pop { position: absolute; transform: translate(-50%, -100%); font: 400 20px/1 var(--display); color: var(--w-shell); text-shadow: 0 2px 0 #06201c, 0 0 8px #06201c; white-space: nowrap; animation: pop 1.6s ease-out forwards; }
+@keyframes pop { 70% { opacity: 1; } to { opacity: 0; margin-top: -44px; } }
+#toast { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0; padding: 8px 14px; max-width: 92%; text-align: center; background: var(--paper); border: 3px solid var(--wood); border-radius: 6px 14px 6px 14px; box-shadow: 0 4px 0 var(--wood); }
+
+/* The title: cut letters over the live island. */
+#title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; color: var(--w-shell); background: radial-gradient(ellipse at 50% 45%, rgb(6 32 28 / 0.15), rgb(6 32 28 / 0.6)); }
+#title h1 { margin: 0; font: 400 clamp(54px, 13vw, 150px)/0.86 var(--display); letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 3px 0 var(--w-tealDark), 0 7px 0 #06201c, 0 14px 30px rgb(0 0 0 / 0.5); }
+#title p { margin: 0; font-size: clamp(15px, 2.2vw, 22px); letter-spacing: 3px; text-transform: uppercase; text-shadow: 0 2px 0 #06201c; }
+#title small { opacity: 0.9; text-shadow: 0 1px 0 #06201c; }
+#play { margin-top: 12px; padding: 12px 46px 16px; font: 400 28px/1 var(--display); color: var(--onHeat); background: var(--heat); border: 3px solid #06201c; border-radius: 8px 20px 8px 20px; box-shadow: 0 6px 0 #06201c; }
+body:not(.titled) #title { display: none; }
+body.titled #top, body.titled #tray, body.titled #tools, body.titled #pole, body.titled #tags { display: none; }
+
+/* The tray: a plank with a cut edge. */
+#tray { display: flex; gap: 10px; align-items: stretch; padding: 12px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--wood) var(--cut-rise) 0 0 / 22px 22px; background-blend-mode: soft-light; border-top: 4px solid var(--onAccent); position: relative; }
+#tray::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: var(--accent) var(--cut-weave) 0 0 / 14px 14px; }
+#tray button { border: 3px solid #06201c; border-radius: 6px 14px 6px 14px; background: var(--paper); box-shadow: 0 4px 0 #06201c; padding: 8px 10px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; }
+#tray button:active { transform: translateY(3px); box-shadow: 0 1px 0 #06201c; }
+#tray button b { font: 400 16px/1.05 var(--display); letter-spacing: 0.3px; } #tray button span { font-size: 12px; color: var(--muted); }
+#tray #erupt { flex: 0 0 clamp(120px, 18vw, 220px); background: var(--heat); color: var(--onHeat); } #erupt b { font-size: 26px !important; } #tray #erupt span { color: var(--onHeat); }
+#erupt:disabled { filter: saturate(0.4) brightness(0.8); }
+#shop { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+#chips { display: flex; flex-direction: column; gap: 6px; } #tray #chips button { flex: 1; padding: 3px 12px 5px; font-size: 13px; flex-direction: row; }
+#tray #chips button[aria-pressed='true'] { background: var(--accent); color: var(--onAccent); }
+
+#tools { position: absolute; left: 12px; top: 84px; max-width: 250px; padding: 6px 10px; font: 500 12px/1.3 var(--body); background: #ffffffd9; color: #111; border: 1px dashed #111; border-radius: 4px; }
+#tools summary { cursor: pointer; } #tools label { display: block; margin-top: 6px; } #tools input[type='range'] { width: 100%; } #tools p { margin: 4px 0; }
+
+@media (max-width: 720px) {
+  #tray { flex-wrap: wrap; gap: 8px; padding-top: 14px; }
+  #tray #erupt { flex: 1 1 60%; order: 1; padding: 6px; } #chips { order: 2; flex: 1 1 30%; flex-direction: row; flex-wrap: wrap; } #tray #chips button { padding: 3px 2px 5px; font-size: 12px; }
+  #shop { order: 3; flex: 1 1 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #tray button b { font-size: 14px; }
+  #goal-text span { display: none; } #feedback-key { padding: 8px 8px 12px; }
+  #tools { top: 74px; } #pole { top: 80px; }
+}
