@@ -22,6 +22,10 @@ const stored = () => { try { return localStorage.getItem(PREFS); } catch { retur
 /** Read this anywhere; it can change while the game runs. */
 export const prefs: Prefs = readPrefs(stored());
 
+/** The Windows app around the game (desktop/preload.cjs). Null in a browser. */
+export interface Desktop { isFull(): boolean; full(on: boolean): void; onFull(then: (on: boolean) => void): void; quit(): void }
+export const desktop: Desktop | null = (globalThis as { eruptionDesktop?: Desktop }).eruptionDesktop ?? null;
+
 export function setupSettings(world: { glow(on: boolean): unknown; calm(on: boolean): void }): void {
   const box = document.createElement('dialog'), key = document.getElementById('settings-key')!; box.id = 'settings'; box.setAttribute('aria-label', 'Settings'); document.body.append(box);
   const glows = () => prefs.glow ?? innerWidth >= 760;
@@ -38,7 +42,8 @@ export function setupSettings(world: { glow(on: boolean): unknown; calm(on: bool
     <label class="tick"><input type="checkbox" name="glow"><span>Fire glow <small>Off is easier on phones and older computers</small></span></label>
     <label class="tick"><input type="checkbox" name="calm"><span>Less shaking and flashing</span></label>
     <div class="sizes" role="group" aria-label="Text size"><span>Text size</span><button type="button" data-size="usual">Usual</button><button type="button" data-size="big">Big</button><button type="button" data-size="bigger">Bigger</button></div>
-    <div class="row"><button type="button" class="close">Done</button></div>`;
+    ${desktop ? '<label class="tick"><input type="checkbox" name="full"><span>Full screen <small>F11 switches too</small></span></label>' : ''}
+    <div class="row">${desktop ? '<button type="button" class="quit">Quit the game</button>' : ''}<button type="button" class="close">Done</button></div>`;
   const field = (n: string) => box.querySelector<HTMLInputElement>(`[name=${n}]`)!, sizes = [...box.querySelectorAll<HTMLButtonElement>('[data-size]')];
   const draw = () => {
     for (const s of ['effects', 'ambience'] as const) { field(s).value = String(Math.round(prefs[s] * 100)); field(s).parentElement!.querySelector('b')!.textContent = `${Math.round(prefs[s] * 100)}`; field(s).disabled = prefs.mute; }
@@ -50,6 +55,10 @@ export function setupSettings(world: { glow(on: boolean): unknown; calm(on: bool
   field('glow').onchange = () => { prefs.glow = field('glow').checked; keep(); };
   field('calm').onchange = () => { prefs.calm = field('calm').checked; keep(); };
   for (const b of sizes) b.onclick = () => { prefs.text = b.dataset.size as Size; keep(); draw(); };
+  if (desktop) {
+    const app = desktop, full = field('full'); full.checked = app.isFull(); full.onchange = () => app.full(full.checked); app.onFull((on) => { full.checked = on; });
+    box.querySelector<HTMLButtonElement>('.quit')!.onclick = () => app.quit(); // the game saves as it closes
+  }
   box.querySelector<HTMLButtonElement>('.close')!.onclick = () => box.close();
   const open = () => { if (box.open) return; draw(); box.showModal(); };
   key.onclick = open; document.addEventListener('open-settings', open);

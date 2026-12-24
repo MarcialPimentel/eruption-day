@@ -28,11 +28,13 @@ Stack: TypeScript + Vite + three.js.
 - `npm run dev`: this PC only. `npm run phone`: this PC and phones on the same Wi-Fi
 - `npm run walk:live`: tries the finished live build in a hidden browser, Feedback and inbox included
 - `npm start`: the live version on this PC, after `npm run build`
-- `npm run check`: types, tests, release build, and proof the test scene isn't in it (CI runs this)
+- `npm run check`: types, tests, release build, proof the test scene isn't in it, and the new game's drawing budget (CI runs this)
 - `npm run sim`: whole games headless, writes `docs/balance/report.md`
 - `npm run new`: packs the new game into one file to double-click, `play/eruption-day-new.html` ([how to play it](docs/new-game.md)). It's also at `/next`, live and while `npm run dev` runs
 - `npm run walk:new`: plays that file in a hidden browser with real mouse and touch input. Add `-- whole` to play all of it (several minutes)
 - `npm run walk:sound`: after `npm run new`, tries the new game's sound, settings and tap-to-explain, and measures how loud each moment is ([sound.md](docs/sound.md))
+- `npm run budget:new`: fails if a frame of the new game draws more than `src/art/limits.json` allows
+- `npm run app`: packs the new game as a Windows app for this PC, never signed or published. `npm run walk:app` tries it with no window. First time: `npm ci` in `desktop/` ([desktop.md](docs/desktop.md))
 - `npm run sim:next`: the new game's rules in the simulator, writes `docs/balance/new-game.md`. `npm run balance -- --check` scores them against `docs/balance/targets.json`; without `--check` it also searches
 - `npm run walk`: plays a whole game in a hidden browser with real mouse and touch input
 - `npm run same -- old.html new.html`: for changes players shouldn't see. Compares two packed copies of the new game, screen by screen, at PC and phone size (about 5 minutes)
