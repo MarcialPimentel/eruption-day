@@ -56,7 +56,6 @@ export function readSave(text: string, N: Numbers): Opened {
   const things = N.things as Bag, thing = (x: unknown): x is R.Thing => typeof x === 'string' && Object.hasOwn(things, x);
   const job = (x: unknown): R.Thing | null => (thing(x) ? x : null);
   const villagers = list(old.villagers).filter(isBag).map((v): R.Villager => ({ job: job(v.job), skill: job(v.job) ? Math.min(1, amount(v.skill)) : 0, other: isBag(v.other) && thing(v.other.job) ? { job: v.other.job, skill: Math.min(1, amount(v.other.skill)) } : null }));
-  for (let i = 0; i < broken; i++) if (!had.includes(ids[i])) for (let n = 0; n < N.sky[i].villager; n++) villagers.push({ job: null, skill: 0, other: null });
 
   const busy = new Set<number>(); let gone = 0;
   const plots = old.plots.map((p: unknown): R.Plot | null => {

@@ -23,7 +23,7 @@ A game you started at `/next` is still there. The first game is at **https://eru
 - **Things in the sky are solid.** An eruption stops at the next one until it breaks. Each one gives you something.
 - **The volcano gets bored.** The more plots you give one kind of thing, the less each one counts. Which kinds you grow together never matters.
 - **Nothing moves to help you.** A thing in the sky hangs at its own height until you reach it.
-- **Villagers join when you break things.** They start slow and get faster at their job. Move them to a different kind of job and they start again.
+- **Villagers want paying.** You start with none. After every two things you break, one offers to join: press **Villager** in the shop (on a phone, under Make it better). They start slow and get faster at their job. Move them to a different kind of job and they start again.
 - **The Big One** throws in the whole village: land, Ash, everything. You keep villagers, what you've opened and the upgrades inside the mountain, and the mountain grows. You can press it again once you've broken something new, or after six eruptions.
 - **The beach** opens with the Island. Some of each eruption washes up there. Slide along it and the chief picks it up. There's no timer: it waits until your next eruption.
 
@@ -34,9 +34,11 @@ A game you started at `/next` is still there. The first game is at **https://eru
 - **Too small to see?** Turn the mouse wheel, use **+** and **−**, or pinch. Hold the right button to move a zoomed-in view.
 - **What did I just get?** The message stays until your next eruption. Click it to close it sooner.
 - An eruption that hits nothing can be hurried with a click. One that hits something, and the Big One, always play out. No key erupts.
+- **What's further up the mountain?** The upgrades show the next two in each column. Anything past those is a dark shape until you learn your way there.
 
 ## What to notice
 
+- Did villagers come too fast, too slow, or about right? Was hiring one a treat or a bill?
 - Did you want to press the Big One a third time, or did it feel like losing your toys?
 - Is the beach fun, or a chore?
 - Was there a stretch where nothing new happened?

@@ -107,6 +107,17 @@ export function work(g: Game, N: Numbers, plot: number, spot = 0): boolean {
 }
 
 // Villagers
+/** Villagers who want to join and haven't been hired: one for every few things broken. A game from when they joined for free keeps everyone it has, and the next offer comes once it has broken enough for one more. */
+export const offers = (g: Game, N: Numbers) => Math.max(0, Math.floor(g.broken / Math.max(1, N.villagers.every)) - g.villagers.length);
+/** Things left to break before the next one offers. */
+export const offerIn = (g: Game, N: Numbers) => Math.max(0, Math.max(1, N.villagers.every) * (g.villagers.length + 1) - g.broken);
+export const hirePrice = (g: Game, N: Numbers) => Math.round(N.villagers.price * N.villagers.grow ** g.villagers.length);
+export function hire(g: Game, N: Numbers): boolean {
+  const price = hirePrice(g, N);
+  if (!g.plots.some(Boolean) || !offers(g, N) || g.ash < price) return false;
+  g.ash -= price; g.villagers.push({ job: null, skill: 0, other: null });
+  return true;
+}
 export const waiting = (g: Game) => g.villagers.map((_, i) => i).filter((i) => !g.plots.some((p) => p?.villager === i));
 /** Puts a villager on a plot, or back to waiting with null. A different kind of job starts from scratch. */
 export function place(g: Game, villager: number, plot: number | null): boolean {
@@ -204,7 +215,6 @@ function blow(g: Game, N: Numbers, boost: number): Report {
     g.hits += node(g, N, 'double');
     if (g.hits >= N.sky[hit].hits) {
       broke = hit; g.broken++; g.brokenSince++; g.hits = 0;
-      for (let i = 0; i < N.sky[hit].villager; i++) g.villagers.push({ job: null, skill: 0, other: null });
     }
   }
   Object.assign(sum, { climb: ashFor(N, height), crowd: N.roles.manyAsh * ashFor(N, crowd), dust: node(g, N, 'dust'), hit: hit !== null ? N.ash.hitBonus : 1, trophies: broke !== null ? node(g, N, 'trophies') : 1 });
@@ -240,6 +250,8 @@ export function bigOne(g: Game, N: Numbers): Report | null {
 }
 const startAsh = (g: Game, N: Numbers) => N.start.ash + node(g, N, 'field', 0);
 export const canLearn = (g: Game, N: Numbers, n: Node) => !g.tree.includes(n) && g.broken >= nth(N, N.tree[n].opens) && (!N.tree[n].needs || g.tree.includes(N.tree[n].needs as Node));
+/** What the player can see of the tree: the next two in each branch, and all they have. Anything further is only a dark shape. */
+export const canSee = (g: Game, N: Numbers, n: Node) => g.tree.includes(n) || canLearn(g, N, n) || nodesOf(N).filter((x) => N.tree[x].branch === N.tree[n].branch && !g.tree.includes(x)).indexOf(n) < 2;
 export function buyNode(g: Game, N: Numbers, n: Node): boolean {
   if (!canLearn(g, N, n) || g.magma < N.tree[n].price) return false;
   g.magma -= N.tree[n].price; g.tree.push(n);

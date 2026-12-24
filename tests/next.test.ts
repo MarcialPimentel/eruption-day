@@ -70,12 +70,24 @@ describe('the sky', () => {
   it('makes big things take several hits', () => {
     const at = N.sky.findIndex((s) => s.hits > 1), g = later(at, 0); g.shop.heat = 25; g.bigOnes = 3; R.build(g, N, 'corn', 0);
     for (let i = 1; i <= N.sky[at].hits; i++) { fill(g, 0); expect(R.erupt(g, N)!.broke).toBe(i === N.sky[at].hits ? at : null); }
-    expect(g.villagers).toHaveLength(N.sky[at].villager);
+    expect(g.villagers).toHaveLength(0);
   });
 });
 
 describe('villagers', () => {
-  it('cannot be bought, start slow, and get faster', () => {
+  it('offer to join after every few things broken, and cost Ash', () => {
+    const g = later(0, 0); expect(R.offers(g, N)).toBe(0); expect(R.hire(g, N)).toBe(false); R.build(g, N, 'corn', 0); expect(R.hire(g, N)).toBe(false);
+    g.broken = N.villagers.every - 1; expect(R.offers(g, N)).toBe(0); expect(R.offerIn(g, N)).toBe(1); g.broken++; expect(R.offers(g, N)).toBe(1); expect(R.offerIn(g, N)).toBe(0);
+    const price = R.hirePrice(g, N); g.ash = price - 1; expect(R.hire(g, N)).toBe(false); g.ash = price; expect(R.hire(g, N)).toBe(true); expect(g.ash).toBe(0); expect(g.villagers).toHaveLength(1);
+    expect(R.offers(g, N)).toBe(0); expect(R.hirePrice(g, N)).toBeGreaterThan(price); g.broken = N.villagers.every * 3; expect(R.offers(g, N)).toBe(2);
+  });
+  it('who came for free in an older game all stay, and none are owed', () => {
+    const g = later(5, 4); expect(R.offers(g, N)).toBe(0); expect(R.offerIn(g, N)).toBe(N.villagers.every * 5 - 5); g.broken = N.villagers.every * 5; expect(R.offers(g, N)).toBe(1);
+  });
+  it('still wait after a Big One if they were never hired', () => {
+    const g = later(4, 1); R.build(g, N, 'corn', 0); fill(g, 0); expect(R.offers(g, N)).toBe(1); R.bigOne(g, N); expect(R.offers(g, N)).toBeGreaterThan(0); expect(g.villagers).toHaveLength(1);
+  });
+  it('start slow, and get faster', () => {
     const g = later(3, 1); R.build(g, N, 'corn', 0); R.place(g, 0, 0);
     expect(R.villagerSpeed(g, N, g.villagers[0], 'corn')).toBeCloseTo(N.villagers.newSpeed);
     for (let i = 0; i < 4000; i++) { R.tick(g, N, 0.25); g.plots[0]!.pile = 0; }
@@ -89,6 +101,16 @@ describe('villagers', () => {
   it('are only ever in one place', () => {
     const g = later(3, 2); R.build(g, N, 'corn', 0); R.build(g, N, 'corn', 1); R.place(g, 0, 0); R.place(g, 1, 0); R.place(g, 1, 1);
     expect(g.plots.map((p) => p?.villager ?? null)).toEqual([null, 1, null, null]); expect(R.waiting(g)).toEqual([0]);
+  });
+});
+
+describe('the upgrade tree', () => {
+  it('shows the next two in each branch, and everything that can be bought', () => {
+    const g = later(14), seen = () => R.nodesOf(N).filter((n) => R.canSee(g, N, n));
+    expect(seen()).toHaveLength(10); expect(R.canSee(g, N, 'hottest')).toBe(true); expect(R.canSee(g, N, 'double')).toBe(false);
+    R.buyNode(g, N, 'hotter'); expect(R.canSee(g, N, 'double')).toBe(true); expect(seen()).toHaveLength(11);
+    for (let i = 0; i < 15; i++) { for (const n of R.nodesOf(N)) if (R.canLearn(g, N, n)) expect(R.canSee(g, N, n), n).toBe(true); const n = R.nodesOf(N).find((x) => R.canLearn(g, N, x)); if (n) R.buyNode(g, N, n); }
+    expect(g.tree).toHaveLength(15); expect(seen()).toHaveLength(15);
   });
 });
 
