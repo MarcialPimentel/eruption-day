@@ -1,12 +1,18 @@
 /** A try-out page for the look's parts (art-parts.html): the game's own island shape and camera angle, with a pretend show. Not in any build. */
 import * as THREE from 'three';
-import { climbY, land, mountain } from '../../next/page/layout';
 import { JUNGLE } from './land';
 import { makeEruption, type Show } from './eruption';
 import { makeLand } from './land';
 import { makeSea } from './sea';
 import { makeSky } from './sky';
 import type { Ground } from './cut';
+
+// Copies of the game's own island sums (its layout file), so this page loads nothing from the game. When the parts are wired in, the game passes the real ones.
+const CELLS = [[1, 0], [2, 0], [1, 1], [2, 1], [0, 0], [3, 0], [0, 1], [3, 1], [1, 2], [2, 2], [0, 2], [3, 2]];
+const plotAt = (i: number) => ({ x: ((CELLS[i] ?? [0, 0])[0] - 1.5) * 3.9, z: ((CELLS[i] ?? [0, 0])[1] - 1) * 3.9 + 1 });
+const land = (n: number) => { const at = Array.from({ length: n }, (_, i) => plotAt(i)); return { left: Math.min(...at.map((p) => p.x)) - 1.75, right: Math.max(...at.map((p) => p.x)) + 1.75, front: Math.max(...at.map((p) => p.z)) + 1.75 }; };
+const mountain = (sizes: number) => { const k = 1 + 0.12 * Math.min(sizes, 8); return { x: 0, z: -4.9 - 4.7 * k, base: 4.7 * k, crater: 1.1 * k, height: 6.6 * k }; };
+const climbY = (m: number, top: number) => top + 13 * Math.log10(1 + Math.max(0, m) / 12);
 
 const ask = new URLSearchParams(location.search), plots = Number(ask.get('plots')) || 8, sizes = Number(ask.get('big')) || 0, beach = ask.has('beach');
 const canvas = document.querySelector<HTMLCanvasElement>('#c')!, renderer = new THREE.WebGLRenderer({ canvas, antialias: true }), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.5, 2000);
@@ -16,7 +22,7 @@ const g: Ground = { left: Math.min(l.left - 2.2, -M.base - 1) - JUNGLE, right: M
 const ground = makeLand(scene), sea = makeSea(scene), sky = makeSky(scene), eruption = makeEruption(scene);
 ground.cut(g); sea.cut(g);
 // Stand-ins for the plots, so the scale is clear.
-for (let i = 0; i < plots; i++) { const c = [[1, 0], [2, 0], [1, 1], [2, 1], [0, 0], [3, 0], [0, 1], [3, 1], [1, 2], [2, 2], [0, 2], [3, 2]][i] ?? [0, 0], t = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.16, 3.5), new THREE.MeshLambertMaterial({ color: 0x3b2e22 })); t.position.set((c[0] - 1.5) * 3.9, 0, (c[1] - 1) * 3.9 + 1); t.receiveShadow = true; scene.add(t); }
+for (let i = 0; i < plots; i++) { const c = plotAt(i), t = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.16, 3.5), new THREE.MeshLambertMaterial({ color: 0x3b2e22 })); t.position.set(c.x, 0, c.z); t.receiveShadow = true; scene.add(t); }
 const dir = new THREE.Vector3(0, 0.95, 0.68).normalize(), aim = new THREE.Vector3(0, 0, 1), eye = new THREE.Vector3();
 let held: number | null = ask.has('at') ? Number(ask.get('at')) : null, night = ask.has('night') ? 1 : 0, start = -1;
 const showAt = (s: number): { show: Show | null; tipY: number } => {
