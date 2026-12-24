@@ -1,7 +1,7 @@
 /** Life on the island: what grows and piles up, villagers, what the player carries, and the beach. */
 import * as R from '../../rules';
 import { app } from '../app';
-import { beachZ, benchAt, FEED, HELPER, LINE, litterAt, plotAt, spotAt, TILE } from '../layout';
+import { beachZ, benchAt, FEED, HELPER, LINE, litterAt, PITCH, plotAt, spotAt, TILE } from '../layout';
 import type { Frame } from './frame';
 import { beach } from './island';
 import { MOST, SIZE, type Models } from './models';
@@ -23,8 +23,18 @@ export function drawVillage({ BODY, stalk, egg, fence, hay, planks, dot, bar, ra
       const o = plotAt(i), p = g.plots[i], ready = !!p && (R.isFull(g, N, p) || p.spots.some((s) => s >= 1));
       for (const [a, b] of [[-h, -h], [h, -h], [-h, h], [h, h]]) { post.put(o.x + a, 0.06, o.z + b); if (ready) cap.put(o.x + a, 0.06 + Math.abs(Math.sin(t * 3 + i)) * 0.05, o.z + b); }
     }
-    for (let k = 0, n = plots >= 6 ? 4 : 2; k < n; k++) { const side = k % 2 ? 1 : -1, x = side < 0 ? edge.left - 1.5 : edge.right + 1.5, z = k < 2 ? 0.6 : 4.4; hut.put(x, 0, z, 1 + noise(k) * 0.15, -side * 1.25); lantern.put(x - side * 0.95, 1.05, z + 0.55); }
-    for (const side of [-1, 1]) totem.put(side < 0 ? edge.left - 0.75 : edge.right + 0.75, 0, edge.front + 0.95, 1.1);
+    // Huts stand at the sides, never in front where the bar would cut them off. A few villagers only stand, sit or wander by them: looks only.
+    for (let k = 0, n = plots >= 6 ? 4 : 2; k < n; k++) {
+      const side = k % 2 ? 1 : -1, x = side < 0 ? edge.left - 1.5 : edge.right + 1.5, z = k < 2 ? 1 : -2.7;
+      hut.put(x, 0, z, 1 + noise(k) * 0.15, -side * 1.25); lantern.put(x - side * 0.95, 1.05, z + 0.55);
+      const a = t * 0.22 + k * 1.9, walk = Math.sin(a * 0.37 + k) > -0.3;
+      const w = walk ? a : Math.floor(a) + k;
+      villager.put(x + side * 0.25 + Math.cos(w) * 0.75, 0.04 + (walk ? Math.abs(Math.sin(t * 7 + k)) * 0.07 : 0), z + 1.55 + Math.sin(w * 1.3) * 0.35, 0.8, w);
+      villager.put(x + side * 1.05, -0.02, z + 0.95 + k * 0.05, 0.78, -side * 0.6, 0.5 + Math.sin(t * 1.3 + k) * 0.02);
+    }
+    // The two tall banded posts stand clear at the foot of the mountain, either side of the way up.
+    const back = 1 - PITCH - TILE / 2 - 0.35;
+    for (const side of [-1, 1]) totem.put(side * 1.15, 0, back, 2.1);
   }
   const helper = (i: number, x: number, z: number, y = 0, size = 0.95) => { villager.put(x, 0.08 + y, z, size); const s = g.villagers[i]?.skill ?? 0; rail.put(x, 1.55 * size + 0.1, z, 0.9, 0, 0.9, 0.8); if (s > 0.02) bar.put(x - 0.4 * (1 - s), 1.55 * size + 0.12, z + 0.03, 1, 0, 1, 0.8 * s); };
   g.plots.forEach((p, i) => {

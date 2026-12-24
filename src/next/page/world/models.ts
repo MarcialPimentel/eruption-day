@@ -41,7 +41,7 @@ export function makeModels(scene: THREE.Scene) {
   const dot = many(shape([ball(0.13), look.corn]), 260, false), bar = many(shape([box(1, 0.12, 0.12), look.skill]), 40, false), rail = many(shape([box(1, 0.1, 0.1), look.line]), 40, false);
   // Villagers are carved pegs: a soot-dark body, a cape in the village's teal, a round head. No faces on anything.
   const peg = (cape: string): Part[] => [[tube(0.15, 0.24, 0.5, 0, 0.25, 0, 7), look.ashBody], [tube(0.13, 0.38, 0.5, 0, 0.62, 0, 7), cape], [tube(0.17, 0.17, 0.07, 0, 0.9, 0, 7), W.shell], [ball(0.25, 0, 1.12), look.ashHead]];
-  const villager = many(shape(...peg(W.teal)), 40), chief = many(shape(...peg(look.chief), [cone(0.12, 0.42, 0, 1.52, 0, 6), look.chiefHat], [tube(0.03, 0.03, 1.5, 0.4, 0.75, 0, 5), W.woodDark], [ball(0.1, 0.4, 1.55), W.teal]), 2);
+  const villager = many(shape(...peg(W.teal)), 56), chief = many(shape(...peg(look.chief), [cone(0.12, 0.42, 0, 1.52, 0, 6), look.chiefHat], [tube(0.03, 0.03, 1.5, 0.4, 0.75, 0, 5), W.woodDark], [ball(0.1, 0.4, 1.55), W.teal]), 2);
   // What the village builds round its plots: posts whose caps turn ripe-gold, huts, tall banded posts and teal lanterns.
   const post = many(shape([tube(0.07, 0.09, 0.55, 0, 0.275, 0, 6), W.woodDark], [tube(0.095, 0.095, 0.08, 0, 0.4, 0, 6), W.teal]), 70), cap = many(shape([cone(0.14, 0.18, 0, 0.64, 0, 6), W.ripe]), 70, false);
   const hut = many(shape([tube(0.75, 0.8, 0.8, 0, 0.4, 0, 8), W.woodLight], [tube(0.82, 0.82, 0.1, 0, 0.72, 0, 8), W.teal], [cone(1.15, 1.1, 0, 1.35, 0, 8), W.thatch], [cone(0.5, 0.5, 0, 1.75, 0, 8), W.fibre], [box(0.36, 0.55, 0.08, 0, 0.28, 0.78), W.woodDark]), 8);

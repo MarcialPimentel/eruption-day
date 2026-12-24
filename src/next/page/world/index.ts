@@ -27,6 +27,8 @@ export function makeWorld(canvas: HTMLCanvasElement) {
   // Only what is brighter than white glows, so only the fire does.
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
   composer.addPass(new RenderPass(scene, camera)); const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.6, 1.0); composer.addPass(bloom); composer.addPass(new OutputPass());
+  // Off on phones until a real one has been tried: the glow cost over a quarter of a phone-size frame.
+  let glowing = canvas.clientWidth >= 760; bloom.enabled = glowing;
   const size = new THREE.Vector2(), sized = new THREE.Vector2(), eye = new THREE.Vector3();
   scene.background = C(look.sky[0]);
   scene.add(camera);
@@ -49,5 +51,5 @@ export function makeWorld(canvas: HTMLCanvasElement) {
     renderer.getSize(size); if (!size.equals(sized)) { sized.copy(size); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(size.x, size.y); }
     composer.render();
   }
-  return { draw, ground: view.ground, screen: view.screen, unit: view.unit, /** Turns the fire's glow on or off. */ glow(on: boolean) { bloom.enabled = on; }, /** How many of each thing are flying right now. */ flying: () => crowd.counts() };
+  return { draw, ground: view.ground, screen: view.screen, unit: view.unit, /** Turns the fire's glow on or off. */ glow(on = !glowing) { bloom.enabled = glowing = on; return on; }, /** How many of each thing are flying right now. */ flying: () => crowd.counts() };
 }
