@@ -2,12 +2,12 @@
 import { icon } from './icons';
 import * as F from '../format';
 import * as R from '../../rules';
-import { app, buy } from '../app';
+import { app, buy, hire } from '../app';
 import { ITEM, ROLE, SKY, THING } from '../words';
 import { $, text } from './dom';
 import { explain, shut, type Told } from './explain';
 
-type Item = { id: string; tab: 'grow' | 'better'; icon: string; name: string; title: string; open: () => boolean; near: () => boolean; needs: () => string; price: () => number | null; press: () => void; picked?: () => boolean; level?: () => number };
+type Item = { id: string; tab: 'grow' | 'better'; icon: string; name: string; title: string; open: () => boolean; near: () => boolean; needs: () => string; price: () => number | null; press: () => void; picked?: () => boolean; level?: () => number; /** What paying for it is called, if not buying. */ verb?: string };
 let items: Item[] = [];
 const buttons = new Map<string, HTMLButtonElement>();
 /** Whether the last press was a finger. iPhones don't say so on the click itself. */
@@ -23,6 +23,7 @@ export function setupShop() {
       price: () => R.buildPrice(app.g, app.N, t), press: () => { app.picked = app.picked === t ? null : t; }, picked: () => app.picked === t,
     })),
     { id: 'land', tab: 'better', icon: '🏝️', name: 'Land', title: 'Land: one more plot', open: () => app.g.eruptions + app.g.bigOnes > 0, near: () => true, needs: () => '1st eruption', price: () => (app.g.plots.length >= app.N.start.mostPlots ? null : R.landPrice(app.g, app.N)), press: () => { if (buy(`bought plot ${app.g.plots.length + 1}`, () => R.buyLand(app.g, app.N))) app.done.add('land'); }, level: () => app.g.plots.length },
+    { id: 'villager', tab: 'better', icon: '🧑', name: 'Villager', title: 'Villager: works a plot for you, slowly at first', verb: 'Hire', open: () => R.offers(app.g, app.N) > 0, near: () => app.g.broken > 0 && app.g.broken + R.offerIn(app.g, app.N) <= app.N.sky.length, needs: () => `Break ${R.offerIn(app.g, app.N)} more`, price: () => R.hirePrice(app.g, app.N), press: hire, level: () => app.g.villagers.length },
     ...R.itemsOf(app.N).map((s): Item => ({
       id: s, tab: 'better', icon: ITEM[s].icon, name: ITEM[s].name, title: `${ITEM[s].name}: ${ITEM[s].does}`, open: () => app.g.broken >= R.nth(app.N, app.N.shop[s].opens), near: () => soon(app.N.shop[s].opens), needs: () => unlockText(app.N.shop[s].opens),
       price: () => (app.g.shop[s] >= app.N.shop[s].most ? null : R.shopPrice(app.g, app.N, s)), press: () => { if (buy(`bought ${ITEM[s].name} ${app.g.shop[s] + 1}`, () => R.buyItem(app.g, app.N, s))) app.done.add('shop'); }, level: () => app.g.shop[s],
@@ -46,7 +47,7 @@ export function setupShop() {
 function about(i: Item): Told {
   const { g, N } = app, open = i.open(), price = open ? i.price() : null, level = i.level?.() ?? 0, short = price === null ? 0 : price - g.ash, [name, does] = i.title.split(': ');
   const why = !open ? i.needs() : price === null ? 'All bought' : short > 0 ? `${F.count(Math.ceil(short))} Ash short` : i.tab === 'better' && !g.plots.some(Boolean) ? 'Plant something first' : '';
-  return { id: i.id, name: name + (level ? ` ${level}` : ''), does: `${does[0].toUpperCase()}${does.slice(1)}.`, buy: why || R.isOver(g, N) ? null : i.tab === 'grow' ? `Plant for ${F.count(price!)}` : `Buy for ${F.count(price!)} Ash`, why: why || 'The end', press: i.press };
+  return { id: i.id, name: name + (level ? ` ${level}` : ''), does: `${does[0].toUpperCase()}${does.slice(1)}.`, buy: why || R.isOver(g, N) ? null : i.tab === 'grow' ? `Plant for ${F.count(price!)}` : `${i.verb ?? 'Buy'} for ${F.count(price!)} Ash`, why: why || 'The end', press: i.press };
 }
 
 export function drawShop() {

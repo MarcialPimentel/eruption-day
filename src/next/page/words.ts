@@ -62,7 +62,7 @@ export const NODE: Record<Node, { icon: string; name: string; does: (n: number) 
 /** What breaking the last thing gave, in a few words each. */
 export function gifts(g: Game, N: Numbers, broke: number): string[] {
   const id = N.sky[broke].id, out: string[] = [];
-  for (let i = 0; i < N.sky[broke].villager; i++) out.push(`${nameOf(g.villagers.length - 1 - i)} joins the village`);
+  if (R.offers(g, N) && (broke + 1) % Math.max(1, N.villagers.every) === 0) out.push(`${nameOf(g.villagers.length + R.offers(g, N) - 1)} wants to join, for some Ash`);
   for (const t of R.thingsOf(N)) if (N.things[t].opens === id) out.push(`new to grow: ${THING[t].icon} ${THING[t].name}`);
   for (const s of R.itemsOf(N)) if (N.shop[s].opens === id) out.push(`new in the shop: ${ITEM[s].icon} ${ITEM[s].name}`);
   if (N.beach.opens === id) out.push('the beach is open');

@@ -51,8 +51,8 @@ describe('saves', () => {
   it('survives new things, upgrades and targets', () => {
     const more = structuredClone(N) as typeof N, s = game(); s.g.hits = 0;
     Object.assign(more.shop, { bellows: { ...N.shop.heat } }); Object.assign(more.tree, { extra: { ...N.tree.hotter } }); Object.assign(more.things, { ducks: { ...N.things.chickens } });
-    more.sky.splice(2, 0, { ...N.sky[1], id: 'bird', name: 'A bird', villager: 1 }); more.sky.push({ ...N.sky[9], id: 'later' });
-    const o = readSave(toText(s, N), more); expect(o.lost).toEqual([]); expect(o.g.broken).toBe(s.g.broken + 1); expect(more.sky[o.g.broken].id).toBe(N.sky[s.g.broken].id); expect(o.g.villagers).toHaveLength(s.g.villagers.length + 1);
+    more.sky.splice(2, 0, { ...N.sky[1], id: 'bird', name: 'A bird' }); more.sky.push({ ...N.sky[9], id: 'later' });
+    const o = readSave(toText(s, N), more); expect(o.lost).toEqual([]); expect(o.g.broken).toBe(s.g.broken + 1); expect(more.sky[o.g.broken].id).toBe(N.sky[s.g.broken].id); expect(o.g.villagers).toHaveLength(s.g.villagers.length);
     expect((o.g.shop as Record<string, number>).bellows).toBe(0); expect(o.g.plots).toEqual(s.g.plots); expect(o.g.tree).toEqual(s.g.tree);
   });
   it('carries what it doesn’t know, says so once, and gives it back when it can', () => {
@@ -128,7 +128,7 @@ describe('the page', () => {
   });
   it('has words for everything', () => {
     for (const t of R.thingsOf(app.N)) expect(words.THING[t].name).toBeTruthy(); for (const n of R.nodesOf(app.N)) expect(words.NODE[n].does(app.N.tree[n].power)).not.toMatch(/NaN|undefined/);
-    for (const s of R.scalesOf(numbers())) expect(words.PLACE[s], s).toBeTruthy(); for (const s of app.N.sky) expect(words.SKY[s.id], s.id).toBeTruthy(); app.N.sky.forEach((_, i) => { const g = SITUATIONS['New game'](app.N); g.broken = i + 1; g.bigOnes = 1; g.villagers = Array.from({ length: i + 1 }, () => ({ job: null, skill: 0, other: null })); expect(words.gifts(g, app.N, i).length, words.skyOf(app.N, i).the).toBeGreaterThan(0); });
+    for (const s of R.scalesOf(numbers())) expect(words.PLACE[s], s).toBeTruthy(); for (const s of app.N.sky) expect(words.SKY[s.id], s.id).toBeTruthy(); app.N.sky.forEach((_, i) => { const g = SITUATIONS['New game'](app.N); g.broken = i + 1; g.bigOnes = 1; expect(words.gifts(g, app.N, i).length, words.skyOf(app.N, i).the).toBeGreaterThan(0); });
   });
   it('has a drawing for every target a player can reach', async () => {
     Object.assign(globalThis, { document: { documentElement: { style: { setProperty: () => {} } } } }); // look.ts hands its colors to the page

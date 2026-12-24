@@ -87,7 +87,7 @@ Loop names come from the studio's gameplay-loops guide (`GameDev\_references\gam
 - **Hand-offs:**
   - Things grown become **height**. Height becomes **Ash**. Ash buys land, buildings and training.
   - The best height since the last Big One becomes **Magma**. Magma buys the permanent tree.
-  - Breaking something in the sky brings **villagers** and **new things to grow**. Neither can be bought.
+  - Breaking something in the sky brings **new things to grow**, and every second one brings a **villager** who offers to join for Ash.
 - **Sinks:** Ash is spent, and what is left is thrown in at the Big One. Magma is spent in the tree and never refunded. Everything grown is thrown in at every eruption.
 - **The bottleneck, by design:** land early (what do I grow?), then hands (which job is mine?), then villagers (who goes where?), then Magma (which branch first?).
 - **Known traps and how we avoid them:**
@@ -173,13 +173,13 @@ Each one: what it is for, how it works, what feeds it and what it feeds, when it
 
 - **Purpose:** the hand-off (pillar 4), slowed down. Marz: "villagers should take longer to get online".
 - **How it works:**
-  - **Earned, not bought.** A villager arrives when you break something in the sky, about one per scale-1 target. There are always fewer than plots, as now.
+  - **Earned, then paid for.** You start with none. After every second thing you break in the sky, one offers to join, and hiring them costs Ash. An offer waits until it's taken. There are always fewer than plots.
   - **They learn.** A new villager is slow at a job and gets faster by doing it. Moving them to a different kind of plot starts that job from scratch. Ash can pay for schooling.
   - **They last.** Villagers and what they've learned survive the Big One. This keeps "ash villagers last the whole run". They have names and a best job.
   - **They rise.** In scale 3 a trained villager becomes a foreman who runs a whole island. Later ones become keepers of the ring and the star lanes.
   - **Late conveniences** come from the Magma tree: buy the next plot for me, erupt when the goal is in reach. Never one that plays a scale's new job for you during that scale.
 - **Fed by:** targets, time on the job, Ash. **Feeds:** growing, and the player's free hands.
-- **Opens:** first villager after the first target, as now.
+- **Opens:** the first offer comes after the second target.
 - **To fill in:** learning speed, how many by each scale (guess: 6, 12, 20, then foremen), names, and whether villagers have a small trait each.
 
 ### 5. The eruption
@@ -237,7 +237,7 @@ Each one: what it is for, how it works, what feeds it and what it feeds, when it
 - **Purpose:** the thing players of this genre name first. Somewhere to plan, and a picture of how far you've come.
 - **How it works:** two layers.
   - **The Ash shop:** a short list per stretch that resets with the Big One. Cheap and quick: more room on a plot, a faster ripening, a better beach.
-  - **The Magma tree:** permanent, and drawn as a cutaway of the mountain: a chamber at the bottom with pipes branching upward. About 100 nodes by the end, opening branch by branch as targets break. You can see all of it and afford little of it.
+  - **The Magma tree:** permanent, and drawn as a cutaway of the mountain: a chamber at the bottom with pipes branching upward. About 100 nodes by the end, opening branch by branch as targets break. You can see the next two in each branch; anything further is a dark shape with no name.
 
 | Branch | What it is for | Examples (not a list to build from) |
 |---|---|---|
@@ -488,6 +488,7 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-24 | The islanders are an invented stone folk with faces, each wearing a small volcano. Red only shows on them once they wake, as fire. Replaces the "no faces or masks" and carved pegs part of "Tribal means craft"; no real people's designs are copied, as before | Claude's pick, in the version Marz said to proceed with; he didn't name it, and can change it | Reactions need faces. Marz asked for a fictional culture with no regional names |
 | 2026-12-24 | The village starts Carved, comes back Painted after the first Big One, and Awake after the third | Claude's pick, in the version Marz said to proceed with; he didn't name it, and can change it | His playtest had four Big Ones, so players see all three |
 | 2026-12-24 | Titles, buttons and big numbers use the game's own cut capitals, drawn in code. Replaces Lilita One; Nunito stays the pick for reading, and still waits for a yes to the download | Claude's pick, in the version Marz said to proceed with; he didn't name it, and can change it | No download, and the letters match the print |
-| 2026-12-24 | Players start with no villagers. After every 2 things broken, one offers to join, and costs Ash. A test, not a fixed rule | Marz, 2026-12-24, on the three ideas brought to them: "Yes". From the playtest: "we defintley get vilagers too fast", and "i'd say something to test and see how it feels" | Doing the work by hand for longer makes handing it over feel earned (pillar 4). Runs through the simulator before anyone plays it. Other choices: every 3; or as it is now |
+| 2026-12-24 | Players start with no villagers. After every 2 things broken, one offers to join, and costs Ash. A test, not a fixed rule | Marz, 2026-12-24, on the three ideas brought to them: "Yes". From the playtest: "we defintley get vilagers too fast", and "i'd say something to test and see how it feels" | Replaces "villagers are earned from the sky and not bought" (2026-12-23). Doing the work by hand for longer makes handing it over feel earned (pillar 4). Runs through the simulator before anyone plays it. Other choices: every 3; or as it is now |
 | 2026-12-24 | Villagers duck and cheer at a new best height, and get bored (yawn, turn away) when eruptions keep reaching about the same height. It changes no numbers | Marz, 2026-12-24, on the three ideas brought to them: "Yes" | A hint to do a Big One that players see for themselves (pillar 1). Built with the new people, in step 3 of the woodcut plan |
 | 2026-12-24 | The upgrade tree shows what can be bought and the next step in full. Anything further is a dark shape with no name | Marz, 2026-12-24, on the three ideas brought to them: "Yes" | Always a next goal, and the surprise stays (pillar 2). Other choice: hide the rest completely |
+| 2026-12-24 | To make up for fewer villagers: a new one works at 0.6 of the full rate (was 0.39) and a practised one at 1.6 (was 1); corn plots hold 61 (was 51); a chicken counts 5.4 (was 4.3); each Big One grows the mountain ×4.3 (was ×3.6). Hiring costs 20 Ash, then ×2.5 each time | Claude's numbers, from the balance loop, for Marz to accept with the PR | Without them the Island took about 90 minutes in the simulator and one kind of island got too strong. No target was changed; the four villager numbers were added to the ones the loop may try |

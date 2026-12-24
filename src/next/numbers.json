@@ -1,8 +1,8 @@
 {
   "start": {"ash": 40, "plots": 4, "mostPlots": 16},
   "things": {
-    "corn": {"family": "quick", "opens": "", "slots": 12, "ripen": 4.7, "size": 2.1, "cap": 51, "price": 33, "grow": 1.2, "hand": 0.2, "villager": 0.66},
-    "chickens": {"family": "many", "opens": "treetops", "slots": 8, "ripen": 5.9, "size": 4.3, "cap": 10, "price": 63, "grow": 1.2, "hand": 0.45, "villager": 1.5},
+    "corn": {"family": "quick", "opens": "", "slots": 12, "ripen": 4.7, "size": 2.1, "cap": 61, "price": 33, "grow": 1.2, "hand": 0.2, "villager": 0.66},
+    "chickens": {"family": "many", "opens": "treetops", "slots": 8, "ripen": 5.9, "size": 5.4, "cap": 10, "price": 63, "grow": 1.2, "hand": 0.45, "villager": 1.5},
     "goats": {"family": "light", "opens": "kite", "slots": 4, "ripen": 13, "size": 12, "cap": 14, "price": 100, "grow": 1.2, "hand": 0.9, "villager": 3},
     "cows": {"family": "heavy", "opens": "clouds", "slots": 3, "ripen": 24, "size": 40, "cap": 5, "price": 100, "grow": 1.2, "hand": 1.5, "villager": 5},
     "haystacks": {"family": "quick", "opens": "edge", "slots": 12, "ripen": 4.7, "size": 26, "cap": 60, "price": 1100, "grow": 1.2, "hand": 0.2, "villager": 0.8},
@@ -12,7 +12,7 @@
     "barns": {"family": "heavy", "opens": "glove", "slots": 3, "ripen": 24, "size": 220, "cap": 6, "price": 3200, "grow": 1.2, "hand": 1.5, "villager": 5}
   },
   "roles": {"manyAsh": 1.6, "orbitShare": 0.26, "orbitStay": 3, "quickLearn": 1.6, "bored": 0.03},
-  "villagers": {"newSpeed": 0.39, "learnSeconds": 160, "goodSpeed": 1},
+  "villagers": {"every": 2, "price": 20, "grow": 2.5, "newSpeed": 0.6, "learnSeconds": 160, "goodSpeed": 1.6},
   "beach": {"opens": "edge", "pieces": 7, "seeds": 1, "findEvery": 3, "ashShare": 0.5, "find": 0.3, "hand": 0.6},
   "ash": {"scale": 7.6, "power": 0.48, "hitBonus": 1.4},
   "land": {"price": 51, "grow": 2.3},
@@ -22,7 +22,7 @@
     "room": {"price": 69, "grow": 3, "power": 1.2, "most": 8, "opens": "kite"},
     "school": {"price": 60, "grow": 3, "power": 1.6, "most": 3, "opens": "clouds"}
   },
-  "bigOne": {"opens": "clouds", "after": 6, "boost": 1.2, "mountain": 3.6, "magmaScale": 1.2, "magmaPower": 0.16},
+  "bigOne": {"opens": "clouds", "after": 6, "boost": 1.2, "mountain": 4.3, "magmaScale": 1.2, "magmaPower": 0.16},
   "tree": {
     "hotter": {"branch": "Crater", "needs": "", "opens": "", "price": 3, "power": 1.5},
     "hottest": {"branch": "Crater", "needs": "hotter", "opens": "edge", "price": 14, "power": 2.2},
@@ -41,20 +41,20 @@
     "armful": {"branch": "Chief", "needs": "swipe", "opens": "station", "price": 15, "power": 2}
   },
   "sky": [
-    {"id": "treetops", "scale": "village", "name": "A seagull", "height": 30, "hits": 1, "villager": 0},
-    {"id": "kite", "scale": "village", "name": "A kite", "height": 170, "hits": 1, "villager": 1},
-    {"id": "clouds", "scale": "village", "name": "The clouds", "height": 1200, "hits": 1, "villager": 1},
-    {"id": "mountain", "scale": "village", "name": "A mountain top", "height": 8000, "hits": 1, "villager": 1},
-    {"id": "jet", "scale": "village", "name": "A passenger jet", "height": 11000, "hits": 1, "villager": 1},
-    {"id": "balloon", "scale": "village", "name": "A weather balloon", "height": 32000, "hits": 1, "villager": 1},
-    {"id": "edge", "scale": "village", "name": "The edge of space", "height": 100000, "hits": 2, "villager": 1},
-    {"id": "station", "scale": "island", "name": "The space station", "height": 400000, "hits": 3, "villager": 1},
-    {"id": "glove", "scale": "island", "name": "A lost space glove", "height": 2600000, "hits": 2, "villager": 1},
-    {"id": "spy", "scale": "island", "name": "A spy satellite", "height": 8000000, "hits": 1, "villager": 1},
-    {"id": "maps", "scale": "island", "name": "The map satellites", "height": 20200000, "hits": 1, "villager": 1},
-    {"id": "tv", "scale": "island", "name": "A TV satellite", "height": 35800000, "hits": 1, "villager": 1},
-    {"id": "probe", "scale": "island", "name": "A probe to the Moon", "height": 90000000, "hits": 1, "villager": 1},
-    {"id": "moon", "scale": "island", "name": "The Moon", "height": 384400000, "hits": 5, "villager": 1}
+    {"id": "treetops", "scale": "village", "name": "A seagull", "height": 30, "hits": 1},
+    {"id": "kite", "scale": "village", "name": "A kite", "height": 170, "hits": 1},
+    {"id": "clouds", "scale": "village", "name": "The clouds", "height": 1200, "hits": 1},
+    {"id": "mountain", "scale": "village", "name": "A mountain top", "height": 8000, "hits": 1},
+    {"id": "jet", "scale": "village", "name": "A passenger jet", "height": 11000, "hits": 1},
+    {"id": "balloon", "scale": "village", "name": "A weather balloon", "height": 32000, "hits": 1},
+    {"id": "edge", "scale": "village", "name": "The edge of space", "height": 100000, "hits": 2},
+    {"id": "station", "scale": "island", "name": "The space station", "height": 400000, "hits": 3},
+    {"id": "glove", "scale": "island", "name": "A lost space glove", "height": 2600000, "hits": 2},
+    {"id": "spy", "scale": "island", "name": "A spy satellite", "height": 8000000, "hits": 1},
+    {"id": "maps", "scale": "island", "name": "The map satellites", "height": 20200000, "hits": 1},
+    {"id": "tv", "scale": "island", "name": "A TV satellite", "height": 35800000, "hits": 1},
+    {"id": "probe", "scale": "island", "name": "A probe to the Moon", "height": 90000000, "hits": 1},
+    {"id": "moon", "scale": "island", "name": "The Moon", "height": 384400000, "hits": 5}
   ],
   "preview": {"ends": "spy"},
   "zoom": {"most": 2.5, "step": 1.14},

@@ -66,14 +66,14 @@ async function walk(who: 'pc' | 'phone', part: string) {
         if (s.ready && (s.reach || s.full > 0.85)) { await press('#erupt'); await page.waitForTimeout(80); continue; }
         const empty = s.plots.findIndex((p: Seen['plots'][0]) => !p.thing);
         if (empty >= 0) { for (const t of ['cows', 'goats', 'chickens', 'corn']) if (await can(t)) { await buy(t, 'grow'); if ((await see()).picked === t) await drag([s.plots[empty].mid]); if ((await see()).picked) await page.keyboard.press('Escape'); break; } }
-        else for (const t of ['heat', 'land', 'soil', 'room']) if (await can(t)) { await buy(t, 'better'); break; }
+        else for (const t of ['villager', 'heat', 'land', 'soil', 'room']) if (await can(t)) { await buy(t, 'better'); break; }
         if (!(await gather(s))) await page.waitForTimeout(50);
       }
       check(done, 'plays by hand from nothing to the first Big One');
       const was = await see(); await press('#big'); check((await page.textContent('#ask'))!.includes('Everything goes in'), 'the Big One says what it takes'); await press('#ask .no'); check((await see()).g.bigOnes === 0, 'and Not yet changes nothing');
       await press('#big'); await press('#ask .go'); await speed(4); await page.waitForSelector('#tree[open]'); await speed(1); const s = await see();
-      check(s.g.bigOnes === 1 && s.g.magma > 0 && s.g.villagers.length === was.g.villagers.length + (s.g.broken - was.g.broken) && s.plots.every((p: Seen['plots'][0]) => !p.thing), 'it takes the village, and keeps the villagers');
-      await press('[data-node=learners]'); await picture('mountain'); await press('#tree .learn'); check((await see()).g.tree.includes('learners'), 'an upgrade can be learned'); await page.mouse.click(4, 400); await page.waitForTimeout(200); check(!(await page.locator('#tree').isVisible()), 'a click outside closes the mountain'); await press('#mountain'); await page.waitForTimeout(200); await press('#tree .back'); await page.waitForTimeout(200);
+      check(s.g.bigOnes === 1 && s.g.magma > 0 && s.g.villagers.length > 0 && s.g.villagers.length === was.g.villagers.length && s.plots.every((p: Seen['plots'][0]) => !p.thing), 'it takes the village, and keeps the villagers');
+      await press('[data-node=double]'); check(!/Second blast/.test((await page.textContent('#tree'))!) && await page.locator('#tree .learn').isDisabled(), 'an upgrade far up the mountain is only a dark shape'); await picture('mountain-dark'); await press('[data-node=learners]'); await picture('mountain'); await press('#tree .learn'); check((await see()).g.tree.includes('learners'), 'an upgrade can be learned'); await page.mouse.click(4, 400); await page.waitForTimeout(200); check(!(await page.locator('#tree').isVisible()), 'a click outside closes the mountain'); await press('#mountain'); await page.waitForTimeout(200); await press('#tree .back'); await page.waitForTimeout(200);
       await drag([(await see()).plots[0].mid]); check((await see()).plots[0].thing === 'corn', 'and a new village starts');
       const g = (await see()).g; await page.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await open(); const back = (await see()).g; check(back.bigOnes === 1 && back.magma === g.magma && back.broken === g.broken, 'closing and opening the file brings the game back');
     }
@@ -101,7 +101,7 @@ async function walk(who: 'pc' | 'phone', part: string) {
         const pick = await page.evaluate(() => { const { app, R } = (window as any).__new, { g, N } = app, big = (t: string) => N.things[t].size * N.things[t].cap; return !g.plots.some(Boolean) ? 'corn' : R.thingsOf(N).filter((t: string) => R.isOpen(g, N, t) && R.buildPrice(g, N, t) <= Math.max(N.things.corn.price * 2, g.ash * 0.5)).sort((a: string, b: string) => big(b) - big(a))[0]; });
         const empty = s.plots.findIndex((p: Seen['plots'][0]) => !p.thing);
         if (empty >= 0) { if (pick && (s.picked === pick || await can(pick))) { if (s.picked !== pick) await buy(pick, 'grow'); if ((await see()).picked === pick) await drag([s.plots[empty].mid]); if ((await see()).picked) await page.keyboard.press('Escape'); } }
-        else for (const t of ['heat', 'land', 'soil', 'room', 'school']) if (await can(t)) { await buy(t, 'better'); break; }
+        else for (const t of ['villager', 'heat', 'land', 'soil', 'room', 'school']) if (await can(t)) { await buy(t, 'better'); break; }
         if (!(await gather(s))) await page.waitForTimeout(50);
       }
       check(over, 'plays by hand from nothing to the end'); const g = (await see()).g; check(g.bigOnes >= 2 && closed, `with ${g.bigOnes} Big Ones on the way`);
@@ -114,6 +114,7 @@ async function walk(who: 'pc' | 'phone', part: string) {
       s = await see(); check(!s.g.fallout.length && s.g.ash > ash, 'the chief walks where you point and picks it all up');
       check(s.bench.length > 0, 'a villager waits on the grass');
       const to = s.plots.findIndex((p: Seen['plots'][0]) => p.thing && p.who === null); await drag([s.bench[0], s.plots[to].mid]); check((await see()).plots[to].who !== null, 'and goes to work where dragged');
+      await jump('A villager offers to join'); check((await see()).bench.length === 0 && /would like a job/.test((await page.textContent('#hint'))!), 'nobody is there at first, and the hint says who would like a job'); await tab('better'); await picture('villager-offer'); const purse = (await see()).g.ash; await buy('villager', 'better'); s = await see(); check(s.g.villagers.length === 1 && s.bench.length === 1 && s.g.ash < purse, 'and hiring them costs Ash'); check(!(await can('villager')), 'one at a time');
       await jump('Biggest crowd'); await page.evaluate(() => { for (const p of (window as any).__new.app.g.plots) { p.pile = 0; p.villager = null; p.spots.fill(1); } }); s = await see();
       await page.evaluate(() => { (window as any).__new.app.paused = true; });
       for (const [t, how] of [['corn', 'swipe'], ['haystacks', 'swipe'], ['chickens', 'tap'], ['chairs', 'tap'], ['goats', 'carry'], ['balloons', 'carry'], ['cows', 'feed'], ['barns', 'feed'], ['pianos', 'feed']]) { const i = s.plots.findIndex((p: Seen['plots'][0]) => p.thing === t); await gather({ ...s, plots: [s.plots[i]] }); check((await see()).plots[i].pile > 0, `${how} works on ${t}, with 16 plots`); }

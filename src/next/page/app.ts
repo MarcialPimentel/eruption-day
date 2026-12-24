@@ -6,7 +6,7 @@ import { noAside, readSave, toText, type Aside, type Opened } from '../save';
 import { back, elsewhere, GAME, keep, open, settled, putGame } from './store';
 import { beachZ, land, litterAt, plotAt } from './layout';
 import type { Cue } from './sound';
-import { FINDS, NODE, skyOf, THING } from './words';
+import { FINDS, nameOf, NODE, skyOf, THING } from './words';
 
 export const KEYS = { game: GAME, numbers: 'eruption-day-new-numbers', moments: 'eruption-day-new-moments' };
 
@@ -95,7 +95,6 @@ export function step(seconds: number) {
   app.played += seconds; s.at = Math.min(s.seconds, s.at + seconds);
   if (s.at < s.seconds) return;
   app.show = null;
-  if (!s.pretend && s.report.broke !== null && app.N.sky[s.report.broke].villager) app.cues.push({ what: 'villager' });
   if (s.big && !s.pretend) { app.tree = true; app.picked = firstPick(); }
   save();
 }
@@ -112,6 +111,7 @@ export function buy(what: string, pay: () => boolean, cue: Cue = 'buy', x = 0): 
   return true;
 }
 export const plant = (t: R.Thing, plot: number) => buy(`planted ${THING[t].name} on plot ${plot + 1}`, () => R.build(app.g, app.N, t, plot), 'plant', plotAt(plot).x);
+export const hire = () => { const ok = buy(`hired ${nameOf(app.g.villagers.length)}`, () => R.hire(app.g, app.N), 'villager'); if (ok) app.done.add('hire'); return ok; };
 export const learn = (n: R.Node) => { const had = app.g.ash, ok = buy(`learned ${NODE[n].name}`, () => R.buyNode(app.g, app.N, n), 'learn'); if (ok && app.g.ash !== had) app.done.add('field'); return ok; };
 
 /** What the last save did, so the page can tell a player whose browser won't store it. */

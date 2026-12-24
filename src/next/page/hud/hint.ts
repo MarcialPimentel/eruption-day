@@ -20,6 +20,7 @@ function hint(): string {
   if (!g.plots.some(Boolean)) return 'Bare land, and a hungry volcano. Pick anything below to grow';
   const idle = R.waiting(g);
   if (idle.length && g.plots.some(Boolean) && (!done.has('villager') || g.plots.some((p) => p && p.villager === null))) return `Drag ${nameOf(idle[0])} onto a plot${done.has('villager') ? '' : '. Slow at first, faster with practice'}`;
+  if (!done.has('hire') && R.offers(g, N) && g.ash >= R.hirePrice(g, N)) return `${nameOf(g.villagers.length)} would like a job. Hire them below, for some Ash`;
   if (g.fallout.length && !done.has('beach')) return `Some of it came back! ${touch ? 'Slide' : 'Hold and slide'} along the beach and the chief picks it up`;
   for (const p of g.plots) if (p && R.ready(p) && !R.isFull(g, N, p)) { const f = R.family(N, p.thing); if (!done.has(f)) return TOUCH[f](THING[p.thing].name.toLowerCase(), Tap, Swipe); }
   if (!done.has('erupt')) return reaches() || g.plots.some((p) => p && R.isFull(g, N, p)) ? 'The mountain is rumbling. Feed it: press Erupt!' : '';

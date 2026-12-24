@@ -98,6 +98,7 @@ function choices(g: R.Game, N: Numbers, plan?: Plan): Buy[] {
     const landed = (x: R.Game) => R.buyLand(x, N) && R.build(x, N, plan ? wanted(x, N, plan) : cheapGood(x, N), x.plots.length - 1);
     if (g.plots.length < N.start.mostPlots) out.push({ price: R.landPrice(g, N) + R.buildPrice(g, N, plan ? wanted(g, N, plan) : cheapGood(g, N)), run: landed });
   }
+  if (R.offers(g, N) && g.plots.some(Boolean)) out.push({ price: R.hirePrice(g, N), run: (x) => R.hire(x, N) });
   for (const s of R.itemsOf(N)) if (R.inShop(g, N, s)) out.push({ price: R.shopPrice(g, N, s), run: (x) => R.buyItem(x, N, s) });
   return out;
 }
@@ -156,7 +157,7 @@ export function play(N: Numbers, { pace = 'marz', seed = 1, plan, from, limit = 
       if (r.height > record.height) record = { height: r.height, took: t - cycleStart };
       if (before && r.height >= before.height) { run.restarts.push((t - cycleStart) / before.took); before = null; }
       sinceNews++;
-      if (r.broke !== null) { run.broke.push(t); run.news.push(t); sinceNews = 0; if (!run.firstVillager && g.villagers.length) run.firstVillager = t; }
+      if (r.broke !== null) { run.broke.push(t); run.news.push(t); sinceNews = 0; }
       let bought = 0;
       if (big) {
         run.bigOnes.push(t); run.news.push(t); run.magma.push(r.magma); sinceNews = 0; bought += learn(g, N);
@@ -167,6 +168,7 @@ export function play(N: Numbers, { pace = 'marz', seed = 1, plan, from, limit = 
       const litter = g.fallout.length;
       for (const f of [...g.fallout]) R.pickUp(g, N, f.spot);
       bought += shopping();
+      if (!run.firstVillager && g.villagers.length) run.firstVillager = t;
       // Looking around and shopping are things to do, but the island keeps growing meanwhile.
       busy = HAND.notice + P.looks * wobble(0.5) + bought * HAND.buy + (litter ? HAND.move + litter * N.beach.hand * P.rests : 0); at = -1; cycle = 0; wait = 0; fill = Math.min(0.99, P.fill * wobble(0.05));
       continue;
