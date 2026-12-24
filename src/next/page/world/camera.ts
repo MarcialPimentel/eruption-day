@@ -7,7 +7,7 @@ import { clamp, ease } from './shapes';
 
 export function makeCamera(canvas: HTMLCanvasElement, renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) {
   const v = new THREE.Vector3();
-  const home = new THREE.Vector3(), aim = new THREE.Vector3(), atHome = new THREE.Vector3(), atAim = new THREE.Vector3(), dir = new THREE.Vector3(0, 0.95, 0.68).normalize();
+  const home = new THREE.Vector3(), aim = new THREE.Vector3(), atHome = new THREE.Vector3(), atAim = new THREE.Vector3(), dir = new THREE.Vector3(0, 0.74, 0.86).normalize(); // low enough to look across the island, so the mountain stands tall
   let width = 0, tall = 0, pixels = 20, first = true;
   function fit(plots: number, M: Mountain) {
     const w = canvas.clientWidth, h = canvas.clientHeight;

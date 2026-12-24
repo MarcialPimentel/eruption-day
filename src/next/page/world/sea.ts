@@ -21,7 +21,8 @@ export function makeSea(scene: THREE.Scene) {
         float ph = r - 0.3 - 0.3 * sin(vP.x * 0.9 + vP.z * 0.7 + uTime * 0.5);
         float ring = smoothstep(0.16, 0.06, abs(fract(ph * 0.42 + uTime * 0.14) - 0.5)) * smoothstep(5.0, 0.3, ph) * step(0.0, ph);
         c = mix(c, foam * (0.35 + 0.65 * uMul), ring * 0.8);
-        c += glowCol * uGlow * exp(-abs(vP.x - uV.x) * 0.09) * smoothstep(uV.y, uV.y + 40.0, vP.z) * (0.75 + 0.25 * facet) * 0.55;
+        // The fire on the water: a soft pool round the island and a road of light toward and away from the eye.
+        float gd = length(vP.xz - uV); c += glowCol * uGlow * (exp(-abs(vP.x - uV.x) * 0.1) * exp(-gd * 0.012) * 0.5 + exp(-gd * 0.045) * 0.45) * (0.7 + 0.3 * facet);
         c += foam * smoothstep(1.6, 0.0, abs(length(vP.xz - uV) - uShock)) * uShockAmp * 0.8;
         gl_FragColor = vec4(c, 1.0);
       }`,
