@@ -172,6 +172,25 @@ These cover the Village and the start of the Island. Later scales wait until Mar
 | B9 | **Laptop and phone settings** picked by the device | `world/quality` | A switch in the test panel, which is not B's |
 | B10 | **Progress pictures** of the real game in its look | `docs/progress/` | B1 to B5 done |
 
+### What is really built (branch `look-build`, 2026-12-24)
+
+Built on the groundwork branch with the balance branch merged in. No PR yet: it goes in after #25 and #24.
+
+| # | Built | Not built yet |
+|---|---|---|
+| B1 | The carved colors, the world's colors and the sky's are in `look.ts`. Font names are set | The font files (a download, which waits for Marz). Stand-in fonts show until then |
+| B2 | Wooden tray, shell slabs with a cut lower edge, chunky letters, and a dark bar during eruptions that stays legible | The four patterns, the phone text fixes beyond what the playthrough checks, a title screen |
+| B3 | Cut land with a curved coast, grooves and lava channels; sea with foam, a shock ring and the fire's mirror; sky dome, flat-bottomed clouds, sun and fire light; the tremble before a blast. In `world/cut`, `land`, `sea`, `light` | Night and the teal lanterns' light |
+| B4 | Peg villagers and the chief, plot posts with ripe caps, huts at the sides, two tall banded posts at the mountain's foot, lanterns, and a few villagers who only stand, sit or wander. Crops, animals and objects are recolored and flat-cut | Their new shapes, the school, the things in the sky |
+| B5 | Column with a hot core, a ragged crown, thrown rocks, crater smoke, sparks, Ash, the glow, a green-black sky. In `world/fire` | Teal marks on the sky |
+| B6 | The flying crowd moves on the graphics card (`world/crowd`): the real counts thrown in, up to 1,500 on a laptop and 600 on a phone | The run in and the fallout on the graphics card, and a speed check that fails under budget |
+| B9 | The crowd limit and the glow follow the screen's width. The glow is off on phones by default; the test scene has a "Glow on/off" button | Shadows and the rest by device |
+| B10 | [The carved island](../progress/2026-12-24-carved-island/) | |
+
+B7 and B8 are not started. The height pole is not started.
+
+**Measured** in the real game at "Biggest crowd", frame cap off, on this PC's desktop graphics card while other work kept the processor at 87%: laptop size 201 frames a second erupting with 1,496 flying and the glow on (145 calm), 278 with it off; phone size 215 with 595 flying and the glow on (150 calm), 242 with it off. No real phone, laptop without its own graphics card, or Steam Deck has been tried.
+
 **Next after the B items:** icons, before the tree and results screens. The menus look plain next to the world.
 
 **On the crowd:** the check found no flying crowd in the game today (24 things circle at the top) and suggests a budget of 5,000 flying at 60 frames a second on a Steam Deck. The mock-up's limit is 1,500, and it held 6,000 at 413 on this PC's desktop card. No Deck or phone has been tried, so the budget is a call below.
