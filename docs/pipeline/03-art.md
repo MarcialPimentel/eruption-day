@@ -57,6 +57,17 @@ If a real culture's craft is ever wanted as a source, that should be a decision 
 
 Packet Patch has no art document in its folder, so its row comes from the Studio Head's one-line description.
 
+## Mood for sound
+
+Sound has no direction yet, so this comes early: it is what the look asks the sound stage for. Nothing here is built or decided.
+
+- **Calm island:** wood and skin. Log drums, hollow wooden knocks, shakers, a low marimba or tongue-drum tune. Soft surf and birds. Nothing metallic or electronic.
+- **Build-up:** the tune drops out. A low rumble rises, the drums speed up, birds leave.
+- **Blast:** one huge low hit, then a roar. The drums come back loud.
+- **Hitting something in the sky:** a struck-wood "tock" that rises in pitch with each one, then a bell-like ring for a mark.
+- **Ash falling:** quiet. Soft patter, a few slow notes, Ash counting up with small wooden ticks.
+- **Menus:** wooden clicks and knocks. Buying is a mallet tap.
+
 ## Limits, set first and measured
 
 Written down before the scene was built, in [src/art/limits.json](../../src/art/limits.json). `npm run art:measure` checks them and writes [docs/art/measured.md](../art/measured.md).
@@ -114,18 +125,7 @@ All in one file, [src/art/theme.ts](../../src/art/theme.ts). A test (`tests/art-
 - **HUD:** each box is a slab of cut wood with a woven edge. The goal bar fills with the *rise* pattern.
 - **The measuring pole:** a carved pole on the right edge that fills with heat as the eruption climbs, with a notch for each thing in the sky. This is the game's own piece of HUD.
 - **Tray:** a dark plank with a teal woven edge. Cards are shell slabs.
-- **No lobby:** the game is single-player. Results and the upgrade tree are build items below.
-
-## Mood for sound
-
-Not built: sound is stage 3c. What the look asks for:
-
-- **Calm island:** wood and skin. Log drums, hollow wooden knocks, shakers, a low marimba or tongue-drum tune. Soft surf and birds. Nothing metallic or electronic.
-- **Build-up:** the tune drops out. A low rumble rises, the drums speed up, birds leave.
-- **Blast:** one huge low hit, then a roar. The drums come back loud.
-- **Hitting something in the sky:** a struck-wood "tock" that rises in pitch with each one, then a bell-like ring for a mark.
-- **Ash falling:** quiet. Soft patter, a few slow notes, Ash counting up with small wooden ticks.
-- **Menus:** wooden clicks and knocks. Buying is a mallet tap.
+- **No lobby:** the game is single-player. Results and the upgrade tree come later, on the screens side.
 
 ## Techniques
 
@@ -135,7 +135,7 @@ All in three.js, which the game already uses. No new packages.
 |---|---|---|
 | The crowd is moved by the graphics card from one clock. Each thrown thing hops into the crater, then flies its own arc | Flying things | One draw for each kind of thing, at any count |
 | Pieces drop into place on one slider | Buying a hut | One draw for the whole village. From the library: **Architecture Effects** (idea only, our own code). The shadow uses the same movement |
-| Our addition to that idea | Not built yet | The same slider run backwards and outwards, to throw the village into the crater for the Big One |
+| Our addition to that idea | Not built yet (B7) | The same slider run backwards and outwards, to throw the village into the crater for the Big One |
 | Glow only on things brighter than white | Lava, sparks, lanterns | One pass at half size (quarter on phones) |
 | Grooves and lava channels drawn in the land's own shader | The mountain | Free: no extra draws |
 | Sea with stepped light, foam rings and a shock ring | The sea | One flat sheet |
@@ -147,25 +147,34 @@ All in three.js, which the game already uses. No new packages.
 
 **Technology:** stay on TypeScript, Vite and three.js. The GDD's open call on wrapping the web build for Steam is not touched by this.
 
-## Build items, and the files each owns
+## Build items for area B, the first hour only
 
-In order. Each is one PR. `src/next/` belongs to the session "Eruption Day: your feedback", so items that touch it are for that session or need its hand-over.
+These cover the Village and the start of the Island. Later scales wait until Marz has played.
 
-| # | Item | Files it owns |
-|---|---|---|
-| 1 | **Theme in.** The proposed colors and fonts become the game's one theme file; both fonts added | `src/theme.ts`, `src/next/page/look.ts`, `src/art/theme.ts` (moves), `public/fonts/` |
-| 2 | **Patterns and menus.** Slabs, tray, measuring pole, title | `src/art/patterns.ts` (moves to `src/next/page/`), `src/next/page/style.css`, `src/next/page/hud.ts`, `new.html` |
-| 3 | **Island and sea.** Cut land, grooves, sea shader, sky, day and night | new `src/next/page/land.ts`, `sea.ts`, `sky.ts`; `src/next/page/world.ts` shrinks |
-| 4 | **Things and villagers.** Cut models for every thing in the first hour, pegs, ripe caps | new `src/next/page/models.ts`; `src/next/page/layout.ts` |
-| 5 | **The eruption.** Column, crowd, smoke, sparks, ash, glow, camera climb, marks on the sky | new `src/next/page/eruption.ts`; the limits move to `src/next/numbers.json` |
-| 6 | **Buildings that assemble, and the Big One throwing them in** | new `src/next/page/build.ts` |
-| 7 | **Beach.** Finds, the chief, raft | new `src/next/page/beach.ts` |
-| 8 | **Quality settings.** Laptop and phone sets chosen by the device, with a switch in the test scene | `src/next/page/main.ts`, `src/next/page/panel.ts` |
-| 9 | **Icons.** A cut-style icon for each thing, to replace the emoji in the shop | `docs/art/icons/`, `src/next/page/words.ts` |
-| 10 | **Upgrade tree and results screens** in the look | `src/next/page/hud.ts`, `style.css` |
-| 11 | **Progress pictures** of the real game in its look | `docs/progress/` |
+**Who owns what** follows the pre-production check's split and the other session's list:
 
-**Later, not in this pass:** icons (item 9), the look of the Island and later scales, sound, and a concept prompt for hero models. The mock-up's models are simple on purpose; the mountain, the huts and the chief are the first to deserve a better model through `/new-art-asset` or `/meshy-model`.
+- **Area B (this work) owns:** `src/next/page/look.ts`, the drawing under `src/next/page/world/` once the groundwork PR splits `world.ts`, `base.css` and `style.css`, models and pictures.
+- **Shared, ask first:** `layout.ts` (touch depends on it), `hud.ts` and `words.ts`, and `stage()` in `main.ts`. How long a show lasts is in `numbers.json` and counts toward pacing, so the look fits inside it.
+- **Not B's:** rules, numbers, `app.ts`, `input.ts`, `panel.ts`, saves, sound, `tools/`, and the live game's `src/theme.ts`, `src/style.css` and `src/game/`.
+- **Nothing starts in the game until the groundwork PR merges** (the new game's own theme file, `world.ts` and `hud.ts` split by job, and a release that can hold fonts and models). File names below are my guess at that split and follow whatever it creates.
+- The drawing keeps `draw(clock, stage)`, `ground`, `unit` and `screen` exactly as they are, and the ids in `next.html`.
+
+| # | Item | Files it owns | Needs |
+|---|---|---|---|
+| B1 | **The look file.** The proposed colors and both fonts go into the one place they live. The mock-up's theme test moves with them | `src/next/page/look.ts`, font files | Groundwork: the release allowed to hold fonts |
+| B2 | **Styles.** Cut slabs, the plank tray, the goal bar, the title, and the four patterns | `src/next/page/style.css`, `base.css`, new `src/next/page/patterns.ts` | From the shared side: one element for the measuring pole in `next.html` and `hud.ts` |
+| B3 | **Island, sea, sky and light,** by day and by night | `world/island`, `world/sea`, `world/sky` | Groundwork split |
+| B4 | **Models for the first hour.** Corn, chickens, goats, cows, haystacks, chairs, balloons, pianos, barns; plots and the ripe caps; peg villagers and the chief; huts and the school; the things in the sky up to the spy satellite | `world/models` | Tell the other session first if plots need to be bigger in `layout.ts` |
+| B5 | **The eruption.** Column, cut smoke, sparks, Ash, the glow, lava in the channels, teal marks on the sky, the camera climb. It fits the show's four parts (run in, climb, hit, home) and their lengths | `world/eruption`, `world/camera` | Ask before any change to `stage()` |
+| B6 | **The crowd on the graphics card.** The run in, the throw and the fallout moved by one clock, as in the mock-up. Compare with the test code on draft PR #1 (`research/first-risks/crowd/motion.ts`) and keep the better. A frame budget and a speed check that fails under it | `world/crowd` | A's word on how many the counters can reach; the speed check lives in `tools/`, which is not B's |
+| B7 | **Buildings that drop into place,** and the Big One throwing the village in (the same slider, backwards and outwards) | `world/build` | None |
+| B8 | **The beach.** Finds, the chief combing, the raft | `world/beach` | `layout.ts` for where pieces lie: ask first |
+| B9 | **Laptop and phone settings** picked by the device | `world/quality` | A switch in the test panel, which is not B's |
+| B10 | **Progress pictures** of the real game in its look | `docs/progress/` | B1 to B5 done |
+
+**On the crowd:** the check found no flying crowd in the game today (24 things circle at the top) and suggests a budget of 5,000 flying at 60 frames a second on a Steam Deck. The mock-up's limit is 1,500, and it held 6,000 at 413 on this PC's desktop card. No Deck or phone has been tried, so the budget is a call below.
+
+**Later, not tonight:** icons to replace the emoji (they live in the shared `words.ts`), the upgrade tree and results screens in the look (the screens side), the look of every scale after the start of the Island, sound, and better models for the mountain, huts and chief through `/new-art-asset` or `/meshy-model`.
 
 ## What the mock-up is, as files
 
@@ -192,15 +201,16 @@ Recommendation first in each. Nothing below is decided.
 2. **The word "tribal".** **Treat it as craft: invented patterns, no faces or masks, peg villagers** (as shown). Or: base the look on one real culture's craft, which I would only do with an adviser from that culture.
 3. **Ripe sign.** **Yellow-green caps on the plot's posts plus a woven band.** Or: the things themselves glow or bounce, with no caps, which is quieter but harder to read on a phone.
 4. **Night lanterns.** **Teal**, so the crater is the only warm light. Or: warm lanterns, cosier but they dilute the red.
-5. **Fonts.** **Lilita One and Nunito**, added to the repo in build item 1. Or: name others.
+5. **Fonts.** **Lilita One and Nunito**, added to the repo in B1. Or: name others.
 6. **How far the eruption camera climbs.** **It follows the fire up and the island leaves the frame for a few seconds** (as shown). Or: it pulls straight back so the island stays in view, which makes the fire look smaller.
-7. **Build order.** **Items 1 to 5 first** (theme, menus, island, things, eruption), then play it before the rest. Or: all eleven in one run.
+7. **Build order.** **B1 to B6 first** (look file, styles, island, models, eruption, crowd), then play it before the rest. Or: all ten in one run.
+8. **Crowd budget.** **Keep 1,500 on a laptop and 600 on a phone until a Steam Deck and a real phone have been tried, then raise it.** Or: adopt the pre-production check's 5,000 at 60 on a Deck now, untested.
 
 ## Not confirmed
 
 - **A real phone and a plain laptop** were not tried. The phone numbers are this PC pretending.
 - **The fonts are not in the pictures.** They show stand-ins.
 - **Font licences** are from memory.
-- **Sky during the eruption** is greyer than I want; the dark green needs another pass in build item 5.
+- **Sky during the eruption** is greyer than I want; the dark green needs another pass in B5.
 - **Packet Patch's look** was taken from a one-line description, not its files.
 - **The mock-up was not published as a web page.** It is a file in the repo only.
