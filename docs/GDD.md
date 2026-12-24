@@ -6,9 +6,9 @@ _"Eruption Day" is a working title. A light search found no game using it, but i
 
 **How to read this**
 
-- **Only the Decision Log holds decisions.** Everything else here is a proposal by Claude for Marz to accept, change or throw out, including every number.
-- Marz has decided two things about this redesign: the ending, and the aim of a Steam game worth $10. Both are in the Decision Log with their words.
-- Where a proposal goes against an earlier decision, it is listed under [Conflicts for Marz to settle](#conflicts-for-marz-to-settle) and not treated as settled.
+- **Only the Decision Log holds decisions.** Marz has accepted the direction of this redesign. The details and every number are still starting points to test.
+- Decided so far: the ending, a Steam game at about $7, one growing volcano with six scales, and the twelve answers below.
+- Where the redesign changed an earlier decision, Marz's answer is under [Conflicts, settled by Marz](#conflicts-settled-by-marz).
 - This is an outline. Each system ends with what is left to fill in.
 - The research behind it: [docs/research/incremental-games.md](research/incremental-games.md).
 - The plan this replaces (a 30-minute browser game) is in this file's history, at commit `1ddfbde`. The game as built today is described in [test-bed.md](test-bed.md) and on the systems page.
@@ -19,7 +19,7 @@ _"Eruption Day" is a working title. A light search found no game using it, but i
 
 - "Game needs a lot of work."
 - "I think villagers should take longer to get online, I think the ash is a good emchanic. I like the manual aspects because its wrewarding once players dont have to do it."
-- "I tink pastures lose meaning if goats and other things dont need them so probably scratch that mechanic (for now)." We read this as the rule that animals eat corn. Marz hasn't confirmed that reading.
+- "I tink pastures lose meaning if goats and other things dont need them so probably scratch that mechanic (for now)." This meant the rule that animals eat corn, and Marz has confirmed dropping it.
 - "Gameplay and longevity wise maybe we consider how we hit new things in space to make new mobs/uprades get unlocked?"
 - "There's also the plot of lands and if we should give more? make them exponential in cost and then raise al lthe numbers for milestones more?"
 - Earlier: "For endgame there's not really a point to having anythign BUT cows."
@@ -63,11 +63,11 @@ Decided by Marz (Decision Log, 2026-12-23). Unchanged. If two conflict, the lowe
 
 ## Platform and session
 
-All proposals; see the conflicts table.
+Platform, tech and price are decided; the times are targets to test.
 
 - **Platform:** Steam on Windows first, playable on Steam Deck. The browser version stays as the demo and the playtest link.
 - **Tech:** keep TypeScript, Vite and three.js, wrapped as a desktop app for Steam.
-- **Whole game:** about 8 to 10 hours to the ending, about 15 to see everything.
+- **Whole game:** about 6 to 8 hours to the ending, about 12 to see everything.
 - **One sitting:** any length. An eruption cycle is 1 to 3 minutes, a rebirth cycle 15 to 30 minutes, and the game saves itself after every eruption.
 - **Players:** one. No progress while the game is closed.
 
@@ -81,7 +81,7 @@ Loop names come from the studio's gameplay-loops guide (`GameDev\_references\gam
 | **Erupt** | Simulator (the sell and upgrade) | 1 to 3 minutes | Presses Erupt when they choose, watches it climb, sees what it hit and what fell back | Height, then **Ash** |
 | **Grow the village** | Tycoon | 15 to 30 minutes | Buys land and buildings, places and trains villagers, hands jobs over | A bigger, more automatic island |
 | **The Big One** | Simulator (the rebirth) | Every 15 to 30 minutes, about 20 times in a game | Throws in the whole village for one giant eruption and starts again on a bigger mountain | **Magma**, spent on a tree that is never lost |
-| **Scale up** | The long game | Every 60 to 120 minutes, five times | Breaks the last thing in the sky at this scale. The camera pulls back and the game changes | A new kind of thing to throw and a new job for the hands |
+| **Scale up** | The long game | Every 45 to 90 minutes, five times | Breaks the last thing in the sky at this scale. The camera pulls back and the game changes | A new kind of thing to throw and a new job for the hands |
 | **Collect** (optional) | A light Collect loop, with no paid or random draws | Always | Throws each thing in once, finds rare pieces in the fallout | Almanac entries and small lasting bonuses |
 
 - **Hand-offs:**
@@ -104,10 +104,10 @@ Heights use rounded real distances. Every name, number and time below is a start
 | # | Scale | The sky you climb | What goes in | The player's own job | New system | Time |
 |---|---|---|---|---|---|---|
 | 1 | **The Village** | Treetops (30 m) to the edge of space (100 km) | Crops and animals: corn, chickens, goats, cows | Farmhand: gather, hatch and feed by hand | Roles; the first ash villagers; the first Big One | 45 min |
-| 2 | **The Island** | Space station (400 km) to the Moon (384,400 km) | Objects and buildings: haystacks, carts, a piano, the tour bus, barns, the windmill, the lighthouse, the chief's own statue | Foreman: place and train villagers, comb the beach for what fell back | Villager jobs; fallout; the Almanac | 75 min |
-| 3 | **The World** | Past the Moon to Venus, Mars and the Sun's distance (150 million km) | Scenery: forests, glaciers, mountains, cities (emptied first), the neighbour islands, **other volcanoes** | Chief of chiefs: each old island is now one plot run by a foreman; you pick who grows what | Rival volcanoes | 90 min |
-| 4 | **The Solar System** | Asteroid belt, Jupiter, Saturn, Neptune (4.5 billion km), Pluto, out to the nearest star (4.2 light years) | Moons, comets, Saturn's rings, planets you have knocked loose. Pluto first ("it had it coming") | Orbit keeper: arrange what stays in orbit around the mountain | The orbit ring; space animals | 2 hours |
-| 5 | **The Galaxy** | Nearby stars, a nebula, the middle of the Milky Way, the next galaxy (2.5 million light years) | Stars, nebulas, a black hole (it eats some of your eruption, and pays for it) | Star shepherd: drag stars into line and decide the order | The black hole (a place to burn spare Ash) | 2 hours |
+| 2 | **The Island** | Space station (400 km) to the Moon (384,400 km) | Objects and buildings: haystacks, carts, a piano, the tour bus, barns, the windmill, the lighthouse, the chief's own statue | Foreman: place and train villagers, comb the beach for what fell back | Villager jobs; fallout; the Almanac | 60 min |
+| 3 | **The World** | Past the Moon to Venus, Mars and the Sun's distance (150 million km) | Scenery: forests, glaciers, mountains, cities (emptied first), the neighbour islands, **other volcanoes** | Chief of chiefs: each old island is now one plot run by a foreman; you pick who grows what | Rival volcanoes | 75 min |
+| 4 | **The Solar System** | Asteroid belt, Jupiter, Saturn, Neptune (4.5 billion km), Pluto, out to the nearest star (4.2 light years) | Moons, comets, Saturn's rings, planets you have knocked loose. Pluto first ("it had it coming") | Orbit keeper: arrange what stays in orbit around the mountain | The orbit ring; space animals | 90 min |
+| 5 | **The Galaxy** | Nearby stars, a nebula, the middle of the Milky Way, the next galaxy (2.5 million light years) | Stars, nebulas, a black hole (it eats some of your eruption, and pays for it) | Star shepherd: drag stars into line and decide the order | The black hole (a place to burn spare Ash) | 90 min |
 | 6 | **The Universe** | Galaxy clusters, the edge of what can be seen, then all the way round | Galaxies | Everything at once: one last turn at every job from every scale | The ending | 45 min |
 
 **The ending (decided by Marz; the staging is a proposal).** The last mark on the ruler is your own volcano, seen from behind. The final eruption climbs past every target you ever hit, crosses the universe, comes back round and lands on the mountain. The volcano blows itself up. The village, floating in the debris, is very proud.
@@ -129,7 +129,7 @@ This is pillar 4, and the fix for the boredom wall. Each new job is simple, has 
 
 ## Systems
 
-Each one: what it is for, how it works, what feeds it and what it feeds, when it opens, and what is left to fill in. All proposals.
+Each one: what it is for, how it works, what feeds it and what it feeds, when it opens, and what is left to fill in. The direction is accepted; the details are starting points.
 
 ### 1. Growing
 
@@ -227,11 +227,10 @@ Each one: what it is for, how it works, what feeds it and what it feeds, when it
   - You get Magma. **The mountain grows a size**, with a higher multiplier and a visibly bigger cone. Villagers walk back up the new slopes and start again with 4 plots.
   - Expect 2 to 4 per scale, about 20 in the game. The first comes at about 15 minutes.
   - Moving to the next scale needs one Big One at the big target.
-  - **Gifts (optional, see conflicts):** after a Big One the volcano spits out three odd objects and you keep one for the next stretch.
 - This is also the answer to the old open question "should an eruption wipe buildings too?". A normal eruption doesn't. The Big One does.
 - **Fed by:** the height record. **Feeds:** Magma, the mountain's size.
 - **Opens:** after the third or fourth target in scale 1.
-- **To fill in:** the Magma formula, how much faster each restart is (aim: back to the old record in a third of the time), and the gift list.
+- **To fill in:** the Magma formula, how much faster each restart is (aim: back to the old record in a third of the time).
 
 ### 9. Upgrade trees
 
@@ -294,12 +293,12 @@ Saves that can't be lost, settings (window, sound, text size), controller and St
 | Something new (a target, a thing, a node worth wanting) | At least every 8 minutes, all game | Sim prints the longest gap |
 | Time with something to do | 85% or more | Sim |
 | Scale 1 | 45 minutes | Playtest |
-| The ending | 8 to 10 hours | Playtest of the whole thing, late |
-| Everything | About 15 hours | Estimate |
+| The ending | 6 to 8 hours | Playtest of the whole thing, late |
+| Everything | About 12 hours | Estimate |
 
 These become bands in `docs/balance/targets.json` when the sim is extended. The sim's pretend player was about five times quicker than Marz on the current game, so every time above needs a real person to check it.
 
-## What makes it worth $10
+## What makes it worth $7
 
 | Reason | Where it comes from |
 |---|---|
@@ -307,10 +306,10 @@ These become bands in `docs/balance/targets.json` when the sim is extended. The 
 | An ending people will clip and share | Marz's ending |
 | A tree worth planning | The Magma tree |
 | The job keeps changing | One new hands-on job per scale |
-| Enough game: 8 to 10 hours, then more | Six scales, the Almanac, the new universe |
+| Enough game: 6 to 8 hours, then more | Six scales, the Almanac, the new universe |
 | It looks and sounds like nothing else | Art direction and audio, at a later stage |
 
-**Honest view:** most games in this genre cost $3 to $7 and their median is $3.99. $10 is reachable only if the game really is 8 hours or more and looks like its own thing. If the first test shows we can make three good scales and not six, the same design makes a good $5 game. The price is Marz's call, by the studio's rules.
+**Honest view:** most games in this genre cost $3 to $7 and their median is $3.99, so $7 is the top of the usual range. The closest match, Gnorp Apologue, costs $6.99 and lasts about 10 hours. If the first test shows we can make three good scales and not six, the length and price need another look. The final price and the date are Marz's call, by the studio's rules.
 
 ## The demo
 
@@ -346,7 +345,7 @@ Steps 0 and 1 are small and decide everything. Nothing after them should start b
 | Risk | Why it matters | Test |
 |---|---|---|
 | **Scope.** Six scales is six small games | The biggest risk. An unfinished long game is worse than a finished short one | Step 1 measures how long one scale takes to make. Decide the count of scales after it, not before |
-| **$10 in a $4 genre** | Reviews that say "too short for the price" | Compare our hours and breadth against Gnorp Apologue honestly before setting a price. A demo first |
+| **$7 in a $4 genre** | Reviews that say "too short for the price" | Compare our hours and breadth against Gnorp Apologue honestly before setting a price. A demo first |
 | **A new job each scale could be six weak minigames** | Breaks pillar 4 the other way: chores | Each job is a switch in the test scene, played alone first. Cut any Marz doesn't want to do twenty times |
 | **The Big One feels like a loss** | Players stop pressing it | Step 1. The restart must reach the old record in about a third of the time, and villagers stay |
 | **Roles still have one best answer** | "Only cows" again | Sim: best island against single-family islands at every stage, as the balance report does today |
@@ -359,37 +358,35 @@ Steps 0 and 1 are small and decide everything. Nothing after them should start b
 | **A long save in a game still changing** | Eight hours lost to an update | Versioned saves and a test that loads every old save, from step 3 |
 | **The name** | Two games called "Eruption" exist on Steam, and one called "Extinction Day" | A proper check before any store page |
 
-## Conflicts for Marz to settle
+## Conflicts, settled by Marz
 
-Each is a place where this redesign goes against something already decided or ruled out. Nothing here is settled.
+Each is a place where this redesign goes against something already decided or ruled out. Marz answered all twelve on 2026-12-23 (Decision Log).
 
-| # | Earlier decision | What the redesign proposes | Recommendation and why |
+| # | Earlier decision | What the redesign does | Marz's answer, and why |
 |---|---|---|---|
-| 1 | "The target length is about 30 minutes" (2026-12-23) | 8 to 10 hours | **Change it.** A 30-minute game can't hold a $10 price. Today's game becomes scale 1 and the demo, so nothing built is wasted |
-| 2 | "Desktop and phone browser, TypeScript + Vite + three.js" (2026-12-23) | Steam first; the browser version is the demo | **Keep the tech, change the target.** The studio default for Steam-first games is Godot, but a rewrite would throw away a working game, sim and test scene |
-| 3 | Phones (same row) | Phones get the demo, best effort | **Accept.** Six scales of art tuned for a phone is more than we can make well |
-| 4 | "Each thing has a flat value based on its size, and the total sets the height" (2026-12-22) | Kept, plus one extra per family (roles) | **Accept the extra.** Size still sets height. Without something more, the biggest thing always wins |
-| 5 | Ruled out: "recipes or ingredient combos" | Roles; "first time in" bonuses | **Accept both.** Neither needs a pairing: each thing does its one job alone. The old neighbour ideas (a coop beside a farm) are dropped because they are combos |
-| 6 | Ruled out: "a pressure or timing mechanic" | The beach, rival volcanoes | **Accept, with a rule:** no timers, and nothing is lost by being slow. Fallout waits for you. Rivals don't move while you're away |
-| 7 | Ruled out: "flinging, flicking or rolling as the main gameplay" | Dragging stars into line in scale 5 | **Accept.** It is placing, not flinging, and it is one job in one scale |
-| 8 | Ruled out: "cards" | Gifts: keep one of three after a Big One | **Marz's call.** Marz raised pick-one-of-three earlier, but it is close to a card draft. The game works without it, so cut it if it feels like cards |
-| 9 | "Buildings stay after an eruption, for now" (2026-12-23) | They stay after a normal eruption and go in at the Big One | **Accept.** It is the "hard wipe to try" from that same row, moved to its own button |
-| 10 | "Ash villagers do the tending, and they come from the eruption"; bought with Ash | They come from breaking targets, not from the shop | **Accept.** Still born of the eruption, and it is the simplest way to make them "take longer to get online" |
-| 11 | The game is at eruption.marz.gg, free | The free browser version becomes the demo of a paid game | **Marz's call,** with the price |
-| 12 | Studio design point 10: "players need each other" | One player | **N/A for this game.** Rival volcanoes could later show friends' flags, as the old plan had |
+| 1 | "The target length is about 30 minutes" (2026-12-23) | 6 to 8 hours | **Yes.** A 30-minute game can't hold a $7 price. Today's game becomes scale 1 and the demo, so nothing built is wasted |
+| 2 | "Desktop and phone browser, TypeScript + Vite + three.js" (2026-12-23) | Steam first; the browser version is the demo | **Yes: keep the tech, change the target.** The studio default for Steam-first games is Godot, but a rewrite would throw away a working game, sim and test scene |
+| 3 | Phones (same row) | Phones get the demo, best effort | **Yes.** Six scales of art tuned for a phone is more than we can make well |
+| 4 | "Each thing has a flat value based on its size, and the total sets the height" (2026-12-22) | Kept, plus one extra per family (roles) | **Yes.** Size still sets height. Without something more, the biggest thing always wins |
+| 5 | Ruled out: "recipes or ingredient combos" | Roles; "first time in" bonuses | **Yes to both.** Neither needs a pairing: each thing does its one job alone. The old neighbour ideas (a coop beside a farm) are dropped because they are combos |
+| 6 | Ruled out: "a pressure or timing mechanic" | The beach, rival volcanoes | **Yes, with a rule:** no timers, and nothing is lost by being slow. Fallout waits for you. Rivals don't move while you're away |
+| 7 | Ruled out: "flinging, flicking or rolling as the main gameplay" | Dragging stars into line in scale 5 | **Yes.** It is placing, not flinging, and it is one job in one scale |
+| 8 | Ruled out: "cards" | Gifts: keep one of three after a Big One | **No for now.** It is close to a card draft, and the game works without it |
+| 9 | "Buildings stay after an eruption, for now" (2026-12-23) | They stay after a normal eruption and go in at the Big One | **Yes.** It is the "hard wipe to try" from that same row, moved to its own button |
+| 10 | "Ash villagers do the tending, and they come from the eruption"; bought with Ash | They come from breaking targets, not from the shop; Ash can still pay to train them | **Yes.** Still born of the eruption, and it is the simplest way to make them "take longer to get online" |
+| 11 | The game is at eruption.marz.gg, free | The free browser version becomes the demo of a paid game | **Yes** |
+| 12 | Studio design point 10: "players need each other" | One player | **Yes, single-player.** Rival volcanoes could later show friends' flags, as the old plan had |
 
-Trial rules that were never Marz's decisions and are dropped or changed here: animals eat corn (dropped, on our reading of Marz's "pastures" note); at most six helpers for nine plots (replaced by earned villagers); giants, long arms and food from orbit (folded into roles, special land and the orbit ring). "The volcano needs feeding first" stays as a switch to test.
+Trial rules that were never Marz's decisions and are dropped or changed here: animals eat corn (dropped; Marz confirmed); at most six helpers for nine plots (replaced by earned villagers); giants, long arms and food from orbit (folded into roles, special land and the orbit ring). "The volcano needs feeding first" stays as a switch to test.
 
 ## Open questions
 
 | Question | Who answers it | Needed by |
 |---|---|---|
-| Did "pastures lose meaning" mean the rule that animals eat corn? | Marz | Step 0 |
 | Six scales, or fewer done better? | Marz, after step 1 shows how long one takes | Step 2 |
 | Is the Big One fun, or does it feel like losing? | Marz, by playing | Step 1 |
 | Do villagers go in the volcano? (Parked earlier; dark and deadpan, or proud volunteers with parachutes) | Marz | Scale 3 |
 | What happens to people when a city or a planet goes in? Proposed: everyone leaves first and cheers | Marz | Scale 3 |
-| Gifts: in or out? | Marz | Step 1 |
 | The exact staging of the ending: how the eruption "comes back round" | Marz, with art direction | Step 5 |
 | Is Eruption Day the final name? | Marz, after a name check | Before a store page |
 | Price, and when the store page goes up | Marz, by the studio's Steam rules | Step 3 |
@@ -446,3 +443,7 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-23 | The game keeps its length and every number. The Erupt button now says when the next goal is in reach, such as "Ready to hit the Moon!" | Studio Head (proxy), on Claude's recommendation; Marz can undo it. Precedent: Marz likes "the button glowing/having weight on the screen" | Marz's playtest of the 10-minute version took 48:07 and 20 eruptions, against 9:53 and 15 for the simulator's player: "it is not a 10 minute long game so far, it's taking longer unless im doing soething wrong. not saying this is a bad thing just an obersrvation". In their screenshot, Erupt could already reach the Moon |
 | 2026-12-23 | The ending: an eruption so high it crosses the universe and blows up the volcano itself. The incremental and tycoon parts are how the player gets there. This replaces Neptune and "another universe" as the last goal; how it is staged is still a proposal | Marz | "The final goal that i think would be really funny is making the volcano eruption so high that it literally corsses the nuniverse and erupts/blows up itself. That should be the end goal and the incremental nad tycoon aspects are how we get there in a fun way for players." |
 | 2026-12-23 | The aim is a Steam game worth $10, held to the quality bar of a big studio's game, and reaching well past animals. The redesign in this document is Claude's proposal for getting there and is not itself decided; where it goes against an earlier row, see "Conflicts for Marz to settle" | Marz | "how we take this game idea and compelteyl radically transform it to be a AAA studio/steam worthy game worth $10. We want to completely consider the base of the incremntal and tycoon aspects. dont just stop at animals, go into mini systems, upgrades and upgrade trees, not just animals but things like objects, buildings themselves, other comic things we can throw into the volcano. Things like planets, moons, other volcanos, mountains, galaxxies etc." Also: "We dont need everything created such as the individual upgrades or talents, but the outline of all the systems for us to further fill in." |
+| 2026-12-23 | The redesign's direction is accepted: one volcano that grows through six scales, with the Big One as the rebirth. Details and numbers are still to be tested, and how many scales get made is looked at again after the first hour is played | Marz | "I like the GDD as it is", and "i like the direction" |
+| 2026-12-23 | The price aim is about $7, not $10. The length aim is 6 to 8 hours, which replaces "about 30 minutes" | Marz; the hours were Claude's recommendation | "maybe $10 was too steep and we are looking for closer to the end of $7, which is totally fine", then "yes to all your picks" |
+| 2026-12-23 | All twelve conflicts are settled as in the table above: yes to eleven, and no gifts for now (8). Among them: Steam first with the same tech, phones get the demo only, each family has one extra role, villagers are earned from the sky and not bought, buildings go in at the Big One, and the free browser game becomes the demo | Marz | "yes to all your picks" |
+| 2026-12-23 | Animals no longer eat corn. Roles replace that rule | Marz | "drop the corn rule" |
