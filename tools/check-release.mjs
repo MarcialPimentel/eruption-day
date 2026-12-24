@@ -12,7 +12,8 @@ for (const w of ['test-scene', '__tuning', '__game', '__new', 'systems-page', 'd
 if (!holds(front, 'Erupt')) wrong.push('no front page');
 for (const w of ['quickLearn', 'lost space glove', 'eruption-day-new', 'next.html', '"/next']) if (holds(front, w)) wrong.push(`the front page holds "${w}"`);
 if (!holds(next, 'lost space glove') || !holds(next, 'eruption-day-new')) wrong.push('no new game at /next');
-if (!next.length || !read('next.html').includes('Early version')) wrong.push('/next is not labelled as an early version');
+if (!next.length || !/<title>[^<]*early build/.test(read('next.html')) || !read('next.html').includes('Early version')) wrong.push('/next is not labelled as an early version');
+if (!next.length || !/name="robots" content="noindex/.test(read('next.html'))) wrong.push('/next may be listed by search engines');
 for (const w of ['eruption-day-sandbox', 'eruption-day-tuning']) if (holds(next, w)) wrong.push(`/next touches the front page's save (${w})`);
 for (const f of front) if (next.includes(f)) wrong.push(`${f} is shared by both pages`);
 if (wrong.length) { console.error(`Release check failed: ${wrong.join('; ')}`); process.exit(1); }
