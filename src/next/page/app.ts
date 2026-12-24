@@ -1,11 +1,13 @@
 /** Everything the new game's page shares: the game, the numbers in use and what the player is doing. Its save is its own; the live game's keys are never touched. */
 import * as R from '../rules';
 import { numbers, withChanges, type Numbers } from '../numbers';
-import * as F from '../../game/format';
+import * as F from './format';
+import { noAside, readSave, toText, type Aside, type Opened } from '../save';
+import { back, GAME, keep, open, put, settled } from './store';
 import { beachZ, land, litterAt } from './layout';
-import { FINDS, NODE, SKY, THING } from './words';
+import { FINDS, NODE, skyOf, THING } from './words';
 
-export const KEYS = { game: 'eruption-day-new-1', before: 'eruption-day-new-1-before', numbers: 'eruption-day-new-numbers', moments: 'eruption-day-new-moments' };
+export const KEYS = { game: GAME, numbers: 'eruption-day-new-numbers', moments: 'eruption-day-new-moments' };
 
 export interface Runner { thing: R.Thing; plot: number; n: number; spots: number[] }
 export interface Show { big: boolean; report: R.Report; before: number; at: number; seconds: number; from: Runner[]; plots: number; hits: number; /** Only watching, from the test scene. */ pretend?: boolean }
@@ -19,14 +21,15 @@ export interface App {
   tree: boolean;
   /** Small words that float up from a place on the island. */
   pops: { x: number; z: number; words: string }[];
-  news: { title: string; lines: string[] } | null;
+  /** Things in the save that this build doesn't know. */
+  aside: Aside;
 }
 /** This build stops after the first ten minutes of the Island. */
-export const cut = (N: Numbers): Numbers => ({ ...N, sky: N.sky.slice(0, N.preview.ends) });
+export const cut = (N: Numbers): Numbers => ({ ...N, sky: N.sky.slice(0, R.nth(N, N.preview.ends)) });
 
 export const app: App = {
   g: null as never, N: cut(numbers()), show: null, picked: null, carry: null, pointer: { x: 0, z: 0 }, chief: { x: 0, to: 0 },
-  played: 0, log: [], done: new Set(), speed: 1, paused: false, tree: false, pops: [], news: null,
+  played: 0, log: [], done: new Set(), speed: 1, paused: false, tree: false, pops: [], aside: noAside(),
 };
 /** How high a thing hangs on screen. While a near miss plays, the thing it knocks hasn't dropped yet. */
 export const hangs = (i: number, dropped = !app.show || app.show.at > app.show.seconds * 0.8) => {
@@ -41,7 +44,7 @@ export const write = (words: string) => { app.log.push(`${F.clock(app.played).pa
 export const logText = () => [`Eruption Day, the new game. Played ${F.clock(app.played)}, ${app.g.eruptions} eruptions, ${app.g.bigOnes} Big Ones, ${app.g.broken} things broken.`, ...app.log].join('\n');
 
 export function restart(g: R.Game = R.newGame(app.N), played = 0, log: string[] = [], done: string[] = []) {
-  Object.assign(app, { g, played, log, show: null, carry: null, tree: false, pops: [], news: null, done: new Set(done) });
+  Object.assign(app, { g, played, log, show: null, carry: null, tree: false, pops: [], aside: noAside(), done: new Set(done) });
   app.picked = g.plots.some(Boolean) ? null : 'corn';
   app.chief.x = app.chief.to = 0;
 }
@@ -57,7 +60,7 @@ export function blow(big: boolean): boolean {
   app.picked = null; app.carry = null; app.done.add(big ? 'bigOne' : 'erupt');
   app.show = { big, report, before, at: 0, seconds: big ? N.show.bigOne : report.hit !== null ? N.show.hit : N.show.usual, from, plots, hits: g.hits };
   write(`${big ? 'THE BIG ONE' : 'ERUPTED'} ${F.height(report.height)}, ${big ? `+${report.magma} Magma` : `+${F.count(report.ash)} Ash = ${F.count(g.ash)}`}. ${full}% full: ${what}, ${g.villagers.length} villagers${missed ? `, ${missed} left on the beach` : ''}`);
-  if (report.broke !== null) write(`BROKE ${SKY[report.broke].the}`); else if (report.hit !== null) write(`hit ${SKY[report.hit].the}, not broken yet`); else if (report.near) write(`near miss: ${SKY[g.broken].the} dropped to ${F.height(R.needs(g, N))}`);
+  if (report.broke !== null) write(`BROKE ${skyOf(N, report.broke).the}`); else if (report.hit !== null) write(`hit ${skyOf(N, report.hit).the}, not broken yet`); else if (report.near) write(`near miss: ${skyOf(N, g.broken).the} dropped to ${F.height(R.needs(g, N))}`);
   save(); // an eruption counts even if the page closes during the show
   return true;
 }
@@ -101,36 +104,37 @@ export function buy(what: string, pay: () => boolean): boolean {
 export const plant = (t: R.Thing, plot: number) => buy(`planted ${THING[t].name} on plot ${plot + 1}`, () => R.build(app.g, app.N, t, plot));
 export const learn = (n: R.Node) => { const had = app.g.ash, ok = buy(`learned ${NODE[n].name}`, () => R.buyNode(app.g, app.N, n)); if (ok && app.g.ash !== had) app.done.add('field'); return ok; };
 
-export function save() {
-  try { localStorage.setItem(KEYS.game, JSON.stringify({ g: app.g, played: app.played, log: app.log, done: [...app.done] })); } catch { /* private browsing: play on without saving */ }
+/** What the last save did, so the page can tell a player whose browser won't store it. */
+export const saving = { ok: true, held: false };
+export function save(): void {
+  if (saving.held) return; // the last game couldn't be put aside, so it isn't written over
+  saving.ok = put(KEYS.game, toText({ g: app.g, played: app.played, log: app.log, done: [...app.done], aside: app.aside }, app.N));
 }
-/** Is this really a saved game? Every number the rules use must be there. */
+/** Is this a game the rules can play? For moments saved in the test scene. */
 export function sound(g: R.Game, N: Numbers): boolean {
-  const n = (...v: unknown[]) => v.every((x) => typeof x === 'number' && Number.isFinite(x));
-  return !!g && n(g.time, g.ash, g.magma, g.best, g.bestSince, g.eruptions, g.bigOnes, g.broken, g.hits, g.brokenSince, g.knocks, g.climbs) && Array.isArray(g.plots) && g.plots.length >= N.start.plots && g.plots.length <= N.start.mostPlots
-    && g.plots.every((p) => p === null || (Object.hasOwn(N.things, p.thing) && Array.isArray(p.spots) && n(p.pile, p.effort, ...p.spots) && (p.villager === null || !!g.villagers[p.villager])))
-    && Array.isArray(g.villagers) && g.villagers.every((v) => n(v.skill)) && Array.isArray(g.orbit) && Array.isArray(g.fallout) && Array.isArray(g.tree) && R.itemsOf(N).every((s) => n(g.shop?.[s]));
+  try { const o = readSave(toText({ g, played: 0, log: [], done: [], aside: noAside() }, N), N); return !o.lost.length && JSON.stringify(o.g.plots) === JSON.stringify(g.plots); } catch { return false; }
 }
-export function load() {
-  let kept: string | null = null;
-  try {
-    kept = localStorage.getItem(KEYS.game);
-    const s = JSON.parse(kept ?? '');
-    // Saves from before near misses counted.
-    if (s.g) { s.g.knocks ??= 0; s.g.climbs ??= 0; }
-    if (!sound(s.g, app.N) || typeof s.played !== 'number') throw new Error('not a saved game');
-    restart(s.g, s.played, s.log, s.done);
-  } catch {
-    // Never lose a save this version can't read: put it aside first.
-    try { if (kept) localStorage.setItem(KEYS.before, kept); } catch { /* nothing to be done */ }
-    restart();
-  }
+const resume = (o: Opened) => { restart(o.g, o.played, o.log, o.done); app.aside = o.aside; };
+/** Opens the last game, and says what the player should be told, if anything. */
+export function load(): Told | null {
+  saving.held = false;
+  const s = open(app.N);
+  if (s.kind === 'ok') { resume(s.opened); if (s.opened.lost.length) return { what: 'parts', lost: s.opened.lost }; }
+  else restart();
+  if (s.kind === 'stuck') { saving.held = !s.safe; return { what: 'stuck', why: s.why, safe: s.safe }; }
+  const old = back(app.N);
+  return old && { what: 'back', played: old.opened.played, broken: old.opened.g.broken, go: () => { save(); const now = localStorage.getItem(KEYS.game); if (now) keep(now, 'swapped'); resume(old.opened); save(); settled(old.kept); }, stay: () => settled(old.kept) };
 }
-/** Starts over, and keeps the old game once in case it was a slip. */
+export type Told = { what: 'parts'; lost: string[] } | { what: 'stuck'; why: 'newer' | 'broken'; safe: boolean } | { what: 'back'; played: number; broken: number; go: () => void; stay: () => void };
+/** Starts over, and keeps the old game in case it was a slip. */
 export function startOver() {
-  try { const was = localStorage.getItem(KEYS.game); if (was) localStorage.setItem(KEYS.before, was); } catch { /* play on */ }
+  save(); const was = toText({ g: app.g, played: app.played, log: app.log, done: [...app.done], aside: app.aside }, app.N); keep(was, 'over');
   restart(); save();
 }
 export function loadNumbers() {
-  try { app.N = cut(withChanges(JSON.parse(localStorage.getItem(KEYS.numbers) ?? '{}'))); } catch { app.N = cut(numbers()); }
+  try {
+    // Numbers changed before things in the sky had names went by their place.
+    const kept = Object.entries(JSON.parse(localStorage.getItem(KEYS.numbers) ?? '{}')).map(([k, v]) => [k.replace(/^sky\.(\d+)\./, (_, i) => `sky.${numbers().sky[i]?.id}.`), v]);
+    app.N = cut(withChanges(Object.fromEntries(kept)));
+  } catch { app.N = cut(numbers()); }
 }

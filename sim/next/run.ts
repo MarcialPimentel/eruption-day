@@ -4,6 +4,8 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { settings, withChanges } from '../../src/next/numbers';
+import { scalesOf } from '../../src/next/rules';
+import { PLACE } from '../../src/next/page/words';
 import { middle, people, measures, seedsFrom } from './measure';
 import { planName } from './islands';
 import { PACES, play, type Pace } from './player';
@@ -27,10 +29,11 @@ const clock = (s: number | undefined) => (s === undefined || !Number.isFinite(s)
 const WHO: Record<Pace, string> = { fast: 'Fast: never pauses', marz: "Marz's pace, from the 48:07 run", marzSlow: "Marz's slower pace, from the 93:30 run" };
 const paces = Object.keys(PACES) as Pace[];
 const all = Object.fromEntries(paces.map((p) => [p, p === 'marz' ? Object.fromEntries(Object.entries(flat).filter(([k]) => k.startsWith('marz.')).map(([k, v]) => [k.slice(5), v])) : people(N, p, seeds)]));
+const scales = scalesOf(N), on = (id: string) => `${id === 'village' ? 'in' : 'on'} ${PLACE[id].replace('The', 'the')}`;
 const ROWS: [string, string, string?][] = [
-  ['firstEruption', 'First eruption', 's'], ['firstVillager', 'First villager', 'min'], ['firstBigOne', 'First Big One', 'min'], ['scale1', 'The Village', 'min'], ['scale2', 'The Island', 'min'], ['total', 'Both together', 'min'],
+  ['firstEruption', 'First eruption', 's'], ['firstVillager', 'First villager', 'min'], ['firstBigOne', 'First Big One', 'min'], ...scales.map((id): [string, string, string] => [`time.${id}`, PLACE[id], 'min']), ['total', 'Both together', 'min'],
   ['cycle', 'Between eruptions', 'min'], ['bigOneGap', 'Between Big Ones', 'min'], ['longestGap', 'Longest stretch with nothing new', 'min'], ['longestWait', 'Longest wait with nothing useful to do', 's'],
-  ['busy', 'Time with something to do', '%'], ['eruptions', 'Eruptions', ''], ['bigOnes1', 'Big Ones in the Village', ''], ['bigOnes2', 'Big Ones on the Island', ''],
+  ['busy', 'Time with something to do', '%'], ['eruptions', 'Eruptions', ''], ...scales.map((id): [string, string, string] => [`bigOnes.${id}`, `Big Ones ${on(id)}`, '']),
 ];
 const runs = Object.fromEntries(paces.map((p) => [p, seeds.map((seed) => play(N, { pace: p, seed, limit: 3 * 3600 }))]));
 const broke = (p: Pace, i: number) => { const v = runs[p].map((r) => r.broke[i] ?? NaN); return clock(v.some(Number.isNaN) ? NaN : middle(v)); };

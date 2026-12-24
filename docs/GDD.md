@@ -355,7 +355,7 @@ Steps 0 and 1 are small and decide everything. Nothing after them should start b
 | **Throwing in cities and planets isn't funny** | Tone | Everyone leaves first, loudly and proudly. Decide the tone before scale 3 is drawn |
 | **The zoom-out in three.js** | Very large and very small things in one scene flicker | A technical test in step 1: fake the scale by swapping scenes at each pull-back |
 | **A browser game on Steam** | Download size, Steam Deck, achievements, saves | A wrapped build of the current game on a Steam Deck, before step 3 |
-| **A long save in a game still changing** | Eight hours lost to an update | Versioned saves and a test that loads every old save, from step 3 |
+| **A long save in a game still changing** | Eight hours lost to an update | Versioned saves and a test that loads every old save. Done for /next; the desktop file comes with step 3 |
 | **The name** | Two games called "Eruption" exist on Steam, and one called "Extinction Day" | A proper check before any store page |
 
 ## Conflicts, settled by Marz
@@ -453,6 +453,7 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-24 | Step 1 goes public at its own address, /next, labelled as an early version with its own save. The front page keeps today's game until Marz has played the new one | Studio Head (proxy) | Keeps players' saves safe and lets Marz compare the two |
 | 2026-12-24 | Direction for the look: tribal, deep green with teal accents, against the volcano's reds | Marz (passed on by the Studio Head) | "for eruption i like the idea of a tribal, deep green, teal accents, to contrast the red, eruption, volcano colors". For the art direction stage; step 1 stays in plain shapes |
 | 2026-12-24 | Push the graphics hard | Marz (passed on by the Studio Head) | "lets amke sure we're pushing the graphic capabilities with these next two games" |
+| 2026-12-24 | Saves carry a version, and record what's broken by name. A save the game can't read is kept, the player is told, and it's offered back once it can be opened | Studio Head (proxy), from the pre-production check | Players' saves start at /next, and one new upgrade would have hidden every older game |
 | 2026-12-24 | The volcano gets bored: the more plots grow one kind (quick, many, light or heavy), the less each counts. Which kinds are grown together never matters | Proposed by Claude, for the PR's review | One kind was best at 2 of 4 stages. A bonus for mixing would be the "recipes or ingredient combos" Marz ruled out |
 | 2026-12-24 | Near misses count: an eruption that gets at least 45% of the way knocks the next thing 20% lower | Proposed by Claude, for the PR's review | It shortens the longest stretch with nothing new, and a failed try still moves you on |
 | 2026-12-24 | The Big One opens again after breaking something new or after six eruptions, instead of only the first | Proposed by Claude, for the PR's review | Pressed at a bad moment, it could leave a player about 30 minutes with nothing new |

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as R from '../src/next/rules';
 import { numbers, settings, withChanges } from '../src/next/numbers';
 import { dice, play } from '../sim/next/player';
+import { describe as describeRun } from '../sim/next/measure';
 import { rank } from '../sim/next/islands';
 
 const N = numbers();
@@ -22,8 +23,24 @@ describe('numbers', () => {
   });
   it('climb: every thing in the sky is higher than the last, and every upgrade needs one that exists', () => {
     N.sky.slice(1).forEach((s, i) => expect(s.height).toBeGreaterThan(N.sky[i].height));
-    for (const n of R.nodesOf(N)) { const need = N.tree[n].needs as R.Node; if (need) expect(N.tree[need].opens).toBeLessThanOrEqual(N.tree[n].opens); }
+    for (const n of R.nodesOf(N)) { const need = N.tree[n].needs as R.Node; if (need) expect(R.nth(N, N.tree[need].opens)).toBeLessThanOrEqual(R.nth(N, N.tree[n].opens)); }
+    // Everything that opens is opened by something that exists, and each scale is one unbroken stretch of the sky.
+    for (const x of [...Object.values(N.things), ...Object.values(N.shop), ...Object.values(N.tree), N.beach, N.bigOne]) expect(R.nth(N, x.opens), x.opens).toBeLessThan(Infinity);
+    expect(R.nth(N, N.preview.ends)).toBeLessThan(Infinity); expect(new Set(N.sky.map((s) => s.id)).size).toBe(N.sky.length); expect(N.sky.filter((s, i) => s.scale !== N.sky[i - 1]?.scale).map((s) => s.scale)).toEqual(R.scalesOf(N));
     expect(R.nodesOf(N)).toHaveLength(15);
+  });
+});
+
+describe('scales', () => {
+  it('come from the data, however many there are', () => {
+    const more = numbers(); more.sky.push(...['a', 'b'].map((id, i) => ({ ...more.sky[13], id, scale: 'world', height: 1e9 * (i + 1) })));
+    expect(R.scalesOf(more)).toEqual(['village', 'island', 'world']); expect(settings()['sky.glove.height'].value).toBe(N.sky[8].height);
+    const run = { broke: more.sky.map((_, i) => (i + 1) * 60), news: [0], bigOnes: [30, 500, 900], eruptions: [], restarts: [], finished: true, real: 960 } as unknown as Parameters<typeof describeRun>[0], d = describeRun(run, more);
+    expect([d['time.village'], d['time.island'], d['time.world'], d.total]).toEqual([7, 7, 2, 16]); expect([d['bigOnes.village'], d['bigOnes.island'], d['bigOnes.world']]).toEqual([1, 1, 1]);
+  });
+  it('and nothing opens later because something was added below it', () => {
+    const more = numbers(); more.sky.splice(1, 0, { ...more.sky[1], id: 'bird', height: 90 }); const g = R.newGame(more); g.broken = R.nth(more, more.bigOne.opens) - 1;
+    R.build(g, more, 'corn', 0); fill(g, 0); g.brokenSince = 1; expect(R.canBigOne(g, more)).toBe(false); g.broken++; expect(R.canBigOne(g, more)).toBe(true);
   });
 });
 

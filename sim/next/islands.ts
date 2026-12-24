@@ -3,8 +3,8 @@ import * as R from '../../src/next/rules';
 import type { Numbers } from '../../src/next/numbers';
 import { play, type Plan } from './player';
 
-/** Moments to test, by how many things in the sky are broken. */
-export const STAGES = [{ at: 4, name: 'Middle of the Village' }, { at: 6, name: 'End of the Village' }, { at: 10, name: 'Middle of the Island' }, { at: 12, name: 'End of the Island' }];
+/** Moments to test, by the last thing broken. */
+export const STAGES = [{ past: 'mountain', name: 'Middle of the Village' }, { past: 'balloon', name: 'End of the Village' }, { past: 'spy', name: 'Middle of the Island' }, { past: 'tv', name: 'End of the Island' }];
 const F = R.FAMILIES;
 /** One family, two, three or all four, in equal shares. */
 export const PLANS: Plan[] = Array.from({ length: 15 }, (_, n) => Object.fromEntries(F.filter((_, i) => (n + 1) & (1 << i)).map((f) => [f, 1])) as Plan);
@@ -14,8 +14,8 @@ const MINUTES = 15;
 export interface Ranked { stage: string; ranked: { plan: Plan; share: number }[] }
 /** Each plan's best eruption over the next 15 minutes, as a share of the best plan's. No Big Ones, and nothing solid counts. */
 export function rank(N: Numbers, seeds: number[]): Ranked[] {
-  return STAGES.map(({ at, name }) => {
-    const total = PLANS.map(() => 0);
+  return STAGES.map(({ past, name }) => {
+    const at = R.nth(N, past), total = PLANS.map(() => 0);
     // Nothing breaks during the test, so no island gets ahead by opening bigger things first.
     const still = structuredClone(N); still.sky[at].hits = Infinity;
     for (const seed of seeds) {
