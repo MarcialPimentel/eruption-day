@@ -40,6 +40,8 @@ Say what's off in plain words ("too quiet", "too sharp", "late") and that one so
 
 Nothing plays before the first press, and a hidden tab goes silent. An open window or a paused game stops the eruption's sounds, not the island's.
 
+The sea is made from 47 seconds of noise, with waves that don't line up with it. It used to be 5 seconds over and over, which could be heard as a loop. `npm run walk:sound` records the quiet island and fails if the sea repeats or clicks.
+
 ## Volume
 
 **Settings** (on the island, and inside the mountain) has Effects, Island sounds and Mute, remembered in that browser. Every level and pace is also under `sound` in `src/next/numbers.json`, with a slider in the test scene.

@@ -5,6 +5,9 @@
 type Where = { at?: number; pan?: number; bus?: AudioNode };
 export interface Loop { set(level: number, hz: number, ease?: number): void }
 
+/** Seconds before a loop comes round again. */
+const LONG = 47;
+
 export class Engine {
   ctx: AudioContext | null = null;
   /** Everything goes through here last, so a test can listen in. */
@@ -12,7 +15,7 @@ export class Engine {
   effects!: GainNode; bed!: GainNode;
   private levels = { effects: 0, bed: 0 };
   private takes = new Map<string, AudioBuffer[]>(); private last = new Map<string, number>();
-  private noise!: AudioBuffer;
+  private noise!: AudioBuffer; private long!: AudioBuffer;
   constructor(private files: Record<string, string[]>) {}
 
   /** Call from a press: browsers keep a page silent until one. */
@@ -26,6 +29,8 @@ export class Engine {
       this.effects = a.createGain(); this.effects.connect(limit); this.bed = a.createGain(); this.bed.connect(limit);
       this.effects.gain.value = this.levels.effects; this.bed.gain.value = this.levels.bed;
       const n = a.sampleRate * 5; this.noise = a.createBuffer(1, n, a.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      // Anything that keeps going needs far more noise than that: the sea used to play the same 5 seconds over and over, and it could be heard. A low rate keeps this small, and is all a rumble or a wave needs.
+      const low = 16000, m = low * LONG, same = Math.sqrt(low / a.sampleRate); this.long = a.createBuffer(1, m, low); const l = this.long.getChannelData(0); for (let i = 0; i < m; i++) l[i] = (Math.random() * 2 - 1) * same;
       for (const [name, urls] of Object.entries(this.files)) void this.fetch(name, urls);
     }
     if (this.ctx.state !== 'running' && !document.hidden) void this.ctx.resume().catch(() => {});
@@ -81,7 +86,7 @@ export class Engine {
     let g: GainNode | null = null, f: BiquadFilterNode, was = { level: 0, hz: 0 };
     return { set: (level, hz, ease = 0.08) => {
       const a = this.live; if (!a) return;
-      if (!g) { const s = a.createBufferSource(); s.buffer = this.noise; s.loop = true; f = a.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.value = hz; g = a.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(this[bus]); s.start(0, Math.random() * 4); }
+      if (!g) { const s = a.createBufferSource(); s.buffer = this.long; s.loop = true; f = a.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.value = hz; g = a.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(this[bus]); s.start(0, Math.random() * LONG); }
       // Only when something has really changed: a new glide every frame for hours is work for nothing.
       if (Math.abs(level - was.level) < 0.0005 && Math.abs(hz - was.hz) < 1) return;
       was = { level, hz }; g.gain.setTargetAtTime(level, a.currentTime, ease); f.frequency.setTargetAtTime(hz, a.currentTime, ease);
