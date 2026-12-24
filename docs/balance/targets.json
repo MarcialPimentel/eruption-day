@@ -1,0 +1,28 @@
+{
+  "about": "What the new game (src/next) must show, for `npm run balance`. Written before any tuning, from the accepted GDD: Length and pacing, Loops, and System 8. Bands are design decisions: change one only with a reason in the Decision Log, never to make a run pass. 'marz' is the pretend player matched to Marz's 48:07 run. Only the Village and the Island are modelled so far, so there are no times for scales 3 to 6.",
+  "sim": { "command": ["npm", "run", "--silent", "sim:next", "--"], "seeds": 4, "checkSeeds": 12 },
+  "budget": { "maxRuns": 120, "maxMinutes": 15 },
+  "maxChange": 0.4,
+  "targets": [
+    { "measure": "marz.firstEruption", "label": "First eruption", "min": 20, "max": 45, "unit": "s", "why": "GDD: 30 seconds" },
+    { "measure": "marz.firstVillager", "label": "First villager", "min": 2, "max": 3, "unit": "min", "why": "GDD: 2 to 3 minutes" },
+    { "measure": "marz.firstBigOne", "label": "First Big One", "min": 12, "max": 18, "unit": "min", "weight": 2, "why": "GDD: 15 minutes" },
+    { "measure": "marz.scale1", "label": "The Village, start to finish", "min": 38, "max": 52, "unit": "min", "weight": 3, "why": "GDD: 45 minutes" },
+    { "measure": "marz.scale2", "label": "The Island, start to finish", "min": 50, "max": 70, "unit": "min", "weight": 3, "why": "GDD: 60 minutes" },
+    { "measure": "marz.cycle", "label": "Minutes between eruptions", "min": 1, "max": 3, "unit": "min", "why": "GDD: a cycle is 1 to 3 minutes" },
+    { "measure": "marz.bigOneGap", "label": "Minutes between Big Ones", "min": 15, "max": 30, "unit": "min", "why": "GDD: every 15 to 30 minutes" },
+    { "measure": "marz.bigOnes1", "label": "Big Ones in the Village", "min": 2, "max": 4, "why": "GDD: 2 to 4 per scale" },
+    { "measure": "marz.bigOnes2", "label": "Big Ones on the Island", "min": 2, "max": 4, "why": "GDD: 2 to 4 per scale" },
+    { "measure": "marz.longestGap", "label": "Longest stretch with nothing new", "max": 8, "unit": "min", "weight": 3, "why": "GDD: something new at least every 8 minutes" },
+    { "measure": "marz.busy", "label": "Time with something to do", "min": 0.85, "unit": "%", "weight": 2, "why": "GDD: 85% or more" },
+    { "measure": "marz.longestWait", "label": "Longest wait with nothing useful to do", "max": 20, "unit": "s", "why": "Claude's proposal; the GDD has no number for it" },
+    { "measure": "marz.restart", "label": "Time back to the old record after a Big One, as a share of the first climb", "max": 0.4, "unit": "%", "weight": 2, "why": "GDD: about a third" },
+    { "measure": "islands.pureWins", "label": "Stages where a one-family island is best (of 4)", "max": 0, "weight": 3, "why": "GDD: no single family winning at any stage" },
+    { "measure": "islands.runnerUp", "label": "Second-best island, against the best (worst stage)", "min": 0.8, "unit": "%", "weight": 2, "why": "GDD step 0: two or more islands are close. The 80% is Claude's reading of 'close'" }
+  ],
+  "knobs": [
+    "things.corn.cap", "things.chickens.size", "things.goats.size", "things.cows.size",
+    "roles.manyAsh", "roles.orbitShare", "ash.scale", "ash.power", "land.price", "shop.heat.price", "shop.heat.power", "shop.soil.power",
+    "bigOne.mountain", "bigOne.boost", "bigOne.magmaScale", "tree.hotter.power", "tree.hottest.power", "sky.3.height", "sky.8.height", "sky.12.height"
+  ]
+}
