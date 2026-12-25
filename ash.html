@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Eruption Day: the coop test</title>
+<title>Eruption Day: the ash version</title>
+<meta name="robots" content="noindex">
 <link rel="icon" href="data:,">
 </head>
 <body>
@@ -11,13 +12,11 @@
   <canvas id="canvas" aria-label="The island"></canvas>
   <header id="top">
     <div id="ash"><i data-ic="ash"></i><b id="ash-count">0</b><span>Ash</span></div>
-    <div id="more"></div>
     <div id="goal"><div id="goal-text"></div><div id="track"><i id="track-fill"></i></div><div id="marks"></div></div>
   </header>
   <button id="feedback-key" type="button" aria-haspopup="dialog" aria-label="Feedback"><i data-ic="feedback">💬</i> <span>Feedback</span></button>
   <button id="settings-key" type="button" aria-haspopup="dialog" aria-label="Settings"><i data-ic="settings"></i><span>Settings</span></button>
-  <p id="early">Coop test</p>
-  <div id="heaps"></div>
+  <p id="early">Early version</p>
   <p id="hint" role="status"></p>
   <section id="news" role="status" hidden></section>
   <div id="climb" hidden><b id="climb-height"></b><span id="climb-note"></span></div>
@@ -26,9 +25,8 @@
 <footer id="tray">
   <button id="erupt" type="button"><b>Erupt!</b><span id="erupt-note"></span></button>
   <p id="calm"></p>
-  <div id="jobs" hidden></div>
-  <div id="buys"><div id="buy-tabs" role="tablist" hidden></div><div id="steps"></div></div>
+  <div id="steps"></div>
 </footer>
-<script type="module" src="/src/next/coop/page/main.ts"></script>
+<script type="module" src="/src/next/ash/page/main.ts"></script>
 </body>
 </html>

@@ -59,7 +59,7 @@ It ends by checking that https://eruption.marz.gg answers with a real certificat
 
 ## 5. Check it's live
 1. Open https://eruption.marz.gg/healthz. The build should match the first 7 characters of the newest commit on main.
-2. Open https://eruption.marz.gg, throw a chicken in and send a test note with **Feedback**. Read it in the inbox (below).
+2. Open https://eruption.marz.gg, buy a coop, erupt, and send a test note with **Feedback**. Read it in the inbox (below).
 3. Check that the other games still open.
 4. Copy the new service, volume and Caddy block into the hub repo in a pull request.
 
@@ -67,23 +67,24 @@ It ends by checking that https://eruption.marz.gg answers with a real certificat
 
 Saves are separate, so going back loses nobody's game.
 
-- **Just to play it:** open https://eruption.marz.gg/before, or press **Last version** on the title screen.
-- **To make it the front page again:** tell Claude "put the village version back", or do it yourself. Open the pull request that added the ash loop on GitHub, scroll to the bottom, click **Revert**, then **Create pull request**, then merge that one. It goes live by itself in a few minutes.
+- **Just to play it:** press **Last version** on the title screen, or open https://eruption.marz.gg/ash. The village version is at https://eruption.marz.gg/before.
+- **To make the ash loop the front page again:** tell Claude "put the ash version back", or do it yourself. Open [the pull request that added the people version](https://github.com/MarcialPimentel/eruption-day/pull/35), scroll to the bottom, click **Revert**, then **Create pull request**, then merge that one. It goes live by itself in a few minutes.
 
 ## What the live site serves
 Only these. Anything else goes to the game or says "not found".
 
 | Address | What it is |
 |---|---|
-| `/` and `/assets/…` | The ash loop, with its fonts, pictures and sound |
-| `/before` | The village version it replaced, with its own save. Search engines are asked to skip it |
+| `/` and `/assets/…` | The people version, with its fonts, pictures and sound |
+| `/ash` | The ash loop it replaced, with its own save. Search engines are asked to skip it |
+| `/before` | The village version before that, with its own save. Search engines are asked to skip it |
 | `/old` | The first game, with its own save. The front page doesn't link to it, and search engines are asked to skip it |
 | `/next` | Where the new game was before it became the front page. It goes to `/`, and a game saved there is still there |
 | `/healthz` | Which build is live |
 | `/api/feedback` | Takes a player's note. It can't be read here |
 | `/feedback-inbox` | Marz's inbox, shut without the key |
 
-The test scene, the systems page, the docs and the source aren't in the build. The two games are built separately and share no files, so the first game's don't change when the new one does. `npm run build` fails if either game loads the other or touches its save, or if the test scene, the systems page or any unexpected file gets in, and the tests ask the server for them and check they're refused.
+The test scene, the systems page, the docs and the source aren't in the build. The versions are built separately. The first game shares no files with the others, so it doesn't change when they do. `npm run build` fails if a version is missing or touches another's save, or if the test scene, the systems page or any unexpected file gets in, and the tests ask the server for them and check they're refused.
 
 ## Read players' notes
 1. Get the key once, and keep it in a password manager:

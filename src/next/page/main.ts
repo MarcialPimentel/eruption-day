@@ -1,4 +1,4 @@
-/** The village version's page (before.html, at /before): the front page until the ash loop took over. The first game is apart from it, at /old (old.html): neither loads any of the other. */
+/** The village version's page (before.html, at /before): once the front page. The first game is apart from it, at /old (old.html): neither loads any of the other. */
 import './look';
 import './base.css';
 import './style.css';
@@ -24,7 +24,7 @@ const TEST = import.meta.env.DEV || import.meta.env.VITE_TEST_SCENE === '1';
 if (TEST) loadNumbers();
 const told = load(); hud.setup(); setupFeedback(); tellSave(told);
 const world = makeWorld(canvas); setupSound(); setupSettings(world); setupZoom(world);
-setupTitle(world, app.g.best > 0 || app.g.bigOnes > 0, undefined, location.protocol === 'file:' ? [] : [{ id: 'newest', label: 'Newest version', blurb: 'Shape animals from ash and fling them in.', run: () => location.assign('/') }]);
+setupTitle(world, app.g.best > 0 || app.g.bigOnes > 0, undefined, location.protocol === 'file:' ? [] : [{ id: 'newest', label: 'Newest version', blurb: 'Put people to work, and choose when to erupt.', run: () => location.assign('/') }]);
 if (TEST) void import('./panel').then((m) => m.openPanel(world));
 listen(canvas, world.ground, world.unit, hurry, world, hud.meet);
 

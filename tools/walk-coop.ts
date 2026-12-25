@@ -1,4 +1,4 @@
-/** npm run walk:coop -- [pc|phone] [start|look|whole]: plays the packed coop test in a hidden, muted Chrome with real clicks or taps. Pictures go to walk-pictures/coop. */
+/** npm run walk:coop -- [pc|phone] [start|look|whole]: plays the packed front page (the people version) in a hidden, muted Chrome with real clicks or taps. Pictures go to walk-pictures/coop. */
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -14,7 +14,7 @@ const check = (ok: boolean, what: string) => { console.log(`${who} ${part}: ${ok
 const shot = (name: string) => page.screenshot({ path: `${out}${who}-${name}.jpg`, type: 'jpeg', quality: 80 }), press = (s: string) => (phone ? page.tap(s) : page.click(s)), wait = (ms: number) => page.waitForTimeout(ms);
 const g = () => page.evaluate(() => { const { play } = (window as any).__coop; return { ...structuredClone(play.g), show: !!play.show, log: play.log as string[], played: play.played as number }; });
 const fast = (x: number) => page.evaluate((x) => { (window as any).__coop.play.speed = x; }, x), jump = (n: string) => page.evaluate((n) => (window as any).__coop.jumpTo(n), n);
-await page.goto(`file:///${resolve('play/eruption-day-direction.html').replaceAll('\\', '/')}`); await page.waitForFunction(() => '__coop' in window); await wait(600);
+await page.goto(`file:///${resolve('play/eruption-day-new.html').replaceAll('\\', '/')}`); await page.waitForFunction(() => '__coop' in window); await wait(600);
 
 if (part === 'start') {
   await shot('1-title'); await page.keyboard.press('Enter'); await wait(900); await shot('2-new');

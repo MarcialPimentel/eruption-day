@@ -5,12 +5,15 @@ import { icon as drawnIcon } from '../../page/hud/icons';
 import { letters, write } from '../../page/letters';
 import { SKY } from '../../page/words';
 import * as R from '../rules';
-import { ashNow, buy, erupt, logText, move, moves, play, restart, save } from './game';
+import { stepNow } from './first';
+import { ashNow, buy, did, erupt, logText, move, play, restart, save } from './game';
 import { heapAt, type V } from './scene';
 import { COIN, does, doing, few, gained, JOB, NAME, ONE, several } from './words';
 
+/** The run log's button is for Marz's own copies. Players have Feedback, which sends the end of the log along. */
+const TEST = import.meta.env.DEV || import.meta.env.VITE_TEST_SCENE === '1';
 /** Stone has no icon in the shared set, so it is cut here the same way. */
-const icon = (id: string) => (id === 'stone' ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polygon points="2,17 6,7 14,4 21,10 22,18 14,21 5,20" fill="var(--ashHead)"/><polygon points="14,4 21,10 22,18 14,21 12,12" fill="var(--ashBody)"/><polygon points="6,7 14,4 12,12 5,14" fill="var(--paper)" opacity="0.5"/></svg>' : drawnIcon(id, ''));
+export const icon = (id: string) => (id === 'stone' ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polygon points="2,17 6,7 14,4 21,10 22,18 14,21 5,20" fill="var(--ashHead)"/><polygon points="14,4 21,10 22,18 14,21 12,12" fill="var(--ashBody)"/><polygon points="6,7 14,4 12,12 5,14" fill="var(--paper)" opacity="0.5"/></svg>' : drawnIcon(id, ''));
 const COINS: R.Coin[] = ['ash', 'stone', 'magma'], things = () => R.thingsOf(play.N), button = (t: string) => $('steps').querySelector<HTMLButtonElement>(`[data-thing=${t}]`)!;
 let tab: R.Coin = 'ash';
 /** Hold a button to keep doing it. */
@@ -29,7 +32,7 @@ export function setup() {
   for (const j of R.jobsOf(play.N)) { const row = $('jobs').querySelector(`[data-job=${j}]`)!; hold(row.querySelector('.less')!, () => move(j, -1)); hold(row.querySelector('.plus')!, () => move(j, 1)); }
   $('more').innerHTML = (['stone', 'magma'] as const).map((c) => `<div data-have="${c}" title="${COIN[c].name}" hidden>${icon(c)}<b></b><span>${COIN[c].name}</span></div>`).join('');
   $('heaps').innerHTML = R.animalsOf(play.N).map((a) => `<span data-heap="${a}" hidden>${icon(a)}<b></b></span>`).join('');
-  $('news').onclick = () => { play.news = []; };
+  $('news').onclick = () => { play.news = []; }; $('hint').querySelector('button')!.onclick = () => { did($('hint').dataset.step!); }; $('hint').classList.add('up');
   addEventListener('click', (e) => { if (e.detail > 0) (e.target as HTMLElement).closest('button')?.blur(); }); // so Space never erupts by accident
 }
 const usable = (c: R.Coin) => things().some((t) => R.coinOf(play.N, t) === c && !R.needs(play.g, play.N, t)) && (c !== 'magma' || play.g.magma > 0 || R.giftsOf(play.N).some((t) => play.g.gifts[t] > 0));
@@ -68,17 +71,11 @@ function drawHeaps(spot: (v: V) => { x: number; y: number }) {
     const h = heapAt(a), p = spot({ x: h.x, y: 0.9 + Math.min(2.6, 0.42 * n ** (1 / 3)), z: h.z }); el.style.left = `${Math.round(p.x)}px`; el.style.top = `${Math.round(p.y) - (a === 'chickens' ? 0 : 22)}px`; text(el.querySelector('b')!, F.count(n));
   }
 }
-/** One line at a time, only until the player has done it once. It never says when to erupt for something: the bar shows that. */
-export function hintNow(): string {
-  const { g, N, show } = play; if (show || play.fall || R.isOver(g, N)) return '';
-  if (!g.homes.chickens) return 'Buy a coop with your Ash';
-  if (!g.eruptions) return g.pile.chickens < 6 ? 'Chickens pile up by themselves' : 'Erupt whenever you like. More chickens go higher and give more Ash';
-  if (g.broken < 1 && g.homes.chickens < 3 && R.canBuy(g, N, 'chickens')) return 'Spend your Ash on more coops';
-  if (g.broken >= 1 && !moves() && !g.jobs.dig && g.stone < 1) return 'Press + on Digging. Stone builds machines';
-  if (tab !== 'stone' && !R.machinesOf(N).some((m) => g.machines[m]) && R.machinesOf(N).some((m) => R.canBuy(g, N, m))) return 'You have Stone for a machine';
-  if (tab !== 'magma' && g.magma > 0 && !R.giftsOf(N).some((x) => g.gifts[x])) return 'Doubling your best height gives Magma. Spend it in Mountain';
-  if (R.jobOpen(g, N, 'stoke') && !g.jobs.stoke && !g.heat && g.broken < 5) return 'Stoking makes the next eruption go higher';
-  return '';
+let marked: Element | null = null;
+/** The first steps (first.ts): one line, and a mark on the button it means. */
+function drawStep() {
+  const s = $('news').hidden ? stepNow(tab) : null, at = s?.at(tab), el = at ? document.querySelector(at) : null; $('hint').hidden = !s; $('hint').dataset.step = s?.id ?? ''; if (s) text($('hint').firstElementChild as HTMLElement, s.words(tab));
+  if (el !== marked) { marked?.classList.remove('here'); el?.classList.add('here'); marked = el; }
 }
 function drawNews() {
   const { news, N } = play, el = $('news'), on = news.length > 0 && !play.show && !R.isOver(play.g, N); el.hidden = !on; if (!on || el.dataset.now === news.join()) return;
@@ -86,11 +83,12 @@ function drawNews() {
 }
 function drawEnding() {
   const el = $('ending'), on = R.isOver(play.g, play.N) && !play.show; if (el.hidden === !on) return; el.hidden = !on; if (!on) return;
-  el.innerHTML = `<h1>${letters("That's all so far")}</h1><p>${F.clock(play.played)} · ${play.g.eruptions} eruptions</p><p>Did you want to keep going? Did Stone and Magma change what you did?</p><textarea readonly hidden aria-label="Run log"></textarea><div class="row"><button type="button" class="log">Copy the run log</button><button type="button" class="again">Start over</button></div>`;
-  const log = el.querySelector<HTMLButtonElement>('.log')!, again = el.querySelector<HTMLButtonElement>('.again')!; log.onclick = () => copyLog(log, el.querySelector('textarea')!);
+  el.innerHTML = `<h1>${letters("That's all so far")}</h1><p>${F.clock(play.played)} · ${play.g.eruptions} eruptions</p><p>Did you want to keep going? Did Stone and Magma change what you did?</p>${TEST ? '<textarea readonly hidden aria-label="Run log"></textarea><div class="row"><button type="button" class="log">Copy the run log</button></div>' : ''}<div class="row"><button type="button" class="tell">Tell us</button><button type="button" class="again">Start over</button></div>`;
+  const again = el.querySelector<HTMLButtonElement>('.again')!; el.querySelector<HTMLButtonElement>('.tell')!.onclick = () => $('feedback-key').click();
+  if (TEST) { const log = el.querySelector<HTMLButtonElement>('.log')!; log.onclick = () => copyLog(log, el.querySelector('textarea')!); }
   again.onclick = () => { if (again.dataset.sure) { restart(); save(); } else { again.dataset.sure = '1'; again.textContent = `Sure? ${touch ? 'Tap' : 'Click'} again`; } };
 }
 export async function copyLog(b: HTMLElement, area: HTMLTextAreaElement) { area.value = logText(); try { await navigator.clipboard.writeText(area.value); b.textContent = 'Copied'; } catch { area.hidden = false; area.select(); } }
 export function climb(meters: number | null, note = '') { $('climb').hidden = meters === null; if (meters !== null) { write($('climb-height'), F.height(meters)); text($('climb-note'), note); } }
 export function pop(words: string) { const at = $('ash').getBoundingClientRect(), el = document.createElement('div'); el.className = 'pop'; el.textContent = words; el.style.left = `${Math.max(70, at.left + at.width / 2)}px`; el.style.top = `${at.bottom + 34}px`; document.body.append(el); setTimeout(() => el.remove(), 1400); }
-export function draw(spot: (v: V) => { x: number; y: number }) { drawTop(); drawShop(); drawHeaps(spot); drawNews(); drawEnding(); text($('hint'), $('news').hidden ? hintNow() : ''); $('hint').classList.add('up'); text($('early'), play.saved ? 'Coop test' : "This browser won't save"); }
+export function draw(spot: (v: V) => { x: number; y: number }) { drawTop(); drawShop(); drawHeaps(spot); drawNews(); drawEnding(); drawStep(); text($('early'), play.saved ? 'Early version' : "This browser won't save"); }

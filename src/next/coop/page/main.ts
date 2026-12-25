@@ -1,6 +1,6 @@
 /**
- * The coop loop (coop.html), a test of a new main loop: ash buys coops, coops fill the pile, erupt whenever you like, spend what comes back.
- * Like the ash loop, it borrows the island, sky, fire, print, sound and settings from src/next/page by giving them a stand-in game. It isn't part of the live build.
+ * The front page (index.html): the people version. Put your people to work while the pile grows, then choose when to erupt.
+ * Like the ash loop (/ash), it borrows the island, sky, fire, print, sound and settings from src/next/page by giving them a stand-in game. No other version's save is touched.
  */
 import '../../page/look';
 import '../../page/base.css';
@@ -19,14 +19,17 @@ import { engine, hear, setupSound, strike } from '../../page/sound';
 import { setupTitle, titled } from '../../page/title';
 import { SKY } from '../../page/words';
 import { makeWorld, type Stage } from '../../page/world';
+import { RUN_MAX } from '../../../../server/limits.mjs';
 import { withChanges } from '../numbers';
 import * as R from '../rules';
 import { LAND, load, logText, NUMBERS, play, save, step } from './game';
+import { openHowto, setupHowto } from './howto';
 import * as hud from './hud';
-import { openPanel } from './panel';
 import { makeCast } from './scene';
 
-try { play.N = withChanges(JSON.parse(localStorage.getItem(NUMBERS) ?? '{}')); } catch { /* the saved ones */ }
+/** Marz's own copies have the test scene. The public one doesn't, and always plays by the game's own numbers. */
+const TEST = import.meta.env.DEV || import.meta.env.VITE_TEST_SCENE === '1';
+if (TEST) try { play.N = withChanges(JSON.parse(localStorage.getItem(NUMBERS) ?? '{}')); } catch { /* the saved ones */ }
 load(); const M = mountain(0);
 function stand() {
   const old = oldNumbers(), sky = play.N.sky.map((s) => ({ ...old.sky.find((o) => o.id === s.id)!, height: s.height, hits: 1 }));
@@ -34,11 +37,15 @@ function stand() {
 }
 stand();
 const clamp = (n: number) => Math.min(1, Math.max(0, n)), canvas = document.getElementById('canvas') as HTMLCanvasElement, { cast, eye } = makeCast(canvas), world = makeWorld(canvas, cast);
-hud.setup(); setupSound(); setupSettings(world);
-setupFeedback(() => ({ screen: 'coop test', goal: SKY[(R.next(play.g, play.N) ?? play.N.sky.at(-1)!).id].the, eruptions: play.g.eruptions, minutes: Math.floor(play.played / 60), ash: Math.round(play.g.ash), build: 'coop test', size: `${innerWidth}x${innerHeight}`, browser: navigator.userAgent, run: play.log.slice(-6).join('; ').slice(-500) }), logText);
-setupTitle(world, play.g.eruptions > 0, { play: 'Put your people to work. Let it pile up. Erupt whenever you like.', carry: 'Back to your coops, just as you left them.' });
-openPanel({ world, stand });
+hud.setup(); setupSound(); setupSettings(world); setupHowto();
+setupFeedback(() => ({ screen: `people version, ${play.show ? 'eruption' : R.isOver(play.g, play.N) ? 'the end' : 'island'}`, goal: SKY[(R.next(play.g, play.N) ?? play.N.sky.at(-1)!).id].the, eruptions: play.g.eruptions, minutes: Math.floor(play.played / 60), ash: Math.round(play.g.ash),
+  plots: `${R.thingsOf(play.N).filter((t) => R.owned(play.g, play.N, t)).map((t) => `${t} ${R.owned(play.g, play.N, t)}`).join(', ')}; stone ${Math.round(play.g.stone)}, magma ${play.g.magma}`, helpers: R.jobsOf(play.N).map((j) => `${play.g.jobs[j]} ${j}`).join(', '), build: import.meta.env.VITE_BUILD_ID || 'local', size: `${innerWidth}x${innerHeight}`, browser: navigator.userAgent, run: play.log.slice(-8).join('; ').slice(-RUN_MAX) }), logText);
+setupTitle(world, play.g.eruptions > 0 || play.g.homes.chickens > 0, { play: 'Put your people to work. Let it pile up. Erupt whenever you like.', carry: 'Back to your people, just as you left them.' }, [{ id: 'howto', label: 'How to play', blurb: 'The short version, whenever you want it.', run: openHowto, stays: true },
+  ...(location.protocol === 'file:' ? [] : [{ id: 'ash', label: 'Last version', blurb: 'The ash version. Your save there is safe.', run: () => location.assign('/ash') }])]);
+if (TEST) void import('./panel').then((m) => m.openPanel({ world, stand }));
 
+/** The most drawn in the air at once here. The piles on the ground cost some of the frame too (npm run budget:front). */
+const FLYING = { laptop: 1250, phone: 560 };
 let shown: typeof play.show = null, struck = -1, heat = 0, sinceShow = 99;
 /** The eruption: everything pours in, the climb through all it breaks, and home. */
 function stage(dt: number): { draw: Stage | null; hear: Stage | null } {
@@ -51,7 +58,7 @@ function stage(dt: number): { draw: Stage | null; hear: Stage | null } {
   const { report: r } = s, p = s.at / s.seconds, { charge, top, hit } = N.show, big = false;
   if (shown !== s) { shown = s; struck = -1; heat = 0; app.show = { big, before: r.before, at: 0, seconds: s.seconds, from: [], plots: LAND, hits: 0, report: { hit: null, broke: null, height: r.height, ash: 0, magma: 0, size: 0, record: r.height > r.before } as never }; }
   const show = app.show!, up = clamp((p - charge) / (top - charge)), down = clamp((p - 0.88) / 0.12), full = climbY(r.height, M.height) - M.height, y = full * (1 - (1 - up) ** 2.2);
-  show.at = s.at; if (up > 0 && !show.from.length) show.from = R.animalsOf(N).filter((a) => r.went[a]).map((thing) => ({ thing, plot: 0, n: r.went[thing], spots: [] }));
+  show.at = s.at; if (up > 0 && !show.from.length) { const most = canvas.clientWidth < 760 ? FLYING.phone : FLYING.laptop, k = Math.min(1, most / R.animalsOf(N).reduce((n, a) => n + r.went[a], 0)); show.from = R.animalsOf(N).filter((a) => r.went[a]).map((thing) => ({ thing, plot: 0, n: Math.ceil(r.went[thing] * k), spots: [] })); }
   const when = r.broke.map((i) => { const at = Math.min(1, (climbY(N.sky[i].height, M.height) - M.height) / full); return charge + (1 - (1 - at) ** (1 / 2.2)) * (top - charge); });
   let now = -1; when.forEach((w, i) => { if (p >= w) now = i; });
   if (now >= 0) { const i = r.broke[now]; app.g.broken = i + 1; show.report.hit = show.report.broke = i; if (struck < now) { struck = now; strike(i, true); } }

@@ -10,8 +10,10 @@ export interface V { x: number; y: number; z: number }
 const MOST: Record<R.Animal, number> = { chickens: 260, goats: 90, cows: 44 }, SIZE: Record<R.Animal, number> = { chickens: 0.95, goats: 0.72, cows: 0.66 }, GAP: Record<R.Animal, number> = { chickens: 0.4, goats: 0.56, cows: 0.82 };
 /** Places in a heap, from the middle out and up, so a growing pile only ever adds to itself. */
 const HEAP = (() => { const at: (V & { d: number })[] = []; for (let y = 0; y < 9; y++) for (let x = -9; x <= 9; x++) for (let z = -9; z <= 9; z++) { const i = at.length, a = x + (y % 2) * 0.5 + (noise(i) - 0.5) * 0.4, b = z + (y % 2) * 0.5 + (noise(i + 7) - 0.5) * 0.4; at.push({ x: a, y: y * 0.8, z: b, d: Math.hypot(a, b, y * 1.5) }); } return at.sort((p, q) => p.d - q.d).slice(0, 270); })();
-/** Few are drawn one for one; a big pile fills out more and more slowly. */
-export const drawn = (a: R.Animal, n: number) => Math.min(Math.floor(n), Math.round(MOST[a] * (1 - Math.exp(-n / MOST[a]))));
+/** Few are drawn one for one; a big pile fills out more and more slowly. `share` of the most is drawn: less while everything is flying, so a frame stays inside src/art/limits.json (npm run budget:front). */
+export const drawn = (a: R.Animal, n: number, share = 1) => { const most = MOST[a] * share; return Math.min(Math.floor(n), Math.round(most * (1 - Math.exp(-n / most)))); };
+/** The share of a pile drawn during an eruption. It starts empty then, so nothing vanishes; afterwards it fills out again. */
+const BUSY = 0.5;
 const fat = (a: R.Animal, n: number) => 1 + 0.09 * Math.log10(Math.max(1, n / MOST[a]));
 
 let wide = true;
@@ -27,9 +29,9 @@ export function makeCast(canvas: HTMLCanvasElement) {
   let camera: THREE.PerspectiveCamera; const v = new THREE.Vector3();
   const eye = { spot(p: V) { const b = canvas.getBoundingClientRect(); v.set(p.x, p.y, p.z).project(camera); return { x: ((v.x + 1) / 2) * b.width, y: ((1 - v.y) / 2) * b.height }; } };
   const cast = (scene: THREE.Scene, eyeOf: THREE.PerspectiveCamera): Cast => {
-    camera = eyeOf; let coops: THREE.InstancedMesh | null = null; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p3 = new THREE.Vector3(), s3 = new THREE.Vector3();
+    camera = eyeOf; let coops: THREE.InstancedMesh | null = null, share = 1, before = 0; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p3 = new THREE.Vector3(), s3 = new THREE.Vector3();
     return { draw(models, { t, stage, edge, M, night }) {
-      const { g, N, show, fresh } = play; wide = edge.right > 5;
+      const { g, N, show, fresh } = play; wide = edge.right > 5; share = show ? BUSY : Math.min(1, share + clamp(t - before, 0, 0.1) * 0.35); before = t;
       if (!coops) { coops = new THREE.InstancedMesh(models.hut.geometry, models.hut.skin, 24); coops.frustumCulled = false; coops.castShadow = coops.receiveShadow = true; scene.add(coops); }
       coops.count = 0; const coop = (at: V, size: number, turn: number) => { coops!.setMatrixAt(coops!.count++, m4.compose(p3.set(at.x, at.y, at.z), q.setFromAxisAngle(up, turn), s3.set(size, size, size))); };
       const hop = (thing: R.Thing, last: boolean) => (last && fresh.thing === thing && fresh.at < 0.5 ? 1 + Math.sin((fresh.at / 0.5) * Math.PI) * 0.35 : 1);
@@ -45,7 +47,7 @@ export function makeCast(canvas: HTMLCanvasElement) {
           if (k > 0.08) body.put(x, 0.06 + Math.abs(Math.sin(k * 26)) * 0.22, z, SIZE[a], Math.atan2(heap.x - at.x, heap.z - at.z));
         }
         // The pile, and at an eruption the whole of it pouring up into the crater.
-        const count = g.pile[a], m = drawn(a, count), f = fat(a, count);
+        const count = g.pile[a], m = drawn(a, count, share), f = fat(a, count);
         for (let i = 0; i < m; i++) { const s = HEAP[i], late = i > m - 4 ? Math.abs(Math.sin(t * 7 + i)) * 0.14 : 0; body.put(heap.x + s.x * GAP[a] * f, heap.y + s.y * GAP[a] * f + late, heap.z + s.z * GAP[a] * f, SIZE[a] * f, noise(i + 2) * 6.3 + Math.sin(t * 0.8 + i) * 0.25); }
         const run = show ? show.at / show.seconds / N.show.charge : 1;
         if (show && run < 1) { const w = drawn(a, show.report.went[a]); for (let i = 0; i < w; i++) { const k = clamp(run * 1.9 - 0.9 * (1 - i / w)), s = HEAP[i], e = k * k * (3 - 2 * k), x = heap.x + s.x * GAP[a], z = heap.z + s.z * GAP[a], y = heap.y + s.y * GAP[a]; if (k < 1) body.put(x + (M.x - x) * e, y + (M.height - y) * e + 4.5 * e * (1 - e) * 1.6, z + (M.z - z) * e, SIZE[a] * (1 - 0.35 * e), i + k * 9); } }

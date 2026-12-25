@@ -1,6 +1,6 @@
 # The Windows app
 
-The new game in its own window, for Steam later. It's for this PC only: nothing here signs, uploads or publishes it. Today's front-page game isn't in it.
+The new game in its own window, for Steam later. It's for this PC only: nothing here signs, uploads or publishes it. It holds the front page only, not the earlier versions.
 
 ## Try it
 

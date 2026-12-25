@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import limits from '../src/art/limits.json';
 
-const file = resolve('play/eruption-day-new.html'), failures: string[] = [], counts = process.argv.includes('--counts'); statSync(file);
+const file = resolve('play/eruption-day-ash.html'), failures: string[] = [], counts = process.argv.includes('--counts'); statSync(file);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', ...(counts ? ['--disable-gpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=d3d11', '--ignore-gpu-blocklist'])] });
 try {
   await Promise.all((['laptop', 'phone'] as const).map(async (who) => {

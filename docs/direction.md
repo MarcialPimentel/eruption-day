@@ -1,6 +1,6 @@
 # The direction to try
 
-One version, to play and react to: `play/eruption-day-direction.html` on this PC ([how to play it](coop-loop.md)). Nothing here is live. "Decided by Studio Head as proxy" applies to every call on this page that isn't in Marz's own words; Marz can veto any of them.
+The front page plays this since 2026-12-25: https://eruption.marz.gg ([how to play it](coop-loop.md)). "Decided by Studio Head as proxy" applies to every call on this page that isn't in Marz's own words; Marz can veto any of them.
 
 ## The loop, in one sentence
 

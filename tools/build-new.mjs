@@ -1,6 +1,6 @@
 // @ts-nocheck
-// npm run new: packs the front page (the ash loop) into one file, play/eruption-day-new.html, and the version before it into play/eruption-day-before.html.
-// Double-click one to play: no server, no internet, and its own save. `new before` or `new front` packs only that one.
+// npm run new: packs the front page (the people version) into one file, play/eruption-day-new.html, and the versions before it into play/eruption-day-ash.html and play/eruption-day-before.html.
+// Double-click one to play: no server, no internet, and its own save. `new front`, `new ash` or `new before` packs only that one.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { build } from 'vite';
 
@@ -21,7 +21,4 @@ async function pack(input, to) {
   console.log(`${to}, ${Math.round(page.length / 1024)} KB`);
 }
 const only = process.argv[2];
-// npm run new:coop: only the coop test (coop.html), which isn't live.
-if (only === 'coop') { await pack('coop.html', 'play/eruption-day-direction.html'); process.exit(0); }
-if (only !== 'before') await pack('index.html', 'play/eruption-day-new.html');
-if (only !== 'front') await pack('before.html', 'play/eruption-day-before.html');
+for (const [name, input, to] of [['front', 'index.html', 'new'], ['ash', 'ash.html', 'ash'], ['before', 'before.html', 'before']]) if (!only || only === name) await pack(input, `play/eruption-day-${to}.html`);

@@ -1,10 +1,12 @@
-# Playing the coop test
+# Playing the people version
 
-About 20 to 30 minutes, ending when you break the spy satellite. It isn't online: it's one file on this PC with its own save, and the live game is unchanged. Why it works this way: [direction.md](direction.md).
+About 20 to 30 minutes, ending when you break the spy satellite. It's the front page. Why it works this way: [direction.md](direction.md).
 
 ## Open it
 
-Double-click `play/eruption-day-direction.html`. If it isn't there, run `npm run new:coop` first. The older, shorter `eruption-day-coop.html` was the first try at this loop.
+- **Online:** https://eruption.marz.gg, on a phone or a computer. The build's number is at the bottom of **How to play**.
+- **Without the internet:** double-click `play/eruption-day-new.html`, after `npm run new`. This copy has the **Test** button and its own save.
+- **The versions before:** **Last version** on the title screen opens the ash loop, at https://eruption.marz.gg/ash. The village version is at `/before` and the first game at `/old`. Every save is untouched.
 
 ## What to do
 
@@ -14,6 +16,8 @@ Double-click `play/eruption-day-direction.html`. If it isn't there, run `npm run
 4. After the kite, each time you double your best height you get a **Magma**. Spend it in **Mountain**.
 5. After the clouds, people can **stoke**, which makes the next eruption go higher.
 
+The first steps show one line at a time and mark the button they mean. **✕** skips one. **How to play**, on the title screen and in Settings, has the short version and brings the steps back.
+
 An orange diamond on a tab means you can buy something there. Hold a button to keep pressing it. It saves by itself.
 
 ## What to notice
@@ -22,6 +26,6 @@ An orange diamond on a tab means you can buy something there. Hold a button to k
 - Did you ever hold off erupting, and what for?
 - Did your Magma pick change how you played?
 
-At the end, press **Copy the run log** and paste it to Claude. Before the end, press **Test**, then **Copy the run log**. **Test** also has speed, moments to jump to, and every number live.
+Send notes with **Feedback**, or **Tell us** at the end. The end of the run log goes along by itself. In the copy on this PC, **Test** also has speed, moments to jump to, every number live, and the whole run log to copy.
 
 `npm run sim:coop` plays it with pretend players; `npx tsx sim/coop/tune.ts` looks for better numbers and only prints them.

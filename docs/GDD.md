@@ -13,22 +13,17 @@ _"Eruption Day" is a working title. A light search found no game using it, but i
 - The research behind it: [docs/research/incremental-games.md](research/incremental-games.md).
 - The plan this replaces (a 30-minute browser game) is in this file's history, at commit `1ddfbde`. The game as built today is described in [test-bed.md](test-bed.md) and on the systems page.
 
-## Being playtested now: the ash loop
+## Being playtested now: the people version
 
-The front page plays this, and the rest of this document describes the village version it stands beside, now at `/before`. If the playtest goes well, the sections below are rewritten around it. If not, the village version comes back ([how](deploy.md#go-back-to-the-version-before)).
+The front page plays this. The ash loop it replaced is at `/ash`, and the rest of this document describes the village version, at `/before`. If the playtest goes well, the sections below are rewritten around it. If not, an earlier version comes back ([how](deploy.md#go-back-to-the-version-before)).
 
-1. **Throw.** One pile of ash on the beach. Pull the newest thing out of it and fling it at the crater. In: a thud, a brighter crater, more heat. A miss rolls back and is free to throw again.
-2. **Erupt** whenever you like. An empty pile is the nudge. Everything on the way up breaks and pays, and what went in rains back as ash.
-3. **Calm.** Buy the next step of Fire (higher), Ash (more comes back) or Village (bigger armfuls, helpers), or nothing. Whatever ash is left is the next round's throws.
-
-Breaking things opens new things: chickens, goats at the kite, cows at the clouds, pianos and the slingshot at the mountain top. It stops at the passenger jet.
+Put your people to work while the pile grows, then choose: erupt soon for Ash to build with, or hold for a bigger eruption that breaks something new and brings up Magma. [One page](direction.md) has the three resources, what was cut and why.
 
 **What the playtest has to answer**, and what would change it:
 
-- Marz stops early, or doesn't want one more round: the throw or the loop isn't fun, and more content won't fix it.
-- Marz buys in the same order every time: the three choices are fake.
-- Throwing is a chore by round 6: helpers come sooner, or armfuls get bigger.
-- Marz always or never spends all the ash: that choice isn't one.
+- Moving people is a chore, or set once and forgotten: the wait is still empty, and jobs need a reason to change.
+- Marz never holds an eruption for Magma or the next thing in the sky: the choice before each eruption isn't real.
+- The Magma pick doesn't change how Marz plays: its gifts need to be bigger, or go.
 
 ## Why redesign
 
@@ -523,3 +518,6 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-24 | Two resources beside Ash. Stone comes only from people who dig, and only it buys machines. Magma comes only from doubling the best height, and picks what the mountain is good at. Replaces "one currency", for this version | Decided by Studio Head as proxy; Marz can veto it | Each has its own source and use: Stone decides who works where, Magma when to go for a record |
 | 2026-12-24 | Two people join with every new thing broken, and huts add more. They herd, dig or stoke, and can be moved at any time for free | Decided by Studio Head as proxy; Marz can veto it | With people only from huts, huts were a must |
 | 2026-12-24 | The machines give 27% to 55% a step instead of doubling, goats go high and cows pay well, and the test ends at the spy satellite after 20 to 30 minutes | Decided by Studio Head as proxy; Marz can veto it | The Corn feeder was the obvious buy every time. In the simulator three ways to play now finish within 6% of each other |
+| 2026-12-25 | The people version (the direction to try) is the front page. The ash loop moves to /ash with its saves, and /before and /old stay. Replaces "The ash loop stays on the front page until Marz picks what replaces it" | Marz (passed on by the Studio Head): "And yes always put new versions live. So out eruption day live" | Marz plays on a phone and could only see the older version on the site |
+| 2026-12-25 | New players of the front page get first steps: one line at a time, with the button it means marked, finished by really doing it, and any can be skipped. How to play stays on the title screen and in Settings | Claude's pick, to meet studio standard 6 as the Studio Head asked; Marz can change it | It starts at once, never blocks, and ends on the key idea: erupt soon, or hold |
+| 2026-12-25 | During an eruption the front page draws half the animals of a big pile, and up to 1,250 flying instead of 1,500. The counts shown are still exact | Claude's pick, to fit the drawing limit the Studio Head asked for | The biggest eruption drew 493,000 triangles, over the 450,000 limit. Now it's 396,000, and 428,000 in the worst mix |

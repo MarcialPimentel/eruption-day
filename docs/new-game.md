@@ -1,6 +1,6 @@
 # Playing the village version (step 1)
 
-This was the front page until the [ash loop](ash-loop.md) took its place. It's at **https://eruption.marz.gg/before**.
+This was the front page until the [ash loop](ash-loop.md) took its place, and then the [people version](coop-loop.md). It's at **https://eruption.marz.gg/before**.
 
 About an hour: the whole Village, then the first ten minutes of the Island. It stops when you break the spy satellite.
 
