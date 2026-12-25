@@ -30,7 +30,8 @@ export function makeCast(canvas: HTMLCanvasElement) {
   const eye = { spot(p: V) { const b = canvas.getBoundingClientRect(); v.set(p.x, p.y, p.z).project(camera); return { x: ((v.x + 1) / 2) * b.width, y: ((1 - v.y) / 2) * b.height }; } };
   const cast = (scene: THREE.Scene, eyeOf: THREE.PerspectiveCamera): Cast => {
     camera = eyeOf; let coops: THREE.InstancedMesh | null = null, share = 1, before = 0; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p3 = new THREE.Vector3(), s3 = new THREE.Vector3();
-    return { draw(models, { t, stage, edge, M, night }) {
+    // A small phone's picture is a little wider than tall late in the game. It keeps the tall island, so nothing moves between tabs.
+    return { wideFrom: 1.5, draw(models, { t, stage, edge, M, night }) {
       const { g, N, show, fresh } = play; wide = edge.right > 5; share = show ? BUSY : Math.min(1, share + clamp(t - before, 0, 0.1) * 0.35); before = t;
       if (!coops) { coops = new THREE.InstancedMesh(models.hut.geometry, models.hut.skin, 24); coops.frustumCulled = false; coops.castShadow = coops.receiveShadow = true; scene.add(coops); }
       coops.count = 0; const coop = (at: V, size: number, turn: number) => { coops!.setMatrixAt(coops!.count++, m4.compose(p3.set(at.x, at.y, at.z), q.setFromAxisAngle(up, turn), s3.set(size, size, size))); };
