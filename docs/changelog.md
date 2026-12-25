@@ -2,6 +2,12 @@
 
 What players see change at https://eruption.marz.gg, newest first. Merged pull requests go live by themselves; why something changed is in the [Decision Log](GDD.md).
 
+## 2026-12-25: a tidier main screen
+
+- The card at the top shows only the target and its height. The bar shows how close you are, and turns bright orange when it's full.
+- Everything ahead shows as dark shapes, and an orange line marks each thing your next eruption would break.
+- Shorter shop cards, one locked card at most, and more room for the island. Buttons are easier to tap.
+
 ## 2026-12-25: the people version is the front page
 
 - Coops fill a pile by themselves, and you erupt whenever you like. No more throwing.

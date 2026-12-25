@@ -17,7 +17,7 @@ export const STEPS: Step[] = [
   { id: 'chickens', ready: () => R.canBuy(g(), N(), 'chickens'), words: () => `${press} Coop to buy one with your Ash`, at: () => '[data-thing=chickens]' },
   { id: 'erupt', ready: () => g().homes.chickens > 0, words: () => (g().pile.chickens < 6 ? 'Chickens pile up by themselves' : `${press} Erupt! whenever you like. More chickens go higher and bring more Ash`), at: () => (g().pile.chickens < 6 ? '' : '#erupt') },
   { id: 'more', ready: (tab) => tab === 'ash' && g().eruptions > 0 && R.canBuy(g(), N(), 'chickens'), words: () => 'Spend your Ash on more coops, and the pile grows faster', at: () => '[data-thing=chickens]' },
-  { id: 'break', ready: () => g().eruptions > 0, words: () => `The bar at the top shows how high you'd go now. Reach ${SKY[R.next(g(), N())!.id].the} to break it`, at: () => '' },
+  { id: 'break', ready: () => g().eruptions > 0, words: () => `The bar at the top shows how high you'd go now. Fill it to break ${SKY[R.next(g(), N())!.id].the}`, at: () => '' },
   { id: 'dig', ready: () => spare('dig'), words: () => `People joined you. ${press} + on Digging: Stone builds machines`, at: () => '[data-job=dig] .plus' },
   { id: 'machine', ready: () => some('stone'), words: (tab) => (tab === 'stone' ? 'Pick a machine. Each makes every eruption better' : `You have Stone for a machine. ${press} Machines`), at: (tab) => (tab === 'stone' ? '' : '[data-tab=stone]') },
   { id: 'choose', ready: () => play.did.includes('machine') && R.canErupt(g(), N()), words: () => 'You choose every time: erupt soon for Ash, or hold for a bigger one that breaks something new', at: () => '' },

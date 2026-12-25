@@ -40,27 +40,30 @@ function drawTop() {
   const { g, N, show } = play, ahead = Math.min(N.sky.length - 1, show ? show.broken : g.broken), s = N.sky[ahead], over = R.isOver(g, N) && !show, h = show ? 0 : R.heightOf(g, N);
   write($('ash-count'), F.count(ashNow()));
   for (const c of ['stone', 'magma'] as const) { const el = $('more').querySelector<HTMLElement>(`[data-have=${c}]`)!; el.hidden = !usable(c); text(el.querySelector('b')!, F.count(Math.floor(g[c]))); }
-  const fill = over ? 100 : Math.min(100, (h / s.height) * 100), small = innerWidth <= 500, key = `${ahead}|${F.height(h)}|${fill.toFixed(1)}|${over}|${small}`;
+  const fill = over ? 100 : Math.min(100, (h / s.height) * 100), small = innerWidth <= 500, reach = over ? 0 : N.sky.filter((x, i) => i >= ahead && x.height <= h).length, key = `${ahead}|${reach}|${fill.toFixed(1)}|${over}|${small}`;
   if ($('goal').dataset.now === key) return; $('goal').dataset.now = key;
-  $('goal-text').innerHTML = `<b><i>Break </i>${icon(s.id)} ${small ? cap(SKY[s.id].the.replace(/^the /, '')) : SKY[s.id].the}</b><span>${h > 0 ? `${F.height(h)} of ` : ''}${F.height(s.height)}</span>`;
-  $('track-fill').style.width = `${fill}%`;
-  $('marks').innerHTML = N.sky.map((x, i) => `<i class="${i < ahead || over ? 'broken' : i === ahead ? 'next' : ''}" title="${i <= ahead ? cap(SKY[x.id].the) : 'Something further up'}">${i <= ahead ? icon(x.id) : '·'}</i>`).join('');
+  $('goal-text').innerHTML = `<b><i>Break </i>${icon(s.id)} ${small ? cap(SKY[s.id].the.replace(/^the /, '')) : SKY[s.id].the}</b><span>${F.height(s.height)}</span>`;
+  // Ready is shown, never said: the bar turns hot, the picture hops, and everything this eruption would break is marked below.
+  $('track-fill').style.width = `${fill}%`; $('goal').classList.toggle('there', reach > 0);
+  $('marks').innerHTML = N.sky.map((x, i) => `<i class="${i < ahead || over ? 'broken' : i === ahead ? 'next' : 'ahead'}${i >= ahead && i < ahead + reach ? ' reach' : ''}" title="${i <= ahead ? cap(SKY[x.id].the) : 'Something further up'}">${icon(x.id)}</i>`).join('');
 }
 function drawShop() {
   const { g, N, show } = play, over = R.isOver(g, N), e = $<HTMLButtonElement>('erupt'), can = R.canErupt(g, N), magma = can ? R.magmaOf(g, N) : 0;
-  e.disabled = !!show || !can; text($('erupt-note'), show || over ? '' : can ? `+${F.count(R.ashOf(g, N))} Ash${magma ? ` · +${magma} Magma` : ''} · goes ${F.height(R.heightOf(g, N))}` : g.homes.chickens ? 'the pile is empty' : 'nothing to throw in yet');
+  e.disabled = !!show || !can; text($('erupt-note'), show || over ? '' : can ? `+${F.count(R.ashOf(g, N))} Ash${magma ? ` · +${magma} Magma` : ''}` : g.homes.chickens ? 'the pile is empty' : 'nothing to throw in yet');
   const rate = R.animalsOf(N).filter((a) => g.homes[a]).map((a) => { const r = R.rate(g, N, a); return r < 10 ? `${few(r)} ${ONE[a][few(r) === '1' ? 0 : 1]}` : several(r, a); }), stone = R.stoneRate(g, N); text($('calm'), rate.length ? `Every second: ${rate.join(', ')}${stone ? `, ${few(stone)} Stone` : ''}` : '');
   $('jobs').hidden = over || !R.jobOpen(g, N, 'herd');
   for (const j of R.jobsOf(N)) { const row = $('jobs').querySelector<HTMLElement>(`[data-job=${j}]`)!; row.hidden = !R.jobOpen(g, N, j); if (row.hidden) continue; text(row.querySelector('b')!, String(g.jobs[j])); text(row.querySelector('small')!, doing(g, N, j)); row.querySelector<HTMLButtonElement>('.less')!.disabled = !g.jobs[j]; row.querySelector<HTMLButtonElement>('.plus')!.disabled = g.jobs[j] >= R.people(g, N); }
   if (!usable(tab)) tab = 'ash'; $('buy-tabs').hidden = !usable('stone');
   for (const c of COINS) { const b = $('buy-tabs').querySelector<HTMLButtonElement>(`[data-tab=${c}]`)!; b.hidden = !usable(c); b.setAttribute('aria-selected', String(tab === c)); b.classList.toggle('ready', !over && things().some((t) => R.coinOf(N, t) === c && R.canBuy(g, N, t))); }
   const at = N.sky[Math.min(g.broken, N.sky.length - 1)].id;
+  // One locked card at most: what breaking the next thing would open.
+  const mine = things().filter((t) => R.coinOf(N, t) === tab), locked = mine.find((t) => R.needs(g, N, t) === at), shown = mine.filter((t) => t === locked || !R.needs(g, N, t));
   for (const t of things()) {
-    const b = button(t); b.hidden = R.coinOf(N, t) !== tab; if (b.hidden) continue;
-    const shut = R.needs(g, N, t), near = !shut || shut === at, has = R.owned(g, N, t); b.disabled = over || !R.canBuy(g, N, t);
-    const price = shut ? (near ? `Break ${SKY[shut].the}` : 'Not yet') : F.count(R.price(g, N, t)), what = near ? does(g, N, t) : 'Something further up', key = [has, price, what].join('|');
+    const b = button(t); b.hidden = !shown.includes(t); if (b.hidden) continue; b.classList.toggle('wide', shown.length % 2 === 1 && t === shown.at(-1));
+    const shut = R.needs(g, N, t), has = R.owned(g, N, t); b.disabled = over || !R.canBuy(g, N, t);
+    const price = shut ? (`Break ${SKY[shut].the}`) : F.count(R.price(g, N, t)), what = does(g, N, t), key = [has, price, what].join('|');
     if (b.dataset.now === key) continue; b.dataset.now = key; b.classList.toggle('shut', !!shut);
-    b.querySelector('.icon')!.innerHTML = near ? icon(NAME[t].icon) : '?'; text(b.querySelector('small')!, shut ? '' : has ? `${has}` : 'new'); text(b.querySelector('b')!, near ? NAME[t].name : '?'); text(b.querySelector('.does')!, what);
+    b.querySelector('.icon')!.innerHTML = icon(NAME[t].icon); text(b.querySelector('small')!, !shut && has ? `${has}` : ''); text(b.querySelector('b')!, NAME[t].name); text(b.querySelector('.does')!, what);
     b.querySelector('.price')!.innerHTML = shut ? price : `${icon(tab)}${price}`;
   }
 }

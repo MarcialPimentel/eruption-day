@@ -18,6 +18,8 @@ About 20 to 30 minutes, ending when you break the spy satellite. It's the front 
 
 The first steps show one line at a time and mark the button they mean. **✕** skips one. **How to play**, on the title screen and in Settings, has the short version and brings the steps back.
 
+The bar at the top fills as the pile grows. When it's full, the next eruption breaks that thing. The row under it shows everything ahead as dark shapes, with an orange line under each one you'd break now.
+
 An orange diamond on a tab means you can buy something there. Hold a button to keep pressing it. It saves by itself.
 
 ## What to notice
