@@ -14,7 +14,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true, args:
 
 async function walk(who: 'pc' | 'phone') {
   const phone = who === 'phone';
-  const context = await browser.newContext(phone ? { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 760 } });
+  const context = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 760 } });
   const page = await context.newPage(); page.setDefaultTimeout(30000);
   page.on('pageerror', (e) => failures.push(`${who}: page error ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') failures.push(`${who}: console ${m.text()} ${m.location().url}`); });
@@ -45,14 +45,26 @@ async function walk(who: 'pc' | 'phone') {
   await shut.fill('[name=key]', 'walk-key'); await shut.click('button'); await shut.getByText(`More goats please, from ${who}`).waitFor();
   const seen = await shut.locator('.note', { hasText: `from ${who}` }).innerText(); check(who, /idea/.test(seen) && /screen: island · goal: Over the treetops · eruptions: 0/.test(seen) && /browser: /.test(seen) && /run: \d+:\d\d played/.test(seen), 'Marz sees it, with what was going on'); await shut.screenshot({ path: `${out}${who}-3-inbox.jpg`, type: 'jpeg', quality: 75 });
 
-  // The ash loop, at the front page, and the village version at /before, beside the first game's save.
+  // The people version at the front page, the ash loop at /ash and the village version at /before, beside the first game's save.
   const fronts = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => !k.startsWith('eruption-day-new')).sort()));
   await page.goto('about:blank'); await page.goto(`${url}/healthz`); check(who, (await page.textContent('body')) === '{"ok":true,"build":"abc1234"}', '/healthz names the build'); const front = await fronts();
   check(who, /"eruption-day-sandbox-2"/.test(front) && /farm/.test(front), "the first game's save holds the farm planted at /old");
   await page.bringToFront(); // a tab behind the inbox draws about twice a second, so the game would crawl
   await page.goto(`${url}/systems`); check(who, page.url() === `${url}/`, '/systems only opens the front page');
-  await page.goto(`${url}/?test`); await page.waitForFunction(() => /Pull a chicken/.test(document.getElementById('hint')!.textContent!)); await page.waitForTimeout(700); await picture('4-title'); await page.keyboard.press('Enter'); await page.waitForTimeout(900); await picture('5-front');
-  check(who, (await page.title()) === 'Eruption Day' && !(await page.locator('dialog[open]').count()), 'the front page is the ash loop, and an old save there starts it cleanly');
+  await page.goto(`${url}/?test`); await page.waitForFunction(() => /Coop/.test(document.getElementById('hint')!.textContent!)); await page.waitForTimeout(900); await picture('4-title');
+  check(who, (await page.title()) === 'Eruption Day' && !(await page.locator('dialog[open]').count()) && (await page.locator('#title button').allTextContents()).join() === 'Play,Settings,Feedback,How to play,Last version', 'the front page is the people version, and an old save there starts it cleanly');
+  await press('#title [data-id=howto]'); check(who, /Build local|Build \w/.test(await page.locator('#howto').innerText()), 'How to play opens from the title, with the build'); await picture('4-howto'); await press('#howto .close'); await press('#title [data-id=play]'); await page.waitForTimeout(900);
+  await page.keyboard.press('Backquote'); check(who, await page.evaluate(() => !document.querySelector('[id^=test-scene]') && !('__coop' in window)), 'with no test scene');
+  check(who, await inside('feedback-key') && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && ['tray', 'erupt', 'steps'].every((id) => { const b = document.getElementById(id)!.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; })), 'everything fits the screen, and Feedback is finger-sized');
+  const people = () => page.evaluate(() => { dispatchEvent(new Event('pagehide')); return JSON.parse(localStorage.getItem('eruption-day-new-people-1') ?? 'null'); });
+  await press('[data-thing=chickens]'); await page.waitForTimeout(400); check(who, (await people()).g.homes.chickens === 1 && /pile up/.test((await page.textContent('#hint'))!), 'a coop is bought, and the next first step shows'); await page.waitForTimeout(8000); await picture('5-front');
+  await press('#erupt'); await page.waitForTimeout(8000); await page.reload(); await page.waitForTimeout(700); check(who, (await people()).g.eruptions === 1 && /Carry on/.test((await page.textContent('#title'))!), 'chickens pile up, the volcano erupts, and it is still there after a reload'); await press('#title [data-id=play]'); await page.waitForTimeout(500);
+  await press('#feedback-key'); await page.locator('#feedback textarea').fill(`People note from ${who}`); await press('#feedback .send'); await page.getByText('Thank you!').waitFor();
+  await shut.goto(`${url}/feedback-inbox`); check(who, /screen: people version, island/.test(await shut.locator('.note', { hasText: `People note from ${who}` }).innerText()), 'notes from it reach the inbox, marked as the people version'); await page.bringToFront();
+  const peopleSave = JSON.stringify((await people()).g.homes);
+  await page.reload(); await page.waitForTimeout(700); await press('#title [data-id=ash]'); await page.waitForURL(`${url}/ash`); check(who, true, 'Last version opens the ash loop');
+  await page.goto(`${url}/ash?test`); await page.waitForFunction(() => /Pull a chicken/.test(document.getElementById('hint')!.textContent!)); await page.waitForTimeout(700); await page.keyboard.press('Enter'); await page.waitForTimeout(900); await picture('5-ash');
+  check(who, /ash version/.test(await page.title()) && !(await page.locator('dialog[open]').count()), '/ash is the ash loop, and the other saves start it cleanly');
   await page.keyboard.press('Backquote'); check(who, await page.evaluate(() => !document.querySelector('[id^=test-scene]') && !('__ash' in window)), 'with no test scene');
   // Flick chickens at the crater the way a player does, from where the pile is on the screen.
   const sea = (await page.locator('#canvas').boundingBox())!, cdp = await context.newCDPSession(page), ash = () => page.evaluate(() => JSON.parse(localStorage.getItem('eruption-day-new-ash-1') ?? 'null'));
@@ -81,6 +93,7 @@ async function walk(who: 'pc' | 'phone') {
   // A player from /next: a real save from its first build, is there at /before.
   await page.evaluate((t) => addEventListener('pagehide', () => localStorage.setItem('eruption-day-new-1', t)), readFileSync('tests/saves/next-v0-played.json', 'utf8')); await page.goto(`${url}/next`); check(who, page.url() === `${url}/`, '/next goes to the front page'); check(who, JSON.stringify((await ash()).g) === ashSave, "and playing the village version left the ash loop's save alone"); await page.goto(`${url}/before`); await page.waitForTimeout(800); await page.keyboard.press('Enter'); /* past the title screen */
   check(who, /space glove/.test((await page.textContent('#goal-text'))!) && !(await page.locator('dialog[open]').count()), 'and a game played at /next is at /before, where it was left');
+  await page.goto(`${url}/`); await page.waitForTimeout(700); check(who, JSON.stringify((await people()).g.homes) === peopleSave, "and the older versions left the front page's save alone");
   // Back to the first game: its farm is still growing after all of that.
   check(who, (await fronts()) === front, "the first game's save is still untouched");
   const mine = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith('eruption-day-new')).sort()));

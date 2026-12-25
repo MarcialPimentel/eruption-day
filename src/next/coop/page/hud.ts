@@ -1,0 +1,94 @@
+/** The coop loop's words and buttons: what you have, the next thing to break, the counts over the piles, Erupt, your people's work, and a shop for each of Ash, Stone and Magma. */
+import * as F from '../../page/format';
+import { $, cap, text, touch } from '../../page/hud/dom';
+import { icon as drawnIcon } from '../../page/hud/icons';
+import { letters, write } from '../../page/letters';
+import { SKY } from '../../page/words';
+import * as R from '../rules';
+import { stepNow } from './first';
+import { ashNow, buy, did, erupt, logText, move, play, restart, save } from './game';
+import { heapAt, type V } from './scene';
+import { COIN, does, doing, few, gained, JOB, NAME, ONE, several } from './words';
+
+/** The run log's button is for Marz's own copies. Players have Feedback, which sends the end of the log along. */
+const TEST = import.meta.env.DEV || import.meta.env.VITE_TEST_SCENE === '1';
+/** Stone has no icon in the shared set, so it is cut here the same way. */
+export const icon = (id: string) => (id === 'stone' ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polygon points="2,17 6,7 14,4 21,10 22,18 14,21 5,20" fill="var(--ashHead)"/><polygon points="14,4 21,10 22,18 14,21 12,12" fill="var(--ashBody)"/><polygon points="6,7 14,4 12,12 5,14" fill="var(--paper)" opacity="0.5"/></svg>' : drawnIcon(id, ''));
+const COINS: R.Coin[] = ['ash', 'stone', 'magma'], things = () => R.thingsOf(play.N), button = (t: string) => $('steps').querySelector<HTMLButtonElement>(`[data-thing=${t}]`)!;
+let tab: R.Coin = 'ash';
+/** Hold a button to keep doing it. */
+function hold(b: HTMLButtonElement, act: () => boolean) {
+  let timer = 0, held = false; const stop = () => { clearInterval(timer); clearTimeout(timer); };
+  b.onpointerdown = () => { held = false; stop(); timer = window.setTimeout(() => { timer = window.setInterval(() => { held = true; if (!act()) stop(); }, 130); }, 380); };
+  addEventListener('pointerup', stop); b.onpointerleave = b.onpointercancel = stop; b.oncontextmenu = (e) => e.preventDefault(); b.onclick = () => { if (!held) act(); held = false; };
+}
+export function setup() {
+  write($('erupt').querySelector('b')!, 'Erupt!', { gouge: 0.5 }); $('erupt').onclick = () => { erupt(); };
+  $('steps').innerHTML = things().map((t) => `<button type="button" data-thing="${t}" data-coin="${R.coinOf(play.N, t)}"><span class="icon"></span><span class="about"><b></b><small></small><span class="does"></span></span><span class="price"></span></button>`).join('');
+  for (const t of things()) hold(button(t), () => buy(t));
+  $('buy-tabs').innerHTML = COINS.map((c) => `<button type="button" role="tab" data-tab="${c}">${icon(c)}<span>${COIN[c].tab}</span><i></i></button>`).join('');
+  for (const c of COINS) $('buy-tabs').querySelector<HTMLButtonElement>(`[data-tab=${c}]`)!.onclick = () => { tab = c; };
+  $('jobs').innerHTML = R.jobsOf(play.N).map((j) => `<div data-job="${j}"><button type="button" class="less" aria-label="One fewer ${JOB[j].name.toLowerCase()}">−</button><span class="who">${icon(JOB[j].icon)}<b></b> <span>${JOB[j].name}</span><small></small></span><button type="button" class="plus" aria-label="One more ${JOB[j].name.toLowerCase()}">+</button></div>`).join('');
+  for (const j of R.jobsOf(play.N)) { const row = $('jobs').querySelector(`[data-job=${j}]`)!; hold(row.querySelector('.less')!, () => move(j, -1)); hold(row.querySelector('.plus')!, () => move(j, 1)); }
+  $('more').innerHTML = (['stone', 'magma'] as const).map((c) => `<div data-have="${c}" title="${COIN[c].name}" hidden>${icon(c)}<b></b><span>${COIN[c].name}</span></div>`).join('');
+  $('heaps').innerHTML = R.animalsOf(play.N).map((a) => `<span data-heap="${a}" hidden>${icon(a)}<b></b></span>`).join('');
+  $('news').onclick = () => { play.news = []; }; $('hint').querySelector('button')!.onclick = () => { did($('hint').dataset.step!); }; $('hint').classList.add('up');
+  addEventListener('click', (e) => { if (e.detail > 0) (e.target as HTMLElement).closest('button')?.blur(); }); // so Space never erupts by accident
+}
+const usable = (c: R.Coin) => things().some((t) => R.coinOf(play.N, t) === c && !R.needs(play.g, play.N, t)) && (c !== 'magma' || play.g.magma > 0 || R.giftsOf(play.N).some((t) => play.g.gifts[t] > 0));
+function drawTop() {
+  const { g, N, show } = play, ahead = Math.min(N.sky.length - 1, show ? show.broken : g.broken), s = N.sky[ahead], over = R.isOver(g, N) && !show, h = show ? 0 : R.heightOf(g, N);
+  write($('ash-count'), F.count(ashNow()));
+  for (const c of ['stone', 'magma'] as const) { const el = $('more').querySelector<HTMLElement>(`[data-have=${c}]`)!; el.hidden = !usable(c); text(el.querySelector('b')!, F.count(Math.floor(g[c]))); }
+  const fill = over ? 100 : Math.min(100, (h / s.height) * 100), small = innerWidth <= 500, key = `${ahead}|${F.height(h)}|${fill.toFixed(1)}|${over}|${small}`;
+  if ($('goal').dataset.now === key) return; $('goal').dataset.now = key;
+  $('goal-text').innerHTML = `<b><i>Break </i>${icon(s.id)} ${small ? cap(SKY[s.id].the.replace(/^the /, '')) : SKY[s.id].the}</b><span>${h > 0 ? `${F.height(h)} of ` : ''}${F.height(s.height)}</span>`;
+  $('track-fill').style.width = `${fill}%`;
+  $('marks').innerHTML = N.sky.map((x, i) => `<i class="${i < ahead || over ? 'broken' : i === ahead ? 'next' : ''}" title="${i <= ahead ? cap(SKY[x.id].the) : 'Something further up'}">${i <= ahead ? icon(x.id) : '·'}</i>`).join('');
+}
+function drawShop() {
+  const { g, N, show } = play, over = R.isOver(g, N), e = $<HTMLButtonElement>('erupt'), can = R.canErupt(g, N), magma = can ? R.magmaOf(g, N) : 0;
+  e.disabled = !!show || !can; text($('erupt-note'), show || over ? '' : can ? `+${F.count(R.ashOf(g, N))} Ash${magma ? ` · +${magma} Magma` : ''} · goes ${F.height(R.heightOf(g, N))}` : g.homes.chickens ? 'the pile is empty' : 'nothing to throw in yet');
+  const rate = R.animalsOf(N).filter((a) => g.homes[a]).map((a) => { const r = R.rate(g, N, a); return r < 10 ? `${few(r)} ${ONE[a][few(r) === '1' ? 0 : 1]}` : several(r, a); }), stone = R.stoneRate(g, N); text($('calm'), rate.length ? `Every second: ${rate.join(', ')}${stone ? `, ${few(stone)} Stone` : ''}` : '');
+  $('jobs').hidden = over || !R.jobOpen(g, N, 'herd');
+  for (const j of R.jobsOf(N)) { const row = $('jobs').querySelector<HTMLElement>(`[data-job=${j}]`)!; row.hidden = !R.jobOpen(g, N, j); if (row.hidden) continue; text(row.querySelector('b')!, String(g.jobs[j])); text(row.querySelector('small')!, doing(g, N, j)); row.querySelector<HTMLButtonElement>('.less')!.disabled = !g.jobs[j]; row.querySelector<HTMLButtonElement>('.plus')!.disabled = g.jobs[j] >= R.people(g, N); }
+  if (!usable(tab)) tab = 'ash'; $('buy-tabs').hidden = !usable('stone');
+  for (const c of COINS) { const b = $('buy-tabs').querySelector<HTMLButtonElement>(`[data-tab=${c}]`)!; b.hidden = !usable(c); b.setAttribute('aria-selected', String(tab === c)); b.classList.toggle('ready', !over && things().some((t) => R.coinOf(N, t) === c && R.canBuy(g, N, t))); }
+  const at = N.sky[Math.min(g.broken, N.sky.length - 1)].id;
+  for (const t of things()) {
+    const b = button(t); b.hidden = R.coinOf(N, t) !== tab; if (b.hidden) continue;
+    const shut = R.needs(g, N, t), near = !shut || shut === at, has = R.owned(g, N, t); b.disabled = over || !R.canBuy(g, N, t);
+    const price = shut ? (near ? `Break ${SKY[shut].the}` : 'Not yet') : F.count(R.price(g, N, t)), what = near ? does(g, N, t) : 'Something further up', key = [has, price, what].join('|');
+    if (b.dataset.now === key) continue; b.dataset.now = key; b.classList.toggle('shut', !!shut);
+    b.querySelector('.icon')!.innerHTML = near ? icon(NAME[t].icon) : '?'; text(b.querySelector('small')!, shut ? '' : has ? `${has}` : 'new'); text(b.querySelector('b')!, near ? NAME[t].name : '?'); text(b.querySelector('.does')!, what);
+    b.querySelector('.price')!.innerHTML = shut ? price : `${icon(tab)}${price}`;
+  }
+}
+function drawHeaps(spot: (v: V) => { x: number; y: number }) {
+  const { g, N } = play;
+  for (const a of R.animalsOf(N)) {
+    const el = $('heaps').querySelector<HTMLElement>(`[data-heap=${a}]`)!, n = Math.floor(g.pile[a] + 1e-6), on = n > 0 && !R.isOver(g, N); el.hidden = !on; if (!on) continue;
+    const h = heapAt(a), p = spot({ x: h.x, y: 0.9 + Math.min(2.6, 0.42 * n ** (1 / 3)), z: h.z }); el.style.left = `${Math.round(p.x)}px`; el.style.top = `${Math.round(p.y) - (a === 'chickens' ? 0 : 22)}px`; text(el.querySelector('b')!, F.count(n));
+  }
+}
+let marked: Element | null = null;
+/** The first steps (first.ts): one line, and a mark on the button it means. */
+function drawStep() {
+  const s = $('news').hidden ? stepNow(tab) : null, at = s?.at(tab), el = at ? document.querySelector(at) : null; $('hint').hidden = !s; $('hint').dataset.step = s?.id ?? ''; if (s) text($('hint').firstElementChild as HTMLElement, s.words(tab));
+  if (el !== marked) { marked?.classList.remove('here'); el?.classList.add('here'); marked = el; }
+}
+function drawNews() {
+  const { news, N } = play, el = $('news'), on = news.length > 0 && !play.show && !R.isOver(play.g, N); el.hidden = !on; if (!on || el.dataset.now === news.join()) return;
+  el.dataset.now = news.join(); el.innerHTML = `${news.map((id) => `<b>${SKY[id].broke}</b>`).join('<br>')}${news.map((id) => `<span>${gained(N, id)}</span>`).join('')}`;
+}
+function drawEnding() {
+  const el = $('ending'), on = R.isOver(play.g, play.N) && !play.show; if (el.hidden === !on) return; el.hidden = !on; if (!on) return;
+  el.innerHTML = `<h1>${letters("That's all so far")}</h1><p>${F.clock(play.played)} · ${play.g.eruptions} eruptions</p><p>Did you want to keep going? Did Stone and Magma change what you did?</p>${TEST ? '<textarea readonly hidden aria-label="Run log"></textarea><div class="row"><button type="button" class="log">Copy the run log</button></div>' : ''}<div class="row"><button type="button" class="tell">Tell us</button><button type="button" class="again">Start over</button></div>`;
+  const again = el.querySelector<HTMLButtonElement>('.again')!; el.querySelector<HTMLButtonElement>('.tell')!.onclick = () => $('feedback-key').click();
+  if (TEST) { const log = el.querySelector<HTMLButtonElement>('.log')!; log.onclick = () => copyLog(log, el.querySelector('textarea')!); }
+  again.onclick = () => { if (again.dataset.sure) { restart(); save(); } else { again.dataset.sure = '1'; again.textContent = `Sure? ${touch ? 'Tap' : 'Click'} again`; } };
+}
+export async function copyLog(b: HTMLElement, area: HTMLTextAreaElement) { area.value = logText(); try { await navigator.clipboard.writeText(area.value); b.textContent = 'Copied'; } catch { area.hidden = false; area.select(); } }
+export function climb(meters: number | null, note = '') { $('climb').hidden = meters === null; if (meters !== null) { write($('climb-height'), F.height(meters)); text($('climb-note'), note); } }
+export function pop(words: string) { const at = $('ash').getBoundingClientRect(), el = document.createElement('div'); el.className = 'pop'; el.textContent = words; el.style.left = `${Math.max(70, at.left + at.width / 2)}px`; el.style.top = `${at.bottom + 34}px`; document.body.append(el); setTimeout(() => el.remove(), 1400); }
+export function draw(spot: (v: V) => { x: number; y: number }) { drawTop(); drawShop(); drawHeaps(spot); drawNews(); drawEnding(); drawStep(); text($('early'), play.saved ? 'Early version' : "This browser won't save"); }

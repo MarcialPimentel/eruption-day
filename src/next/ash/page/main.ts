@@ -1,5 +1,5 @@
 /**
- * The front page (index.html): the ash loop. Shape a thing from ash, fling it in, erupt, spend what comes back.
+ * The ash loop (ash.html, at /ash): the front page until the people version took over. Shape a thing from ash, fling it in, erupt, spend what comes back.
  * The island, sky, fire, print, sound and settings are the ones the village version (/before) uses, from src/next/page. They read that page's
  * `app`, so this page gives them a stand-in game: five things in the sky and no plots. It is never saved, and the village version's save is never touched.
  */
@@ -49,7 +49,7 @@ setupFeedback(() => ({
   screen: `ash version, ${play.show ? 'eruption' : R.calm(play.g, play.N) ? 'calm' : 'round'}`, goal: SKY[(R.next(play.g, play.N) ?? play.N.sky.at(-1)!).id].the, eruptions: play.g.eruptions, minutes: Math.floor(play.played / 60), ash: play.g.ash,
   plots: R.trunksOf(play.N).map((t) => `${t} ${play.g.bought[t]}`).join(', '), build: import.meta.env.VITE_BUILD_ID || 'local', size: `${innerWidth}x${innerHeight}`, browser: navigator.userAgent, run: play.log.slice(-10).join('; ').slice(-RUN_MAX),
 }), logText);
-setupTitle(world, play.g.eruptions > 0, { play: 'Shape animals from ash. Fling them in. See how high it goes.', carry: 'Back to your volcano, just as you left it.' }, location.protocol === 'file:' ? [] : [{ id: 'before', label: 'Last version', blurb: 'The village game. Your save there is safe.', run: () => location.assign('/before') }]);
+setupTitle(world, play.g.eruptions > 0, { play: 'Shape animals from ash. Fling them in. See how high it goes.', carry: 'Back to your volcano, just as you left it.' }, location.protocol === 'file:' ? [] : [{ id: 'newest', label: 'Newest version', blurb: 'Put people to work, and choose when to erupt.', run: () => location.assign('/') }, { id: 'before', label: 'Last version', blurb: 'The village game. Your save there is safe.', run: () => location.assign('/before') }]);
 if (TEST) void import('./panel').then((m) => m.openPanel({ world, eye, stand }));
 
 let shown: typeof play.show = null, struck = -1, heat = 0, sinceShow = 99;

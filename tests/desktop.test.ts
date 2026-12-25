@@ -12,7 +12,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 describe('the Windows app', () => {
   it('keeps everything the new game stores, and nothing else', () => {
-    const mine = { 'eruption-day-new-1': 'game', 'eruption-day-new-settings': 's', 'eruption-day-new-kept.5.over': 'old' };
+    const mine = { 'eruption-day-new-1': 'game', 'eruption-day-new-people-1': 'front', 'eruption-day-new-settings': 's', 'eruption-day-new-kept.5.over': 'old' };
     expect(pick({ ...mine, 'eruption-day-sandbox': 'the first game', other: 'x', 'eruption-day-new-odd': 4 })).toEqual(mine); expect(pick(null)).toEqual({});
   });
   it('saves and loads, and puts a damaged file aside instead of writing over it', () => {
@@ -27,7 +27,7 @@ describe('the Windows app', () => {
   it('packs what it loads and only the new game, signs and publishes nothing, and leaves the website alone', () => {
     const { build } = JSON.parse(read('desktop/package.json')) as { build: { files: (string | { filter: string[] })[]; publish?: unknown; win: { target: string[] } } }, files = build.files;
     for (const [, f] of main.matchAll(/(?:require\('\.\/|__dirname, ')([\w-]+\.\w+)'/g)) expect(files, f).toContain(f);
-    expect(files.flatMap((f) => (typeof f === 'string' ? [] : f.filter))).toEqual(['index.html', 'assets/**/*', '!assets/before-*', '!assets/old-*']);
+    expect(files.flatMap((f) => (typeof f === 'string' ? [] : f.filter))).toEqual(['index.html', 'assets/**/*', '!assets/ash-*', '!assets/before-*', '!assets/old-*']);
     expect(build.publish).toBeUndefined(); expect(build.win.target).toEqual(['dir']); expect(read('desktop/pack.mjs')).toContain('--publish never');
     expect(read('package.json')).not.toContain('electron');
   });

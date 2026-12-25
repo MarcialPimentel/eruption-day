@@ -1,0 +1,36 @@
+/* What the people version adds to the ash loop's styles. Every color comes from look.ts. */
+#heaps span { position: absolute; transform: translate(-50%, -100%); padding: 2px 9px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: 2px 3px 0 var(--ink); font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+#heaps .ic { width: 1.2em; height: 1.2em; vertical-align: -0.25em; margin-right: 4px; } #heaps span[hidden] { display: none; }
+#more { position: absolute; top: calc(100% + 8px); left: 0; display: flex; gap: 8px; } #more div { display: flex; align-items: center; gap: 5px; padding: 3px 9px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: 3px 4px 0 var(--ink); font-size: 13px; } #more div[hidden] { display: none; } #more b { font-size: 17px; font-variant-numeric: tabular-nums; } #more .ic { width: 20px; height: 20px; }
+#jobs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; } #jobs[hidden], #jobs div[hidden], #buy-tabs[hidden], #buy-tabs button[hidden], #steps button[hidden] { display: none; }
+#jobs div { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 5px; min-width: 0; color: var(--paper); } #jobs .who { grid-column: 1 / 3; grid-row: 1; font-size: 13px; line-height: 1.2; white-space: nowrap; } #jobs .who b { font-size: 17px; } #jobs small { display: block; min-height: 2.3em; font-size: 11px; line-height: 1.15; white-space: normal; } #jobs .ic { width: 17px; height: 17px; vertical-align: -3px; }
+#jobs button { min-height: 38px; padding: 0; font-size: 21px; font-weight: 700; line-height: 1; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); touch-action: manipulation; } #jobs button:disabled { opacity: 0.4; }
+#buys { display: grid; gap: 6px; min-width: 0; } #buy-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+#buy-tabs button { position: relative; min-height: 38px; padding: 4px 8px; font-size: 14px; font-weight: 700; background: var(--plankLight); color: var(--paper); border: 2px solid var(--paper); touch-action: manipulation; } #buy-tabs [aria-selected=true] { background: var(--paper); color: var(--ink); } #buy-tabs .ic { width: 18px; height: 18px; vertical-align: -4px; margin-right: 5px; }
+#buy-tabs i { display: none; } #buy-tabs .ready i { display: block; position: absolute; top: -5px; right: -4px; width: 13px; height: 13px; background: var(--erupt); border: 2px solid var(--ink); transform: rotate(45deg); }
+#steps { grid-template-columns: 1fr 1fr; } #steps button { grid-template-columns: 30px 1fr; justify-items: start; align-content: center; align-items: center; gap: 2px 6px; min-height: 84px; padding: 6px 8px; text-align: left; touch-action: manipulation; }
+#steps .about { display: block; } #steps .icon { grid-row: 1 / 3; } #steps small { display: inline; margin-left: 5px; font-size: 12px; font-variant-numeric: tabular-nums; } #steps .does { display: block; font-size: 11.5px; } #steps .price { grid-column: 2; }
+#hint.up { bottom: auto; top: calc(138px + env(safe-area-inset-top)); left: 8px; right: 68px; } #news { top: calc(138px + env(safe-area-inset-top)); }
+@media (min-width: 760px) {
+  #hint.up { right: auto; left: 8px; top: 136px; } #news { top: 136px; }
+  #tray { grid-template-columns: 230px minmax(270px, 330px) 1fr; grid-template-rows: auto 1fr; } #erupt { grid-column: 1; grid-row: 1 / 3; } #calm { grid-column: 2 / 4; } #buys { grid-column: 3; align-content: start; } #jobs { grid-column: 2; grid-auto-flow: row; align-content: start; } #jobs[hidden] + #buys { grid-column: 2 / 4; }
+  #jobs div { grid-template-columns: 40px 1fr 40px; align-items: center; } #jobs .who { grid-column: 2; padding-left: 4px; } #jobs small { min-height: 0; font-size: 12.5px; } #jobs .less { grid-column: 1; grid-row: 1; } #jobs button { min-height: 40px; }
+  #heaps span { font-size: 20px; } #buy-tabs button { min-height: 34px; } #steps { grid-template-columns: repeat(4, 1fr); } #steps:not(:has([data-coin=ash]:not([hidden]))) { grid-template-columns: repeat(3, 1fr); }
+  #steps button { grid-template-columns: 32px 1fr; min-height: 98px; padding: 6px 10px; } #steps .icon .ic { width: 30px; height: 30px; } #steps b { font-size: 15px; } #steps .does { font-size: 12.5px; } #steps .price { font-size: 17px; }
+}
+@media (min-width: 760px) and (max-width: 1100px) { #tray { grid-template-columns: 170px 240px 1fr; } #steps { grid-template-columns: 1fr 1fr !important; } }
+@media (max-width: 759px) {
+  #tray { gap: 5px; } #jobs div { grid-template-columns: 36px 1fr 36px; align-items: center; } #jobs .less { grid-column: 1; grid-row: 1; } #jobs .plus { grid-column: 3; grid-row: 1; } #jobs button { min-height: 36px; }
+  #jobs .who { display: contents; } #jobs .who b { grid-column: 2; grid-row: 1; text-align: center; } #jobs .who .ic { display: none; } #jobs .who span { grid-column: 1 / 4; grid-row: 2; font-weight: 700; font-size: 12px; line-height: 1; } #jobs small { grid-column: 1 / 4; grid-row: 3; min-height: 1.1em; font-size: 10.5px; white-space: nowrap; overflow: hidden; }
+  #steps button { min-height: 74px; padding: 4px 7px; } #steps .does { font-size: 11px; line-height: 1.1; } #steps b { font-size: 13.5px; } #buy-tabs button { min-height: 34px; } #heaps span { font-size: 13px; padding: 1px 5px; } #hint.up { font-size: 14px; }
+}
+/* The first steps: one line that can be skipped, and a mark on the button it means. */
+#hint { display: flex; align-items: center; gap: 4px; padding: 2px 0 2px 12px; text-align: left; } #hint[hidden] { display: none; } #hint span { flex: 1; min-width: 0; padding: 5px 0; } #hint button { flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--paper); font-size: 17px; pointer-events: auto; touch-action: manipulation; }
+#tray .here { animation: here 1.1s ease-in-out infinite alternate; position: relative; z-index: 1; } @keyframes here { from { outline: 3px solid var(--erupt); outline-offset: 0; } to { outline: 3px solid var(--erupt); outline-offset: 5px; } }
+@media (prefers-reduced-motion: reduce) { #tray .here { animation: none; outline: 4px solid var(--erupt); outline-offset: 2px; } } .calm #tray .here { animation: none; outline: 4px solid var(--erupt); outline-offset: 2px; }
+#howto ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 9px; } #howto li { display: flex; gap: 10px; align-items: flex-start; } #howto .ic { flex: none; width: 28px; height: 28px; } #howto li b { display: block; } #howto small { display: block; margin-top: 8px; color: var(--muted); }
+#ending .tell { background: var(--good); color: var(--paper); }
+/* Bigger words on a phone: Feedback and Settings sit beside the Ash, where the panel can't cover them, and the first steps go under Stone and Magma. */
+@media (max-width: 759px) {
+  :is([data-text=big], [data-text=bigger]) { & #feedback-key { top: calc(8px + env(safe-area-inset-top)); right: 60px; } & #settings-key { top: calc(8px + env(safe-area-inset-top)); } & #early { display: none; } & #hint.up { top: calc(172px + env(safe-area-inset-top)); right: 8px; } & #news { top: calc(172px + env(safe-area-inset-top)); } & #top { z-index: 3; } & #heaps { z-index: 0; } }
+}

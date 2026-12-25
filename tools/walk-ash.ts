@@ -1,12 +1,12 @@
 /**
- * npm run walk:ash -- [pc|phone] [start|miss|sling|end|whole]: plays the packed front page in a hidden, muted Chrome with real mouse or touch input.
+ * npm run walk:ash -- [pc|phone] [start|miss|sling|end|whole]: plays the packed ash loop in a hidden, muted Chrome with real mouse or touch input.
  * It reads the game to see what's ready, but every action goes through the screen. Parts run side by side.
  */
 import { mkdirSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 
-const file = resolve('play/eruption-day-new.html'), shots = resolve('walk-pictures/ash'), failures: string[] = []; statSync(file); mkdirSync(shots, { recursive: true });
+const file = resolve('play/eruption-day-ash.html'), shots = resolve('walk-pictures/ash'), failures: string[] = []; statSync(file); mkdirSync(shots, { recursive: true });
 type P = { x: number; y: number };
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
 

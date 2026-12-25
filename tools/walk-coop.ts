@@ -1,0 +1,52 @@
+/** npm run walk:coop -- [pc|phone] [start|look|whole]: plays the packed front page (the people version) in a hidden, muted Chrome with real clicks or taps. Pictures go to walk-pictures/coop. */
+import { mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { chromium } from 'playwright-core';
+import { OTHERS, pick, work } from '../sim/coop/player';
+import { numbers } from '../src/next/coop/numbers';
+import * as R from '../src/next/coop/rules';
+
+const who = process.argv[2] ?? 'pc', part = process.argv[3] ?? 'start', phone = who === 'phone', out = 'walk-pictures/coop/', failures: string[] = []; mkdirSync(out, { recursive: true });
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
+const page = await (await browser.newContext(phone ? { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 760 } })).newPage(); page.setDefaultTimeout(15000);
+await page.addInitScript('window.__name = (f) => f'); page.on('pageerror', (e) => failures.push(`page error ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error') failures.push(`console ${m.text()}`); });
+const check = (ok: boolean, what: string) => { console.log(`${who} ${part}: ${ok ? 'ok' : 'FAILED'} ${what}`); if (!ok) failures.push(what); };
+const shot = (name: string) => page.screenshot({ path: `${out}${who}-${name}.jpg`, type: 'jpeg', quality: 80 }), press = (s: string) => (phone ? page.tap(s) : page.click(s)), wait = (ms: number) => page.waitForTimeout(ms);
+const g = () => page.evaluate(() => { const { play } = (window as any).__coop; return { ...structuredClone(play.g), show: !!play.show, log: play.log as string[], played: play.played as number }; });
+const fast = (x: number) => page.evaluate((x) => { (window as any).__coop.play.speed = x; }, x), jump = (n: string) => page.evaluate((n) => (window as any).__coop.jumpTo(n), n);
+await page.goto(`file:///${resolve('play/eruption-day-new.html').replaceAll('\\', '/')}`); await page.waitForFunction(() => '__coop' in window); await wait(600);
+
+if (part === 'start') {
+  await shot('1-title'); await page.keyboard.press('Enter'); await wait(900); await shot('2-new');
+  check((await g()).ash === 10 && await page.locator('#erupt').isDisabled(), 'starts with 10 Ash and nothing to erupt');
+  await press('[data-thing=chickens]'); check((await g()).homes.chickens === 1 && (await g()).ash === 0, 'the Ash buys a coop'); await wait(9000); await shot('3-pile');
+  const n = (await g()).pile.chickens; check(n > 7 && n < 13, `chickens pile up by themselves (${n.toFixed(1)})`);
+  await page.keyboard.press('Space'); await wait(200); check((await g()).eruptions === 0, 'Space never erupts by accident');
+  await press('#erupt'); await wait(700); await shot('4-pouring'); await wait(1600); await shot('5-erupting'); check((await g()).pile.chickens > 1, 'the coop keeps going during the eruption');
+  await page.waitForFunction(() => !(window as any).__coop.play.show); await wait(1500); const a = await g(); check(a.ash >= 8 && a.ash <= 14, `Ash comes back for what went up (${a.ash})`);
+  const coops = a.homes.chickens; await fast(4); await wait(9000); await fast(1); await press('#erupt'); await page.waitForFunction(() => !(window as any).__coop.play.show); await wait(400); await shot('6-news'); check((await g()).broken >= 1, 'a bigger pile breaks the seagull'); await wait(1000);
+  const b = await page.locator('[data-thing=chickens]').boundingBox(); if (phone) { await press('[data-thing=chickens]'); await press('[data-thing=chickens]'); } else { await page.mouse.move(b!.x + 30, b!.y + 30); await page.mouse.down(); await wait(900); await page.mouse.up(); } check((await g()).homes.chickens >= coops + 2, 'more coops, by holding or tapping again'); await wait(800); await shot('7-shop');
+  check(await page.locator('[data-job=dig] .plus').isVisible() && (await g()).jobs.herd === 2, 'two people join and start out herding');
+  await press('[data-job=dig] .plus'); await fast(8); await wait(2500); await fast(1); const dug = await g(); check(dug.jobs.dig === 1 && dug.jobs.herd === 1 && dug.stone > 10, `one digs, and Stone comes in (${dug.stone.toFixed(0)})`); await shot('8-jobs');
+  await jump('First Magma'); await wait(300); await press('[data-tab=stone]'); await press('[data-thing=sieve]'); await press('[data-tab=magma]'); await wait(200); await shot('9-magma'); await press('[data-thing=startle]'); const two = await g(); check(two.machines.sieve === 1 && two.gifts.startle === 1 && two.magma === 0, 'Stone buys a machine and Magma a gift');
+  const before = await g(); await page.reload(); await page.waitForFunction(() => '__coop' in window); const after = await g(); check(after.homes.chickens === before.homes.chickens && after.broken === before.broken && after.gifts.startle === 1 && after.jobs.dig === before.jobs.dig, 'a reload keeps the game');
+}
+if (part === 'look') {
+  await page.keyboard.press('Enter'); for (const [i, m] of ['First people', 'First Magma', 'Cows', 'Biggest piles'].entries()) { await jump(m); await page.evaluate((i) => (window as any).__coop.world.night(i === 2 ? 1 : 0), i); await wait(1500); await shot(`look-${i + 1}`); }
+  const cost = await page.evaluate(() => (window as any).__coop.world.cost()); await press('#erupt'); await wait(600); await shot('look-5-pouring'); let top = 0; for (let i = 0; i < 12; i++) { await wait(300); top = Math.max(top, await page.evaluate(() => (window as any).__coop.world.cost().triangles)); if (i === 4) await shot('look-6-erupting'); }
+  const fps = await page.evaluate(() => new Promise<number>((d) => { let n = 0; const t = performance.now(), f = () => (++n && performance.now() - t < 2000 ? requestAnimationFrame(f) : d(n / 2)); f(); })); console.log(`${who}: biggest piles ${cost.draws} draws, ${cost.triangles} triangles; erupting ${top}; ${fps} frames a second here`);
+  const over = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#steps button')].filter((b) => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1).map((b) => b.dataset.thing)); check(!over.length, `every word fits in the shop ${over}`);
+  await jump('The end'); await wait(500); await shot('look-7-end'); check(await page.locator('#ending').isVisible(), 'the end screen shows');
+}
+if (part === 'whole') {
+  // Chooses like the simulator's thoughtful player and presses the page’s own buttons, at 20 times speed.
+  const N = numbers(); await page.keyboard.press('Enter'); await fast(20); const until = Date.now() + 95000; let last = 0;
+  while (Date.now() < until && !(await page.locator('#ending').isVisible())) {
+    const now = await g(), me = OTHERS.find((p) => p.name.startsWith('Mixes'))!, want = (['ash', 'stone', 'magma'] as const).map((c) => pick(now, N, me, c)).find((t) => t && R.canBuy(now, N, t)), jobs = work(now, N, me), short = R.jobsOf(N).find((j) => now.jobs[j] < jobs[j]);
+    if (short) await page.evaluate((j) => document.querySelector<HTMLElement>(`[data-job=${j}] .plus`)!.click(), short);
+    else if (want) await page.evaluate((t) => document.querySelector<HTMLElement>(`[data-thing=${t}]`)!.click(), want);
+    else if (!now.show && R.canErupt(now, N) && (now.played - last > 30 || R.heightOf(now, N) >= R.next(now, N)!.height)) { last = now.played; await page.evaluate(() => document.getElementById('erupt')!.click()); } else await wait(60);
+  }
+  const end = await g(); check(await page.locator('#ending').isVisible(), `reaches the end in ${(end.played / 60).toFixed(1)} minutes, ${end.eruptions} eruptions, ${end.broken} broken`); await shot('end'); console.log(end.log.filter((l: string) => /BROKE/.test(l)).join('\n'));
+}
+await browser.close(); console.log(failures.length ? `FAILED:\n- ${failures.join('\n- ')}` : 'Everything passed.'); process.exit(failures.length ? 1 : 0);
