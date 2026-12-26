@@ -12,6 +12,12 @@ Eruption Day already has the launch, the sky to break, the camera that follows, 
 - **Lost:** jobs for people, Stone, machines, and doing things by hand.
 - **The strongest case against:** it would be Eruption Day's sixth loop this week with the fifth (the Big One) unplayed, and the simulator can't yet hold the pacing past the first hour.
 
+## What Marz has said so far (2026-12-25)
+
+- "i dont mind multiuple chains": more than one chain is allowed. Which kind is question 2 below.
+- "whieklgame is closed it should increment": it grows while closed. This is in the Decision Log.
+- "hour by hour probably doesnt need to be the rule, it should scale logrithmaically": no timetable. Each row takes longer to reach than the one before. Also in the Decision Log.
+
 ## Why Eruption Day isn't pure today
 
 1. **Nothing makes the makers.** Coops make chickens, but nothing makes coops. This is "Not sure I see the progression past farm animals".
@@ -43,11 +49,11 @@ Eruption Day already has the launch, the sky to break, the camera that follows, 
 - **Minute 10:** erupt now for Ash, or grow one more row first?
 - **Hour 1, the mid-game:** Heat no longer buys everything. Which rows get Breed and which get Keep, and how far past your last height to push before erupting.
 
-## The scale, hour by hour
+## The scale
 
-A target taken from the other AI's notes, which I agree with: keep the things you can picture (barns, towns, islands) on screen for longer, and hold the cosmic rows for the end. It matches the six scales already in the GDD.
+The order below stands; the hours beside it do not. Marz's rule is that each row takes longer than the last. As a rough sum, if each of 14 rows takes 1.4 times as long as the one before and the first takes a minute, the last takes about two hours and the whole chain about six and a half. A night away then moves a late game on by about one row, not by a whole scale, which is the problem the simulator kept hitting.
 
-| When | Rows | What it feels like |
+| Roughly | Rows | What it feels like |
 |---|---|---|
 | Hour 1 | Chicken, Coop, Farm, Village, Town | An eruption every few minutes; whole towns pile up on the rim |
 | Hours 2 to 3 | Island, Mountain range, Continent, Moon | The launch leaves the Earth |
@@ -93,11 +99,10 @@ A throwaway simulator, under a second per run, with simple pretend players: one 
    - **A. Yes.** (my pick)
    - B. Yes to the chain, but as a new game.
    - C. No: the two chains, or the factory.
-2. **What happens while the game is closed?** (The chain also means nothing is done by hand, pillar 4.)
-   - **A. It grows for the first hour away, then waits.** (my pick: a night can't skip a scale)
-   - B. It grows at full speed, as Swarm Simulator does.
-   - C. Nothing, as Eruption Day's rules say today.
-3. **What is built first?**
-   - **A. The chain's simulator in the repo, with the hour-by-hour table as its targets. The page comes once it meets them.** (my pick)
-   - B. A rough playable now, tuned by playing.
-   - C. Neither until Marz has played the Big One.
+2. **Which kind of "multiple chains"?**
+   - **A. A short chain for each scale** (barnyard, settlement, land, planets, galaxies). Old chains keep running while you work the newest, so an eruption never empties everything. (my pick)
+   - B. An engine chain and a payload chain, as the other AI wrote. In the simulator this had one best order every time.
+   - C. Keep it to one long chain.
+3. **While closed, does it grow without limit?**
+   - **A. Yes, with each row taking longer than the last so a night is worth about one row.** (my pick, now that there is no timetable)
+   - B. Only for a set time, such as the first hours away.
