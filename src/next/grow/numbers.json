@@ -1,0 +1,59 @@
+{
+  "show": {"seconds": 5.5, "charge": 0.24, "top": 0.66, "hit": 0.13},
+  "hand": {"stoke": 1, "stokeShare": 0.25, "dig": 1, "digShare": 0.25},
+  "rise": 1.12,
+  "rows": [
+    {"id": "chicken", "opens": "", "heat": 10, "below": 0, "rate": 1, "weight": 1},
+    {"id": "coop", "opens": "dragonfly", "heat": 150, "below": 5, "rate": 0.25, "weight": 20},
+    {"id": "farm", "opens": "kite", "heat": 4000, "below": 5, "rate": 0.12, "weight": 400},
+    {"id": "village", "opens": "plane", "heat": 120000, "below": 5, "rate": 0.06, "weight": 8000},
+    {"id": "town", "opens": "station", "heat": 4000000, "below": 5, "rate": 0.03, "weight": 160000},
+    {"id": "city", "opens": "moon", "heat": 150000000, "below": 5, "rate": 0.015, "weight": 3200000}
+  ],
+  "diggers": [
+    {"id": "digger", "opens": "kite", "ash": 5, "below": 0, "rate": 0.5},
+    {"id": "crew", "opens": "clouds", "ash": 60, "below": 4, "rate": 0.1},
+    {"id": "mine", "opens": "station", "ash": 1500, "below": 4, "rate": 0.04},
+    {"id": "quarry", "opens": "comet", "ash": 60000, "below": 4, "rate": 0.015}
+  ],
+  "materials": [
+    {"id": "sand", "from": "", "opens": "seagull", "hard": 1, "ore": 1, "heat": 0, "ash": 0, "temp": 0},
+    {"id": "rock", "from": "", "opens": "clouds", "hard": 6, "ore": 1, "heat": 0, "ash": 0, "temp": 0},
+    {"id": "basalt", "from": "rock", "opens": "plane", "hard": 6, "ore": 3, "heat": 4000, "ash": 0, "temp": 20000},
+    {"id": "iron", "from": "", "opens": "station", "hard": 80, "ore": 1, "heat": 200000, "ash": 0, "temp": 1000000},
+    {"id": "steel", "from": "iron", "opens": "moon", "hard": 80, "ore": 3, "heat": 10000000, "ash": 400, "temp": 60000000},
+    {"id": "comet", "from": "", "opens": "comet", "hard": 3000, "ore": 1, "heat": 600000000, "ash": 8000, "temp": 4000000000}
+  ],
+  "body": {"size": 20, "strength": 60, "wide": 2, "tall": 2, "each": 10, "course": 8, "grow": 1.4},
+  "ash": {"per": 0.5, "power": 0.3, "settle": 45, "slower": 1.3},
+  "bombs": {"n": 3, "share": 0.15, "most": 9},
+  "big": {"opens": "edge", "more": 4, "per": 0.07, "floor": 12, "power": 2},
+  "tree": [
+    {"id": "hens", "needs": "", "magma": 4, "power": 4},
+    {"id": "hatch", "needs": "hens", "magma": 12, "power": 3},
+    {"id": "nest", "needs": "hatch", "magma": 40, "power": 5},
+    {"id": "picks", "needs": "", "magma": 4, "power": 8},
+    {"id": "seams", "needs": "picks", "magma": 12, "power": 5},
+    {"id": "sapper", "needs": "seams", "magma": 40, "power": 4},
+    {"id": "bellows", "needs": "", "magma": 4, "power": 4},
+    {"id": "mason", "needs": "bellows", "magma": 12, "power": 4},
+    {"id": "bedrock", "needs": "mason", "magma": 40, "power": 16},
+    {"id": "ashfall", "needs": "", "magma": 4, "power": 4},
+    {"id": "walls", "needs": "ashfall", "magma": 12, "power": 4},
+    {"id": "crater", "needs": "ashfall", "magma": 12, "power": 4},
+    {"id": "stoker", "needs": "walls", "magma": 40, "power": 4},
+    {"id": "core", "needs": "bedrock", "magma": 150, "power": 10}
+  ],
+  "sky": [
+    {"id": "dragonfly", "height": 2, "need": 100},
+    {"id": "seagull", "height": 30, "need": 1200},
+    {"id": "kite", "height": 150, "need": 19000},
+    {"id": "clouds", "height": 2000, "need": 610000},
+    {"id": "plane", "height": 11000, "need": 79000000},
+    {"id": "edge", "height": 100000, "need": 10000000000},
+    {"id": "station", "height": 420000, "need": 640000000000},
+    {"id": "moon", "height": 384000000, "need": 160000000000000},
+    {"id": "comet", "height": 75000000000, "need": 84000000000000000},
+    {"id": "jupiter", "height": 630000000000, "need": 350000000000000000000}
+  ]
+}
