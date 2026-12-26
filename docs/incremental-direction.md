@@ -86,6 +86,19 @@ A throwaway simulator with a perfect pretend player, three sittings a day (90 mi
 
 So the first hour holds up, and the days after need tuning before a build. The helper wasn't simulated.
 
+## The other volcano idea Marz shared
+
+Another AI proposed a pressure-and-eruption clicker. Weighed against Marz's words, "straight up incremental" and "less like nguidle that has SO many sub systems":
+
+- **It has six or seven numbers:** Heat, Pressure, Ash, Obsidian, Magma, and Glass or Islands. That is twice this page's cap, and each has its own rule.
+- **Its tiers are a longer shop, not a chain.** Every building is bought with Ash and pays out by itself. Nothing makes the makers, which is the same gap Eruption Day has.
+- **Pressure is mostly a wait.** Away from the game it stops at 99% until you press the button. Marz ruled out "a pressure or timing mechanic" on 2026-12-22, and "erupt now or hold" is what the people version already tests.
+- **The animals are gone.** Without launching chickens, goats and cows it could be any volcano game.
+
+**Taken:** the reset is always set off by hand; a big-number library from the first build; a new place as the reward for a reset; and its sub-genre question, answered here as a quiet idle game of short visits, with no tapping for money.
+
+**Left:** tapping for Heat, pressure, prices that rise with each one owned (they turn "which row?" into sums), and the extra currencies. Its glow, shake, zoom-out and rumble are good, and belong to Eruption Day's show.
+
 ## Marz decides
 
 1. **Where does the pure incremental live?**
