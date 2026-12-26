@@ -58,3 +58,83 @@ Written by `npm run sim:grow`. The players are pretend, and how they press and c
 | moon | 50 min | 74 min | 71 min | 66 min |
 | comet | 64 min | 1.8 h | 1.6 h | 82 min |
 | jupiter | 1.8 h | 2.2 h | 1.9 h | 2.3 h |
+
+<!-- written by hand below this line; `npm run sim:grow` keeps it -->
+
+## Why the page's walker took 6 hours (2026-12-26)
+
+The Studio Head ran `npm run walk:grow -- pc whole`: 6.3 hours of game time against the builder's 1.8, sitting at 6 broken through Big Ones 2 to 6 with 0 wide and 20 tall each time. The question: is that the walker, or a trap a real player could fall into? No number was changed to answer it.
+
+**Answer: mostly the walker, but there is a real, smaller trap under it.**
+
+### What the walker did wrong (not the game)
+
+1. **It couldn't see the buttons change.** The walker presses in bursts of 40 moves, and the page only redraws between bursts. A button greyed out at the start of a burst stayed greyed out for up to 27 minutes of game time. With that fixed (`GROW_EYES=live`, which presses anyway and lets the rules refuse), the same walk on the real page finished in **4.1 hours, not 6.3**. A person's screen redraws every frame, so this part can't happen to them.
+2. **It set off the Big One the moment it ran out of things to build.** After a Big One the mountain is sand and rock again: 20 courses. The next material needs the space station broken first. So the walker built 20 courses, had nothing left to build, and set off the next Big One about 20 minutes later for little Magma. That is the "0 wide, 20 tall" loop: seven Big Ones in a row at 6 broken, in the fixed run too.
+3. **It never kept more chickens than 1.5 times what the crater fits, and held its Heat.** With few chickens and a lot of Heat, the bar's line said "walls" every time, so every course went tall.
+
+Played by the rules alone (`npx tsx sim/grow/walker.ts`), the walker's habits with eyes that see at once finish in about 2.5 hours whichever one habit is changed:
+
+| The walker, with | Finished | Eruptions | Big Ones | Shape at each of the first Big Ones | The bar said, at each course | Sky's edge to space station |
+|---|---|---|---|---|---|---|
+| eyes that see every change at once, as a person does | 2.6 h | 124 | 9 | 11w 12t at 29 min; 4w 20t at 41 min; 8w 20t at 54 min; 12w 20t at 71 min; 20w 20t at 81 min | 211 tall, 172 wide, 4 neither | 31 min |
+| eyes that see at once, wide and tall by turns | 2.5 h | 126 | 9 | 12w 11t at 29 min; 12w 12t at 44 min; 14w 14t at 59 min; 16w 16t at 73 min; 20w 20t at 83 min | 262 tall, 121 wide, 4 neither | 37 min |
+| eyes that see at once, no limit on chickens | 2.5 h | 120 | 9 | 12w 12t at 31 min; 4w 20t at 42 min; 10w 20t at 52 min; 14w 20t at 62 min; 19w 21t at 72 min | 214 tall, 177 wide, 1 neither | 19 min |
+| eyes that see at once, a Big One only when it pays 3 times the last | 2.5 h | 114 | 5 | 11w 12t at 29 min; 11w 20t at 53 min; 21w 24t at 88 min; 30w 30t at 120 min; 31w 29t at 143 min | 143 tall, 128 wide, 4 neither | 15 min |
+| eyes that see at once, and all three changed | 2.4 h | 113 | 5 | 12w 11t at 30 min; 16w 15t at 56 min; 23w 22t at 85 min; 30w 30t at 117 min; 30w 30t at 140 min | 197 tall, 74 wide, 4 neither | 19 min |
+| eyes that see at once, and looking every 8 seconds | 2.4 h | 123 | 9 | 12w 11t at 27 min; 4w 20t at 39 min; 8w 20t at 50 min; 12w 20t at 67 min; 20w 20t at 77 min | 211 tall, 172 wide, 4 neither | 29 min |
+
+That replay does not reproduce the page's 4.1 hours or its all-tall shape (it builds 4 to 12 wide), so about an hour and a half of the page's time is **not explained yet**. The likely place is how long the walker sits in the loop in point 2; it should be pinned down before any number moves.
+
+### What a real player could fall into
+
+The simulator's builder with only the shape changed (`npx tsx sim/grow/shape.ts`):
+
+| How each course is built | Finished | Eruptions | Big Ones | Shape at the first Big Ones (wide, tall) | From the sky's edge to the space station |
+|---|---|---|---|---|---|
+| All tall | 2.5 h | 76 | 9 | 1w 29t, 1w 29t, 1w 36t, 1w 39t, 1w 39t | 11 min |
+| One wide in ten | 2.2 h | 68 | 9 | 3w 27t, 3w 27t, 4w 32t, 4w 36t, 4w 36t | 9 min |
+| One wide in four | 1.7 h | 67 | 8 | 6w 17t, 8w 22t, 8w 23t, 10w 30t, 10w 30t | 15 min |
+| Half and half | 1.6 h | 66 | 8 | 12w 11t, 13w 12t, 16w 16t, 19w 18t, 20w 20t | 12 min |
+| Three wide in four | 2.1 h | 55 | 10 | 19w 7t, 22w 8t, 22w 8t, 30w 10t, 30w 10t | 25 min |
+| Nine wide in ten | 3.3 h | 71 | 11 | 27w 3t, 27w 3t, 27w 3t, 27w 3t, 27w 3t | 42 min |
+| All wide | 5.8 h | 105 | 12 | 30w 0t, 30w 0t, 30w 0t, 30w 0t, 30w 0t | 54 min |
+| Whatever the bar's line says | 1.6 h | 66 | 8 | 10w 13t, 10w 15t, 14w 18t, 18w 20t, 17w 23t | 11 min |
+
+- **Building only wide is the real trap: 5.8 hours, more than three times the best.** Wide looks like the generous choice ("fits more chickens"), and nothing stops a player doing it. The bar does say "walls" to that player, at every one of their courses.
+- **Building only tall costs about an hour** (2.5 hours against 1.6). Not a trap, but a slow game.
+- **Doing what the bar's line says is as good as the best fixed mix** (1.6 hours), and stays so for every kind of player tried:
+
+| A player who does what the bar says, and | Finished | Eruptions | Big Ones | Shape at the first Big Ones (wide, tall) | From the sky's edge to the space station |
+|---|---|---|---|---|---|
+| spends Heat on living things (the builder) | 1.6 h | 66 | 8 | 10w 13t, 10w 15t, 14w 18t, 18w 20t, 17w 23t | 11 min |
+| keeps half the walls full of Heat | 1.6 h | 66 | 8 | 10w 13t, 10w 15t, 14w 18t, 18w 20t, 17w 23t | 11 min |
+| keeps the walls full of Heat, erupts when full | 1.6 h | 54 | 8 | 10w 13t, 10w 15t, 14w 18t, 16w 21t, 17w 23t | 11 min |
+| saves Heat for the forge | 1.8 h | 67 | 9 | 12w 11t, 12w 13t, 16w 17t, 18w 22t, 20w 20t | 12 min |
+| saves for the forge and keeps the walls full | 1.8 h | 66 | 9 | 12w 11t, 12w 13t, 16w 17t, 18w 22t, 20w 20t | 12 min |
+| erupts at random | 2.0 h | 38 | 7 | 12w 13t, 14w 17t, 14w 20t, 18w 22t, 24w 32t | 0 min |
+| presses once every ten seconds | 2.2 h | 76 | 8 | 11w 12t, 11w 14t, 12w 20t, 16w 20t, 18w 22t | 21 min |
+
+- **Early Big Ones alone don't trap anyone.** Setting it off for barely more Magma than last time still finishes in 1.6 to 2 hours:
+
+| Sets off the Big One | Finished | Eruptions | Big Ones | Shape at the first Big Ones (wide, tall) | From the sky's edge to the space station |
+|---|---|---|---|---|---|
+| when it pays 3 times the last (the builder) | 1.8 h | 72 | 6 | 11w 12t, 11w 14t, 15w 18t, 20w 22t, 29w 31t | 11 min |
+| when it pays 1.5 times the last | 87 min | 66 | 9 | 11w 12t, 11w 14t, 13w 15t, 15w 17t, 17w 20t | 11 min |
+| when it pays a little more than the last | 1.6 h | 70 | 12 | 11w 12t, 11w 13t, 11w 14t, 12w 14t, 12w 15t | 20 min |
+| a little more than the last, all tall | 2.0 h | 62 | 11 | 1w 29t, 1w 29t, 1w 30t, 1w 31t, 1w 33t | 11 min |
+| 1.5 times the last, all tall | 1.8 h | 60 | 9 | 1w 29t, 1w 29t, 1w 33t, 1w 38t, 1w 39t | 11 min |
+| 3 times the last, all tall | 2.5 h | 76 | 9 | 1w 29t, 1w 29t, 1w 36t, 1w 39t, 1w 39t | 11 min |
+
+### The one thing in the game that feeds it
+
+When the mountain is too small for the next thing, the bar's line tells the player to build "what there is most to put in": walls if Heat is the fuller of the two, the crater if chickens are. That is right for a player who spends Heat on chickens. For one who sits on Heat (as the walker did), it says "walls" every time, and each tall course makes it say "walls" again. A real player who hoards Heat and obeys the line could drift tall and lose up to an hour.
+
+### For the tuning PR, once Marz has played
+
+Proposals only. None is built.
+
+- Watch for it in Marz's game log: the shape at each Big One, and the minutes between breaking the sky's edge and the space station.
+- If wide-only shows up in play, make it visible: say what holds the eruption back in plainer words, or show the crater and the walls side by side so a lopsided mountain looks lopsided.
+- Consider having the line weigh the shape itself, not only what is in stock, so it can't keep saying "walls" to a mountain that is already 20 tall and 0 wide.
+- Make `GROW_EYES=live` the walker's normal way, and give it the builder's Big One rule, so the walk measures the game and not its own blind spots.

@@ -1,5 +1,5 @@
 /** npm run sim:grow: plays the grow-the-volcano version with pretend players and writes docs/balance/grow.md. It says plainly what holds and what doesn't. */
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { setPriority } from 'node:os';
 import { numbers } from '../../src/next/grow/numbers';
 import { DAYS, game, PLANS, type Day, type Plan, type Run } from './player';
@@ -27,4 +27,6 @@ const out = ['# Grow the volcano in the simulator', '', 'Written by `npm run sim
   ...days.flatMap((d) => Object.entries(PLANS).map(([id, p]) => `| ${WHO[d]} | ${p.name} | ${done(all[d][id])} | ${all[d][id].eruptions} | ${all[d][id].bigs} | ${clock(all[d][id].gap)} |`)),
   '', '## When each thing breaks, for someone who never leaves', '', `| Thing | ${WAYS.map((w) => PLANS[w].name.split(':')[0]).join(' | ')} |`, `|---|${WAYS.map(() => '---').join('|')}|`,
   ...N.sky.map((s, i) => `| ${s.id} | ${WAYS.map((w) => (S[w].broke[i] !== undefined ? clock(S[w].broke[i]) : 'never')).join(' | ')} |`), ''];
-writeFileSync('docs/balance/grow.md', out.join('\n')); console.log(out.join('\n'));
+// Findings written by hand sit below this line in the file, and are kept.
+const HAND = '<!-- written by hand below this line; `npm run sim:grow` keeps it -->', old = existsSync('docs/balance/grow.md') ? readFileSync('docs/balance/grow.md', 'utf8') : '', kept = old.includes(HAND) ? old.slice(old.indexOf(HAND)) : '';
+writeFileSync('docs/balance/grow.md', out.join('\n') + (kept ? '\n' + kept : '')); console.log(out.join('\n'));
