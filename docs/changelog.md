@@ -5,6 +5,7 @@ What players see change at https://eruption.marz.gg, newest first. Merged pull r
 ## 2026-12-26: One chain, hurry an eruption
 
 - Click or tap the volcano to hurry an eruption. One that breaks something always plays out.
+- The boxes at the top stay still while their numbers change.
 - Clearer words on **Breed** and **Keep**. What they do and cost is the same.
 
 ## 2026-12-26: a new version to try, One chain
