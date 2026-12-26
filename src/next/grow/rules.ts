@@ -43,7 +43,7 @@ export const digRate = (g: Game, N: Numbers, k: number) => N.diggers[k].rate * (
 /** Heat a second, and ore a second before a seam's hardness. */
 /** The mountain's own warmth: a little Heat a second whatever happens, so nobody is ever left with nothing. */
 const warm = (g: Game, N: Numbers) => N.hand.warm + leaf(g, N, 'stoker', 0) * N.hand.stoke * leaf(g, N, 'picks');
-export const heatRate = (g: Game, N: Numbers) => g.rows[0] * rate(g, N, 0) + warm(g, N);//leaf(g, N, 'stoker', 0) * N.hand.stoke * leaf(g, N, 'picks');
+export const heatRate = (g: Game, N: Numbers) => g.rows[0] * rate(g, N, 0) + warm(g, N);
 export const oreRate = (g: Game, N: Numbers) => g.dig[0] * digRate(g, N, 0) + (seams(g, N).length ? leaf(g, N, 'sapper', 0) * N.hand.dig * leaf(g, N, 'picks') : 0);
 /** The seams that can be dug: every open material with ground of its own. */
 export const seams = (g: Game, N: Numbers) => N.materials.map((_, m) => m).filter((m) => opened(g, N, N.materials[m].opens) && !N.materials[m].from);
