@@ -83,6 +83,6 @@ describe('grow the volcano: words and shapes', () => {
   it('keeps its colors in look.ts, its rules free of graphics, and its test scene out of the live game', () => {
     for (const f of readdirSync('src/next/grow/page')) expect(readFileSync(`src/next/grow/page/${f}`, 'utf8'), f).not.toMatch(/['"\s:(]#[0-9a-f]{3,8}['";\s),]|rgba?\(|hsla?\(|0x[0-9a-f]{6}/i);
     for (const f of ['rules.ts', 'numbers.ts', 'names.ts']) expect(readFileSync(`src/next/grow/${f}`, 'utf8'), f).not.toMatch(/from ['"](three|.*page)/);
-    const main = readFileSync('src/next/grow/page/main.ts', 'utf8'); expect(main).not.toMatch(/import .*from '\.\/panel'/); expect(main).toContain("if (TEST) void import('./panel')"); expect(readFileSync('.dockerignore', 'utf8')).toContain('!grow.html');
+    const main = readFileSync('src/next/grow/page/main.ts', 'utf8'); expect(main).not.toMatch(/import .*from '\.\/panel'/); expect(main).toContain("if (TEST) void import('./panel')");
   });
 });

@@ -4,7 +4,7 @@ One long chain, from a chicken to a black hole. It takes days of short visits, a
 
 ## Open it
 
-- **Online:** https://eruption.marz.gg/chain, or **One chain** on the front page's title screen.
+- **Online:** https://eruption.marz.gg. https://eruption.marz.gg/chain opens the same game with the same save.
 - **Without the internet:** double-click `play/eruption-day-chain.html`, after `npm run new`. This copy has the **Test** button.
 - It has its own save. Your games in the other versions aren't touched.
 
@@ -30,7 +30,7 @@ At any point, press **Feedback**. **Copy my game log** in there copies every cho
 
 ## The Test button
 
-Every number is live. **Jump to** opens any moment, **Away 8 hours** lets a night pass, **×100** hurries the clock, and **Every shape** lines up all 14 rows. While `npm run dev` runs, open `/chain.html` and **Save to game** writes your numbers into `src/next/chain/numbers.json`. In the packed copy, use **Copy changes** and paste them to Claude.
+Online it's in the [test scene](test-bed.md), with a save of its own. Every number is live. **Jump to** opens any moment, **Away 8 hours** lets a night pass, **×100** hurries the clock, and **Every shape** lines up all 14 rows. While `npm run dev` runs, open `/?test` and **Save to game** writes your numbers into `src/next/chain/numbers.json`. Online and in the packed copy, use **Copy changes** and paste them to Claude.
 
 ## What's a stand-in
 

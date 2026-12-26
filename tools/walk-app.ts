@@ -15,7 +15,7 @@ const failures: string[] = [], check = (ok: boolean, what: string) => { console.
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms)), until = async (ok: () => boolean, ms: number) => { for (const end = Date.now() + ms; Date.now() < end;) { if (ok()) return true; await wait(50); } return ok(); };
 const freePort = () => new Promise<number>((r) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address() as { port: number }; s.close(() => r(port)); }); });
 const port = await freePort(), server = spawn(process.execPath, ['server/index.mjs'], { env: { ...process.env, PORT: String(port), DATA_DIR: join(dir, 'server'), FEEDBACK_KEY: 'walk-key' } });
-const saved = () => { try { return JSON.parse(readFileSync(join(data, 'save.json'), 'utf8')) as Record<string, string>; } catch { return null; } }, game = () => JSON.parse(saved()?.['eruption-day-new-big-1'] ?? 'null');
+const saved = () => { try { return JSON.parse(readFileSync(join(data, 'save.json'), 'utf8')) as Record<string, string>; } catch { return null; } }, game = () => JSON.parse(saved()?.['eruption-day-new-grow-1'] ?? 'null');
 interface App { p: ChildProcess; page: Page; said: () => string; gone: () => boolean; disconnect: () => Promise<void> }
 const started: ChildProcess[] = [];
 const run = (debug: number) => { const p = spawn(exe, debug ? [`--remote-debugging-port=${debug}`] : [], { env: { ...process.env, ERUPTION_HIDDEN: '1', ERUPTION_DATA: data, ERUPTION_SERVER: `http://127.0.0.1:${port}` } }); started.push(p); let said = '', gone = false; p.stdout!.on('data', (d) => { said += d; }); p.stderr!.on('data', (d) => { said += d; }); p.on('exit', () => { gone = true; }); return { p, said: () => said, gone: () => gone }; };
@@ -34,12 +34,12 @@ async function open(play = true): Promise<App> {
 const quit = async (a: App) => { await a.page.click('#settings-key'); await a.page.click('#settings .quit').catch(() => {}); };
 try {
   let a = await open();
-  check(/Eruption Day/.test(await a.page.title()) && /Coop/.test((await a.page.textContent('#hint'))!), 'it opens on a new game');
-  check(await a.page.evaluate(() => !document.querySelector('[id^=test-scene]') && !('__big' in window) && !('require' in window)), 'with no test scene, and nothing of the PC in reach');
+  check(/Eruption Day/.test(await a.page.title()) && /Buy/.test((await a.page.textContent('#hint'))!), 'it opens on a new game');
+  check(await a.page.evaluate(() => !document.querySelector('[id^=test-scene]') && !('__grow' in window) && !('require' in window)), 'with no test scene, and nothing of the PC in reach');
   const fps = await a.page.evaluate<number>('new Promise((r) => { let n = 0; (function f() { n++; requestAnimationFrame(f); })(); setTimeout(() => r(n / 2), 2000); })'); check(fps > 20, `it draws while hidden (${Math.round(fps)} a second)`);
-  await a.page.click('[data-thing=chickens]'); await wait(1500);
+  for (let i = 0; i < 12; i++) await a.page.click('#stoke-key'); await a.page.click('[data-row=chicken] .buy'); await wait(1500);
   await a.page.screenshot({ path: join(shots, 'app-island.png') });
-  check(await until(() => game()?.g.homes.chickens > 0, 9000), 'buying a coop reaches the save file by itself');
+  check(await until(() => game()?.g.rows.chicken >= 1, 9000), 'stoking and buying a chicken reaches the save file by itself');
   await a.page.click('#feedback-key'); await a.page.fill('#feedback textarea', 'A note from the app'); await a.page.click('#feedback .send'); await a.page.getByText('Thank you!').waitFor(); await wait(1800);
   check(readFileSync(join(dir, 'server/feedback.json'), 'utf8').includes('A note from the app'), 'Feedback reaches the server');
   await a.page.click('#settings-key'); check(await a.page.isChecked('[name=full]'), 'full screen is on from the start'); await a.page.screenshot({ path: join(shots, 'app-settings.png') });
@@ -52,7 +52,7 @@ try {
   check(await until(() => a.said().includes('lock released'), 8000), `Quit lets go of the one-copy lock (${Date.now() - pressed} ms)`);
   check(a.said().includes('saved on closing') && game().played > time, `and saves on the way out (${(game().played - time).toFixed(1)} s later than the last look)`); const first = a, atQuit = game();
   a = await open(); check(!a.gone(), `it opens again at once, ${first.gone() ? 'after the old one left' : 'while Windows still holds the old one'}`);
-  const back = JSON.parse((await a.page.evaluate(() => localStorage.getItem('eruption-day-new-big-1')))!); check(JSON.stringify(back.g.homes) === JSON.stringify(atQuit.g.homes) && back.g.pile.chickens >= atQuit.g.pile.chickens && back.played >= atQuit.played, 'with the game where it was left');
+  const back = JSON.parse((await a.page.evaluate(() => localStorage.getItem('eruption-day-new-grow-1')))!); check(back.g.rows.chicken >= atQuit.g.rows.chicken && back.played >= atQuit.played, 'with the game where it was left');
   check(await a.page.evaluate(() => document.documentElement.dataset.text === 'big' && !document.querySelector<HTMLInputElement>('[name=full]')!.checked), 'and the settings');
 
   // Quit from the title screen, before playing.
@@ -66,9 +66,9 @@ try {
 
   // Only the save file survives, as on a new PC; then a damaged one.
   await until(a.gone, 30000); const text = readFileSync(join(data, 'save.json'), 'utf8'), kept = game().played as number; rmSync(data, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); mkdirSync(data); writeFileSync(join(data, 'save.json'), text);
-  a = await open(); check(JSON.parse((await a.page.evaluate(() => localStorage.getItem('eruption-day-new-big-1'))) ?? '{"played":-1}').played >= kept, 'the save file alone brings the game back'); await quit(a); await until(a.gone, 30000);
+  a = await open(); check(JSON.parse((await a.page.evaluate(() => localStorage.getItem('eruption-day-new-grow-1'))) ?? '{"played":-1}').played >= kept, 'the save file alone brings the game back'); await quit(a); await until(a.gone, 30000);
   writeFileSync(join(data, 'save.json'), text.slice(0, 200)); a = await open();
-  check(JSON.parse((await a.page.evaluate(() => localStorage.getItem('eruption-day-new-big-1'))) ?? '{"played":-1}').played >= kept && readdirSync(data).some((f) => f.startsWith('save.broken-')), 'a damaged save file is put aside, and the game still comes back'); await quit(a); await until(a.gone, 30000);
+  check(JSON.parse((await a.page.evaluate(() => localStorage.getItem('eruption-day-new-grow-1'))) ?? '{"played":-1}').played >= kept && readdirSync(data).some((f) => f.startsWith('save.broken-')), 'a damaged save file is put aside, and the game still comes back'); await quit(a); await until(a.gone, 30000);
 } catch (e) { failures.push((e as Error).message.split('\n')[0]); } finally {
   for (const p of started) if (p.exitCode === null) p.kill(); server.kill(); await wait(500); try { rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { console.log(`left behind: ${dir}`); }
 }

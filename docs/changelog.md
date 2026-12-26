@@ -4,9 +4,15 @@ What players see change at https://eruption.marz.gg, newest first. Merged pull r
 
 ## 2026-12-26: a new version to try, Grow the volcano
 
-- **Grow the volcano** on the title screen, or `/grow`: start with a sandcastle of a volcano and build it up, course by course, from what you dig and forge.
+- https://eruption.marz.gg opens **Grow the volcano**, the newest version (also at `/grow`): start with a sandcastle of a volcano and build it up, course by course, from what you dig and forge.
 - Build wider to fit more chickens, taller to hold more Heat. The Big One melts it all into Magma for a tree that lasts.
-- It keeps growing and digging while it's closed, and has its own save. The front page and One chain haven't changed.
+- It keeps growing and digging while it's closed, and has its own save. The one chain is still at `/chain`, with your game.
+
+## 2026-12-26: the front page is the latest version
+
+- https://eruption.marz.gg opens the one chain. A game you started at `/chain` carries on there, and `/chain` still works.
+- The Big One moved to `/big`, with its save.
+- The buttons to other versions are gone from every title screen. Every version keeps its address and its save.
 
 ## 2026-12-26: copy your game log
 

@@ -41,8 +41,7 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n)), canvas = document.getE
 hud.setup(eye, world); setupSound(); setupSettings(world); setupHowto();
 setupFeedback(() => ({ screen: `Grow the volcano, ${play.show ? 'eruption' : R.isOver(play.g, play.N) ? 'the end' : 'island'}`, goal: SKY[(R.next(play.g, play.N) ?? play.N.sky.at(-1)!).id].the, eruptions: play.g.eruptions, bigOnes: play.g.bigs, minutes: Math.floor(play.played / 60), ash: Math.floor(play.g.ash), magma: play.g.magma,
   volcano: `${volcanoName(play.g, play.N)}, ${play.g.wide} wide and ${play.g.tall} tall`, alive: have(), tree: play.g.tree.join(', '), build: import.meta.env.VITE_BUILD_ID || 'local', size: `${innerWidth}x${innerHeight}`, browser: navigator.userAgent, run: play.log.slice(-8).join('; ').slice(-RUN_MAX) }), logText);
-setupTitle(world, play.g.eruptions > 0 || play.g.rows[0] > 0 || play.g.bigs > 0, { play: 'It starts as a sandcastle. Build it until it can break a planet.', carry: 'It kept growing while you were away.' }, [{ id: 'howto', label: 'How to play', blurb: 'The short version, whenever you want it.', run: openHowto, stays: true },
-  ...(location.protocol === 'file:' ? [] : [{ id: 'front', label: 'Front page', blurb: 'The Big One. Each version keeps its own save.', run: () => location.assign('/') }])]);
+setupTitle(world, play.g.eruptions > 0 || play.g.rows[0] > 0 || play.g.bigs > 0, { play: 'It starts as a sandcastle. Build it until it can break a planet.', carry: 'It kept growing while you were away.' }, [{ id: 'howto', label: 'How to play', blurb: 'The short version, whenever you want it.', run: openHowto, stays: true }]);
 if (TEST) void import('./panel').then((m) => m.openPanel({ world, stand }));
 
 /** The most chickens drawn in the air. */

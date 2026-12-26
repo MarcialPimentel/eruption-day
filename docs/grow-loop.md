@@ -1,6 +1,6 @@
 # Grow the volcano: how to play it
 
-_The version at `/grow` (title screen: **Grow the volcano**). It has its own save. [Why it is built this way](volcano-design.md). [What the simulator says](balance/grow.md)._
+_The latest version: the front page, and `/grow`. It has its own save. [Why it is built this way](volcano-design.md). [What the simulator says](balance/grow.md)._
 
 You start with a sandcastle of a volcano. You feed it, dig for it and forge for it, one course at a time, until it can break Jupiter. About two hours.
 
@@ -18,7 +18,7 @@ You start with a sandcastle of a volcano. You feed it, dig for it and forge for 
 
 ## Playtest steps
 
-On a phone or a PC, at `/grow` once it is live. Nothing here needs the test scene.
+On a phone or a PC, at the front page once it is live. Nothing here needs the test scene.
 
 1. **The start.** Does the first minute tell you what to do without reading? You should have chickens and a first eruption in about a minute.
 2. **Few things at first.** At the start there is one row and one button. Note the moment it first feels like too much, if it does.
@@ -40,4 +40,4 @@ On a phone or a PC, at `/grow` once it is live. Nothing here needs the test scen
 
 ## The test scene
 
-`npm run dev`, open `/grow.html`, press **Test** or the `` ` `` key: speed up to ×100, time away, eleven moments to jump to, +Heat, Ash, ore and Magma, wide and tall courses, an eruption to scrub, and every number live with **Save to game** ([more](test-bed.md)). `npm run new grow` packs it into `play/eruption-day-grow.html` to double-click.
+Online at `/?test`, then **Open the test tools** (it has a save of its own). On this PC, `npm run dev` and the same address. Speed up to ×100, time away, twelve moments to jump to, +Heat, Ash, ore and Magma, wide and tall courses, every model, an eruption to scrub, and every number live, with **Save to game** on this PC only ([more](test-bed.md)). `npm run new grow` packs it into `play/eruption-day-grow.html` to double-click.

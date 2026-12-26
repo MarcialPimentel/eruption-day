@@ -1,47 +1,53 @@
-// What a release may hold: the front page (the Big One), the people version before it (people.html, at /people), growing the volcano (grow.html, at /grow), the one-chain version (chain.html, at /chain), the ash loop (ash.html, at /ash), the village version (before.html, at /before), the first game (old.html, at /old), and their scripts and styles.
+// What a release may hold: the front page (index.html, the latest version), every version in server/versions.mjs, the test scene (test.html, at /?test), and their scripts and styles.
 // Marz can only go back to a version that's still there, so a missing one stops the release.
-// The new game may also bring fonts, pictures, models and sound, within a size limit. The first game may not.
-// No version may touch another's save, the first game may share nothing, and no page may hold a test scene, the systems page or the art mock-up (art.html, src/art).
+// The versions after the first may also bring fonts, pictures, models and sound, within a size limit. The first game may not, and shares nothing.
+// No version may touch another's save or link to another. Test tools may be in the test scene's own files and nowhere else, and no page a player opens may load those. The systems page and the art mock-up (art.html, src/art) stay out.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-/** For the new game's fonts, pictures, models and sound, in MB. The server keeps every file in memory, so the total matters too. */
+import { asFront, latest, VERSIONS } from '../server/versions.mjs';
+/** For fonts, pictures, models and sound, in MB. The server keeps every file in memory, so the total matters too. */
 const MOST_EACH = 5, MOST_ALL = 25, EXTRA = /^assets\/[\w.-]+\.(woff2|webp|png|jpg|glb|mp3|ogg)$/;
 const files = readdirSync('dist', { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `${f.parentPath}/${f.name}`.replaceAll('\\', '/').slice(5)), wrong = [];
 const read = (/** @type {string} */ f) => readFileSync(`dist/${f}`, 'utf8');
 /** A page and every built file it can load, directly or not. @param {string} page */
-const loads = (page) => { const seen = new Set([page]); for (const f of seen) for (const x of files) if (x !== f && x.startsWith('assets/') && read(f).includes(x.slice(7))) seen.add(x); return [...seen]; };
-for (const f of files) if (!/^((index|grow|chain|people|ash|before|old)\.html|assets\/[\w-]+\.(js|css))$/.test(f) && !EXTRA.test(f)) wrong.push(`unexpected file ${f}`);
-const front = existsSync('dist/index.html') ? loads('index.html') : [], chain = existsSync('dist/chain.html') ? loads('chain.html') : [], grow = existsSync('dist/grow.html') ? loads('grow.html') : [], people = existsSync('dist/people.html') ? loads('people.html') : [], ash = existsSync('dist/ash.html') ? loads('ash.html') : [], before = existsSync('dist/before.html') ? loads('before.html') : [], old = existsSync('dist/old.html') ? loads('old.html') : [];
+const loads = (page) => { if (!existsSync(`dist/${page}`)) { wrong.push(`no ${page}`); return []; } const seen = new Set([page]); for (const f of seen) for (const x of files) if (x !== f && x.startsWith('assets/') && read(f).includes(x.slice(7))) seen.add(x); return [...seen]; };
 const holds = (/** @type {string[]} */ list, /** @type {string} */ words) => list.some((f) => read(f).includes(words));
-for (const w of ['test-scene', '__tuning', '__game', '__new', '__ash', '__coop', '__big', '__chain', '__grow', 'systems-page', 'docs/systems', '__art', 'Art mock-up']) if (holds(files, w)) wrong.push(`${w} is in the build`);
-if (!holds(front, 'eruption-day-new-big-1')) wrong.push('the front page is not the Big One');
-if (!holds(chain, 'eruption-day-new-chain-1')) wrong.push('no one-chain version at /chain, or its save has a new name');
-for (const w of ['eruption-day-new-1', 'eruption-day-new-ash', 'eruption-day-new-people', 'eruption-day-new-big', 'Copy the run log']) if (holds(chain, w)) wrong.push(`/chain touches another version's save, or has a button only for Marz (${w})`);
-if (holds([...front, ...people, ...ash, ...before], 'eruption-day-new-chain')) wrong.push("another version touches the one chain's save");
-if (!chain.length || !/name="robots" content="noindex/.test(read('chain.html'))) wrong.push('/chain may be listed by search engines');
-if (!holds(grow, 'eruption-day-new-grow-1')) wrong.push('no grow-the-volcano version at /grow, or its save has a new name');
-for (const w of ['eruption-day-new-1', 'eruption-day-new-ash', 'eruption-day-new-people', 'eruption-day-new-big', 'eruption-day-new-chain', 'Copy the run log']) if (holds(grow, w)) wrong.push(`/grow touches another version's save, or has a button only for Marz (${w})`);
-if (holds([...front, ...people, ...ash, ...before, ...chain], 'eruption-day-new-grow')) wrong.push("another version touches the grow version's save");
-if (!grow.length || !/name="robots" content="noindex/.test(read('grow.html'))) wrong.push('/grow may be listed by search engines');
-if (!holds(people, 'eruption-day-new-people-1')) wrong.push('no people version at /people, or its save has a new name');
-for (const w of ['eruption-day-new-1', 'eruption-day-new-ash', 'eruption-day-new-big']) if (holds(people, w)) wrong.push(`/people touches another version's save (${w})`);
-if (!people.length || !/name="robots" content="noindex/.test(read('people.html'))) wrong.push('/people may be listed by search engines');
-for (const w of ['eruption-day-new-1', 'eruption-day-new-ash']) if (holds(front, w)) wrong.push(`the front page touches an older version's save (${w})`);
-if (holds(front, 'Copy the run log')) wrong.push("the front page has the run log button, which is only for Marz's own copies");
-if (!holds(ash, 'eruption-day-new-ash-1')) wrong.push('no ash loop at /ash, or its save has a new name');
-for (const w of ['eruption-day-new-1', 'eruption-day-new-people', 'eruption-day-new-big']) if (holds(ash, w)) wrong.push(`/ash touches another version's save (${w})`);
-if (!ash.length || !/name="robots" content="noindex/.test(read('ash.html'))) wrong.push('/ash may be listed by search engines');
-if (!holds(before, 'lost space glove') || !holds(before, 'eruption-day-new-1')) wrong.push('no village version at /before, or its save has a new name');
-for (const w of ['eruption-day-new-ash', 'eruption-day-new-people', 'eruption-day-new-big']) if (holds(before, w)) wrong.push(`/before touches a newer version's save (${w})`);
-if (!before.length || !/name="robots" content="noindex/.test(read('before.html'))) wrong.push('/before may be listed by search engines');
-if (!front.length || !read('index.html').includes('<title>Eruption Day</title>')) wrong.push('the front page has the wrong title');
-if (front.length && read('index.html').includes('noindex')) wrong.push('the front page is hidden from search engines');
-for (const w of ['eruption-day-sandbox', 'eruption-day-tuning']) if (holds([...front, ...people, ...ash, ...before, ...chain, ...grow], w)) wrong.push(`a newer version touches the first game's save (${w})`);
-if (!holds(old, 'Erupt') || !holds(old, 'eruption-day-sandbox-2')) wrong.push('no first game at /old, or its save has a new name');
+const hidden = (/** @type {string} */ page) => existsSync(`dist/${page}`) && /name="robots" content="noindex/.test(read(page));
+/** What every name a version stores its game under starts with. @param {string} save */
+const stem = (save) => (save === 'eruption-day-new-1' ? save : save.replace(/\d+$/, ''));
+
+const pages = ['index.html', 'test.html', ...VERSIONS.map((v) => v.page)];
+for (const f of files) if (!pages.includes(f) && !/^assets\/[\w-]+\.(js|css)$/.test(f) && !EXTRA.test(f)) wrong.push(`unexpected file ${f}`);
+const all = VERSIONS.map((v) => ({ ...v, files: loads(v.page) })), front = loads('index.html'), test = loads('test.html'), old = all.find((v) => v.id === 'old')?.files ?? [];
+const played = new Set([...front, ...all.flatMap((v) => v.files)]);
+
+// The front page is the latest version, and nothing else.
+if (front.length && existsSync(`dist/${latest.page}`) && read('index.html') !== asFront(read(latest.page))) wrong.push(`the front page is not ${latest.name}`);
+if (front.length && !read('index.html').includes('<title>Eruption Day</title>')) wrong.push('the front page has the wrong title');
+if (hidden('index.html')) wrong.push('the front page is hidden from search engines');
+
+for (const v of all) {
+  if (!holds(v.files, v.save)) wrong.push(`no ${v.name} at ${v.at}, or its save has a new name`);
+  if (!hidden(v.page)) wrong.push(`${v.at} may be listed by search engines`);
+  for (const o of VERSIONS) {
+    if (o.id !== v.id && o.save !== v.reads && holds(v.files, stem(o.save))) wrong.push(`${v.at} touches ${o.at}'s save`);
+    if (o.id !== v.id && ['"', "'", '`'].some((q) => holds(v.files, `${q}${o.at}${q}`))) wrong.push(`${v.at} links to ${o.at}`);
+  }
+  if (!['ash', 'before'].includes(v.id) && holds(v.files, 'Copy the run log')) wrong.push(`${v.at} has a button only for Marz`); // those two always showed it
+  if (v.id !== 'old') { if (holds(v.files, 'eruption-day-tuning')) wrong.push(`${v.at} touches the first game's numbers`); for (const f of v.files) if (old.includes(f)) wrong.push(`${f} is shared with the first game`); }
+}
 for (const w of ['quickLearn', 'lost space glove', 'eruption-day-new']) if (holds(old, w)) wrong.push(`/old holds "${w}"`);
-if (!old.length || !/name="robots" content="noindex/.test(read('old.html'))) wrong.push('/old may be listed by search engines');
-for (const f of new Set([...front, ...people, ...ash, ...before, ...chain, ...grow])) if (old.includes(f)) wrong.push(`${f} is shared with the first game`);
-const extra = files.filter((f) => EXTRA.test(f)), mb = (/** @type {string} */ f) => statSync(`dist/${f}`).size / 1e6, all = extra.reduce((n, f) => n + mb(f), 0);
-for (const f of extra) { if (old.includes(f)) wrong.push(`/old loads ${f}`); if (![front, people, ash, before, chain, grow].some((v) => v.includes(f))) wrong.push(`nothing loads ${f}`); if (mb(f) > MOST_EACH) wrong.push(`${f} is ${mb(f).toFixed(1)} MB, over ${MOST_EACH}`); }
-if (all > MOST_ALL) wrong.push(`fonts, pictures, models and sound come to ${all.toFixed(1)} MB, over ${MOST_ALL}`);
+
+// The test scene: in its own files, with its own saves, and never downloaded by a player.
+for (const w of ['test-scene', 'test scene: ', '?test', '__tuning', '__game', '__new', '__ash', '__coop', '__big', '__chain', '__grow']) for (const f of files) if (read(f).includes(w) && (played.has(f) || !test.includes(f))) wrong.push(`${w} is in ${f}, which players load`);
+for (const f of files) if (/^assets\/test-/.test(f) ? played.has(f) || !test.includes(f) : test.includes(f) && f !== 'test.html' && !EXTRA.test(f)) wrong.push(`${f} is on the wrong side of the test scene`);
+if (!holds(test, 'test-scene-key') || !holds(test, latest.save)) wrong.push("the test scene doesn't open the latest version's test tools");
+if (!holds(test, 'test scene: ')) wrong.push('the test scene has no saves of its own');
+if (!hidden('test.html')) wrong.push('the test scene may be listed by search engines');
+for (const w of ['systems-page', 'docs/systems', '__art', 'Art mock-up']) if (holds(files, w)) wrong.push(`${w} is in the build`);
+
+const extra = files.filter((f) => EXTRA.test(f)), mb = (/** @type {string} */ f) => statSync(`dist/${f}`).size / 1e6, total = extra.reduce((n, f) => n + mb(f), 0);
+for (const f of extra) { if (old.includes(f)) wrong.push(`/old loads ${f}`); if (!played.has(f)) wrong.push(`no version loads ${f}`); if (mb(f) > MOST_EACH) wrong.push(`${f} is ${mb(f).toFixed(1)} MB, over ${MOST_EACH}`); }
+if (total > MOST_ALL) wrong.push(`fonts, pictures, models and sound come to ${total.toFixed(1)} MB, over ${MOST_ALL}`);
 if (wrong.length) { console.error(`Release check failed: ${wrong.join('; ')}`); process.exit(1); }
-console.log(`Release check passed. Front page: ${front.join(', ')}. Growing the volcano at /grow: ${grow.join(', ')}. The one-chain version at /chain: ${chain.join(', ')}. The people version at /people: ${people.join(', ')}. The ash loop at /ash: ${ash.join(', ')}. The village version at /before: ${before.join(', ')}. The first game at /old: ${old.join(', ')}.${extra.length ? ` ${extra.length} fonts, pictures, models and sounds, ${all.toFixed(1)} MB.` : ''}`);
+const code = (/** @type {string[]} */ list) => list.filter((f) => !EXTRA.test(f)).join(', ');
+console.log(`Release check passed. Front page: ${latest.name} (${code(front)}).\n${all.map((v) => `${v.at}: ${code(v.files)}`).join('\n')}\nTest scene, at /?test only: ${code(test)}.${extra.length ? `\n${extra.length} fonts, pictures, models and sounds, ${total.toFixed(1)} MB.` : ''}`);

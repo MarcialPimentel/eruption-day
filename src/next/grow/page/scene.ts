@@ -24,6 +24,8 @@ export function mountainOf(wide: number, tall: number): Mountain { const base = 
 /** The volcano as it is drawn right now: it grows over a moment, never in a jump. */
 const now = { wide: 0, tall: 0, set: false }; let M: Mountain = mountainOf(0, 0), wideLand = true;
 export const mountainNow = () => M;
+/** The test scene's look at every model: a volcano with a band of every material, every heap, every seam and the diggers. */
+const EVERY = { wide: 12, tall: 12 };
 /** How much bigger than life everything stands, so a heap reads from this far away. It grows a little with the volcano, as the picture pulls back. */
 const BIG = () => (wideLand ? 1.7 : 1.3) * clamp(M.base / 4.7, 1, 2.4) ** 0.5;
 /** Where each living row has its heap: chickens nearest the way up, the rest behind and beside them. */
@@ -63,15 +65,15 @@ export function makeCast(canvas: HTMLCanvasElement) {
     return { wideFrom: 1.2, bare: true,
       /** The world asks once a frame how big the volcano is. During a Big One it stands as it was, and melts down after. */
       mountain(dt) {
-        const { g, show } = play, to = show?.report.big ? show : g;
+        const { g, show } = play, to = show?.report.big ? show : play.shapes ? EVERY : g;
         if (!now.set) { now.set = true; now.wide = to.wide; now.tall = to.tall; } else for (const k of ['wide', 'tall'] as const) { const far = to[k] - now[k]; now[k] = Math.abs(far) < 0.004 ? to[k] : now[k] + far * Math.min(1, dt * 3); }
         return (M = mountainOf(now.wide, now.tall));
       },
       draw(models, { t, stage, edge, rise, tipY, night }) {
-        const { g, N, show, fresh } = play; wideLand = edge.right > 5; for (const r of [...rows, men, course, line, ore]) r.mesh.count = 0;
+        const { g, N, show, fresh } = play, all = play.shapes && !show; wideLand = edge.right > 5; for (const r of [...rows, men, course, line, ore]) r.mesh.count = 0;
         const run = show ? show.at / show.seconds / N.show.charge : 1, big = !!show?.report.big, hop = (what: string) => (fresh.what === what && fresh.at < 0.45 ? 1 + Math.sin((fresh.at / 0.45) * Math.PI) * 0.22 : 1), over = R.isOver(g, N);
         // The volcano. Two courses of sand it starts with, then every course built, each in its material's ink.
-        const built = show && big ? show.wide + show.tall : R.courses(g), n = Math.min(MOST.courses, 2 + built), top = M.crater / 0.88, each = M.height / n, lines = n <= 16;
+        const built = show && big ? show.wide + show.tall : all ? N.body.each * N.materials.length : R.courses(g), n = Math.min(MOST.courses, 2 + built), top = M.crater / 0.88, each = M.height / n, lines = n <= 16;
         for (let j = 0; j < n; j++) {
           const c = Math.round((j * (2 + built)) / n) - 2, m = N.materials[Math.min(N.materials.length - 1, Math.max(0, Math.floor(c / N.body.each)))].id, r = n > 1 ? M.base + (top - M.base) * (j / (n - 1)) : M.base, pop = j === n - 1 ? hop('body') : 1;
           course.put(M.x, j * each, M.z, r * pop, j * 0.37, each * pop, 0, INK[m]);
@@ -81,15 +83,15 @@ export function makeCast(canvas: HTMLCanvasElement) {
         // The living rows, each a heap, and a few of each on their way to the row they make.
         const B = BIG();
         for (let k = 0; k < N.rows.length; k++) {
-          const count = big && show ? 0 : g.rows[k], w = drawn(count), h = heapAt(k), gap = (k ? 0.6 : 0.4) * B, s = (k ? 0.74 : 0.92) * B, pop = hop(`rows.${k}`);
+          const count = big && show ? 0 : all ? 40 : g.rows[k], w = drawn(count), h = heapAt(k), gap = (k ? 0.6 : 0.4) * B, s = (k ? 0.74 : 0.92) * B, pop = hop(`rows.${k}`);
           for (let i = 0; i < w; i++) { const a = HEAP[i]; rows[k].put(h.x + a.x * gap, h.y + a.y * gap + (i > w - 5 && !k ? Math.abs(Math.sin(t * 5 + i * 1.7)) * 0.12 : 0), h.z + a.z * gap, s * pop, noise(i + 2 + k) * 6.3); }
           if (w && night > 0.02 && !stage) models.pool.put(h.x, 0.075, h.z + 0.4, 1.6 * B);
           if (k && !stage && count >= 1) { const a = h, b = heapAt(k - 1); for (let i = 0; i < 2; i++) { const p = (t * 0.4 + i / 2 + noise(k)) % 1; rows[k - 1].put(a.x + (b.x - a.x) * p, 0.5 + 2.6 * p * (1 - p), a.z + (b.z - a.z) * p, 0.7 * B * Math.min(1, 6 * p, 6 * (1 - p)), t * 3 + i); } }
         }
         // The seams: a heap of what has been dug, and the diggers at work on it.
-        const open = R.seams(g, N), crew = g.dig.reduce((a, b) => a + (b >= 1 ? 1 : 0), 0) + (g.dig[0] >= 10 ? 1 : 0);
+        const open = all ? N.materials.map((_, m) => m).filter((m) => !N.materials[m].from) : R.seams(g, N), crew = all ? 4 : g.dig.reduce((a, b) => a + (b >= 1 ? 1 : 0), 0) + (g.dig[0] >= 10 ? 1 : 0);
         open.forEach((m, i) => {
-          const at = seamAt(i), ink = INK[N.materials[m].id], w = Math.max(3, drawn(g.ore[m], MOST.ore)), pop = hop(`seam.${m}`);
+          const at = seamAt(i), ink = INK[N.materials[m].id], w = all ? 14 : Math.max(3, drawn(g.ore[m], MOST.ore)), pop = hop(`seam.${m}`);
           for (let j = 0; j < w; j++) { const a = HEAP[j]; ore.put(at.x + a.x * 0.42 * B, at.y + a.y * 0.34 * B, at.z + a.z * 0.42 * B, 0.62 * B * pop * (j < 3 ? 1.25 : 1), noise(j + m * 9) * 6.3, undefined, 0, ink); }
           for (let j = 0; j < Math.min(4, crew); j++) { const a = 0.9 + j * 1.5 + i; men.put(at.x + Math.cos(a) * 1.15 * B, 0.05 + Math.abs(Math.sin(t * 4 + j * 2.1 + i)) * 0.1, at.z + Math.sin(a) * 1.15 * B, 1.15 * B, -a + Math.PI / 2, undefined, Math.sin(t * 4 + j * 2.1 + i) * 0.25); }
         });

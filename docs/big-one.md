@@ -1,12 +1,12 @@
 # Playing the Big One
 
-About 30 to 40 minutes, ending when you break Saturn. It's the front page. Why it works this way: [direction.md](direction.md).
+About 30 to 40 minutes, ending when you break Saturn. It was the front page until the [one chain](chain-loop.md) took its place on 2026-12-26. Why it works this way: [direction.md](direction.md).
 
 ## Open it
 
-- **Online:** https://eruption.marz.gg, on a phone or a computer. The build's number is at the bottom of **How to play**.
-- **Without the internet:** double-click `play/eruption-day-new.html`, after `npm run new`. This copy has the **Test** button and its own save.
-- **The versions before:** **Last version** on the title screen opens the [people version](coop-loop.md), at `/people`. The ash loop is at `/ash`, the village version at `/before` and the first game at `/old`. Every save is untouched.
+- **Online:** https://eruption.marz.gg/big, on a phone or a computer. The build's number is at the bottom of **How to play**.
+- **Without the internet:** double-click `play/eruption-day-big.html`, after `npm run new`. This copy has the **Test** button and its own save.
+- **Other versions:** https://eruption.marz.gg/?test lists them all. Every save is untouched, and a game played here while it was the front page is still here.
 
 If you played the people version, your game carries on here with everything you had. To play the first run from the start, open **Settings** and press **Start over** twice.
 

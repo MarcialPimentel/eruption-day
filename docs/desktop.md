@@ -1,6 +1,6 @@
 # The Windows app
 
-The new game in its own window, for Steam later. It's for this PC only: nothing here signs, uploads or publishes it. It holds the front page only, not the earlier versions.
+The new game in its own window, for Steam later. It's for this PC only: nothing here signs, uploads or publishes it. It holds the front page only, whichever version that is, and not the others or the test scene.
 
 ## Try it
 

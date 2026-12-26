@@ -85,6 +85,6 @@ describe('the one chain: words and shapes', () => {
   it('keeps its colors in look.ts, its rules free of graphics, and its test scene out of the live game', () => {
     for (const f of readdirSync('src/next/chain/page')) expect(readFileSync(`src/next/chain/page/${f}`, 'utf8'), f).not.toMatch(/['"\s:(]#[0-9a-f]{3,8}['";\s),]|rgba?\(|hsla?\(|0x[0-9a-f]{6}/i);
     for (const f of ['rules.ts', 'numbers.ts', 'names.ts']) expect(readFileSync(`src/next/chain/${f}`, 'utf8'), f).not.toMatch(/from ['"](three|.*page)/);
-    const main = readFileSync('src/next/chain/page/main.ts', 'utf8'); expect(main).not.toMatch(/import .*from '\.\/panel'/); expect(main).toContain("if (TEST) void import('./panel')"); expect(readFileSync('.dockerignore', 'utf8')).toContain('!chain.html');
+    const main = readFileSync('src/next/chain/page/main.ts', 'utf8'); expect(main).not.toMatch(/import .*from '\.\/panel'/); expect(main).toContain("if (TEST) void import('./panel')");
   });
 });
