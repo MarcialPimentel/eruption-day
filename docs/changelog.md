@@ -2,6 +2,10 @@
 
 What players see change at https://eruption.marz.gg, newest first. Merged pull requests go live by themselves; why something changed is in the [Decision Log](GDD.md).
 
+## 2026-12-26: copy your game log
+
+- **Feedback** has a **Copy my game log** button, and says which build you are playing. In every version but the first game.
+
 ## 2026-12-26: One chain, hurry an eruption
 
 - Click or tap the volcano to hurry an eruption. One that breaks something always plays out.

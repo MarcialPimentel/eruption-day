@@ -26,7 +26,7 @@ One long chain, from a chicken to a black hole. It takes days of short visits, a
 - Breed or Keep: did one feel like the obvious pick every time?
 - After the first hour, there should be an eruption worth having about every 10 to 20 minutes. Was there? Did you want to press it, or did it feel like losing your things?
 
-At any point, press **Feedback**. In the copy on this PC, **Test** then **Copy the run log** gives Claude the whole game.
+At any point, press **Feedback**. **Copy my game log** in there copies every choice you've made (the last 800), with the time played: paste it to Claude.
 
 ## The Test button
 
