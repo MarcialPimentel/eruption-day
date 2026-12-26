@@ -20,7 +20,10 @@ export type Line = 'rows' | 'dig';
 export const nameOf = (N: Numbers, line: Line, k: number) => (line === 'rows' ? ROW[N.rows[k].id] : DIGGER[N.diggers[k].id]);
 export const several = (N: Numbers, line: Line, k: number, n: number) => `${count(n)} ${(n === 1 ? nameOf(N, line, k).one : nameOf(N, line, k).many).toLowerCase()}`;
 /** The icon for each thing, from the shared set (page/hud/icons.ts). */
-export const ICON: Record<string, string> = { chicken: 'chickens', coop: 'old-coop', farm: 'barns', village: 'old-hut', town: 'town', city: 'continent', digger: 'people', crew: 'old-hut', mine: 'mountain', quarry: 'land', sand: 'land', rock: 'stone', basalt: 'stone', iron: 'stone', steel: 'stone', comet: 'star' };
+export const ICON: Record<string, string> = { chicken: 'chickens', coop: 'old-coop', farm: 'barns', village: 'old-hut', town: 'town', city: 'room', digger: 'digger', crew: 'crew', mine: 'mine', quarry: 'quarry', sand: 'block-sand', rock: 'block-rock', basalt: 'block-basalt', iron: 'block-iron', steel: 'block-steel', comet: 'block-comet' };
+/** Things in the sky that are drawn under another name in the shared set (page/world/targets.ts and page/hud/icons.ts). */
+const ART: Record<string, string> = { seagull: 'treetops', plane: 'jet', moon: 'luna' };
+export const art = (id: string) => ART[id] ?? id;
 /** What all of a row makes each second. */
 export const makes = (g: R.Game, N: Numbers, line: Line, k: number) => {
   const n = (line === 'rows' ? g.rows[k] * R.rate(g, N, k) : g.dig[k] * R.digRate(g, N, k)), one = few(n) === '1';

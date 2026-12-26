@@ -1,0 +1,88 @@
+/** The grow-the-volcano page: its save, time away, first steps and words, and that it leaves every other version alone. */
+import { readdirSync, readFileSync } from 'node:fs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { numbers } from '../src/next/grow/numbers';
+import * as R from '../src/next/grow/rules';
+
+const kept = new Map<string, string>();
+vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) });
+vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {} }));
+vi.stubGlobal('document', { documentElement: { style: { setProperty: () => {} } }, getElementById: () => null, querySelectorAll: () => [], addEventListener: () => {} });
+const G = await import('../src/next/grow/page/game'), W = await import('../src/next/grow/page/words'), F1 = await import('../src/next/grow/page/first'), { MOMENTS } = await import('../src/next/grow/page/panel'), { SHAPES, INK, digger, lump } = await import('../src/next/grow/page/shapes');
+const N = numbers(), { play } = G, rest = () => { for (let i = 0; i < 600; i++) G.step(0.05); };
+beforeEach(() => { kept.clear(); G.restart(); });
+
+describe('grow the volcano: saves', () => {
+  it('keeps everything', () => { G.restart(MOMENTS['Iron peak'](N), 99, ['a'], ['chicken']); play.g.bombs = [3, 4]; play.g.run = 77; const before = structuredClone(play.g); G.save(); const at = play.wall; G.restart(); G.load(at); expect(play.g).toEqual(before); expect([play.played, play.log, play.did]).toEqual([99, ['a'], ['chicken']]); });
+  it('opens a real save from its first version', () => {
+    kept.set(G.SAVE, readFileSync('tests/saves/grow-v1.json', 'utf8')); G.load(JSON.parse(kept.get(G.SAVE)!).at); expect(play.g).toMatchObject({ broken: 4, wide: 6, tall: 6 }); expect(play.g.dig[0]).toBe(12); expect(play.g.ore[1]).toBe(30); expect(play.did).toContain('build');
+  });
+  it('goes by name, so new rows, materials and things in the sky lose nothing', () => {
+    G.restart(MOMENTS['Iron peak'](N)); G.save(); const was = structuredClone(play.g), s = JSON.parse(kept.get(G.SAVE)!); s.g.rows.dragon = 7; s.g.ore.glass = 3; s.g.sky.reverse(); s.g.tree.push('nothing', s.g.tree[0]); const g = G.read(JSON.stringify(s))!.g; expect(g).toEqual(was);
+  });
+  it('refuses nonsense, mends bad numbers, and always leaves a way on', () => {
+    for (const bad of ['', 'null', '{}', '{broken', '{"game":"eruption-day-chain","version":1,"g":{"heat":1}}', '{"game":"eruption-day-grow","version":99,"g":{"heat":1}}']) expect(G.read(bad), bad).toBeNull();
+    const g = G.read('{"game":"eruption-day-grow","version":1,"g":{"heat":-5,"ash":1e999,"rows":{"chicken":-3},"sky":["nothing"],"wide":999,"tall":-2,"bombs":["x",-1,5],"tree":"all"}}')!.g; expect(g).toMatchObject({ heat: 0, ash: 0, broken: 0, tall: 0, bombs: [5], tree: [] }); expect(g.wide).toBe(N.body.each * N.materials.length); expect(g.rows[0]).toBe(0);
+    for (let i = 0; i < 40; i++) R.stoke(g, N); expect(R.most(g, N, 'rows', 0)).toBeGreaterThan(0);
+  });
+  it('puts a save it cannot read aside, and never touches another version’s', () => {
+    const others = { 'eruption-day-new-1': 'village', 'eruption-day-new-ash-1': 'ash', 'eruption-day-new-people-1': 'people', 'eruption-day-new-big-1': 'big', 'eruption-day-new-chain-1': 'chain', 'eruption-day-sandbox-2': 'first' }; for (const [k, v] of Object.entries(others)) kept.set(k, v); kept.set(G.SAVE, '{broken'); G.load(); G.save();
+    expect(kept.get(G.ASIDE)).toBe('{broken'); for (const [k, v] of Object.entries(others)) expect(kept.get(k)).toBe(v); expect(kept.size).toBe(8); expect(G.SAVE).toBe('eruption-day-new-grow-1');
+  });
+  it('a press hurries an eruption that breaks nothing, and never one that breaks something or a Big One', () => {
+    G.hurry(); expect(play.show).toBeNull(); G.restart(MOMENTS['Ready to erupt'](N)); G.erupt(); expect(play.show!.report.broke).not.toBeNull(); G.step(1); G.hurry(); expect(play.show!.at).toBe(1); rest(); expect(play.show).toBeNull();
+    play.g.rows[0] = 12; play.g.heat = 30; expect(G.erupt()).toBe(true); expect(play.show!.report.broke).toBeNull(); G.step(0.2); G.hurry(); expect(play.show!.at).toBe(0.2); G.step(0.8); G.hurry(); expect(play.show!.at).toBeCloseTo(play.show!.seconds * 0.8); rest(); expect(play.show).toBeNull();
+    G.restart(MOMENTS['Big One ready'](N)); expect(G.bigOne()).toBe(true); G.step(1.5); G.hurry(); expect(play.show!.at).toBe(1.5); rest(); rest(); expect(play.show).toBeNull(); expect(play.g.magma).toBeGreaterThan(0);
+  });
+  it('the log to copy says how things stand, then every choice in order', () => {
+    G.restart(MOMENTS['Rock pile'](N)); G.dig(0); G.build('tall'); G.buy('rows', 0); G.buy('dig', 0); const lines = G.logText().split('\n');
+    expect(lines[1]).toMatch(/^Now: .* heat.*, .* ash/); expect(lines.slice(2)).toEqual(play.log); expect(lines.slice(2).join()).toMatch(/built course.*bought.*bought/);
+  });
+  it('an eruption cut short is already paid for', () => { G.restart(MOMENTS['Ready to erupt'](N)); expect(G.erupt()).toBe(true); expect(G.erupt()).toBe(false); const now = structuredClone(play.g), at = play.wall; G.restart(); G.load(at); expect(play.g).toEqual(now); expect(play.g.broken).toBe(1); });
+});
+
+describe('grow the volcano: time away', () => {
+  it('grows and digs while it is closed exactly as it would have open, once', () => {
+    G.restart(MOMENTS['Rock pile'](N)); const at = play.wall, open = structuredClone(play.g); G.save(); R.pass(open, N, 8 * 3600); G.restart(); G.load(at + 8 * 3.6e6);
+    expect(play.g.heat).toBeCloseTo(open.heat, -3); expect(play.g.rows).toEqual(open.rows); expect(play.g.ore).toEqual(open.ore); expect(play.back!.seconds).toBeCloseTo(8 * 3600); expect(play.back!.ore.length).toBeGreaterThan(0); const heat = play.g.heat; G.load(at + 8 * 3.6e6); expect(play.g.heat).toBe(heat);
+  });
+  it('a clock set back costs nothing and gives nothing, and a short look away says nothing', () => { G.restart(MOMENTS['Rock pile'](N)); const g = structuredClone(play.g), at = play.wall; G.catchUp(at - 1e9); expect(play.g).toEqual(g); G.catchUp(at - 1e9 + 20000); expect(play.back).toBeNull(); expect(play.g.heat).toBeGreaterThan(g.heat); });
+  it('never erupts, builds or spends for you', () => { G.restart(MOMENTS['Big One ready'](N)); const g = structuredClone(play.g); G.catchUp(play.wall + 30 * 86400e3); expect([play.g.eruptions, play.g.bigs, play.g.wide, play.g.tall, play.g.ash, play.g.broken]).toEqual([g.eruptions, g.bigs, g.wide, g.tall, g.ash, g.broken]); });
+  it('stops when everything is broken', () => { G.restart(MOMENTS['The end'](N)); const g = structuredClone(play.g); G.catchUp(play.wall + 1e8); rest(); expect(play.g).toEqual(g); });
+});
+
+describe('grow the volcano: first steps', () => {
+  const finish: Record<string, () => void> = {
+    stoke: () => { G.stoke(); }, chicken: () => { play.g.heat = 50; G.buy('rows', 0); }, erupt: () => { play.g.rows[0] = 12; play.g.heat = 40; G.erupt(); }, row: () => { play.g.rows[0] = 1e4; play.g.heat = 1e5; G.buy('rows', 1); },
+    dig: () => { play.g.broken = 2; G.dig(0); }, build: () => { play.g.ore[0] = 1e3; G.build('wide'); }, pick: () => { play.g.bombs = [4]; G.pick(0); }, digger: () => { play.g.ash = 1e3; G.buy('dig', 0); },
+    forge: () => { const m = N.materials.findIndex((_, i) => R.forged(N, i)); play.g.broken = N.sky.length - 1; play.g.heat = 1e30; play.g.ash = 1e9; play.g.ore = play.g.ore.map(() => 1e9); G.forge(m); },
+    big: () => { G.restart(MOMENTS['Big One ready'](N), 0, [], play.did); G.bigOne(); }, tree: () => { play.g.magma = 99; G.grow(N.tree.find((t) => !t.needs)!.id); }, leave: () => { G.did('leave'); },
+  };
+  it('can all be finished by playing, in order, each by the thing it asks for', () => { expect(Object.keys(finish)).toEqual(F1.STEPS.map((s) => s.id)); expect(F1.stepNow()!.id).toBe('stoke'); for (const s of F1.STEPS) { expect(play.did, s.id).not.toContain(s.id); finish[s.id](); expect(play.did, s.id).toContain(s.id); rest(); rest(); } expect(F1.stepNow()).toBeNull(); });
+  it('are never finished by doing nothing', () => { rest(); expect(play.did).toEqual([]); G.stoke(); const n = play.did.length; rest(); expect(play.did.length).toBe(n); });
+  it('the first try cannot end in defeat: stoking alone always buys the first chicken', () => { for (let i = 0; i < 200 && R.most(play.g, N, 'rows', 0) < 1; i++) G.stoke(); expect(G.buy('rows', 0)).toBe(true); });
+  it('have words and a real button in every moment, and can be skipped', () => {
+    const page = readFileSync('grow.html', 'utf8') + readFileSync('src/next/grow/page/hud.ts', 'utf8');
+    for (const [name, make] of Object.entries(MOMENTS)) { G.restart(make(N)); for (let i = 0; i < 14; i++) { const s = F1.stepNow(); if (!s) break; expect(s.words(), name).not.toMatch(/undefined|NaN/); expect(s.words().length, s.id).toBeLessThan(110); const at = s.at(); if (at) expect(page, at).toContain(at.startsWith('#') ? `id="${at.slice(1)}"` : at.slice(1).split('=')[0]); G.did(s.id); } expect(F1.stepNow(), name).toBeNull(); }
+  });
+});
+
+describe('grow the volcano: words and shapes', () => {
+  it('has a shape, an icon and words for every row, digger and material, and words and a drawing for everything in the sky', async () => {
+    const { icon } = await import('../src/next/page/hud/icons'), { skyThings } = await import('../src/next/page/world/targets'), drawn = skyThings();
+    for (const r of N.rows) { expect(SHAPES[r.id]().attributes.position.count, r.id).toBeGreaterThan(20); expect(icon(W.ICON[r.id], ''), r.id).toContain('<svg'); expect(W.ROW[r.id].many, r.id).toBeTruthy(); }
+    for (const d of N.diggers) { expect(icon(W.ICON[d.id], ''), d.id).toContain('<svg'); expect(W.DIGGER[d.id].many, d.id).toBeTruthy(); } expect(digger().attributes.position.count).toBeGreaterThan(20); expect(lump().attributes.position.count).toBeGreaterThan(8);
+    for (const m of N.materials) { expect(icon(W.ICON[m.id], ''), m.id).toContain('<svg'); expect(W.MATERIAL[m.id].name, m.id).toBeTruthy(); expect(INK[m.id], m.id).toBeDefined(); }
+    for (const s of N.sky) { expect(W.SKY[s.id]?.broke, s.id).toBeTruthy(); expect(drawn[W.art(s.id)]?.children.length, s.id).toBeGreaterThan(0); expect(icon(W.art(s.id), ''), s.id).toContain('<svg'); }
+    for (const t of N.tree) { expect(W.TREE[t.id]?.name, t.id).toBeTruthy(); expect(W.treeDoes(N, t.id), t.id).not.toMatch(/undefined|NaN/); }
+  });
+  it('opens every moment in the test scene as a game the rules accept, with words that hold', () => {
+    for (const [name, make] of Object.entries(MOMENTS)) { const g = make(N); expect(G.read(JSON.stringify({ game: 'eruption-day-grow', version: G.VERSION, g: { heat: 1 } })), name).not.toBeNull(); R.pass(g, N, 60); for (const x of [g.heat, g.ash, R.reach(g, N), R.sizeOf(g, N), R.strength(g, N), ...g.rows, ...g.ore]) expect(Number.isFinite(x), name).toBe(true); N.rows.forEach((_, k) => expect(W.makes(g, N, 'rows', k), name).not.toMatch(/NaN|undefined|∞/)); expect(W.volcanoName(g, N), name).toBeTruthy(); }
+  });
+  it('keeps every number short', () => { for (let e = 0; e < 60; e += 0.07) expect(W.count(10 ** e).length, String(e)).toBeLessThanOrEqual(8); });
+  it('keeps its colors in look.ts, its rules free of graphics, and its test scene out of the live game', () => {
+    for (const f of readdirSync('src/next/grow/page')) expect(readFileSync(`src/next/grow/page/${f}`, 'utf8'), f).not.toMatch(/['"\s:(]#[0-9a-f]{3,8}['";\s),]|rgba?\(|hsla?\(|0x[0-9a-f]{6}/i);
+    for (const f of ['rules.ts', 'numbers.ts', 'names.ts']) expect(readFileSync(`src/next/grow/${f}`, 'utf8'), f).not.toMatch(/from ['"](three|.*page)/);
+    const main = readFileSync('src/next/grow/page/main.ts', 'utf8'); expect(main).not.toMatch(/import .*from '\.\/panel'/); expect(main).toContain("if (TEST) void import('./panel')"); expect(readFileSync('.dockerignore', 'utf8')).toContain('!grow.html');
+  });
+});

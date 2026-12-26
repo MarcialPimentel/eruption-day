@@ -34,6 +34,7 @@
           "index.html",
           "assets/**/*",
           "!assets/chain-*",
+          "!assets/grow-*",
           "!assets/people-*",
           "!assets/ash-*",
           "!assets/before-*",

@@ -20,7 +20,7 @@ export function makeIsland(scene: THREE.Scene, trees = 220) {
     forget() { shaped = ''; },
     /** Cuts the island again when land is bought or the mountain grows. True if it did. The plots stay where the game puts them; the coast and jungle are drawn round them. */
     build(plots: number, M: Mountain, sizes: number): boolean {
-      const now = `${plots}|${sizes.toFixed(3)}|${beach()}`;
+      const now = `${plots}|${sizes.toFixed(3)}|${beach()}|${M.base.toFixed(3)}|${M.height.toFixed(3)}`;
       if (now === shaped) return false;
       const l = land(plots);
       shaped = now; G = { left: Math.min(l.left - 2.2, -M.base - 1) - JUNGLE, right: Math.max(l.right + 2.2, M.base + 1) + JUNGLE, back: M.z - M.base - 1.5 - JUNGLE, front: l.front + 1.9, beach: beach(), x: M.x, z: M.z, base: M.base, crater: M.crater, height: M.height };
@@ -28,6 +28,8 @@ export function makeIsland(scene: THREE.Scene, trees = 220) {
       return true;
     },
     ground: () => G!,
+    /** Leaves the cut mountain out, for a version that draws its own. */
+    bare(on: boolean) { ground.bare(on); },
     /** What the mountain is doing reaches the lava channels, the trees and the sea. `light` is how bright the sea is. */
     heat(t: number, h: Heat, light: number) { ground.update(t, h); sea.update(t, h, light); },
   };

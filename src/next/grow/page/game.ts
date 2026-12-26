@@ -9,7 +9,7 @@ export const SAVE = 'eruption-day-new-grow-1', ASIDE = 'eruption-day-new-grow-as
 /** Raise this if the save's shape changes, add an upgrade step to read(), and keep an old save in tests/saves/. New rows, materials, branches and things in the sky need no step: they are saved by name. */
 export const VERSION = 1;
 /** The eruption being watched: how the mountain stood before it, so the picture can show what went in. */
-export interface Show { at: number; seconds: number; report: R.Report; broken: number; wide: number; tall: number }
+export interface Show { at: number; seconds: number; report: R.Report; broken: number; wide: number; tall: number; /** The living rows as they stood. */ rows: number[] }
 export interface Away { seconds: number; heat: number; /** Rows that grew, highest first, and what was dug. */ rows: { k: number; n: number }[]; ore: { m: number; n: number }[] }
 export type Sound = 'buy' | 'new' | 'dig' | 'stoke' | 'pick' | 'build' | 'forge' | 'erupt' | 'big' | 'tree';
 export const play = {
@@ -17,7 +17,7 @@ export const play = {
   played: 0, log: [] as string[], speed: 1, paused: false, saved: true, /** The clock when time last passed, in milliseconds. */ wall: 0,
   /** What changed just now, so its picture can hop: 'rows.2', 'dig.0', 'body', 'seam.1'. */ fresh: { what: '', at: 9 }, sounds: [] as Sound[], pops: [] as { at: string; words: string }[],
   /** What the player has done at least once, or skipped: the first steps (first.ts) go by this, and it is saved. */ did: [] as string[],
-  /** Presses not yet written into the log. */ taps: { stoke: 0, dig: 0 },
+  /** Presses not yet written into the log. */ taps: { stoke: 0, dig: 0 }, /** How far the Big One's button has been held, 0 to 1. */ hold: 0, /** The test scene is showing every shape. */ shapes: false, /** How far in the picture can be brought. */ zoomMost: 3,
 };
 const LOG = 2000;
 const line = (words: string) => { play.log.push(`${F.clock(play.played).padStart(6)}  ${words}`); if (play.log.length > LOG) play.log.shift(); };
@@ -84,17 +84,17 @@ export function build(shape: R.Shape): boolean {
 }
 export function forge(m: number): boolean { const { g, N } = play, n = R.forge(g, N, m); if (!n) return false; did('forge'); hop('forge'); play.sounds.push('forge'); write(`forged ${count(n)} ${MATERIAL[N.materials[m].id].name.toLowerCase()}, ${count(g.heat)} heat left`); save(); return true; }
 export function grow(id: string): boolean { const { g, N } = play; if (!R.growTree(g, N, id)) return false; did('tree'); play.sounds.push('tree'); write(`grew ${TREE[id].name} on the tree, ${g.magma} magma left`); save(); return true; }
-function shown(r: R.Report, was: { broken: number; wide: number; tall: number; age: number }, seconds: number) {
-  const { N } = play; play.show = { at: 0, seconds, report: r, broken: was.broken, wide: was.wide, tall: was.tall }; play.news = []; play.back = null; play.sounds.push(r.big ? 'big' : 'erupt');
+function shown(r: R.Report, was: { broken: number; wide: number; tall: number; age: number; rows: number[] }, seconds: number) {
+  const { N } = play; play.show = { at: 0, seconds, report: r, broken: was.broken, wide: was.wide, tall: was.tall, rows: was.rows }; play.news = []; play.back = null; play.sounds.push(r.big ? 'big' : 'erupt');
   write(`${r.big ? 'THE BIG ONE' : 'ERUPTED'} ${F.height(r.height)} after ${F.clock(was.age)}: ${count(r.load)} ${r.big ? 'of everything' : 'chickens'} and ${count(r.pressure)} heat went in. ${r.big ? `+${r.magma} magma` : `+${count(r.ash)} ash`}`);
   if (r.broke !== null) write(`BROKE ${SKY[N.sky[r.broke].id].the}`); save();
 }
 export function erupt(): boolean {
-  const { g, N } = play; if (play.show) return false; const was = { broken: g.broken, wide: g.wide, tall: g.tall, age: g.age }, r = R.erupt(g, N); if (!r) return false;
+  const { g, N } = play; if (play.show) return false; const was = { broken: g.broken, wide: g.wide, tall: g.tall, age: g.age, rows: [...g.rows] }, r = R.erupt(g, N); if (!r) return false;
   did('erupt'); shown(r, was, N.show.seconds); return true;
 }
 export function bigOne(): boolean {
-  const { g, N } = play; if (play.show) return false; const was = { broken: g.broken, wide: g.wide, tall: g.tall, age: g.run }, r = R.bigOne(g, N); if (!r) return false;
+  const { g, N } = play; if (play.show) return false; const was = { broken: g.broken, wide: g.wide, tall: g.tall, age: g.run, rows: [...g.rows] }, r = R.bigOne(g, N); if (!r) return false;
   did('big'); shown(r, was, N.show.seconds * 1.6); return true;
 }
 /** How long after Erupt a press does nothing, in seconds: the second half of a double tap lands on the volcano. */

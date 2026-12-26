@@ -23,7 +23,7 @@ import { comfort } from './comfort';
 
 export type { Stage } from './frame';
 /** What stands on the island instead of the plots and the village, for the ash loop (src/next/ash). It fills the models once a frame. */
-export interface Cast { draw(models: Models, frame: Frame): void; /** How much wider than tall the picture must be for the wide island. */ wideFrom?: number }
+export interface Cast { draw(models: Models, frame: Frame): void; /** How much wider than tall the picture must be for the wide island. */ wideFrom?: number; /** Its own mountain, when it grows one by itself (src/next/grow): asked once a frame. */ mountain?(dt: number): Mountain; /** True if it draws the mountain itself, so the cut one is left out. */ bare?: boolean }
 export function makeWorld(canvas: HTMLCanvasElement, cast?: (scene: THREE.Scene, camera: THREE.PerspectiveCamera) => Cast) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.5, 2000);
@@ -62,7 +62,7 @@ export function makeWorld(canvas: HTMLCanvasElement, cast?: (scene: THREE.Scene,
     renderer.info.reset();
     const { g, show } = app, plots = plotsNow(), dt = clamp(t - before, 0, 0.1); before = t;
     // The mountain grows once the Big One has played out.
-    const grownTo = g.bigOnes - (show?.big && !show.pretend ? 1 : 0); sizes = Math.abs(grownTo - sizes) < 0.01 || view.isFirst() ? grownTo : sizes + (grownTo - sizes) * Math.min(1, dt * 2.5); M = mountain(sizes);
+    const grownTo = g.bigOnes - (show?.big && !show.pretend ? 1 : 0); sizes = Math.abs(grownTo - sizes) < 0.01 || view.isFirst() ? grownTo : sizes + (grownTo - sizes) * Math.min(1, dt * 2.5); M = acting?.mountain?.(dt) ?? mountain(sizes); island.bare(!!acting?.bare);
     if (useWide(canvas.clientWidth > canvas.clientHeight * (acting?.wideFrom ?? 1.2))) { island.forget(); view.snap(); }
     if (island.build(plots, M, sizes)) { view.refit(); sky.hang(M); }
     view.ease(plots, M, dt);

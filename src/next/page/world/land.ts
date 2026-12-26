@@ -84,7 +84,7 @@ export function makeLand(scene: THREE.Scene, trees = 220) {
 
   /** Cuts the island again. Called when land is bought, the beach opens or the mountain grows. */
   function cut(g: Ground) {
-    const now = [g.left, g.right, g.back, g.front, g.beach, g.base.toFixed(3)].join();
+    const now = [g.left, g.right, g.back, g.front, g.beach, g.base.toFixed(3), g.height.toFixed(3), g.crater.toFixed(3)].join();
     if (now === key) return; key = now; G = g;
     const x0 = g.left - 7, x1 = g.right + 7, z0 = Math.min(g.back, g.z - g.base) - 6, z1 = g.front + 9, step = 0.5, nx = Math.ceil((x1 - x0) / step), nz = Math.ceil((z1 - z0) / step);
     const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, nx, nz).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0, (z0 + z1) / 2).toNonIndexed(), p = geo.getAttribute('position'), zone = new Float32Array(p.count);
@@ -118,5 +118,5 @@ export function makeLand(scene: THREE.Scene, trees = 220) {
     U.uLava.value = clamp(0.14 + h.charge * 0.25 + h.flow * h.heat * 0.86);
     (pool.material as THREE.MeshBasicMaterial).color.set(W.lavaHot).multiplyScalar(1.3 + 0.2 * Math.sin(t * 2) + h.charge * 2.5 + h.heat * 3);
   }
-  return { cut, update, ground: () => G };
+  return { cut, update, ground: () => G, bare(on: boolean) { hill.visible = pool.visible = !on; } };
 }

@@ -8,8 +8,9 @@ import { problems } from './src/core/tuning';
 import { asText, withChanges } from './src/next/numbers';
 import * as ash from './src/next/ash/numbers';
 import * as chain from './src/next/chain/numbers';
+import * as grow from './src/next/grow/numbers';
 
-const file = fileURLToPath(new URL('./src/data/tuning.json', import.meta.url)), newFile = fileURLToPath(new URL('./src/next/numbers.json', import.meta.url)), ashFile = fileURLToPath(new URL('./src/next/ash/numbers.json', import.meta.url)), chainFile = fileURLToPath(new URL('./src/next/chain/numbers.json', import.meta.url));
+const file = fileURLToPath(new URL('./src/data/tuning.json', import.meta.url)), newFile = fileURLToPath(new URL('./src/next/numbers.json', import.meta.url)), ashFile = fileURLToPath(new URL('./src/next/ash/numbers.json', import.meta.url)), chainFile = fileURLToPath(new URL('./src/next/chain/numbers.json', import.meta.url)), growFile = fileURLToPath(new URL('./src/next/grow/numbers.json', import.meta.url));
 
 /** Dev only: keeps feedback notes in data/ (inbox key: dev), and lets the test scene save tuned numbers into the data file. Only this PC may do it, not a phone on the Wi-Fi. */
 const saveTuning = (): Plugin => ({
@@ -41,6 +42,7 @@ const saveTuning = (): Plugin => ({
     });
     accept('/__new-numbers', (changes) => writeFileSync(newFile, asText(withChanges(changes, JSON.parse(readFileSync(newFile, 'utf8'))))));
     accept('/__ash-numbers', (changes) => writeFileSync(ashFile, ash.asText(ash.withChanges(changes, JSON.parse(readFileSync(ashFile, 'utf8'))))));
+    accept('/__grow-numbers', (changes) => writeFileSync(growFile, grow.asText(grow.withChanges(changes, JSON.parse(readFileSync(growFile, 'utf8'))))));
     accept('/__chain-numbers', (changes) => writeFileSync(chainFile, chain.asText(chain.withChanges(changes, JSON.parse(readFileSync(chainFile, 'utf8'))))));
   },
 });
