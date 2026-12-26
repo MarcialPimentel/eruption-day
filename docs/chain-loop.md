@@ -16,7 +16,7 @@ One long chain, from a chicken to a black hole. It takes days of short visits, a
 4. **×2** makes one row twice as fast until you erupt.
 5. After an eruption you start again with 9 of the lowest row in the list, plus whatever you've kept.
 6. Ash is never lost. It buys two gifts, and both last. **Breed** makes a row faster from now on. **Keep** means some of that row is still there after every eruption.
-7. After four rows, each new one packs the lowest into the pile in the middle. It still runs. You just don't have to buy it any more.
+7. After four rows, each new one packs the lowest into the pile in the middle, as a step with its own things on it. The count over the pile is the row on top. It still runs. You just don't have to buy it any more.
 8. Close it whenever you like. When you come back it says what grew.
 
 ## What to notice
