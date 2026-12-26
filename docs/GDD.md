@@ -178,7 +178,7 @@ Each one: what it is for, how it works, what feeds it and what it feeds, when it
 | **Quick** | Ripens fastest and is cheap: fills the island and trains villagers fastest | Corn | Haystacks, asteroids |
 
 - So an island is a choice between going for the record, saving up, and building for later.
-- There are no pairs, no bonus for putting two things side by side and nothing to look up. That keeps it clear of the ruled-out "recipes or ingredient combos".
+- There are no pairs, no bonus for putting two things side by side and nothing to look up. That was to keep clear of "recipes or ingredient combos", which Marz no longer rules out (Decision Log, 2026-12-26).
 - **Fed by:** what the player chose to grow. **Feeds:** height, Ash, orbit.
 - **Opens:** with chickens, in the first five minutes.
 - **To fill in:** how big each extra is. The sim must show no single family winning at any stage (a target band for `docs/balance/targets.json`).
@@ -375,7 +375,7 @@ Steps 0 and 1 are small and decide everything. Nothing after them should start b
 | **A new job each scale could be six weak minigames** | Breaks pillar 4 the other way: chores | Each job is a switch in the test scene, played alone first. Cut any Marz doesn't want to do twenty times |
 | **The Big One feels like a loss** | Players stop pressing it | Step 1. The restart must reach the old record in about a third of the time, and villagers stay |
 | **Roles still have one best answer** | "Only cows" again | Sim: best island against single-family islands at every stage, as the balance report does today |
-| **Roles read as recipes** | Ruled out by Marz | A new player should say what chickens are for after two eruptions, with no text |
+| **Roles read as recipes** | Was listed as ruled out; Marz removed that on 2026-12-26 | A new player should say what chickens are for after two eruptions, with no text |
 | **The eruption gets old** | Seen several hundred times. Breaks pillar 1 | Short by default; the long show only for records, hits and Big Ones. Ask in playtests |
 | **Huge numbers stop meaning anything** | Pillar 2: height must be seen | The ruler, marks on targets, and the zoom-out carry it. No number shown without a place name |
 | **Throwing in cities and planets isn't funny** | Tone | Everyone leaves first, loudly and proudly. Decide the tone before scale 3 is drawn |
@@ -386,7 +386,7 @@ Steps 0 and 1 are small and decide everything. Nothing after them should start b
 
 ## Conflicts, settled by Marz
 
-Each is a place where this redesign goes against something already decided or ruled out. Marz answered all twelve on 2026-12-23 (Decision Log).
+Each is a place where this redesign goes against something already decided or ruled out. Marz answered all twelve on 2026-12-23 (Decision Log). On 2026-12-26 they removed the rulings behind rows 5 and 6.
 
 | # | Earlier decision | What the redesign does | Marz's answer, and why |
 |---|---|---|---|
@@ -442,7 +442,7 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-22 | Everything pours in together at erupt time, with counts on screen | Marz | No reason recorded |
 | 2026-12-22 | Each thing has a flat value based on its size, and the total sets the height | Marz | No reason recorded |
 | 2026-12-22 | Height milestones unlock new things, and the score is spent on upgrades | Marz | No reason recorded |
-| 2026-12-22 | Ruled out: recipes or ingredient combos; a pressure or timing mechanic; flinging, flicking or rolling as the main gameplay; cards | Marz | No reason recorded |
+| 2026-12-22 | Ruled out: recipes or ingredient combos; a pressure or timing mechanic; flinging, flicking or rolling as the main gameplay; cards | Marz | No reason recorded. **Recipes, combos, pressure and timing are no longer ruled out** (2026-12-26 below) |
 | 2026-12-23 | Project started: desktop and phone browser, TypeScript + Vite + three.js | From Marz's doc | Browser first, so a playtest is just a link |
 | 2026-12-23 | Working name: Eruption Day | Marz | Picked from three options; names the moment every year builds to |
 | 2026-12-23 | Private GitHub repo | Marz | Keeps the idea private while it's new; can go public later |
@@ -452,7 +452,7 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-23 | Each kind of plot has its own touch action (swipe, tap, drag) | Marz | Took the recommendation: buildings feel different, and it works on a phone |
 | 2026-12-23 | Ash villagers last the whole run | Marz | Took the recommendation: simple, and the village visibly fills up |
 | 2026-12-23 | Ruled out: the chief dancing or blessing plots to make them work | Marz | Raised and dropped in the same session: "maybe it should just be the player doing things" |
-| 2026-12-23 | Everything grown goes in at every eruption; nothing is kept back | Marz | "3 instead of feed it or keep it, it's just feed it", then confirmed. Ends the hoarding problem, and replaces his earlier pick the same day (full pens stop breeding, to limit hoarding) |
+| 2026-12-23 | Everything grown goes in at every eruption; nothing is kept back. **Removed as a rule on 2026-12-26** (below) | Marz | "3 instead of feed it or keep it, it's just feed it", then confirmed. Ends the hoarding problem, and replaces his earlier pick the same day (full pens stop breeding, to limit hoarding) |
 | 2026-12-23 | Pillars: 1 The eruption is the show, 2 Height is everything, 3 Feed it, 4 Do it by hand, then hand it off | Marz | Pillar 4 replaces "Always scaling up"; he shortened pillar 3 himself |
 | 2026-12-23 | Gameplay systems come before ordinary villagers, with a deliberate sandbox page for testing ideas | Marz | "Let's work on the gameplay systems first and then go from there... make sure we have a deliberate test page that we can use to test different ideas in a sandbox" |
 | 2026-12-23 | The core loop is a mini prestige: fill the volcano with what you have, see how high it went, collect Ash, buy things, grow and erupt again | Marz | "When you prestige in cookie clicker, you start back from 0 and start growing again. I'm suggesting the eruption IS the mini prestige... Simple loop" |
@@ -566,3 +566,8 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-26 | One-chain version: clearer words for Breed and Keep. What they do and cost is unchanged | Marz: "not sure i undertand waht Kepe vs breed is doing"; the words are Claude's pick | "Can stay" didn't say when, or that it lasts |
 | 2026-12-26 | One-chain version: the packed pile is a stepped tower, one step for each packed row with its own things on it, and the top row's count over it | Marz: "the pile in the middle is getting unclear"; the look is Claude's pick, and Marz can change it | It was a flat disc in one color with no count, so it read as a field |
 | 2026-12-26 | The Feedback box has a **Copy my game log** button and shows the build, in every version but the first game | Marz: "Lets add a button on the feedback button, as well as include the build info in the feedback menu". All versions share the box, so all get it: Claude's pick | Marz can hand over every choice of a run, not just the last 8 lines a note sends |
+| 2026-12-26 | Recipes and ingredient combos are not ruled out. Removes that part of the 2026-12-22 row | Marz: "remove this, i never said it and dont necesarrily agree that we should'nt have it" | It was logged as Marz's with no reason, and it isn't their view |
+| 2026-12-26 | A pressure or timing mechanic is not ruled out, and is worth exploring. Removes that part of the 2026-12-22 row | Marz: "i dont agree with this, it could be a fine addition and worth epxloring" | It had been used to leave out a pressure number, timed powers and boosts |
+| 2026-12-26 | "Everything goes in, nothing is kept back" is not a rule. What to keep back is a choice a version may give the player | Marz: "is a lever for decision making which is ultimately what we want. im not against this so we can remove it" | Decisions are the aim |
+| 2026-12-26 | "Less like NGU Idle" means not ten different systems, above all at the start. It is not a reason to avoid depth | Marz: "avoid having NGUidles's 10 different systems. especially to begin with. Im not against complexity. weigh less heavy" | One-chain left out the Magma tree, jobs and hands-on work on a stricter reading |
+| 2026-12-26 | Not limiting land is a light preference, not a rule | Marz: "kinda accurate, weigh low" | It came from the lots getting "full" |

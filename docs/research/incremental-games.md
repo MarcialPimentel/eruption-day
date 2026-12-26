@@ -81,10 +81,10 @@ Searches found no incremental game about feeding a volcano. Found instead: a rem
 | Progress while the game is closed | Marz likes the hands-on part. The short hits are active games. It also doubles the balancing work |
 | A game that sits at the bottom of the screen | A different product (Rusty's Retirement), and already crowded |
 | Random draws for power, paid extras, daily rewards | Not wanted in a paid game, and the "Roll" loop fails on fairness |
-| A second action game inside (Ball x Pit's runs) | It is why that game holds $14.99, but it is a second game to build. Flinging and timing are ruled out here anyway |
+| A second action game inside (Ball x Pit's runs) | It is why that game holds $14.99, but it is a second game to build. Flinging as the main play is ruled out here anyway |
 | Hundreds of hours | Melvor and Cookie Clicker took years. A tiny studio can't match that at launch |
 | Many stacked reset layers | Antimatter Dimensions is for a narrower audience. One real reset is enough |
-| Ingredient combos and neighbour bonuses | Ruled out by Marz, and they hide the state |
+| Ingredient combos and neighbour bonuses | They hide the state. Not ruled out: Marz removed that on 2026-12-26 |
 
 ## What this means for the price
 

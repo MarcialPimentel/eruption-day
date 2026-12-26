@@ -53,9 +53,10 @@ Pretend players, so the times are a guide. Marz's 23:54 on the people version wa
 
 - **The Corn feeder doubling everything.** It was the obvious buy every time. Each machine now adds a smaller step (27% to 55%) and competes for the same Stone.
 - **Machines for Ash.** They were a second thing on the same list. Now they cost people's time.
-- **Throwing, animals eating corn, combos, timers and dropping targets after a near miss.** Marz ruled these out.
+- **Throwing, animals eating corn, and dropping targets after a near miss.** Marz ruled these out.
+- **Combos and timers.** Cut then as ruled out. Marz removed that ruling on 2026-12-26, so they may come back.
 - **A third extra resource, such as food or wood.** Neither made a decision that Ash, Stone and Magma don't already.
-- **Limited land.** Marz said things getting "full" takes away from the game.
+- **Limited land.** Marz said things getting "full" takes away from the game. A light preference, not a rule (2026-12-26).
 
 ## What only Marz can answer by playing
 

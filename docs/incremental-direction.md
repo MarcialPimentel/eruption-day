@@ -2,6 +2,8 @@
 
 _Written 2026-12-25 for Marz, last revised 2026-12-26 with the design Marz asked to have built._
 
+_Some things were left out here because of rulings Marz has since removed or softened: pressure, timing, and how few systems to have ([Decision Log](GDD.md#decision-log), 2026-12-26). Don't treat those cuts as Marz's wishes in a new version._
+
 ## What to build (final, 2026-12-26)
 
 Marz asked for this to be built. The rest of this page is how we got here; where it disagrees with this section, this section wins.
@@ -92,7 +94,7 @@ A throwaway simulator, under a second per run, with simple pretend players: one 
 - **Often or rarely is a real choice:** rarely wins for the sitter, often for the visitor.
 - **Breed or Keep is a real choice:** Breed wins for the sitter, Keep for the visitor, and a mix is as good or better. How much of each is the judgement.
 - **"Heavier animals" is not:** a gift that makes a row count 30 times more when launched never finished the game in 40 days. Breed always beat it.
-- **Not taken: burning part of a row for a 30-second boost.** It is a timed power, which this design leaves out, and Marz ruled out timing mechanics on 2026-12-22. It wasn't simulated.
+- **Not taken: burning part of a row for a 30-second boost.** It is a timed power, which this design leaves out, and timing mechanics were listed as ruled out then (Marz removed that on 2026-12-26). It wasn't simulated.
 
 - **Density or Expansion is a real choice, with low stakes:** on an 11-row chain the two finished within half an hour of each other, and each won for one kind of player.
 
