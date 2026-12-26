@@ -1,4 +1,4 @@
-/** npm run walk:coop -- [pc|phone] [start|look|whole]: plays the packed front page (the people version) in a hidden, muted Chrome with real clicks or taps. Pictures go to walk-pictures/coop. */
+/** npm run walk:coop -- [pc|phone] [start|look|whole]: plays the packed people version (/people) in a hidden, muted Chrome with real clicks or taps. Pictures go to walk-pictures/coop. */
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -9,7 +9,7 @@ import * as R from '../src/next/coop/rules';
 const who = process.argv[2] ?? 'pc', part = process.argv[3] ?? 'start', phone = who === 'phone', out = 'walk-pictures/coop/', failures: string[] = []; mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
 const page = await (await browser.newContext(phone ? { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 760 } })).newPage(); page.setDefaultTimeout(15000);
-await page.addInitScript('window.__name = (f) => f'); page.on('pageerror', (e) => failures.push(`page error ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error') failures.push(`console ${m.text()}`); });
+await page.addInitScript('window.__name = (f) => f; Element.prototype.requestPointerLock = () => Promise.resolve();'); page.on('pageerror', (e) => failures.push(`page error ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error') failures.push(`console ${m.text()}`); });
 const check = (ok: boolean, what: string) => { console.log(`${who} ${part}: ${ok ? 'ok' : 'FAILED'} ${what}`); if (!ok) failures.push(what); };
 const shot = (name: string) => page.screenshot({ path: `${out}${who}-${name}.jpg`, type: 'jpeg', quality: 80 }), tap = async (s: string) => { if (!phone) return page.click(s); await page.tap(s); await page.waitForTimeout(120); }, wait = (ms: number) => page.waitForTimeout(ms);
 /** On a phone a shop or your people have to be out before their buttons can be pressed. */
@@ -21,7 +21,7 @@ const share = () => page.evaluate(() => Math.min(innerHeight, document.getElemen
 const cut = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#steps button')].filter((b) => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1).map((b) => b.dataset.thing));
 const g = () => page.evaluate(() => { const { play } = (window as any).__coop; return { ...structuredClone(play.g), show: !!play.show, log: play.log as string[], played: play.played as number }; });
 const fast = (x: number) => page.evaluate((x) => { (window as any).__coop.play.speed = x; }, x), jump = (n: string) => page.evaluate((n) => (window as any).__coop.jumpTo(n), n);
-await page.goto(`file:///${resolve('play/eruption-day-new.html').replaceAll('\\', '/')}`); await page.waitForFunction(() => '__coop' in window); await wait(600);
+await page.goto(`file:///${resolve('play/eruption-day-people.html').replaceAll('\\', '/')}`); await page.waitForFunction(() => '__coop' in window); await wait(600);
 
 if (part === 'start') {
   await shot('1-title'); await page.keyboard.press('Enter'); await wait(900); await shot('2-new');

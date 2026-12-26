@@ -1,0 +1,63 @@
+{
+  "start": {"ash": 10},
+  "animals": {
+    "chickens": {"opens": "", "price": 10, "grow": 1.2, "rate": 1, "lift": 1, "ash": 1},
+    "goats": {"opens": "kite", "price": 330, "grow": 1.2, "rate": 0.0923, "lift": 35, "ash": 2.84},
+    "cows": {"opens": "mountain", "price": 4700, "grow": 1.1, "rate": 0.42, "lift": 18, "ash": 34},
+    "pianos": {"opens": "big", "price": 3800, "grow": 1.2, "rate": 0.0509, "lift": 120, "ash": 0},
+    "balloons": {"opens": "flag", "price": 15000, "grow": 1.4, "rate": 0.0378, "lift": 0, "ash": 0},
+    "barns": {"opens": "raising", "price": 34000, "grow": 1.11, "rate": 0.08, "lift": 900, "ash": 4900}
+  },
+  "piano": {"stone": 3.94},
+  "balloon": {"power": 0.3},
+  "joins": {"people": 2},
+  "huts": {"opens": "kite", "price": 360, "grow": 3.53},
+  "machines": {
+    "feeder": {"opens": "treetops", "price": 330, "grow": 1.43, "power": 1.27},
+    "bellows": {"opens": "treetops", "price": 310, "grow": 1.59, "power": 1.55},
+    "sieve": {"opens": "treetops", "price": 170, "grow": 1.49, "power": 1.43}
+  },
+  "gifts": {
+    "startle": {"opens": "magma", "price": 2, "power": 94},
+    "vent": {"opens": "startle", "price": 5, "power": 1.0},
+    "embers": {"opens": "magma", "price": 2, "power": 0.778},
+    "lake": {"opens": "embers", "price": 5, "power": 0.817},
+    "quiet": {"opens": "magma", "price": 2, "power": 0.573},
+    "breath": {"opens": "quiet", "price": 5, "power": 0.7},
+    "cellar": {"opens": "magma", "price": 3, "power": 0.479},
+    "raising": {"opens": "cellar", "price": 6, "power": 1}
+  },
+  "jobs": {
+    "herd": {"opens": "treetops", "power": 0.24},
+    "dig": {"opens": "treetops", "power": 1.2},
+    "stoke": {"opens": "clouds", "power": 0.36, "seconds": 130}
+  },
+  "magma": {"each": 0.3, "from": 3, "power": 2},
+  "big": {"opens": "balloon", "boost": 4.0, "homes": 57, "ash": 0.367, "stone": 0.757, "coops": 1, "lowest": 20000},
+  "left": {
+    "old-feeder": {"of": "feeder", "at": 0.3, "back": 0.194},
+    "old-coop": {"of": "chickens", "at": 0.44, "back": 0.322},
+    "old-pen": {"of": "goats", "at": 0.58, "back": 0.15},
+    "old-hut": {"of": "huts", "at": 0.7, "back": 1},
+    "old-barn": {"of": "cows", "at": 0.84, "back": 0.05},
+    "old-flag": {"of": "", "at": 1, "back": 0}
+  },
+  "height": {"scale": 1, "power": 1.09},
+  "sky": [
+    {"id": "treetops", "height": 30, "prize": 25},
+    {"id": "kite", "height": 270, "prize": 16.0},
+    {"id": "clouds", "height": 2200, "prize": 580},
+    {"id": "mountain", "height": 5800, "prize": 340},
+    {"id": "jet", "height": 42000, "prize": 3000},
+    {"id": "balloon", "height": 230000, "prize": 6300},
+    {"id": "edge", "height": 560000, "prize": 33000},
+    {"id": "station", "height": 2100000, "prize": 28000},
+    {"id": "glove", "height": 10000000, "prize": 54000},
+    {"id": "spy", "height": 37000000, "prize": 190000},
+    {"id": "luna", "height": 384000000, "prize": 1400000},
+    {"id": "comet", "height": 6800000000, "prize": 5500000},
+    {"id": "mars", "height": 55000000000, "prize": 49000000},
+    {"id": "saturn", "height": 1200000000000, "prize": 0}
+  ],
+  "show": {"seconds": 4.5, "big": 11, "charge": 0.24, "top": 0.62, "hit": 0.14, "fall": 1.2}
+}

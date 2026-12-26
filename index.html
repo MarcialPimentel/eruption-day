@@ -25,10 +25,12 @@
 </main>
 <footer id="tray">
   <button id="erupt" type="button"><b>Erupt!</b><span id="erupt-note"></span></button>
+  <button id="big-key" type="button" aria-expanded="false" aria-controls="big" aria-label="The Big One" hidden></button>
   <p id="calm"></p>
+  <div id="big" role="group" aria-label="The Big One" hidden></div>
   <div id="jobs" hidden></div>
   <div id="buys"><div id="buy-tabs" role="tablist" hidden></div><div id="steps"></div></div>
 </footer>
-<script type="module" src="/src/next/coop/page/main.ts"></script>
+<script type="module" src="/src/next/big/page/main.ts"></script>
 </body>
 </html>

@@ -1,11 +1,11 @@
 # Playing the people version
 
-About 20 to 30 minutes, ending when you break the spy satellite. It's the front page. Why it works this way: [direction.md](direction.md).
+About 20 to 30 minutes, ending when you break the spy satellite. It was the front page until the [Big One](big-one.md) took its place on 2026-12-25. Why it works this way: [direction.md](direction.md).
 
 ## Open it
 
-- **Online:** https://eruption.marz.gg, on a phone or a computer. The build's number is at the bottom of **How to play**.
-- **Without the internet:** double-click `play/eruption-day-new.html`, after `npm run new`. This copy has the **Test** button and its own save.
+- **Online:** https://eruption.marz.gg/people, on a phone or a computer. The build's number is at the bottom of **How to play**.
+- **Without the internet:** double-click `play/eruption-day-people.html`, after `npm run new`. This copy has the **Test** button and its own save.
 - **The versions before:** **Last version** on the title screen opens the ash loop, at https://eruption.marz.gg/ash. The village version is at `/before` and the first game at `/old`. Every save is untouched.
 
 ## What to do

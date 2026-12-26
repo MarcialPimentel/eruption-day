@@ -23,5 +23,17 @@ export function skyThings(): Record<string, THREE.Group> {
     station: of([new THREE.CapsuleGeometry(0.5, 2.2, 4, 10).rotateZ(Math.PI / 2), W.shell], [tube(0.4, 0.4, 1.8, 0, 0, 0), W.thatch], ...[-2.6, 2.6].flatMap((x): Part[] => [[box(1.1, 2.1, 0.06, x, 1.2), W.seaDeep], [box(1.1, 2.1, 0.06, x, -1.2), W.seaDeep], [box(1.2, 0.08, 0.1, x, 0), W.ripe]])),
     glove: of([ball(0.75), look.glove], ...[-0.55, -0.18, 0.18, 0.55].map((x): Part => [new THREE.CapsuleGeometry(0.17, 0.8, 3, 8).translate(x, 1, 0), look.glove]), [new THREE.CapsuleGeometry(0.17, 0.6, 3, 8).rotateZ(1).translate(-0.9, 0.2, 0), look.glove], [tube(0.6, 0.65, 0.5, 0, -0.9), look.erupt]),
     spy: of([tube(0.55, 0.55, 2, 0, 0, 0), W.thatch], [tube(0.57, 0.57, 0.3, 0, 0.5, 0), W.shell], [cone(0.8, 0.6, 0, -1.3), look.ink], [ball(0.28, 0, -1.55), W.lantern], ...wing(W.seaDeep)),
+    // Further out, for the Big One (src/next/big).
+    luna: of([ball(1.7), W.shell], [ball(0.5, 0.7, 0.8, 1.1), look.ashHead], [ball(0.38, -0.8, 0.1, 1.35), look.ashHead], [ball(0.3, 0.1, -0.9, 1.3), look.ashHead]),
+    comet: of([ball(0.9, 1.1, 0), W.shell], [cone(0.85, 3.4).rotateZ(Math.PI / 2).translate(-0.9, 0, 0), look.film], [cone(0.45, 4.4).rotateZ(Math.PI / 2).translate(-1.2, 0.1, 0.3), look.cloud]),
+    mars: of([ball(1.7), look.mars], [ball(0.6, 0.6, 0.4, 1.15), look.marsDark], [ball(0.45, -0.7, -0.6, 1.15), look.marsDark], [ball(0.55, 0, 1.4), look.cloud]),
+    saturn: of([ball(1.4), look.corn], [tube(1.42, 1.42, 0.25, 0, 0.15, 0, 14), W.thatch], [new THREE.TorusGeometry(2.35, 0.3, 4, 24).scale(1, 1, 0.25).rotateX(1.25).rotateZ(0.25), look.hay]),
+    // Your own things, left hanging up there by a Big One.
+    'old-feeder': of([box(2, 1, 1.3), look.hay], [box(2.1, 0.2, 1.4, 0, 0.1), look.trunk], [tube(0.22, 0.26, 1, 0.3, 0.9), look.corn], [tube(0.22, 0.26, 1, -0.4, 0.9), look.corn]),
+    'old-coop': of([tube(1.1, 1.2, 1.1, 0, -0.4, 0, 8), W.woodLight], [tube(1.2, 1.2, 0.15, 0, 0.05, 0, 8), W.teal], [cone(1.7, 1.5, 0, 0.9, 0, 8), W.thatch], [ball(0.4, 0, 1.8), look.chicken], [box(0.12, 0.22, 0.2, 0, 2.2, 0.1), look.comb]),
+    'old-pen': of([box(3, 0.15, 2, 0, -0.8), W.woodDark], ...[-1.4, 0, 1.4].flatMap((x): Part[] => [[box(0.15, 1, 0.15, x, -0.3, 0.9), look.fence], [box(0.15, 1, 0.15, x, -0.3, -0.9), look.fence]]), [box(3, 0.12, 0.1, 0, 0, 0.9), look.fence], [box(3, 0.12, 0.1, 0, 0, -0.9), look.fence], [box(0.7, 0.7, 1.2, 0, 0), look.goat], [box(0.5, 0.55, 0.5, 0, 0.55, 0.7), look.goat]),
+    'old-hut': of([tube(1.2, 1.3, 1.2, 0, -0.4, 0, 8), W.woodLight], [cone(1.8, 1.6, 0, 0.9, 0, 8), W.fibre], [box(0.6, 0.9, 0.12, 0, -0.5, 1.2), W.woodDark], [ball(0.3, 1.5, 1.3), look.ashHead]),
+    'old-barn': of([box(2, 1.5, 2.2), look.barn], [new THREE.CylinderGeometry(1.4, 1.4, 2.4, 3).rotateX(Math.PI / 2).scale(1, 0.6, 1).translate(0, 1.1, 0), look.marsDark], [box(0.75, 0.9, 0.1, 0, -0.3, 1.12), look.patch]),
+    'old-flag': of([tube(0.09, 0.09, 4, -1), W.woodDark], [box(2, 1.2, 0.1, 0.1, 1.2), look.lavaHot], [box(0.7, 0.4, 0.12, 0.1, 1.2), look.ink]),
   };
 }

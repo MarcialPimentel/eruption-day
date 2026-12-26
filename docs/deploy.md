@@ -67,7 +67,8 @@ It ends by checking that https://eruption.marz.gg answers with a real certificat
 
 Saves are separate, so going back loses nobody's game.
 
-- **Just to play it:** press **Last version** on the title screen, or open https://eruption.marz.gg/ash. The village version is at https://eruption.marz.gg/before.
+- **Just to play it:** press **Last version** on the title screen, or open https://eruption.marz.gg/people. The ash loop is at https://eruption.marz.gg/ash, and the village version is at https://eruption.marz.gg/before.
+- **To make the people version the front page again:** tell Claude "put the people version back". It means undoing the pull request titled "The Big One". Saves at both addresses stay where they are.
 - **To make the ash loop the front page again:** tell Claude "put the ash version back", or do it yourself. Open [the pull request that added the people version](https://github.com/MarcialPimentel/eruption-day/pull/35), scroll to the bottom, click **Revert**, then **Create pull request**, then merge that one. It goes live by itself in a few minutes.
 
 ## What the live site serves
@@ -75,8 +76,9 @@ Only these. Anything else goes to the game or says "not found".
 
 | Address | What it is |
 |---|---|
-| `/` and `/assets/…` | The people version, with its fonts, pictures and sound |
-| `/ash` | The ash loop it replaced, with its own save. Search engines are asked to skip it |
+| `/` and `/assets/…` | The Big One, with its fonts, pictures and sound |
+| `/people` | The people version it replaced, with its own save. Search engines are asked to skip it |
+| `/ash` | The ash loop before that, with its own save. Search engines are asked to skip it |
 | `/before` | The village version before that, with its own save. Search engines are asked to skip it |
 | `/old` | The first game, with its own save. The front page doesn't link to it, and search engines are asked to skip it |
 | `/next` | Where the new game was before it became the front page. It goes to `/`, and a game saved there is still there |
