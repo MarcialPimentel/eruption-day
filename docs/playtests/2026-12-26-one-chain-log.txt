@@ -1,0 +1,803 @@
+Build 3b8df2e, 1920x947
+Eruption Day, the one chain. Played 298:22, 84 eruptions, 14 of 14 broken.
+Now: 1.8Qa heat, 93 ash, 8.1K chickens, 270 coops, 270 farms, 270 villages, 8.1K towns, 8.1K islands, 270 continents, 8.1K moons, 270 planets, 270 stars, 550 solar systems, 102 black holes. Gifts: Chicken Keep 2, Coop Breed 1, Coop Keep 1, Farm Breed 1, Farm Keep 1, Village Breed 2, Village Keep 1, Town Breed 1, Town Keep 2, Island Breed 3, Island Keep 2, Mountain range Breed 3, Continent Breed 1, Continent Keep 1, Moon Breed 2, Moon Keep 2, Planet Breed 3, Planet Keep 1, Star Breed 5, Star Keep 1, Solar system Breed 2, Solar system Keep 3, Galaxy Breed 2, Black hole Keep 1.
+193:46  bought 3 moons, 206Qa heat left
+193:55  bought 2 stars, 217Qa heat left
+193:58  bought 1 solar system, 219Qa heat left
+194:02  sped up solar systems to ×2
+194:11  bought 19 moons, 131Qa heat left
+194:14  bought 3 moons, 134Qa heat left
+194:20  bought 7 moons, 143Qa heat left
+194:28  bought 2 planets, 154Qa heat left
+194:29  bought 9 moons, 156Qa heat left
+194:41  bought 5 moons, 174Qa heat left
+194:51  bought 5 moons, 189Qa heat left
+194:57  bought 3 moons, 197Qa heat left
+195:03  bought 4 moons, 207Qa heat left
+195:15  bought 9 moons, 228Qa heat left
+195:26  bought 9 moons, 247Qa heat left
+195:31  bought 5 moons, 257Qa heat left
+195:44  bought 13 moons, 280Qa heat left
+195:49  bought 7 moons, 291Qa heat left
+195:49  bought 1 moon, 292Qa heat left
+195:50  bought 1 moon, 293Qa heat left
+195:51  bought 1 moon, 295Qa heat left
+195:51  bought 1 moon, 296Qa heat left
+195:52  bought 1 moon, 298Qa heat left
+195:53  bought 1 moon, 299Qa heat left
+195:53  bought 1 moon, 300Qa heat left
+195:54  bought 1 moon, 302Qa heat left
+195:55  bought 1 moon, 303Qa heat left
+195:56  bought 1 moon, 304Qa heat left
+195:56  bought 1 moon, 306Qa heat left
+195:57  bought 1 moon, 307Qa heat left
+195:58  bought 1 moon, 309Qa heat left
+195:58  bought 1 moon, 310Qa heat left
+195:59  bought 1 moon, 311Qa heat left
+195:59  bought 1 moon, 313Qa heat left
+196:00  bought 1 moon, 314Qa heat left
+196:01  bought 1 moon, 316Qa heat left
+196:02  bought 1 moon, 317Qa heat left
+196:02  bought 1 moon, 318Qa heat left
+196:09  bought 11 moons, 333Qa heat left
+196:15  bought 10 moons, 345Qa heat left
+196:22  bought 15 moons, 362Qa heat left
+196:31  bought 20 moons, 384Qa heat left
+196:36  bought 5 planets, 395Qa heat left
+196:39  bought 13 moons, 403Qa heat left
+196:45  bought 7 stars, 417Qa heat left
+196:47  bought 5 solar systems, 413Qa heat left
+196:52  bought 1 star, 425Qa heat left
+196:53  bought 1 planet, 428Qa heat left
+196:55  sped up stars to ×4
+197:03  bought 11 moons, 203Qa heat left
+197:06  bought 1 moon, 212Qa heat left
+197:12  bought 2 moons, 227Qa heat left
+197:27  bought 6 moons, 270Qa heat left
+198:14  bought 31 moons, 423Qa heat left
+198:22  ERUPTED 9 billion km after 30:46 with 22 planets, 9 stars, 6 solar systems. +45 ash
+198:45  bought 14 moons, 1.28T heat left
+199:01  ERUPTED 49,417 km after 0:38 with 22 planets, 9 stars, 5 solar systems. +32 ash
+199:05  gave breed 2 to planets for 71 ash, 23 left
+199:07  ERUPTED 33,525 km after 0:06 with 19 planets, 8 stars, 4 solar systems. +32 ash
+199:10  ERUPTED 21,840 km after 0:03 with 17 planets, 7 stars, 3 solar systems. +31 ash
+199:13  ERUPTED 12,853 km after 0:03 with 15 planets, 6 stars, 2 solar systems. +31 ash
+199:17  gave breed 3 to planets for 114 ash, 3 left
+199:20  bought 1 planet, 60.5K heat left
+200:21  ERUPTED 9,475 km after 1:08 with 17 planets, 5 stars, 1 solar system. +31 ash
+200:25  ERUPTED 2,653 km after 0:03 with 73 moons, 15 planets, 4 stars. +30 ash
+200:28  ERUPTED 1,751 km after 0:03 with 65 moons, 13 planets, 3 stars. +30 ash
+200:32  ERUPTED 1,030 km after 0:03 with 58 moons, 11 planets, 2 stars. +29 ash
+200:34  gave breed 2 to moons for 103 ash, 20 left
+200:36  bought 6 moons, 3.12T heat left
+200:44  bought 1 moon, 2.89T heat left
+200:51  ERUPTED 541 km after 0:19 with 63 moons, 9 planets, 1 star. +29 ash
+201:01  ERUPTED 361 km after 0:09 with 38 continents, 58 moons, 8 planets. +28 ash
+201:10  bought 2 moons, 4.04T heat left
+201:26  bought 9 moons, 1.97T heat left
+201:29  bought 1 moon, 1.74T heat left
+201:38  bought 1 moon, 1.51T heat left
+204:50  bought 26 moons, 161B heat left
+205:27  bought 22 moons, 98.9B heat left
+206:25  bought 23 moons, 11.5T heat left
+206:30  sped up moons to ×2
+206:38  bought 9 moons, 2.51T heat left
+206:51  bought 2 planets, 1.02T heat left
+206:54  bought 12 moons, 227B heat left
+207:00  bought 5 moons, 3.17T heat left
+207:05  bought 4 moons, 5.7T heat left
+207:13  bought 5 moons, 10.9T heat left
+207:27  bought 11 moons, 22T heat left
+207:30  bought 5 planets, 2.44T heat left
+208:20  bought 7 moons, 75.8T heat left
+208:46  bought 1 star, 47.8T heat left
+208:50  bought 5 moons, 58.2T heat left
+209:08  bought 5 moons, 114T heat left
+209:38  bought 2 stars, 62.5T heat left
+209:48  bought 1 star, 29.6T heat left
+209:55  bought 2 planets, 61.6T heat left
+209:57  bought 15 moons, 66T heat left
+210:21  ERUPTED 86.4 million km after 10:21 with 37 moons, 10 planets, 4 stars. +38 ash
+210:24  gave breed 2 to stars for 78 ash, 37 left
+210:40  bought 3 moons, 3.81T heat left
+210:46  bought 1 moon, 3.58T heat left
+211:01  bought 1 moon, 3.35T heat left
+211:34  bought 6 moons, 1.98T heat left
+212:12  AWAY 1:04: +5.25T heat, +3 planets, +42 moons, +352 continents, +1.51K mountain ranges, +13.6K islands, +252K towns, +4.47M villages, +134M farms, +3.49B coops, +109B chickens
+212:12  AWAY 2:08: +61.5T heat, +5 planets, +101 moons, +1.01K continents, +6.31K mountain ranges, +81K islands, +1.44M towns, +21.5M villages, +688M farms, +22.1B coops, +924B chickens
+212:12  AWAY 1:22: +153T heat, +4 planets, +78 moons, +923 continents, +7.28K mountain ranges, +120K islands, +2.46M towns, +36.6M villages, +1.14B farms, +39.5B coops, +1.91T chickens
+212:16  bought 146 moons, 202T heat left
+212:24  bought 8 moons, 226T heat left
+212:27  bought 2 moons, 236T heat left
+212:29  bought 2 moons, 241T heat left
+212:32  bought 3 moons, 251T heat left
+212:34  sped up moons to ×2
+212:42  sped up planets to ×2
+212:49  bought 10 planets, 617B heat left
+212:51  bought 34 moons, 3.69T heat left
+212:55  bought 4 planets, 1.04T heat left
+213:04  bought 5 moons, 45.5T heat left
+213:14  bought 1 star, 10T heat left
+213:18  bought 7 moons, 34T heat left
+213:24  bought 3 moons, 73T heat left
+213:31  bought 5 moons, 119T heat left
+213:41  bought 8 moons, 188T heat left
+213:46  bought 4 moons, 227T heat left
+213:47  bought 2 moons, 241T heat left
+213:48  bought 1 moon, 248T heat left
+213:49  bought 1 moon, 257T heat left
+213:57  bought 7 moons, 320T heat left
+214:01  bought 5 moons, 357T heat left
+215:58  bought 222 moons, 2.48Qa heat left
+216:05  bought 27 moons, 2.72Qa heat left
+216:07  bought 1 solar system, 973T heat left
+216:11  sped up moons to ×4
+216:16  bought 56 moons, 644T heat left
+216:19  bought 29 moons, 773T heat left
+216:25  bought 45 moons, 971T heat left
+216:31  bought 31 planets, 1.09Qa heat left
+216:43  bought 18 stars, 31T heat left
+217:40  bought 137 moons, 3.67Qa heat left
+217:45  bought 17 moons, 4.08Qa heat left
+217:46  bought 2 moons, 4.14Qa heat left
+217:46  bought 2 moons, 4.18Qa heat left
+217:47  bought 1 moon, 4.21Qa heat left
+217:47  bought 1 moon, 4.22Qa heat left
+217:47  bought 1 moon, 4.25Qa heat left
+217:47  bought 1 moon, 4.27Qa heat left
+217:48  bought 1 moon, 4.3Qa heat left
+217:48  bought 1 moon, 4.32Qa heat left
+217:51  bought 10 moons, 4.55Qa heat left
+218:00  sped up stars to ×2
+218:06  bought 62 moons, 771T heat left
+218:06  bought 17 planets, 740T heat left
+218:06  bought 8 stars, 67.1T heat left
+218:10  bought 4 stars, 54.1T heat left
+218:12  bought 3 stars, 75.5T heat left
+218:15  bought 4 stars, 19.4T heat left
+218:19  bought 4 stars, 86.4T heat left
+218:20  bought 2 stars, 62.5T heat left
+218:21  bought 1 star, 88.6T heat left
+218:24  bought 4 stars, 48.8T heat left
+218:26  bought 4 stars, 54.8B heat left
+218:29  bought 3 stars, 27T heat left
+218:36  bought 10 stars, 77.9T heat left
+218:39  bought 5 stars, 70.8T heat left
+218:44  bought 8 stars, 16.9T heat left
+218:47  bought 4 planets, 406T heat left
+218:57  bought 1 planet, 2.02Qa heat left
+218:59  bought 32 moons, 2.34Qa heat left
+219:00  bought 1 planet, 2.44Qa heat left
+219:04  bought 1 moon, 3.15Qa heat left
+219:05  bought 1 planet, 3.37Qa heat left
+219:10  bought 46 stars, 24.4T heat left
+219:17  bought 15 stars, 69.9T heat left
+220:33  sped up planets to ×4
+220:39  bought 236 moons, 9.81Qa heat left
+220:41  bought 37 planets, 10.3Qa heat left
+220:42  bought 119 stars, 64.3T heat left
+220:48  bought 1 solar system, 537T heat left
+220:52  bought 1 solar system, 267T heat left
+221:27  bought 331 moons, 16.7Qa heat left
+221:49  bought 530 moons, 29.3Qa heat left
+222:03  bought 155 planets, 37.9Qa heat left
+222:13  bought 35 planets, 45.4Qa heat left
+222:32  sped up moons to ×8
+222:36  bought 988 moons, 33Qa heat left
+222:41  bought 422 stars, 17T heat left
+222:43  bought 18 stars, 5.19T heat left
+222:43  bought 1 star, 71.1T heat left
+222:44  bought 2 stars, 47.2T heat left
+222:44  bought 2 stars, 23.4T heat left
+222:44  bought 1 star, 89T heat left
+222:44  bought 2 stars, 65.6T heat left
+222:44  bought 2 stars, 41.5T heat left
+222:44  bought 2 stars, 3.52T heat left
+222:45  bought 1 star, 85.7T heat left
+222:45  bought 2 stars, 63.1T heat left
+222:45  bought 4 stars, 17.5T heat left
+222:45  bought 2 stars, 11.5T heat left
+222:45  bought 1 star, 78.7T heat left
+222:46  bought 2 stars, 57T heat left
+222:46  bought 2 stars, 51.7T heat left
+222:46  bought 2 stars, 29.5T heat left
+222:46  bought 2 stars, 8.4T heat left
+222:46  bought 1 star, 77.4T heat left
+222:46  bought 2 stars, 56.7T heat left
+222:47  bought 2 stars, 51.5T heat left
+222:47  bought 2 stars, 31.1T heat left
+222:47  bought 7 stars, 72.4T heat left
+222:48  bought 2 stars, 36.7T heat left
+222:48  bought 2 stars, 17.5T heat left
+222:48  bought 1 star, 72.1T heat left
+222:48  bought 5 stars, 40.4T heat left
+222:49  bought 2 stars, 23T heat left
+222:49  bought 1 star, 78.3T heat left
+222:49  bought 2 stars, 42.9T heat left
+222:49  bought 2 stars, 8.6T heat left
+222:49  bought 1 star, 65.3T heat left
+222:49  bought 2 stars, 47.9T heat left
+222:50  bought 3 stars, 69.3T heat left
+222:50  bought 2 stars, 52.4T heat left
+222:50  bought 2 stars, 2.42T heat left
+222:50  bought 1 star, 75.8T heat left
+222:50  bought 2 stars, 59.4T heat left
+222:50  bought 2 stars, 25.5T heat left
+222:51  bought 2 stars, 9.48T heat left
+222:51  bought 2 stars, 11.3T heat left
+222:51  bought 1 star, 67.9T heat left
+222:51  bought 4 stars, 20.4T heat left
+222:51  bought 2 stars, 5.31T heat left
+222:52  bought 2 stars, 6.22T heat left
+222:53  bought 16 stars, 8.85T heat left
+222:53  bought 2 stars, 45.8T heat left
+222:53  bought 2 stars, 49.1T heat left
+222:54  bought 2 stars, 69.6T heat left
+222:54  bought 3 stars, 504B heat left
+222:54  bought 2 stars, 22.6T heat left
+222:54  bought 2 stars, 9.76T heat left
+222:54  bought 1 star, 88T heat left
+222:54  bought 3 stars, 2.79T heat left
+222:55  bought 2 stars, 8.73T heat left
+222:55  bought 2 stars, 13.8T heat left
+222:55  bought 2 stars, 20.3T heat left
+222:55  bought 2 stars, 43.2T heat left
+222:55  bought 2 stars, 32.8T heat left
+222:56  bought 2 stars, 37.9T heat left
+222:56  bought 2 stars, 45.3T heat left
+222:56  bought 2 stars, 35.5T heat left
+222:56  bought 2 stars, 59.7T heat left
+222:56  bought 2 stars, 15.6T heat left
+222:56  bought 2 stars, 6.53T heat left
+222:57  bought 3 stars, 43.9T heat left
+222:57  bought 2 stars, 35.3T heat left
+222:57  bought 1 star, 82T heat left
+222:57  bought 2 stars, 23.3T heat left
+222:57  bought 1 star, 69.2T heat left
+222:58  bought 5 stars, 49.2T heat left
+222:59  bought 16 stars, 63.2T heat left
+222:59  bought 2 stars, 39.7T heat left
+222:59  bought 2 stars, 34.1T heat left
+223:00  bought 1 star, 83.2T heat left
+223:00  bought 2 stars, 42.4T heat left
+223:00  bought 2 stars, 1.75T heat left
+223:00  bought 1 star, 70T heat left
+223:00  bought 2 stars, 29.6T heat left
+223:00  bought 2 stars, 8.33T heat left
+223:00  bought 1 star, 76.1T heat left
+223:01  bought 2 stars, 52.9T heat left
+223:02  bought 2.24K moons, 1.44Qa heat left
+223:03  bought 228 planets, 1.4Qa heat left
+223:04  bought 19 stars, 84.5T heat left
+223:10  bought 3 solar systems, 1.14Qa heat left
+223:15  bought 3 solar systems, 1.66Qa heat left
+223:18  bought 2 solar systems, 1.34Qa heat left
+223:20  bought 2 solar systems, 414T heat left
+223:22  bought 1 solar system, 1.54Qa heat left
+223:24  bought 2 solar systems, 344T heat left
+223:32  bought 5 solar systems, 1.09Qa heat left
+223:36  bought 3 solar systems, 1.25Qa heat left
+223:42  bought 5 solar systems, 913T heat left
+223:44  bought 1 solar system, 1.53Qa heat left
+223:45  bought 1 solar system, 723T heat left
+223:46  bought 1 solar system, 162T heat left
+223:52  bought 5 solar systems, 347T heat left
+225:15  bought 91 solar systems, 258T heat left
+225:16  bought 2 solar systems, 488T heat left
+225:18  bought 2 solar systems, 105T heat left
+225:19  bought 1 solar system, 983T heat left
+225:20  bought 1 solar system, 1.74Qa heat left
+225:21  bought 3 solar systems, 1.12Qa heat left
+225:38  bought 25 solar systems, 1.56Qa heat left
+225:38  bought 34 stars, 15.4T heat left
+225:39  bought 286 planets, 405B heat left
+225:39  bought 5.13K moons, 49.6B heat left
+225:47  bought 13 solar systems, 421T heat left
+225:47  bought 19 stars, 223B heat left
+225:48  bought 230 planets, 2.01T heat left
+225:48  bought 4.97K moons, 103B heat left
+225:52  bought 6 solar systems, 855T heat left
+225:52  bought 23 stars, 10T heat left
+225:52  bought 250 planets, 3.38T heat left
+225:53  bought 4.66K moons, 129B heat left
+225:57  bought 8 solar systems, 392T heat left
+225:58  bought 25 stars, 69.2T heat left
+225:58  bought 333 planets, 3.98T heat left
+225:59  bought 5.54K moons, 204B heat left
+226:18  bought 38 solar systems, 145T heat left
+226:18  bought 14 stars, 9.23T heat left
+226:19  bought 307 planets, 697B heat left
+226:19  bought 5.16K moons, 133B heat left
+226:32  bought 67.9K moons, 34.1Qa heat left
+226:32  bought 3.5K planets, 19.9Qa heat left
+226:33  bought 241 stars, 51.2T heat left
+226:36  bought 7 solar systems, 444T heat left
+226:42  bought 14 solar systems, 1.54Qa heat left
+226:43  bought 68 stars, 37.7T heat left
+226:44  bought 392 planets, 710T heat left
+226:44  bought 2.08K moons, 2.98Qa heat left
+226:48  bought 324 moons, 19.8Qa heat left
+226:49  bought 118 moons, 23.6Qa heat left
+226:49  bought 42 moons, 24.8Qa heat left
+226:50  bought 56 moons, 26.4Qa heat left
+226:50  bought 39 moons, 27.4Qa heat left
+226:50  bought 31 moons, 28.3Qa heat left
+226:50  bought 32 moons, 29.1Qa heat left
+226:54  bought 903 moons, 47.5Qa heat left
+227:08  sped up solar systems to ×2
+227:32  bought 76 solar systems, 1.14Qa heat left
+227:33  bought 58 stars, 35.7T heat left
+227:34  bought 796 planets, 3.19T heat left
+227:34  bought 16.3K moons, 205B heat left
+227:40  bought 19 solar systems, 1.31Qa heat left
+227:41  bought 37 stars, 82.8T heat left
+227:41  bought 418 planets, 1.84T heat left
+227:41  bought 9.57K moons, 208B heat left
+227:46  bought 15 solar systems, 336T heat left
+227:47  bought 48 stars, 34.6T heat left
+227:47  bought 812 planets, 3.2T heat left
+227:48  bought 14.8K moons, 58.9B heat left
+229:42  sped up planets to ×8
+229:47  ERUPTED 4.2 light years after 25:37 with 19.2K planets, 1.7K stars, 358 solar systems. +47 ash
+229:47  BROKE the next star
+230:25  gave keep 2 to solar systems for 84 ash, 0 left
+230:27  bought 20 planets, 108M heat left
+235:58  bought 153 planets, 428B heat left
+237:56  sped up planets to ×2
+237:57  sped up stars to ×2
+238:01  bought 1 solar system, 880T heat left
+238:02  bought 11 stars, 62.2T heat left
+238:02  bought 30 planets, 1.61T heat left
+238:14  bought 1 solar system, 262T heat left
+238:14  bought 4 stars, 19.3T heat left
+238:15  bought 31 planets, 1.05T heat left
+238:24  bought 1 solar system, 318T heat left
+238:25  bought 5 stars, 34.5T heat left
+238:26  bought 34 planets, 1.53T heat left
+238:34  bought 1 solar system, 254T heat left
+238:34  bought 5 stars, 5.72T heat left
+238:35  bought 57 planets, 4.24T heat left
+238:43  bought 1 solar system, 444T heat left
+238:44  bought 9 stars, 30.4T heat left
+238:45  bought 54 planets, 1.89T heat left
+238:52  bought 1 solar system, 702T heat left
+238:57  bought 1 solar system, 531T heat left
+239:01  bought 1 solar system, 448T heat left
+239:05  bought 1 solar system, 616T heat left
+239:16  bought 1.27K planets, 3.15T heat left
+239:19  bought 19 stars, 956B heat left
+241:07  bought 1 galaxy, the first, 95Qa heat left
+242:09  bought 164 solar systems, 1.44Qa heat left
+242:10  bought 59 stars, 25.9T heat left
+242:12  bought 2.36K planets, 2.58T heat left
+242:16  sped up planets to ×4
+242:35  sped up solar systems to ×2
+242:42  bought 1 galaxy, 17.1Qa heat left
+242:43  bought 11 solar systems, 1Qa heat left
+242:43  bought 41 stars, 76.2T heat left
+242:45  bought 2.24K planets, 1.38T heat left
+242:50  bought 2.72K planets, 19.4Qa heat left
+243:10  bought 1.98K stars, 35.6T heat left
+243:13  bought 2.1K planets, 17Qa heat left
+244:13  bought 428 solar systems, 717T heat left
+244:17  bought 1 galaxy, 33Qa heat left
+244:20  bought 2 galaxies, 15.5Qa heat left
+244:24  bought 51 solar systems, 51.5T heat left
+244:27  bought 27 solar systems, 1.03Qa heat left
+244:29  bought 23 solar systems, 819T heat left
+244:31  bought 22 solar systems, 1.24Qa heat left
+244:36  bought 1 galaxy, 55.9Qa heat left
+244:41  bought 98 solar systems, 431T heat left
+244:43  bought 15 solar systems, 714T heat left
+244:43  bought 10 solar systems, 26.6T heat left
+244:47  bought 1 galaxy, 51Qa heat left
+244:55  bought 127 solar systems, 1.23Qa heat left
+245:04  bought 139 solar systems, 94.7T heat left
+245:12  bought 124 solar systems, 1.47Qa heat left
+245:19  bought 116 solar systems, 741T heat left
+248:11  bought 3 galaxies, 12Qi heat left
+248:13  bought 1.35K solar systems, 9.76Qi heat left
+248:14  bought 24K stars, 7.74Qi heat left
+248:15  bought 38.8K planets, 7.73Qi heat left
+248:23  sped up galaxies to ×2
+248:25  sped up solar systems to ×4
+248:25  sped up stars to ×4
+248:26  sped up planets to ×8
+249:16  bought 30.8K planets, 10.2Qi heat left
+249:17  bought 78K stars, 3.4Qi heat left
+249:17  bought 1.95K solar systems, 289T heat left
+249:18  bought 4 galaxies, 5.58Qa heat left
+249:46  bought 16 galaxies, 6.19Qi heat left
+249:56  bought 4.93K solar systems, 556T heat left
+249:56  bought 1.34K stars, 20.2T heat left
+249:56  bought 32.7K planets, 7.2Qa heat left
+250:21  bought 31 galaxies, 26.1Qi heat left
+250:22  bought 14.6K solar systems, 1.37Qa heat left
+250:23  bought 2.62K stars, 35.4T heat left
+250:23  bought 57.7K planets, 2.58T heat left
+250:32  bought 92 galaxies, 1.18Qi heat left
+250:32  bought 803 solar systems, 1.3Qa heat left
+250:33  bought 3.78K stars, 28.4T heat left
+250:33  bought 56.2K planets, 1.35T heat left
+250:44  bought 5 galaxies, 5.81Qi heat left
+250:45  bought 3.38K solar systems, 1.31Qa heat left
+250:45  bought 3.17K stars, 30.7T heat left
+250:46  bought 61.3K planets, 1.88T heat left
+251:00  bought 22 galaxies, 7.62Qi heat left
+251:00  bought 4.38K solar systems, 278T heat left
+251:01  bought 2.69K stars, 9.91T heat left
+251:01  bought 46.9K planets, 2.69T heat left
+252:21  bought 28 galaxies, 65.7Qi heat left
+252:21  bought 36.8K solar systems, 885T heat left
+252:22  bought 7.01K stars, 5.36T heat left
+252:23  bought 209K planets, 113B heat left
+253:34  bought 230 galaxies, 90.2Qi heat left
+253:38  sped up planets to ×16
+253:39  sped up stars to ×8
+253:42  bought 35.2K solar systems, 1.16Qa heat left
+253:43  bought 10.7K stars, 33.8T heat left
+253:44  bought 708K planets, 2.16T heat left
+254:04  bought 221 galaxies, 29.5Qi heat left
+254:04  bought 16.8K solar systems, 1.39Qa heat left
+254:04  bought 9.24K stars, 43T heat left
+254:05  bought 177K planets, 1.05T heat left
+254:13  bought 106 galaxies, 13.1Qi heat left
+254:13  bought 7.94K solar systems, 152T heat left
+254:14  bought 10.5K stars, 40.3T heat left
+254:14  bought 211K planets, 2.44T heat left
+254:19  bought 5.94K solar systems, 224T heat left
+254:22  bought 3.58K solar systems, 128T heat left
+254:24  bought 3.73K solar systems, 1.36Qa heat left
+254:30  bought 5.62K solar systems, 3.44Qi heat left
+254:36  bought 168 galaxies, 11.6Qi heat left
+254:41  bought 2.15K solar systems, 22.3Qi heat left
+254:42  bought 265K stars, 66T heat left
+254:43  bought 320K planets, 233B heat left
+254:52  ERUPTED 52,850 light years after 25:51 with 266K stars, 2.41K solar systems, 933 galaxies. +54 ash
+254:52  BROKE the Milky Way
+255:34  bought 20 stars, 2.3B heat left
+255:41  gave breed 1 to galaxies for 36 ash, 18 left
+255:44  ERUPTED 92.2 million km after 1:18 with 1.22K planets, 1.45K stars, 2.12K solar systems. +39 ash
+255:47  ERUPTED 88.3 million km after 0:02 with 281 planets, 306 stars, 1.86K solar systems. +39 ash
+255:49  ERUPTED 86.6 million km after 0:02 with 258 planets, 296 stars, 1.64K solar systems. +38 ash
+255:52  gave breed 3 to stars for 124 ash, 10 left
+255:53  ERUPTED 85 million km after 0:03 with 244 planets, 299 stars, 1.44K solar systems. +38 ash
+255:56  ERUPTED 83.3 million km after 0:03 with 233 planets, 292 stars, 1.27K solar systems. +38 ash
+255:59  ERUPTED 81.7 million km after 0:02 with 218 planets, 276 stars, 1.11K solar systems. +38 ash
+256:01  ERUPTED 80.1 million km after 0:02 with 205 planets, 260 stars, 982 solar systems. +38 ash
+256:05  ERUPTED 78.6 million km after 0:03 with 197 planets, 250 stars, 864 solar systems. +38 ash
+256:08  gave breed 4 to stars for 199 ash, 1 left
+256:09  ERUPTED 70.1 million km after 0:04 with 195 planets, 241 stars, 760 solar systems. +37 ash
+256:11  ERUPTED 58.3 million km after 0:02 with 187 planets, 223 stars, 668 solar systems. +37 ash
+256:14  ERUPTED 48.5 million km after 0:02 with 181 planets, 207 stars, 587 solar systems. +37 ash
+256:19  ERUPTED 40.7 million km after 0:05 with 187 planets, 200 stars, 516 solar systems. +37 ash
+256:23  gave keep 3 to solar systems for 135 ash, 14 left
+256:37  bought 1 solar system, 1.3M heat left
+258:21  AWAY 1:04: +34.6T heat, +203 stars, +1.95K planets, +10.6K moons, +46.1K continents, +185K mountain ranges, +1.88M islands, +24.5M towns, +208M villages, +3.16B farms, +47.8B coops, +987B chickens
+258:21  AWAY 2:08: +909T heat, +408 stars, +5.04K planets, +35.6K moons, +190K continents, +907K mountain ranges, +10.9M islands, +174M towns, +1.86B villages, +36.4B farms, +720B coops, +19.5T chickens
+258:21  AWAY 2:08: +10.1Qa heat, +409 stars, +6.6K planets, +60.4K moons, +406K continents, +2.36M mountain ranges, +34.4M islands, +661M towns, +8.58B villages, +206B farms, +5.08T coops, +173T chickens
+258:28  sped up stars to ×2
+258:36  bought 102 stars, 48.5T heat left
+259:58  bought 1 galaxy, 3.15Qa heat left
+260:07  bought 5 solar systems, 1.54Qa heat left
+260:14  bought 4 solar systems, 1.19Qa heat left
+260:16  bought 1 solar system, 946T heat left
+260:19  bought 2 solar systems, 1.32Qa heat left
+260:23  bought 2 solar systems, 1.09Qa heat left
+260:27  bought 3 solar systems, 860T heat left
+260:30  bought 2 solar systems, 578T heat left
+260:33  bought 43 stars, 87.4T heat left
+260:36  bought 2 solar systems, 166T heat left
+260:48  bought 9 solar systems, 1.46Qa heat left
+260:50  bought 2 solar systems, 1.52Qa heat left
+260:54  bought 4 solar systems, 988T heat left
+260:58  bought 3 solar systems, 1.67Qa heat left
+261:00  bought 3 solar systems, 174T heat left
+261:02  bought 1 solar system, 1.43Qa heat left
+261:04  bought 3 solar systems, 190T heat left
+261:10  bought 6 solar systems, 1.7Qa heat left
+261:16  bought 8 solar systems, 267T heat left
+261:17  bought 13 stars, 57.3T heat left
+261:24  bought 9 solar systems, 1.38Qa heat left
+261:57  bought 2 galaxies, 28.2Qa heat left
+261:57  bought 16 solar systems, 1.28Qa heat left
+261:58  bought 35 stars, 81.4T heat left
+264:55  sped up galaxies to ×2
+265:08  sped up stars to ×4
+265:08  sped up solar systems to ×2
+265:20  bought 215 solar systems, 1.13Qa heat left
+265:22  bought 1 galaxy, 61.2Qa heat left
+265:36  bought 316 solar systems, 1.27Qa heat left
+265:38  bought 1 galaxy, 24.9Qa heat left
+265:40  bought 1 galaxy, 64.2Qa heat left
+265:55  bought 1 black hole, the first, 50.5Qa heat left
+266:08  bought 7.77K stars, 61.5T heat left
+266:23  bought 1 black hole, 143Qa heat left
+266:43  bought 825 solar systems, 887T heat left
+266:47  bought 5 galaxies, 79.3Qa heat left
+266:50  bought 185 solar systems, 1.29Qa heat left
+266:57  bought 2 galaxies, 493Qa heat left
+266:58  bought 350 solar systems, 112T heat left
+267:00  bought 2 galaxies, 71.9Qa heat left
+267:03  bought 177 solar systems, 1.1Qa heat left
+267:05  bought 1 galaxy, 184Qa heat left
+267:08  bought 230 solar systems, 1.11Qa heat left
+267:10  bought 1 galaxy, 148Qa heat left
+267:13  bought 219 solar systems, 3.44T heat left
+267:16  bought 183 solar systems, 494T heat left
+267:20  bought 200 solar systems, 1.16Qa heat left
+267:24  bought 4 galaxies, 366Qa heat left
+267:30  bought 1 black hole, 338Qa heat left
+268:06  sped up solar systems to ×4
+268:36  bought 7 black holes, 530Qa heat left
+268:41  bought 16.6K stars, 26.7T heat left
+268:43  bought 306 solar systems, 678T heat left
+268:45  bought 2 galaxies, 360Qa heat left
+268:46  bought 317 solar systems, 21.7T heat left
+268:47  bought 2 galaxies, 124Qa heat left
+268:49  bought 232 solar systems, 1.42Qa heat left
+268:51  bought 1 galaxy, 559Qa heat left
+268:53  bought 555 solar systems, 386T heat left
+268:56  bought 362 solar systems, 211T heat left
+268:59  bought 377 solar systems, 824T heat left
+269:01  bought 276 solar systems, 1.38Qa heat left
+269:05  bought 10 galaxies, 591Qa heat left
+269:08  bought 835 solar systems, 1.35Qa heat left
+269:11  bought 6 galaxies, 484Qa heat left
+269:12  bought 511 solar systems, 1.35Qa heat left
+269:18  bought 897 solar systems, 577T heat left
+269:22  bought 627 solar systems, 1.76Qa heat left
+269:26  bought 12 galaxies, 652Qa heat left
+269:28  bought 739 solar systems, 513T heat left
+269:30  bought 5 galaxies, 401Qa heat left
+269:33  bought 763 solar systems, 1.12Qa heat left
+269:35  bought 5 galaxies, 572Qa heat left
+269:38  bought 796 solar systems, 1.03Qa heat left
+269:39  bought 5 galaxies, 263Qa heat left
+269:40  bought 410 solar systems, 1.62Qa heat left
+269:42  bought 2 galaxies, 309Qa heat left
+269:44  bought 11.5K stars, 37.3T heat left
+269:47  bought 736 solar systems, 609T heat left
+269:49  bought 5 galaxies, 292Qa heat left
+269:52  bought 936 solar systems, 122T heat left
+269:57  bought 1.09K solar systems, 524T heat left
+270:02  bought 974 solar systems, 800T heat left
+270:04  bought 19 galaxies, 329Qa heat left
+270:08  bought 1.02K solar systems, 1.74Qa heat left
+270:10  bought 6 galaxies, 768Qa heat left
+270:13  bought 1.1K solar systems, 430T heat left
+270:16  bought 649 solar systems, 469T heat left
+270:18  bought 632 solar systems, 1.39Qa heat left
+270:20  bought 619 solar systems, 1.71Qa heat left
+270:23  bought 14K stars, 85.8T heat left
+270:26  bought 15.3K stars, 27.9T heat left
+270:29  bought 16.6K stars, 83.7T heat left
+270:32  bought 15.6K stars, 57.4T heat left
+270:35  bought 20.2K stars, 39.2T heat left
+270:41  bought 32.7K stars, 22.5T heat left
+270:45  bought 1.28K solar systems, 895T heat left
+270:49  bought 1.44K solar systems, 1.74Qa heat left
+270:53  bought 36 galaxies, 911Qa heat left
+272:05  bought 33.3K solar systems, 86.7T heat left
+272:09  bought 2.26K solar systems, 69.3T heat left
+272:14  bought 138 galaxies, 19.4Qa heat left
+272:18  bought 2.58K solar systems, 985T heat left
+272:21  bought 2.17K solar systems, 1.54Qa heat left
+272:25  bought 115 galaxies, 940Qa heat left
+272:29  bought 3.11K solar systems, 1.02Qa heat left
+272:34  bought 3.8K solar systems, 1.58Qa heat left
+272:38  bought 2.67K solar systems, 946T heat left
+272:42  bought 3.16K solar systems, 299T heat left
+272:47  bought 3.57K solar systems, 762T heat left
+272:50  ERUPTED 43,445 light years after 23:50 with 16.5K solar systems, 376 galaxies, 10 black holes. +53 ash
+272:54  gave breed 2 to galaxies for 57 ash, 10 left
+272:55  ERUPTED 122 million km after 0:05 with 362 planets, 848 stars, 14.5K solar systems. +41 ash
+273:00  gave keep 1 to black holes for 38 ash, 13 left
+273:01  ERUPTED 119 million km after 0:05 with 361 planets, 798 stars, 12.8K solar systems. +41 ash
+273:05  ERUPTED 117 million km after 0:03 with 314 planets, 558 stars, 11.2K solar systems. +41 ash
+273:23  ERUPTED 115 million km after 0:18 with 744 planets, 1.52K stars, 9.93K solar systems. +41 ash
+273:27  ERUPTED 112 million km after 0:03 with 311 planets, 498 stars, 8.74K solar systems. +40 ash
+273:29  ERUPTED 110 million km after 0:02 with 294 planets, 405 stars, 7.69K solar systems. +40 ash
+273:35  ERUPTED 108 million km after 0:06 with 331 planets, 556 stars, 6.76K solar systems. +40 ash
+273:38  ERUPTED 106 million km after 0:03 with 300 planets, 400 stars, 5.95K solar systems. +40 ash
+273:42  ERUPTED 104 million km after 0:03 with 302 planets, 413 stars, 5.24K solar systems. +40 ash
+273:47  gave breed 5 to stars for 318 ash, 18 left
+273:49  ERUPTED 102 million km after 0:06 with 343 planets, 477 stars, 4.61K solar systems. +40 ash
+273:54  bought 20 stars, 51.3K heat left
+274:14  ERUPTED 100 million km after 0:24 with 878 planets, 995 stars, 4.05K solar systems. +40 ash
+274:16  ERUPTED 97.5 million km after 0:02 with 299 planets, 329 stars, 3.57K solar systems. +39 ash
+274:19  ERUPTED 95.6 million km after 0:02 with 296 planets, 329 stars, 3.14K solar systems. +39 ash
+274:25  ERUPTED 93.9 million km after 0:06 with 349 planets, 397 stars, 2.76K solar systems. +39 ash
+274:29  ERUPTED 92 million km after 0:03 with 317 planets, 334 stars, 2.43K solar systems. +39 ash
+274:35  gave breed 2 to solar systems for 216 ash, 38 left
+274:53  bought 20 stars, 4.57M heat left
+280:08  bought 1 star, 32.2T heat left
+280:23  bought 1 star, 6.22T heat left
+282:42  bought 2 solar systems, 1.71Qa heat left
+282:44  bought 1 solar system, 171T heat left
+282:57  bought 1 solar system, 262T heat left
+283:09  bought 25 stars, 72.4T heat left
+283:13  bought 11 stars, 25.6T heat left
+283:18  bought 11 stars, 55.4T heat left
+283:23  bought 14 stars, 61.4T heat left
+283:32  bought 1 solar system, 956T heat left
+283:35  bought 1 solar system, 179T heat left
+283:41  bought 1 solar system, 484T heat left
+283:46  bought 1 solar system, 556T heat left
+283:50  bought 1 solar system, 436T heat left
+283:54  bought 1 solar system, 263T heat left
+283:59  bought 1 solar system, 748T heat left
+284:04  bought 40 stars, 9.85T heat left
+285:34  bought 3 galaxies, 10.3Qa heat left
+285:47  bought 1 galaxy, 12.7Qa heat left
+286:05  sped up stars to ×2
+286:14  sped up solar systems to ×2
+286:29  bought 2 galaxies, 6.9Qa heat left
+286:38  bought 1 galaxy, 23.1Qa heat left
+286:40  bought 1 galaxy, 5.77Qa heat left
+286:45  bought 1 galaxy, 386T heat left
+286:51  bought 1 galaxy, 9.58Qa heat left
+286:54  bought 20 solar systems, 120T heat left
+286:56  bought 215 stars, 11.4T heat left
+287:19  bought 122 solar systems, 1.65Qa heat left
+287:36  bought 117 solar systems, 1Qa heat left
+287:41  bought 42 solar systems, 1.58Qa heat left
+287:46  bought 43 solar systems, 1.35Qa heat left
+288:55  bought 2 black holes, 419Qa heat left
+289:02  bought 7.8K stars, 75.7T heat left
+289:06  bought 85 solar systems, 818T heat left
+289:08  bought 67 solar systems, 88.3T heat left
+289:13  bought 135 solar systems, 1.35Qa heat left
+289:19  bought 162 solar systems, 888T heat left
+289:26  bought 8 galaxies, 113Qa heat left
+289:32  sped up stars to ×4
+290:32  bought 3.03K solar systems, 1.28Qa heat left
+290:42  bought 19 galaxies, 546Qa heat left
+290:43  bought 413 solar systems, 659T heat left
+290:45  bought 3 galaxies, 94.4Qa heat left
+290:47  bought 232 solar systems, 1.22Qa heat left
+290:48  bought 1 galaxy, 156Qa heat left
+290:52  bought 391 solar systems, 1.04Qa heat left
+290:56  bought 2 galaxies, 478Qa heat left
+291:01  bought 740 solar systems, 1.64Qa heat left
+291:04  bought 5 galaxies, 258Qa heat left
+291:07  bought 506 solar systems, 480T heat left
+291:11  bought 391 solar systems, 295T heat left
+291:15  bought 6 galaxies, 418Qa heat left
+291:17  bought 530 solar systems, 143T heat left
+291:19  bought 3 galaxies, 189Qa heat left
+291:21  bought 386 solar systems, 298T heat left
+291:23  bought 2 galaxies, 247Qa heat left
+291:27  bought 578 solar systems, 152T heat left
+291:29  bought 4 galaxies, 483Qa heat left
+291:32  bought 612 solar systems, 1.29Qa heat left
+291:38  bought 730 solar systems, 219T heat left
+291:44  bought 825 solar systems, 1.29Qa heat left
+291:48  bought 620 solar systems, 1.11Qa heat left
+291:52  bought 18 galaxies, 583Qa heat left
+292:04  bought 2.25K solar systems, 955T heat left
+292:08  bought 744 solar systems, 898T heat left
+292:11  bought 18 galaxies, 479Qa heat left
+292:18  bought 467 solar systems, 2.05Qi heat left
+292:24  bought 3 galaxies, 4.12Qi heat left
+292:29  bought 9 black holes, 56.5Qa heat left
+292:32  bought 46 solar systems, 1.3Qi heat left
+292:39  bought 48.2K stars, 76.2T heat left
+292:43  bought 837 solar systems, 1.1Qa heat left
+292:45  bought 6 galaxies, 1.04Qi heat left
+292:48  bought 27.7K stars, 81.2T heat left
+292:52  bought 1.15K solar systems, 1.71Qa heat left
+292:56  bought 1.14K solar systems, 1.19Qa heat left
+293:00  bought 1.14K solar systems, 1.37Qa heat left
+293:02  bought 22 galaxies, 543Qa heat left
+293:04  bought 950 solar systems, 79T heat left
+293:05  bought 6 galaxies, 333Qa heat left
+293:07  bought 775 solar systems, 1.11Qa heat left
+293:08  bought 4 galaxies, 609Qa heat left
+293:09  bought 596 solar systems, 691T heat left
+293:10  bought 4 galaxies, 511Qa heat left
+293:12  bought 839 solar systems, 438T heat left
+293:14  bought 634 solar systems, 118T heat left
+293:17  sped up galaxies to ×2
+293:25  sped up solar systems to ×4
+293:42  sped up stars to ×8
+293:47  bought 65.5K stars, 21.6T heat left
+293:49  bought 729 solar systems, 835T heat left
+293:51  bought 14 galaxies, 1.51Qi heat left
+293:53  bought 5 black holes, 34.3Qa heat left
+293:55  bought 2 black holes, 258Qa heat left
+293:57  bought 3 black holes, 659Qa heat left
+294:20  bought 35 black holes, 609Qa heat left
+294:21  bought 24.7K stars, 41.3T heat left
+294:22  bought 408 solar systems, 844T heat left
+294:25  bought 2.25K solar systems, 1.23Qa heat left
+294:29  bought 2.2K solar systems, 909T heat left
+294:37  bought 31 galaxies, 10.2Qi heat left
+294:39  bought 7.28K solar systems, 468T heat left
+294:43  bought 62.4K stars, 12.9T heat left
+294:47  bought 60.1K stars, 83.4T heat left
+294:48  bought 24.8K stars, 33.3T heat left
+294:50  bought 25.4K stars, 13.7T heat left
+294:51  bought 13.9K stars, 13.9T heat left
+294:55  bought 4K solar systems, 332T heat left
+294:58  bought 2.24K solar systems, 306T heat left
+295:06  bought 85 galaxies, 11.2Qi heat left
+295:47  sped up galaxies to ×4
+295:52  bought 7.14K solar systems, 916T heat left
+295:56  bought 127K stars, 62.4T heat left
+295:57  bought 1.99K solar systems, 1.34Qa heat left
+295:59  bought 58 galaxies, 1.61Qi heat left
+296:04  bought 25 black holes, 431Qa heat left
+296:18  sped up black holes to ×2
+296:20  bought 5.57K solar systems, 88.8T heat left
+296:22  bought 3.19K solar systems, 1.13Qa heat left
+296:24  bought 3.11K solar systems, 1.12Qa heat left
+296:25  bought 3.28K solar systems, 635T heat left
+296:28  bought 95 galaxies, 6.14Qi heat left
+296:33  bought 36 black holes, 631Qa heat left
+296:38  bought 9.17K solar systems, 223T heat left
+296:40  bought 5.27K solar systems, 326T heat left
+296:42  bought 4.26K solar systems, 1.06Qa heat left
+296:44  bought 4.11K solar systems, 784T heat left
+296:46  bought 144 galaxies, 2.75Qi heat left
+296:50  bought 10.6K solar systems, 356T heat left
+296:57  bought 17.5K solar systems, 1.07Qa heat left
+297:00  bought 176 galaxies, 8.07Qi heat left
+297:05  bought 16.2K solar systems, 685T heat left
+297:07  bought 5.83K solar systems, 1.55Qa heat left
+297:10  bought 8.42K solar systems, 1.57Qa heat left
+297:12  bought 5.75K solar systems, 1.09Qa heat left
+297:15  bought 229 galaxies, 5.96Qi heat left
+297:22  bought 1 galaxy, 47.7Qi heat left
+297:32  bought 1 galaxy, 100Qi heat left
+297:33  bought 61.6K solar systems, 474T heat left
+297:35  bought 221 galaxies, 5.82Qa heat left
+297:36  bought 5.08K solar systems, 62.9T heat left
+297:38  bought 196 galaxies, 1.05Qi heat left
+297:38  bought 3K solar systems, 647T heat left
+297:40  bought 5.21K solar systems, 1.41Qa heat left
+297:41  bought 5.1K solar systems, 595T heat left
+297:43  bought 5.52K solar systems, 565T heat left
+297:44  bought 4.38K solar systems, 1.48Qa heat left
+297:46  bought 147 galaxies, 6.25Qi heat left
+297:49  bought 15K solar systems, 1.42Qa heat left
+297:50  bought 95 galaxies, 2.94Qi heat left
+297:50  bought 4.3K solar systems, 52.5T heat left
+297:51  bought 27 galaxies, 5.68Qi heat left
+297:52  bought 5.91K solar systems, 1.37Qa heat left
+297:53  bought 37 galaxies, 3.03Qi heat left
+297:53  bought 3.02K solar systems, 731T heat left
+297:54  bought 20 galaxies, 2.5Qi heat left
+297:54  bought 2.94K solar systems, 1.42Qa heat left
+297:54  bought 18 galaxies, 2.55Qi heat left
+297:55  bought 3.13K solar systems, 271T heat left
+297:55  bought 20 galaxies, 2.03Qi heat left
+297:56  bought 2.92K solar systems, 1.04Qa heat left
+297:56  bought 18 galaxies, 2.74Qi heat left
+297:57  bought 1.4K solar systems, 3.54Qi heat left
+297:57  bought 9 galaxies, 6.21Qi heat left
+297:57  bought 14 solar systems, 8.95Qi heat left
+297:58  bought 1 galaxy, 12.5Qi heat left
+297:58  bought 175K stars, 68.8T heat left
+297:59  bought 1.51K solar systems, 74.1T heat left
+297:59  bought 10 galaxies, 2.63Qi heat left
+298:00  bought 73.2K stars, 16.5T heat left
+298:00  bought 1.55K solar systems, 333T heat left
+298:00  bought 10 galaxies, 2.7Qi heat left
+298:01  bought 74.1K stars, 66.3T heat left
+298:01  bought 1.79K solar systems, 1.32Qa heat left
+298:02  bought 11 galaxies, 3.23Qi heat left
+298:02  bought 73.4K stars, 23.9T heat left
+298:03  bought 1.66K solar systems, 689T heat left
+298:03  bought 11 galaxies, 2.64Qi heat left
+298:04  bought 69.9K stars, 44.9T heat left
+298:04  bought 1.54K solar systems, 1.28Qa heat left
+298:05  bought 3.53K solar systems, 692T heat left
+298:06  bought 2.91K solar systems, 1.53Qa heat left
+298:07  bought 5.94K solar systems, 1.19Qa heat left
+298:07  bought 2.38K solar systems, 607T heat left
+298:08  bought 2.9K solar systems, 348T heat left
+298:10  bought 7.39K solar systems, 136T heat left
+298:11  bought 168 galaxies, 6.52Qi heat left
+298:22  ERUPTED 46 billion light years after 23:52 with 625 solar systems, 1.84K galaxies, 117 black holes. +55 ash
+298:22  BROKE the edge of the universe
