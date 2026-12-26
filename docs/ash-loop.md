@@ -4,9 +4,9 @@ About 10 to 15 minutes. It stops when you break the passenger jet.
 
 ## Open it
 
-- **Online:** https://eruption.marz.gg/ash. It was the front page until the [people version](coop-loop.md) took its place on 2026-12-25; the front page is now the [Big One](big-one.md). Your save is still there.
+- **Online:** https://eruption.marz.gg/ash. It was the front page until the [people version](coop-loop.md) took its place on 2026-12-25. Your save is still there.
 - **Without the internet:** double-click `play/eruption-day-ash.html`, after `npm run new`. This copy has the **Test** button.
-- **The version before:** press **Last version** on the title screen, or open https://eruption.marz.gg/before. Your save there is untouched.
+- **Other versions:** https://eruption.marz.gg/?test lists them all. Every save is untouched.
 
 ## What to do
 

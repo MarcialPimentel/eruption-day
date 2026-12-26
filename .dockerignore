@@ -2,15 +2,10 @@
 *
 !server
 !src
-!index.html
-!chain.html
-!people.html
-!ash.html
-!before.html
-!old.html
+!*.html
 !package.json
 !package-lock.json
-!tools/build-old.mjs
+!tools/build-live.mjs
 !tools/check-release.mjs
 !vite.config.ts
 !tsconfig.json

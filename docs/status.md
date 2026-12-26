@@ -8,15 +8,17 @@ Short on purpose (studio standard 5). Decisions live in the GDD Decision Log; pe
 
 The aim is now a Steam game at about $7 and 6 to 8 hours long, ending with an eruption that crosses the universe and blows up the volcano. Marz has accepted the redesign in [the GDD](GDD.md) and settled its conflicts with earlier decisions (Decision Log). The first game hasn't changed.
 
-**The front page: the Big One** (2026-12-25). The people version, plus one eruption that takes the whole island and starts you again on a bigger mountain with new things to launch. About 30 to 40 minutes, ending at Saturn ([one page](direction.md), [how to play it](big-one.md)). The question for the playtest: does Marz want to press it a second time?
+**The front page is the latest version**, now the one chain (2026-12-26). Every version is in the [test scene](test-bed.md), at `/?test`, and keeps its own address and save.
+
+**The Big One** is at `/big` (2026-12-25). The people version, plus one eruption that takes the whole island and starts you again on a bigger mountain with new things to launch. About 30 to 40 minutes, ending at Saturn ([one page](direction.md), [how to play it](big-one.md)). The question for the playtest: does Marz want to press it a second time?
 
 **The people version before it** is at `/people` ([how to play it](coop-loop.md)). Marz finished it on a phone on 2026-12-25 in 23:54, with 19 eruptions ([what they said](GDD.md#being-playtested-now-the-people-version)).
 
-**Being tried: the one-chain version** ([design](incremental-direction.md)). One chain from a chicken to a black hole, growing while it's closed. It is playable at `/chain` ([how to play it](chain-loop.md)), with plain stand-in shapes from Town up. The simulator meets 15 of 17 proposed targets ([results](balance/chain.md)). Marz finished it on 2026-12-26 in 298:22, with 84 eruptions.
+**The one-chain version** ([design](incremental-direction.md)). One chain from a chicken to a black hole, growing while it's closed. It is the front page, and at `/chain` ([how to play it](chain-loop.md)), with plain stand-in shapes from Town up. The simulator meets 15 of 17 proposed targets ([results](balance/chain.md)). Marz finished it on 2026-12-26 in 298:22, with 84 eruptions.
 
 **Next: grow the volcano** ([the idea](grow-the-volcano.md)). Being designed; nothing is built yet.
 
-**Kept beside it, each with its own save:** the ash loop at `/ash` ([how to play it](ash-loop.md)), the village version at `/before` and the first game at `/old`. [Going back is one pull request](deploy.md#go-back-to-the-version-before).
+**Also kept:** the ash loop at `/ash` ([how to play it](ash-loop.md)), the village version at `/before` and the first game at `/old`. [Changing the front page is one word](deploy.md#go-back-to-the-version-before).
 
 The village version, now at `/before`. Step 0: the Village and the Island in the rules and the simulator ([results](balance/new-game.md)). Step 1: about an hour of it to play, the Village and the first ten minutes of the Island ([how to play it](new-game.md)). Games saved at `/next` carry on there. With it come the carved look, new balance, sound, settings, a title screen, and a Windows app for this PC. It waits on what the front page's playtest says.
 
@@ -27,7 +29,7 @@ Steam became the aim on 2026-12-23. Outside scores on 2026-12-24: 3.6 for the `/
 | Item | State | Blocked by |
 |---|---|---|
 | Core loop and mechanics | The Big One is being tried, on top of the people version | Marz playing it |
-| Content and longevity | About 30 to 40 minutes on the front page; the aim is 6 to 8 hours | The later scales |
+| Content and longevity | The one chain took Marz about 5 hours; the aim is 6 to 8 hours | The later scales |
 | Game feel and feedback | Eruption, breaks and sound are in | Marz playing it |
 | Balance and difficulty | Simulator covers the first two scales of the new game; 14 of 15 targets met; the longest stretch with nothing new is about 9 minutes, and the aim is 8 | The later scales |
 | Art and visual cohesion | Marz picked the woodcut look (2026-12-24). Steps 1 and 2 of 6 are built: colours, print, lettering, and the land ([plan](pipeline/03b-woodcut.md)) | Steps 3 to 6: people, things, eruption, story |

@@ -21,13 +21,13 @@ describe('the Windows app', () => {
     writeFileSync(file, '{"eruption'); expect(openSave(file, 7)).toBeNull(); expect(readdirSync(join(dir, 'new'))).toEqual(['save.broken-7.json']); expect(read(join(dir, 'new', 'save.broken-7.json'))).toBe('{"eruption'); expect(readJson(file)).toBeNull();
   });
   it('opens on the new game, and serves nothing outside its folder', () => {
-    const root = resolve('.'); expect(gameFile(root, '/')).toBe(join(root, 'index.html'));
+    const root = resolve('.'); writeFileSync(join(dir, 'index.html'), 'the front page'); expect(gameFile(dir, '/')).toBe(join(dir, 'index.html'));
     for (const bad of ['/../package.json', '/..%2fpackage.json', '/..%5cpackage.json', '/%', '/nope.js', '/src']) expect(gameFile(join(root, 'src'), bad), bad).toBeNull();
   });
   it('packs what it loads and only the new game, signs and publishes nothing, and leaves the website alone', () => {
     const { build } = JSON.parse(read('desktop/package.json')) as { build: { files: (string | { filter: string[] })[]; publish?: unknown; win: { target: string[] } } }, files = build.files;
     for (const [, f] of main.matchAll(/(?:require\('\.\/|__dirname, ')([\w-]+\.\w+)'/g)) expect(files, f).toContain(f);
-    expect(files.flatMap((f) => (typeof f === 'string' ? [] : f.filter))).toEqual(['index.html', 'assets/**/*', '!assets/chain-*', '!assets/people-*', '!assets/ash-*', '!assets/before-*', '!assets/old-*']);
+    expect(files.flatMap((f) => (typeof f === 'string' ? [] : f.filter))).toEqual(['index.html', 'assets/front-*', 'assets/*.{woff2,webp,png,jpg,glb,mp3,ogg}']);
     expect(build.publish).toBeUndefined(); expect(build.win.target).toEqual(['dir']); expect(read('desktop/pack.mjs')).toContain('--publish never');
     expect(read('package.json')).not.toContain('electron');
   });

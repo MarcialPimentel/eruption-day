@@ -1,5 +1,5 @@
 /**
- * The front page (index.html): the Big One. Put your people to work while the pile grows, erupt when you like, and in the end throw in everything.
+ * The Big One (big.html, at /big). Put your people to work while the pile grows, erupt when you like, and in the end throw in everything.
  * Like the versions before it, it borrows the island, sky, fire, print, sound and settings from src/next/page by giving them a stand-in game. No other version's save is touched.
  */
 import '../../page/look';
@@ -42,8 +42,7 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n)), canvas = document.getE
 hud.setup(); setupSound(); setupSettings(world); setupHowto();
 setupFeedback(() => ({ screen: `Big One version, ${play.show ? 'eruption' : R.isOver(play.g, play.N) ? 'the end' : 'island'}`, goal: SKY[(R.next(play.g, play.N) ?? play.N.sky.at(-1)!).id].the, eruptions: play.g.eruptions, minutes: Math.floor(play.played / 60), ash: Math.round(play.g.ash),
   plots: `${R.thingsOf(play.N).filter((t) => R.owned(play.g, play.N, t)).map((t) => `${t} ${R.owned(play.g, play.N, t)}`).join(', ')}; stone ${Math.round(play.g.stone)}, magma ${play.g.magma}, ${play.g.bigs} Big Ones`, helpers: R.jobsOf(play.N).map((j) => `${play.g.jobs[j]} ${j}`).join(', '), build: import.meta.env.VITE_BUILD_ID || 'local', size: `${innerWidth}x${innerHeight}`, browser: navigator.userAgent, run: play.log.slice(-8).join('; ').slice(-RUN_MAX) }), logText);
-setupTitle(world, play.g.eruptions > 0 || play.g.homes.chickens > 0, { play: 'Put your people to work. Let it pile up. One day, throw in everything.', carry: 'Back to your people, just as you left them.' }, [{ id: 'howto', label: 'How to play', blurb: 'The short version, whenever you want it.', run: openHowto, stays: true },
-  ...(location.protocol === 'file:' ? [] : [{ id: 'people', label: 'Last version', blurb: 'Before the Big One. Your save there is safe.', run: () => location.assign('/people') }, { id: 'chain', label: 'One chain', blurb: 'A new version to try: everything makes the thing below it. It has its own save.', run: () => location.assign('/chain') }])]);
+setupTitle(world, play.g.eruptions > 0 || play.g.homes.chickens > 0, { play: 'Put your people to work. Let it pile up. One day, throw in everything.', carry: 'Back to your people, just as you left them.' }, [{ id: 'howto', label: 'How to play', blurb: 'The short version, whenever you want it.', run: openHowto, stays: true }]);
 if (TEST) void import('./panel').then((m) => m.openPanel({ world, stand }));
 
 /** The most drawn in the air at once here. The piles on the ground cost some of the frame too (npm run budget:front). */

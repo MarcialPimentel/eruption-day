@@ -99,7 +99,7 @@ describe('the Big One: first steps', () => {
   });
   it('are never finished by doing nothing, and never stop the game', () => { rest(); expect(G.play.did).toEqual([]); G.buy('chickens'); const n = G.play.did.length; rest(); expect(G.play.did.length).toBe(n); expect(G.play.g.pile.chickens).toBeGreaterThan(15); });
   it('have words and a real button in every moment, on every tab, and can be skipped', () => {
-    const page = readFileSync('index.html', 'utf8') + readFileSync('src/next/big/page/hud.ts', 'utf8');
+    const page = readFileSync('big.html', 'utf8') + readFileSync('src/next/big/page/hud.ts', 'utf8');
     for (const make of Object.values(MOMENTS)) for (const tab of ['ash', 'stone', 'magma'] as const) { G.restart(make(N)); for (let i = 0; i < 12; i++) { const s = F1.stepNow(tab); if (!s) break; expect(s.words(tab)).not.toMatch(/undefined|NaN/); expect(s.words(tab).length).toBeLessThan(110); const at = s.at(tab); if (at) expect(page).toContain(at.startsWith('#') ? `id="${at.slice(1)}"` : at.slice(1).split('=')[0]); G.did(s.id); } expect(F1.stepNow(tab)).toBeNull(); }
   });
   it('are remembered, and start again with a new game', () => { G.buy('chickens'); G.save(); G.load(); expect(G.play.did).toEqual(['chickens']); G.restart(); expect(F1.stepNow('ash')!.id).toBe('chickens'); });
@@ -108,5 +108,5 @@ describe('the Big One: first steps', () => {
 it('keeps its colors in look.ts, its rules free of graphics, and its test scene out of the live game', () => {
   for (const f of readdirSync('src/next/big/page')) expect(readFileSync(`src/next/big/page/${f}`, 'utf8'), f).not.toMatch(/['"\s:(]#[0-9a-f]{3,8}['";\s),]|rgba?\(|hsla?\(|0x[0-9a-f]{6}/i);
   for (const f of ['rules.ts', 'numbers.ts']) expect(readFileSync(`src/next/big/${f}`, 'utf8'), f).not.toMatch(/from ['"](three|.*page)/);
-  const main = readFileSync('src/next/big/page/main.ts', 'utf8'); expect(main).not.toMatch(/import .*from '\.\/panel'/); expect(main).toContain("if (TEST) void import('./panel')"); for (const f of ['people.html', 'ash.html', 'before.html', 'old.html']) expect(readFileSync('.dockerignore', 'utf8')).toContain(`!${f}`);
+  const main = readFileSync('src/next/big/page/main.ts', 'utf8'); expect(main).not.toMatch(/import .*from '\.\/panel'/); expect(main).toContain("if (TEST) void import('./panel')");
 });

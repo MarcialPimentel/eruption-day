@@ -1,0 +1,6 @@
+/* A tool, not the game's look. Everything is under #versions, so it never reaches the game the tools open. */
+#versions { box-sizing: border-box; max-width: 680px; min-height: 100%; margin: 0 auto; padding: 16px 16px 48px; overflow: auto; background: #fff; color: #222; font: 16px/1.45 system-ui, sans-serif; user-select: text; }
+#versions h1 { margin: 20px 0 4px; font-size: 24px; } #versions h2 { margin: 0; font-size: 18px; } #versions p { margin: 4px 0 12px; }
+#versions a { display: inline-block; padding: 12px 20px; border: 1px solid #888; border-radius: 8px; background: #f4f4f4; color: #222; text-decoration: none; } #versions #tools { background: #222; color: #fff; }
+#versions ul { margin: 0; padding: 0; list-style: none; } #versions li { padding: 14px 0; border-top: 1px solid #ddd; } #versions small { margin-left: 10px; color: #666; font-size: 14px; } #versions > small { margin-left: 0; }
+#test-apart { font-size: 13px; } #test-apart a { display: inline-block; margin-right: 8px; padding: 6px 0; color: #222; font-weight: 700; }

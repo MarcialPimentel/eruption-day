@@ -1,6 +1,6 @@
 # The direction to try
 
-The front page plays this since 2026-12-25: https://eruption.marz.gg ([how to play it](big-one.md)). "Decided by Studio Head as proxy" applies to every call on this page that isn't in Marz's own words; Marz can veto any of them.
+This is the Big One, at https://eruption.marz.gg/big ([how to play it](big-one.md)). "Decided by Studio Head as proxy" applies to every call on this page that isn't in Marz's own words; Marz can veto any of them.
 
 ## The loop, in one sentence
 

@@ -2,6 +2,12 @@
 
 What players see change at https://eruption.marz.gg, newest first. Merged pull requests go live by themselves; why something changed is in the [Decision Log](GDD.md).
 
+## 2026-12-26: the front page is the latest version
+
+- https://eruption.marz.gg opens the one chain. A game you started at `/chain` carries on there, and `/chain` still works.
+- The Big One moved to `/big`, with its save.
+- The buttons to other versions are gone from every title screen. Every version keeps its address and its save.
+
 ## 2026-12-26: copy your game log
 
 - **Feedback** has a **Copy my game log** button, and says which build you are playing. In every version but the first game.

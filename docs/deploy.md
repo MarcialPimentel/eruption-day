@@ -60,35 +60,31 @@ It ends by checking that https://eruption.marz.gg answers with a real certificat
 
 ## 5. Check it's live
 1. Open https://eruption.marz.gg/healthz. The build should match the first 7 characters of the newest commit on main.
-2. Open https://eruption.marz.gg, buy a coop, erupt, and send a test note with **Feedback**. Read it in the inbox (below).
-3. Check that the other games still open.
+2. Open https://eruption.marz.gg, buy a chicken, and send a test note with **Feedback**. Read it in the inbox (below).
+3. Open https://eruption.marz.gg/?test and check that the other games still open.
 4. Copy the new service, volume and Caddy block into the hub repo in a pull request.
 
 ## Go back to the version before
 
 Saves are separate, so going back loses nobody's game.
 
-- **Just to play it:** press **Last version** on the title screen, or open https://eruption.marz.gg/people. The ash loop is at https://eruption.marz.gg/ash, and the village version is at https://eruption.marz.gg/before.
-- **To make the people version the front page again:** tell Claude "put the people version back". It means undoing the pull request titled "The Big One". Saves at both addresses stay where they are.
-- **To make the ash loop the front page again:** tell Claude "put the ash version back", or do it yourself. Open [the pull request that added the people version](https://github.com/MarcialPimentel/eruption-day/pull/35), scroll to the bottom, click **Revert**, then **Create pull request**, then merge that one. It goes live by itself in a few minutes.
+- **Just to play it:** open https://eruption.marz.gg/?test and press **Play** beside any version. Each one also has its own address, below.
+- **To make another version the front page:** tell Claude "put the Big One back", or name any other. It is one word, `LATEST` in `server/versions.mjs`. Saves stay where they are.
 
 ## What the live site serves
 Only these. Anything else goes to the game or says "not found".
 
 | Address | What it is |
 |---|---|
-| `/` and `/assets/…` | The Big One, with its fonts, pictures and sound |
-| `/chain` | The one-chain version, being tried out, with its own save. Search engines are asked to skip it |
-| `/people` | The people version it replaced, with its own save. Search engines are asked to skip it |
-| `/ash` | The ash loop before that, with its own save. Search engines are asked to skip it |
-| `/before` | The village version before that, with its own save. Search engines are asked to skip it |
-| `/old` | The first game, with its own save. The front page doesn't link to it, and search engines are asked to skip it |
+| `/` and `/assets/…` | The latest version, now the one chain, with its fonts, pictures and sound. It has no button to another version |
+| `/?test` | The [test scene](test-bed.md): every version, and the latest one's test tools. Players never download it, and search engines are asked to skip it |
+| `/chain` `/big` `/people` `/ash` `/before` `/old` | Each version, with its own save. Search engines are asked to skip them. `/chain` is the same game and save as the front page |
 | `/next` | Where the new game was before it became the front page. It goes to `/`, and a game saved there is still there |
 | `/healthz` | Which build is live |
 | `/api/feedback` | Takes a player's note. It can't be read here |
 | `/feedback-inbox` | Marz's inbox, shut without the key |
 
-The test scene, the systems page, the docs and the source aren't in the build. The versions are built separately. The first game shares no files with the others, so it doesn't change when they do. `npm run build` fails if a version is missing or touches another's save, or if the test scene, the systems page or any unexpected file gets in, and the tests ask the server for them and check they're refused.
+The systems page, the docs and the source aren't in the build. The test scene is a file of its own that no other page loads, and it can't save into the game's files. The versions are built separately. The first game shares no files with the others, so it doesn't change when they do. `npm run build` fails if a version is missing or touches another's save, if a page a player opens holds any of the test scene, or if the systems page or any unexpected file gets in, and the tests ask the server for them and check they're refused.
 
 ## Read players' notes
 1. Get the key once, and keep it in a password manager:

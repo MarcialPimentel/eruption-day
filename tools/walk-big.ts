@@ -1,4 +1,4 @@
-/** npm run walk:big -- [pc|phone] [start|big|look|calm|whole]: plays the packed front page (the Big One) in a hidden, muted Chrome with real clicks or taps. Pictures go to walk-pictures/big. */
+/** npm run walk:big -- [pc|phone] [start|big|look|calm|whole]: plays the packed Big One in a hidden, muted Chrome with real clicks or taps. Pictures go to walk-pictures/big. */
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -21,7 +21,7 @@ const share = () => page.evaluate(() => Math.min(innerHeight, document.getElemen
 const cut = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#steps button')].filter((b) => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1).map((b) => b.dataset.thing));
 const g = () => page.evaluate(() => { const { play } = (window as any).__big; return { ...structuredClone(play.g), show: !!play.show, log: play.log as string[], played: play.played as number }; });
 const fast = (x: number) => page.evaluate((x) => { (window as any).__big.play.speed = x; }, x), jump = (n: string) => page.evaluate((n) => (window as any).__big.jumpTo(n), n);
-await page.goto(`file:///${resolve('play/eruption-day-new.html').replaceAll('\\', '/')}`); await page.waitForFunction(() => '__big' in window); await wait(600);
+await page.goto(`file:///${resolve('play/eruption-day-big.html').replaceAll('\\', '/')}`); await page.waitForFunction(() => '__big' in window); await wait(600);
 
 if (part === 'start') {
   await shot('1-title'); await page.keyboard.press('Enter'); await wait(900); await shot('2-new');

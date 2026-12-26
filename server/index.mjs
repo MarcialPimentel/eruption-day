@@ -7,6 +7,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { pageAt } from './versions.mjs';
 import { FeedbackStore, feedbackRoutes } from './feedback.mjs';
 import { log } from './log.mjs';
 
@@ -62,9 +63,9 @@ async function answer(req, res) {
     res.writeHead(405, { allow: 'GET, HEAD' }).end();
     return;
   }
-  // The newest version is the front page. The one-chain version, being tried out, is at /chain. The people version before it is kept at /people, the ash loop at /ash, the village version at /before and the first game at /old, each with its own save. /next was the new game's address
-  // before it went live: like any address that isn't a page, it goes to the front page, where its save is waiting.
-  const file = files.get(path === '/' ? '/index.html' : /^\/chain\/?$/.test(path) ? '/chain.html' : /^\/people\/?$/.test(path) ? '/people.html' : /^\/ash\/?$/.test(path) ? '/ash.html' : /^\/old\/?$/.test(path) ? '/old.html' : /^\/before\/?$/.test(path) ? '/before.html' : path);
+  // The front page is the latest version, /?test is the test scene, and every version keeps its own address (versions.mjs). /next was the new game's address
+  // before it went live: like any address that isn't a page, it goes to the front page.
+  const page = pageAt(path, url.searchParams), file = files.get(page ? `/${page}` : path);
   if (!file) {
     // A mistyped address goes to the game. A missing file is just missing.
     if (extname(path)) res.writeHead(404).end();
