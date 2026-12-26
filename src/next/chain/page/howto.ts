@@ -6,9 +6,9 @@ import { play, restart, save } from './game';
 const LINES: [string, string, string][] = [
   ['heat', 'Heat', 'Chickens warm the mountain. Spend Heat on more of anything in the list.'],
   ['old-coop', 'The chain', 'Each row makes the row under it, all the way down to chickens. A row costs Heat and some of the row under it, and its price never goes up.'],
-  ['volcano', 'Erupt!', 'Throws in everything. You start again with a few of the lowest row in the list.'],
+  ['volcano', 'Erupt!', 'Throws in everything. You start again with a few of the lowest row in the list. Press the volcano to hurry it, unless it is breaking something.'],
   ['treetops', 'The sky', 'Breaking something opens a new row. The lowest one is then packed into the pile, and keeps running.'],
-  ['ash', 'Ash', 'Comes from how high you went, and is never lost. Breed makes a row faster for good. Keep saves some of it when you erupt.'],
+  ['ash', 'Ash', 'Comes from how high you went, and is never lost. It buys two gifts, and both last. Breed: that row is faster from now on. Keep: some of that row is still there after every eruption.'],
   ['longer', 'Away', 'It keeps growing while the game is closed.'],
 ];
 const box = () => document.getElementById('howto') as HTMLDialogElement;

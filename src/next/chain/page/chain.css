@@ -1,7 +1,7 @@
 /* What the one chain adds to the shared styles. Every color comes from look.ts. */
 #heaps span { position: absolute; transform: translate(-50%, -100%); padding: 2px 9px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: 2px 3px 0 var(--ink); font-weight: 700; font-size: 19px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 #heaps .ic { width: 1.2em; height: 1.2em; vertical-align: -0.25em; margin-right: 4px; }
-#heat { align-self: flex-start; display: flex; align-items: baseline; gap: 5px; padding: 6px 12px; background: var(--paper); border: 2px solid var(--ink); box-shadow: 3px 4px 0 var(--ink); white-space: nowrap; } #heat b { min-width: 3.4ch; font-size: 22px; font-variant-numeric: tabular-nums; } #heat .ic { align-self: center; } #heat span { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+#heat { align-self: flex-start; display: flex; align-items: baseline; gap: 5px; padding: 6px 12px; background: var(--paper); border: 2px solid var(--ink); box-shadow: 3px 4px 0 var(--ink); white-space: nowrap; } /* Room for the longest number the game shows, so the boxes beside it never move. */ #heat b { min-width: 6.2ch; font-size: 22px; font-variant-numeric: tabular-nums; } #heat .ic { align-self: center; } #heat span { min-width: 8.8ch; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; } #ash b { min-width: 4.8ch; }
 #goal-text b { display: inline-flex; align-items: center; gap: 5px; } #goal-text b i { white-space: pre; margin-right: -3px; }
 /* What's ahead is a row of dark shapes. */
 #marks { justify-content: space-between; } #marks i { flex: 0 1 20px; min-width: 0; } #marks .ic { width: 18px; height: 18px; } #marks .ahead { opacity: 0.3; filter: brightness(0); }
@@ -51,4 +51,5 @@
   &:is([data-text=big], [data-text=bigger]) { & #heat span, & #rows > div > .ic { display: none; } & #rows > div { grid-template-columns: minmax(0, 1fr) 56px 100px; } & #erupt-note { font-size: 11px; } }
 } }
 @media (max-width: 759px) and (max-height: 600px) { :root #marks { display: none; } :root #hint.up { top: calc(88px + env(safe-area-inset-top)); } }
+@media (max-width: 380px) { :root #heat, :root #ash { padding: 0 5px; } :root #heat b, :root #ash b { font-size: 16px; } :root #heat span { font-size: 11px; } }
 @media (prefers-reduced-motion: reduce) { #goal.there #goal-text .ic, #rows .new .buy, :root #rows, :root #gifts { animation: none !important; } #tray .here { animation: none; outline: 4px solid var(--erupt); outline-offset: 2px; } #tray, #tray * { transition: none !important; } }

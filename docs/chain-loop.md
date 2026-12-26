@@ -11,11 +11,11 @@ One long chain, from a chicken to a black hole. It takes days of short visits, a
 ## What to do
 
 1. Buy chickens. They warm the mountain, and Heat is what you spend. **Buy** always gets as many as you can pay for.
-2. When the bar at the top is full, press **Erupt!**. Everything goes up, the seagull is hit, and a **Coop** opens.
+2. When the bar at the top is full, press **Erupt!**. Everything goes up, the seagull is hit, and a **Coop** opens. A click or tap on the volcano hurries an eruption, unless it is breaking something.
 3. Coops make chickens. Farms make coops. Every row makes the row under it, by itself. A row costs Heat and some of the row under it, and its price never goes up.
 4. **×2** makes one row twice as fast until you erupt.
 5. After an eruption you start again with 9 of the lowest row in the list, plus whatever you've kept.
-6. Ash is never lost. **Breed** makes a row faster for good. **Keep** saves some of that row from the next eruption.
+6. Ash is never lost. It buys two gifts, and both last. **Breed** makes a row faster from now on. **Keep** means some of that row is still there after every eruption.
 7. After four rows, each new one packs the lowest into the pile in the middle. It still runs. You just don't have to buy it any more.
 8. Close it whenever you like. When you come back it says what grew.
 

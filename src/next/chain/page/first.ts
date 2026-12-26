@@ -19,7 +19,7 @@ export const STEPS: Step[] = [
   { id: 'more', ready: () => g().rows[0] >= 1 && R.most(g(), N(), 0) > 0, words: () => 'Their Heat buys more chickens. Buy gets as many as you can pay for', at: () => buyOf(0) },
   { id: 'erupt', ready: () => R.reaches(g(), N()), words: () => `The bar is full: ${press.toLowerCase()} Erupt! to throw everything at ${SKY[R.next(g(), N())!.id].the}`, at: () => '#erupt' },
   { id: 'row', ready: () => fresh() > 0, words: () => { const k = Math.max(1, fresh()); return `${name(k).many} make ${name(k - 1).many.toLowerCase()} by themselves. One costs Heat and ${N().rows[k].below} ${name(k - 1).many.toLowerCase()}`; }, at: () => (R.most(g(), N(), fresh()) ? buyOf(fresh()) : '') },
-  { id: 'gift', ready: () => gift() >= 0, words: () => 'Ash stays yours. Breed makes a row faster for good. Keep saves some of it from the next eruption', at: () => `[data-gift=${N().rows[Math.max(0, gift())].id}] .breed` },
+  { id: 'gift', ready: () => gift() >= 0, words: () => 'Ash buys gifts that last. Breed: this row stays faster. Keep: some of this row survives every eruption', at: () => `[data-gift=${N().rows[Math.max(0, gift())].id}] .breed` },
   { id: 'fast', ready: () => g().reached > 1 && quick() >= 0, words: () => '×2 makes a row twice as fast, until you erupt', at: () => `[data-row=${N().rows[Math.max(0, quick())].id}] .fast` },
   { id: 'choose', ready: () => play.did.includes('gift') && R.canErupt(g(), N()) && R.ashFor(N(), R.pile(g(), N())) > 0, words: () => 'You choose every time: erupt early for Ash, or wait and break the next thing', at: () => '' },
   { id: 'leave', ready: () => g().broken >= 4, words: () => 'You can close the game whenever you like. It keeps growing', at: () => '' },

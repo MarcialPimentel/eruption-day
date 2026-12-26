@@ -1,9 +1,10 @@
-/** npm run walk:chain -- [pc|phone] [start|look|calm|away|whole|progress]: plays the packed one-chain version in a hidden, muted Chrome with real clicks or taps. Pictures go to walk-pictures/chain. Add soft to draw without the graphics card. */
+/** npm run walk:chain -- [pc|phone] [start|look|skip|steady|calm|away|whole|progress]: plays the packed one-chain version in a hidden, muted Chrome with real clicks or taps. Pictures go to walk-pictures/chain. Add soft to draw without the graphics card. */
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { numbers } from '../src/next/chain/numbers';
 import * as R from '../src/next/chain/rules';
+import { numbers as base } from '../src/next/numbers';
 
 const who = process.argv[2] ?? 'pc', part = process.argv[3] ?? 'start', phone = who === 'phone', soft = process.argv.includes('soft'), progress = part === 'progress', out = 'walk-pictures/chain/', failures: string[] = []; mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', ...(soft ? ['--disable-gpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=d3d11', '--ignore-gpu-blocklist'])] });
@@ -15,7 +16,7 @@ const shot = (name: string) => page.screenshot({ path: `${out}${who}-${name}.jpg
 const bring = async (tab: string) => { if (phone && (await page.getAttribute(`[data-tab=${tab}]`, 'aria-selected')) !== 'true') await tap(`[data-tab=${tab}]`); };
 const buy = async (id: string) => { await bring('rows'); await tap(`[data-row=${id}] .buy`); }, share = () => page.evaluate(() => Math.min(innerHeight, document.getElementById('tray')!.getBoundingClientRect().top) / innerHeight);
 /** Words that don't fit their button or box. */
-const cut = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#erupt, #rows button, #gifts button, #rows small, #rows .about, #goal-text')].filter((b) => b.offsetWidth && b.scrollWidth > b.clientWidth + 1).map((b) => `${b.closest('[data-row],[data-gift]')?.getAttribute('data-row') ?? ''} ${b.className || b.id || b.tagName}: ${b.textContent}`));
+const cut = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#erupt, #rows button, #gifts button, #rows small, #gifts small, #rows .about, #goal-text')].filter((b) => b.offsetWidth && b.scrollWidth > b.clientWidth + 1).map((b) => `${b.closest('[data-row],[data-gift]')?.getAttribute('data-row') ?? ''} ${b.className || b.id || b.tagName}: ${b.textContent}`));
 const small = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#tray button')].filter((b) => b.offsetWidth && b.getBoundingClientRect().height < 43.5).length);
 type Now = R.Game & { show: boolean; log: string[]; played: number; did: string[]; back: { seconds: number } | null };
 const g = () => page.evaluate(() => { const { play } = (window as any).__chain; return { ...structuredClone(play.g), show: !!play.show, log: play.log, played: play.played, did: play.did, back: play.back } as Now; });
@@ -50,6 +51,23 @@ if (part === 'away') {
   await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('eruption-day-new-chain-1') ?? 'null'); if (s && !sessionStorage.getItem('went')) { sessionStorage.setItem('went', '1'); s.at -= 8 * 3.6e6; localStorage.setItem('eruption-day-new-chain-1', JSON.stringify(s)); } }); await page.reload(); await ready(); const b = await g(); await page.keyboard.press('Enter'); await wait(500); await shot('away');
   check(Math.abs(b.heat / want.heat - 1) < 0.05, `it kept growing while it was closed (${b.heat.toPrecision(3)} Heat, the rules say ${want.heat.toPrecision(3)})`); check(/kept growing/.test(await page.locator('#news').innerText()), `and says so: ${(await page.locator('#news').innerText()).replace(/\s+/g, ' ')}`);
   await tap('#news'); await wait(200); check(!(await page.locator('#news').isVisible()), 'a press puts it away'); const once = await g(); await page.reload(); await ready(); const again = await g(); check(again.heat < once.heat * 1.2 + 1e3, 'the same night is never paid twice');
+}
+if (part === 'skip') {
+  const press = () => (phone ? page.touchscreen.tap(195, 330) : page.mouse.click(400, 300)), at = () => page.evaluate(() => { const s = (window as any).__chain.play.show; return s ? s.at / s.seconds : -1; });
+  await page.keyboard.press('Enter'); await jump('Ready to erupt'); await wait(400); await tap('#erupt'); await wait(1200); await press(); await wait(100); check((await at()) < 0.6 && (await at()) > 0, 'a press never skips a break'); await done(); await wait(400);
+  await page.evaluate(() => { const { play, R } = (window as any).__chain; play.news = []; play.g.rows[R.bottom(play.g, play.N)] = 400; }); await wait(300); const a = await g(); await tap('#erupt'); await wait(1200); await press(); await wait(100); const p = await at(); check(p >= 0.8 || p < 0, `a press hurries one that breaks nothing (${p.toFixed(2)})`); await shot('skipped'); await done(); const b = await g(); check(b.ash > a.ash && b.eruptions === a.eruptions + 1 && b.broken === a.broken, 'and its Ash is kept'); if (phone) { await wait(300); check((await page.getAttribute('[data-tab=rows]', 'aria-selected')) === 'true', 'and the list is still out'); }
+}
+if (part === 'steady') {
+  // The top boxes stay put whatever the numbers say, at every window and text size.
+  await page.keyboard.press('Enter'); await jump('Four rows');
+  for (const width of phone ? [390, 360] : [1280, 1000, 800]) for (const size of ['usual', 'big', 'bigger']) {
+    await page.setViewportSize({ width, height: phone ? 780 : 760 }); await page.evaluate(([s, zoom]) => { const e = document.documentElement; e.dataset.text = String(s); e.style.setProperty('--text', String(zoom)); }, [size, size === 'usual' ? 1 : base().settings[size as 'big' | 'bigger']]); await wait(250); const seen = new Set<string>(); let over = '';
+    for (const [heat, chickens, ash] of [[7, 3, 1], [999, 88, 999], [1900, 1990, 1020], [2000, 2000, 2000], [88.8e6, 88.8e6, 8880], [240000, 15300, 20], [99.9e15, 88.8e15, 88800], [8.88e30, 8.88e27, 9000]]) {
+      const at = await page.evaluate(([heat, chickens, ash]) => new Promise<{ at: string; over: string }>((done) => { const { play, R } = (window as any).__chain; play.g.ash = ash; play.g.heat = heat; play.g.rows[0] = chickens / R.rate(play.g, play.N, 0); requestAnimationFrame(() => requestAnimationFrame(() => { play.g.heat = heat; const box = (id: string) => document.getElementById(id)!.getBoundingClientRect(), h = box('heat'), a = box('ash'), o = box('goal'), f = box('feedback-key'); done({ at: [h.width, a.left, a.top, a.width, o.left, o.top, o.width].map(Math.round).join(' '), over: a.right > f.left && a.bottom > f.top && a.top < f.bottom ? 'Ash runs under Feedback' : '' }); })); }), [heat, chickens, ash]);
+      seen.add(at.at); over ||= at.over;
+    }
+    await shot(`steady-${width}-${size}`); check(seen.size === 1, `${width} wide, ${size} text: the top boxes never move ${seen.size > 1 ? [...seen].join(' | ') : ''}`); check(!over, `${width} wide, ${size} text: nothing overlaps ${over}`);
+  }
 }
 if (part === 'calm') { await page.emulateMedia({ reducedMotion: 'reduce' }); await page.reload(); await ready(); await page.keyboard.press('Enter'); await jump('The Moon'); await wait(400); await tap('#erupt'); await wait(2600); await shot('calm'); await done(); check((await g()).eruptions > 0, 'an eruption plays through with calmer effects'); }
 if (part === 'whole') {
