@@ -1,16 +1,16 @@
 # The pure incremental: which one, and where
 
-_Written 2026-12-25 for Marz, revised twice the same day. Advice only: nothing here is a decision until Marz picks below._
+_Written 2026-12-25 for Marz, last revised after a tuning pass in the simulator. Advice only: nothing here is a decision until Marz picks below._
 
 ## The recommendation
 
 **Give Eruption Day one deep chain that is also the ammo, as its next version at its own address.** Chicken ← Coop ← Farm ← Village ← Town ← Island and up: each row raises the row under it, and the eruption launches every row.
 
-This reverses my first advice (a separate new game). Eruption Day already has the launch, the sky to break, the camera that follows, the pile, a reset and kept upgrades. What it lacks is a chain that makes the makers, and adding that is far cheaper than a second volcano game.
+Eruption Day already has the launch, the sky to break, the camera that follows, the pile, a reset and kept upgrades. What it lacks is a chain that makes the makers, and adding that is far cheaper than a second volcano game. (My first advice was a separate new game. This replaces it.)
 
 - **Cost:** one build on Eruption Day's own parts. **Kept:** every earlier version and save.
 - **Lost:** jobs for people, Stone, machines, and doing things by hand.
-- **The strongest case against:** no design here passes Marz's strategist test cleanly yet (below), and this would be Eruption Day's sixth loop this week with the fifth unplayed.
+- **The strongest case against:** it would be Eruption Day's sixth loop this week with the fifth (the Big One) unplayed, and the simulator still shows a long quiet stretch in the second hour.
 
 ## Why Eruption Day isn't pure today
 
@@ -20,60 +20,70 @@ This reverses my first advice (a separate new game). Eruption Day already has th
 
 **What I read:** Swarm Simulator's public source tables (one main chain 20 rows deep) and both store pages. NGU Idle is from memory: about twenty menus, each with its own rule. Nothing is copied from either.
 
-## The three designs
+## The design
 
-| | **One chain** (my pick) | **Two chains** (the other AI's, as pasted) | **Volcano factory** |
-|---|---|---|---|
-| Fantasy | A village breeds a mountain of animals, launches all of it, and starts again higher | Fire creatures heat the mountain while farm animals pile on the rim to be launched | You plumb a volcano: valves send heat where you want pressure |
-| Numbers | **Heat** to spend, **Ash** kept (from height) | Heat, Pressure, Cosmic Ash, plus the payload pile | Heat, Pressure, Height |
-| Systems | 8 rows, one upgrade (a row grows twice as fast), the eruption, 8 kept gifts at most | 5 engine rows, 3 payload rows, a tree of 20 to 25, paid achievements, overcharge, skins | Vents, a valve per chamber, one reset |
-| Minute 1 | Buy chickens, then a coop | Buy fleas | Open a vent |
-| Minute 10 | Erupt, or grow one more row? | Engine or payload? | More vents, or the chamber? |
-| Hour 1 | Before walking away: new rows or upgrades? | The same order every run | The same flip every run |
-| "Straight up"? | Yes | Yes, once cut down | No, if you lay out pipes |
-| Build (my estimate) | One | Two | One with sliders; three or four with pipes |
-| On a phone | Volcano on top, rows in a drawer | The same, with two lists | Sliders work; dragging pipes is fiddly |
+**Fantasy:** a village breeds a mountain of animals, launches all of it, and starts again higher.
 
-The **dandelion chain** from the first draft is the one chain without the volcano or the launch. It ranks below it for that reason and is dropped from the table.
+| | Cap | What it is |
+|---|---|---|
+| Numbers | 2 | **Heat** to spend (chickens warm the mountain). **Ash**, kept, from how high the launch went |
+| Rows | 8 | Each costs Heat plus some of the row under it, at a price that never rises |
+| Upgrades | 1 kind | A row grows twice as fast, until the next eruption |
+| Reset | 1 | The eruption, by hand only. It launches every row |
+| Kept gifts | A pick of two, per row | **Breed** (the row grows twice as fast, for good) or **Keep** (part of the row survives the eruption) |
+| The sky | 10 things | Breaking one opens the next row |
 
-**What I'd cut from the two-chain design for "less like nguidle":** the payload chain (launch the chain itself, so there is one list), Pressure as a number, overcharge to 150% with fast decay (a timing test, which Marz ruled out on 2026-12-22), achievements that pay, skins, the endless mode, and all but about eight tree nodes. **Kept from it:** ten things to break from the clouds to the edge of the universe, an ending at about five hours, and its launch: the pause on impact, the camera following the animals up, the flag at the top.
+- **Away from the game** it grows at full speed, so the best moment is coming back to a huge pile.
+- **On a phone:** the volcano on top, the rows in a drawer under it.
+- **Left out on purpose:** a second list of payload animals, Pressure as a number, timed powers, tapping for Heat, achievements that pay, skins, an endless mode, jobs, and a tree of 20 nodes.
 
-**The factory, honestly.** Marz's liking is fair: stored, routed pressure is a thing to play with, not a wait, so the old rule doesn't block it. But with sliders it is the people version's "who works where" again, and with real pipes it is a factory game.
+**What you decide**
+- **Minute 1:** nothing. Buy chickens, then a coop. First eruption at 1.9 minutes.
+- **Minute 10:** erupt now for Ash, or grow one more row first?
+- **Hour 1, the mid-game:** Heat no longer buys everything. Which rows get Breed and which get Keep, and how far past your last height to push before erupting.
 
-## The mid-game: does the player become a strategist?
+## The two other designs
 
-Marz: "decisions about their resources and where to spend them, more of a strageizer rokle". The mid-game starts when Heat can no longer buy everything on show: about minute 15, at the fourth row. I simulated two sensible plans for each design, with no new number or menu.
+- **Two chains (the other AI's):** fire creatures make Heat while farm animals pile on the rim. Its one choice, engine or payload, has a single best order: engine first, then one switch to payload, fastest in 12 of 12 simulated cases. That is sums, not strategy, and it has four numbers. I kept its ten things to break, its ending at about five hours, and its launch: the pause on impact, the camera following the animals up, the flag at the top.
+- **The volcano factory:** Marz's liking is fair, and routed pressure is a thing to play with, not a timing test. But one valve flip beats any fixed setting by 64%, so with sliders it is a routine, and with real pipes it is a factory game at three or four times the work (my estimate).
+- **The dandelion chain** from the first draft is this design without the volcano or the launch.
 
-| Design | The either/or | Plan 1 | Plan 2 | Verdict |
-|---|---|---|---|---|
-| One chain | Before walking away: new rows, or upgrades? | **Stay:** pour Heat into the top row. At minute 18, 2.2 times more Heat after 5 minutes | **Leave:** double the lower rows. 1.6 times more after 8 hours away | **A real choice at minute 18.** At minutes 30 and 44 new rows win at every length, so it needs tuning to last |
-| One chain | Erupt often, or rarely? | Often: 3.8 to 4.5 h to the end | Rarely: 1.8 to 2.8 h | **Sums.** Rarely wins for a player who sits and one who visits |
-| Two chains | Heat to engine, or payload? | Engine first, then one switch to payload: fastest in 12 of 12 cases | Payload first: 4 to 14 times slower, or never | **Sums.** One order always wins, even when payload breeds |
-| Factory | Where the heat goes | One flip before erupting | Any fixed setting: 64% lower | **Sums.** A routine, unless a second kind of chamber is added, which is a new system |
+## What the tuning pass found
 
-So only the one chain shows a real choice, and only at one moment of the three I tested (on the settings where the first eruption comes late, at 52 minutes). **The smallest fix, not yet tested:** price the upgrades so "staying or leaving?" has two answers at every row, and let each kept gift be a pick of two for one row (breeds faster, or counts double when launched). Neither adds a number or a menu.
+A throwaway simulator, under a second per run, with simple pretend players: one sits for an hour a day, one visits three times a day. These numbers came after several tries.
 
-## Pacing
+**Eruption pace.** A player who erupts as soon as they pass their last height gets **11 or 12 eruptions in the first hour** (the aim was 10 to 15, up from 4). No Pressure number was needed: Ash simply starts earlier.
 
-A throwaway simulator with a perfect pretend player, three sittings a day. One chain: first eruption at 15.2 minutes, four in the first hour, the end on day 3 after 3.0 hours at the screen.
+**The mid-game choices, as time to the end**
 
-- **Too few eruptions.** Four an hour is few for a game about the show (Marz's people-version game had 19 in 24 minutes), and the plan test above says erupting rarely is better still.
-- **It breaks late.** From day 2 each visit is one eruption straight away, and Heat reaches 10 with 79 zeros.
+| Plan | Sits an hour a day | Visits three times a day |
+|---|---|---|
+| Erupt often, all Breed | 5.0 h | **3.0 h** |
+| Erupt rarely, all Breed | **2.5 h** | 4.0 h |
+| Erupt rarely, all Keep | 3.5 h | **2.5 h** |
+| Erupt rarely, Breed and Keep in turn | **2.5 h** | **2.0 h** |
 
-Both need tuning in the simulator before any build.
+- **Often or rarely is a real choice:** rarely wins for the sitter, often for the visitor.
+- **Breed or Keep is a real choice:** Breed wins for the sitter, Keep for the visitor, and a mix is as good or better. How much of each is the judgement.
+- **"Heavier animals" is not:** a gift that makes a row count 30 times more when launched never finished the game in 40 days. Breed always beat it.
+- **Not taken: burning part of a row for a 30-second boost.** It is a timed power, which this design leaves out, and Marz ruled out timing mechanics on 2026-12-22. It wasn't simulated.
 
-**Ranked by the itch, strategist test included:** 1. one chain, 2. two chains, 3. the factory.
+**What is still wrong**
+
+- **A quiet second hour.** In one full game the third thing in the sky broke at 44 minutes and the fourth at 2.0 hours at the screen. The longest stretch with no new row or thing to break was 15 to 59 minutes, depending on the plan.
+- **Nights do too much.** Three of the ten things broke in one eruption after 14 hours away.
+- **The pretend players are simple,** and sitting is counted in whole days, so times within half an hour of each other are ties.
 
 ## Marz decides
 
-1. **Which design?**
-   - **A. One chain that is also the ammo.** (my pick)
-   - B. Two chains, as the other AI wrote it.
-   - C. The volcano factory, with sliders.
-2. **Where does it live?**
-   - **A. Eruption Day's next version, at its own address, with the others kept.** (my pick)
-   - B. A new game.
-3. **The chain grows while closed, and nothing is done by hand (pillar 4). Allow that?**
+1. **Go ahead with the one chain as Eruption Day's next version, at its own address?**
+   - **A. Yes.** (my pick)
+   - B. Yes to the chain, but as a new game.
+   - C. No: the two chains, or the factory.
+2. **The chain grows while closed, and nothing is done by hand (pillar 4). Allow that?**
    - **A. Yes, for this version, and judge after playing.** (my pick)
    - B. No: keep one job for the hands.
-   - C. Play the Big One first, then answer.
+3. **Build now, or tune first?**
+   - **A. One more simulator pass to fix the quiet second hour, then build.** (my pick)
+   - B. Build a rough playable now and tune by playing.
+   - C. Play the Big One first, then decide.
