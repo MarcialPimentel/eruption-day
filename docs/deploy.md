@@ -56,6 +56,7 @@ It ends by checking that https://eruption.marz.gg answers with a real certificat
 ## 4. Deploy
 1. Merge into main. If a deploy ran before steps 1 to 3 were done, open https://github.com/MarcialPimentel/eruption-day/actions, click **Deploy**, then **Run workflow**, then the green **Run workflow** button.
 2. **check** runs, then **Deploy**. Both should turn green. If a new build doesn't start properly, the server goes back to the one before by itself and the run turns red.
+3. Several merges close together are fine: each automatic deploy takes the newest version on main that passed **check**, and never replaces a newer one. A run that has nothing to do turns green and says so.
 
 ## 5. Check it's live
 1. Open https://eruption.marz.gg/healthz. The build should match the first 7 characters of the newest commit on main.
