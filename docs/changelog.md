@@ -6,6 +6,7 @@ What players see change at https://eruption.marz.gg, newest first. Merged pull r
 
 - Click or tap the volcano to hurry an eruption. One that breaks something always plays out.
 - The boxes at the top stay still while their numbers change.
+- The pile in the middle is a stepped tower now: one step for each packed row, with its own things on it, and a count for the row on top.
 - Clearer words on **Breed** and **Keep**. What they do and cost is the same.
 
 ## 2026-12-26: a new version to try, One chain

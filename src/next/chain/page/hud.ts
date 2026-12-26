@@ -7,7 +7,7 @@ import { NAME } from '../names';
 import * as R from '../rules';
 import { stepNow } from './first';
 import { buy, did, erupt, give, hurry, logText, play, restart, save, speed } from './game';
-import { heapAt, KEEP, tallOf, type V } from './scene';
+import { heapAt, KEEP, pileTop, tallOf, type V } from './scene';
 import { breeds, count, few, ICON, keeps, makes, opened, packed, several, SKY, time } from './words';
 
 /** The run log's button is for Marz's own copies. Players have Feedback, which sends the end of the log along. */
@@ -33,7 +33,7 @@ export function setup() {
   for (const s of ['rows', 'gifts'] as const) tabOf(s).onclick = () => { sheet = sheet === s ? null : s; };
   $('canvas').addEventListener('click', () => { if (play.show) hurry(); else if (phone.matches) { sheet = null; play.news = []; } });
   new ResizeObserver(() => { trayTall = $('tray').getBoundingClientRect().height; document.body.style.setProperty('--tray', `${Math.round(trayTall)}px`); }).observe($('tray'), { box: 'border-box' });
-  $('heaps').innerHTML = '<span hidden></span>'.repeat(play.N.window.rows); $('news').onclick = () => { play.news = []; play.back = null; };
+  $('heaps').innerHTML = '<span hidden></span>'.repeat(play.N.window.rows + 1); $('news').onclick = () => { play.news = []; play.back = null; };
   $('hint').querySelector('button')!.onclick = () => { did($('hint').dataset.step!); save(); }; $('hint').classList.add('up');
   addEventListener('click', (e) => { if (e.detail > 0) (e.target as HTMLElement).closest('button')?.blur(); }); // so Space never erupts by accident
 }
@@ -70,8 +70,9 @@ function drawTray() {
 function drawHeaps(spot: (v: V) => { x: number; y: number }) {
   const { g, N } = play, lo = R.bottom(g, N), gone = !!play.show || R.isOver(g, N) || play.shapes;
   [...$('heaps').children].forEach((x, i) => {
-    const el = x as HTMLElement, k = lo + i, n = k < R.open(g, N) ? Math.floor(g.rows[k] + 1e-6) : 0; el.hidden = !n || gone; if (el.hidden) return;
-    const h = heapAt(i), p = spot({ x: h.x, y: tallOf(n), z: h.z }); el.style.left = `${Math.round(p.x)}px`; el.style.top = `${Math.round(p.y)}px`; set(el, `${icon(ICON[id(k)])}<b>${count(n)}</b>`);
+    // The last one is the pile's: the row on top of it.
+    const pile = i === N.window.rows, el = x as HTMLElement, k = pile ? lo - 1 : lo + i, n = k >= 0 && k < R.open(g, N) ? Math.floor(g.rows[k] + 1e-6) : 0; el.hidden = !n || gone; if (el.hidden) return;
+    const h = pile ? pileTop(lo) : { ...heapAt(i), y: tallOf(n) }, p = spot(h); el.style.left = `${Math.round(p.x)}px`; el.style.top = `${Math.round(p.y)}px`; set(el, `${icon(ICON[id(k)])}<b>${count(n)}</b>`);
   });
 }
 let marked: Element | null = null;
