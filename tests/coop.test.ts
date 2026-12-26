@@ -69,7 +69,7 @@ describe('the people version: first steps', () => {
   });
   it('are never finished by doing nothing, and never stop the game', () => { rest(); expect(G.play.did).toEqual([]); G.buy('chickens'); const n = G.play.did.length; rest(); expect(G.play.did.length).toBe(n); expect(G.play.g.pile.chickens).toBeGreaterThan(15); });
   it('have words and a real button in every moment, on every tab, and can be skipped', () => {
-    const page = readFileSync('index.html', 'utf8') + readFileSync('src/next/coop/page/hud.ts', 'utf8');
+    const page = readFileSync('people.html', 'utf8') + readFileSync('src/next/coop/page/hud.ts', 'utf8');
     for (const make of Object.values(MOMENTS)) for (const tab of ['ash', 'stone', 'magma'] as const) { G.restart(make(N)); for (let i = 0; i < 12; i++) { const s = F1.stepNow(tab); if (!s) break; expect(s.words(tab)).not.toMatch(/undefined|NaN/); expect(s.words(tab).length).toBeLessThan(110); const at = s.at(tab); if (at) expect(page).toContain(at.startsWith('#') ? `id="${at.slice(1)}"` : at.slice(1).split('=')[0]); G.did(s.id); } expect(F1.stepNow(tab)).toBeNull(); }
   });
   it('are remembered, and start again with a new game', () => { G.buy('chickens'); G.save(); G.load(); expect(G.play.did).toEqual(['chickens']); G.restart(); expect(F1.stepNow('ash')!.id).toBe('chickens'); });

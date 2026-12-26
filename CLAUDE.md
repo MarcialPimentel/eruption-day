@@ -30,13 +30,13 @@ Stack: TypeScript + Vite + three.js.
 - `npm start`: the live version on this PC, after `npm run build`
 - `npm run check`: types, tests, release build, proof the test scene isn't in it, and every newer version's drawing budget (CI runs this)
 - `npm run sim`: whole games headless, writes `docs/balance/report.md`
-- `npm run new`: packs the front page, the people version, into one file to double-click, `play/eruption-day-new.html` ([how to play it](docs/coop-loop.md)), with the ash loop in `play/eruption-day-ash.html` ([how to play it](docs/ash-loop.md)) and the village version in `play/eruption-day-before.html` ([how to play it](docs/new-game.md))
+- `npm run new`: packs the front page, the Big One, into one file to double-click, `play/eruption-day-new.html` ([how to play it](docs/big-one.md)), with the people version in `play/eruption-day-people.html` ([how to play it](docs/coop-loop.md)), the ash loop in `play/eruption-day-ash.html` ([how to play it](docs/ash-loop.md)) and the village version in `play/eruption-day-before.html` ([how to play it](docs/new-game.md))
 - `npm run walk:ash`: plays the ash loop in a hidden browser with real mouse and touch input. Add `-- pc whole` to play all of it
 - `npm run sim:ash`: the ash loop in the simulator, writes `docs/balance/ash.md`. `npx tsx sim/ash/tune.ts` looks for better numbers and prints them
 - `npm run budget:ash`: the ash loop's drawing budget
-- `npm run walk:coop -- pc|phone start|look|whole`: plays the packed front page in a hidden browser. `npm run walk:front -- phone|pc` plays the finished live build from start to finish with real taps or clicks (about 6 minutes)
-- `npm run sim:coop`: the front page's rules in the simulator. `npx tsx sim/coop/tune.ts` looks for better numbers and prints them
-- `npm run budget:front`: the front page's drawing budget
+- `npm run walk:big -- pc|phone start|big|look|calm|whole`: plays the packed front page in a hidden browser. `npm run walk:coop` does the same for the people version. `npm run walk:front -- phone|pc` plays the finished live build from start to finish with real taps or clicks (about 6 minutes)
+- `npm run sim:big`: the front page's rules in the simulator (add `without` for what each thing is worth). `npx tsx sim/big/tune.ts <seed> <seconds>` looks for better numbers and prints them
+- `npm run budget:front`: the front page's drawing budget. `npm run budget:people`: the people version's
 - `npm run walk:new`: plays the village version's file in a hidden browser with real mouse and touch input. Add `-- whole` to play all of it (several minutes)
 - `npm run walk:sound`: after `npm run new`, tries the new game's sound, settings and tap-to-explain, and measures how loud each moment is ([sound.md](docs/sound.md))
 - `npm run look:new`: takes pictures of the new game's look at PC and phone size, into `walk-pictures/look`. For judging art
@@ -49,11 +49,13 @@ Stack: TypeScript + Vite + three.js.
 
 **Systems page:** Marz's reference for how the game works, live at `/systems` while the game runs. Its rules and numbers update themselves. **Update its words, or its published copy, only when Marz asks**, never as part of another PR. Steps: `docs/systems/README.md`.
 
-**The front page is the people version**, live since 2026-12-25 (GDD, "Being playtested now"). Its rules, numbers and page are in `src/next/coop/` (it began as the coop test), its simulator in `sim/coop/`, and its save is `eruption-day-new-people-1`. Its first steps are in `src/next/coop/page/first.ts`: change their words in the same PR as any button they name. Raise `VERSION` in `src/next/coop/page/game.ts` if its save's shape changes, add an upgrade step, and keep an old one in `tests/saves/`.
+**The front page is the Big One** (GDD, "Being playtested now"). Its rules, numbers and page are in `src/next/big/`, its simulator in `sim/big/`, and its save is `eruption-day-new-big-1`. With no save of its own it carries on from the people version's, which it only reads. Its first steps are in `src/next/big/page/first.ts`: change their words in the same PR as any button they name. Raise `VERSION` in `src/next/big/page/game.ts` if its save's shape changes, add an upgrade step, and keep an old one in `tests/saves/`. The sky changes after every Big One: use `goals()` in its rules, never `N.sky`, for what's ahead.
+
+**The people version** is at `/people` (`people.html`), in `src/next/coop/` and `sim/coop/`, with its save `eruption-day-new-people-1` and its `VERSION` in `src/next/coop/page/game.ts`.
 
 **The ash loop** is at `/ash` (`ash.html`), in `src/next/ash/` and `sim/ash/`, with its save `eruption-day-new-ash-1` and its `VERSION` in `src/next/ash/page/store.ts`.
 
-Both borrow the village version's island, sky, sound, settings and title from `src/next/page/`, through a stand-in game that each one's `page/main.ts` fills in and never saves. A change to those shared files changes all three versions.
+All three borrow the village version's island, sky, sound, settings and title from `src/next/page/`, through a stand-in game that each one's `page/main.ts` fills in and never saves. A change to those shared files changes all four versions.
 
 **The village version**, at `/before` (`before.html`), is the GDD's redesign. Where these notes say "the new game", they mean it. It is built beside the first game: rules and numbers in `src/next/`, its page in `src/next/page/` and `next.html`, its simulator in `sim/next/`. Its saves are real players' saves: if the save's shape changes in `src/next/save.ts`, raise `SAVE_VERSION`, add an upgrade step, and add a real save of the old version to `tests/saves/`. Never change a target's `id`. It has its own save and its own numbers, and is public without its test scene. The first game, at `/old`, must not import it or link to it, and `tests/live-lock.test.ts` fails if the first game's rules or numbers change.
 
