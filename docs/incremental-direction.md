@@ -1,6 +1,6 @@
 # The pure incremental: which one, and where
 
-_Written 2026-12-25 for Marz, last revised after a tuning pass in the simulator. Advice only: nothing here is a decision until Marz picks below._
+_Written 2026-12-25 for Marz, last revised after two tuning passes in the simulator. Advice only: nothing here is a decision until Marz picks below._
 
 ## The recommendation
 
@@ -10,7 +10,7 @@ Eruption Day already has the launch, the sky to break, the camera that follows, 
 
 - **Cost:** one build on Eruption Day's own parts. **Kept:** every earlier version and save.
 - **Lost:** jobs for people, Stone, machines, and doing things by hand.
-- **The strongest case against:** it would be Eruption Day's sixth loop this week with the fifth (the Big One) unplayed, and the simulator still shows a long quiet stretch in the second hour.
+- **The strongest case against:** it would be Eruption Day's sixth loop this week with the fifth (the Big One) unplayed, and the simulator can't yet hold the pacing past the first hour.
 
 ## Why Eruption Day isn't pure today
 
@@ -27,13 +27,14 @@ Eruption Day already has the launch, the sky to break, the camera that follows, 
 | | Cap | What it is |
 |---|---|---|
 | Numbers | 2 | **Heat** to spend (chickens warm the mountain). **Ash**, kept, from how high the launch went |
-| Rows | 8 | Each costs Heat plus some of the row under it, at a price that never rises |
+| Rows | 14, in five scales | Each costs Heat plus some of the row under it, at a price that never rises |
 | Upgrades | 1 kind | A row grows twice as fast, until the next eruption |
 | Reset | 1 | The eruption, by hand only. It launches every row |
 | Kept gifts | A pick of two, per row | **Breed** (the row grows twice as fast, for good) or **Keep** (part of the row survives the eruption) |
-| The sky | 10 things | Breaking one opens the next row |
+| The sky | Things to break | Breaking one opens the next row. In hour one they are sky marks (clouds, an airliner, the edge of space) while the chain stays on the ground |
+| Scale picks | 5, one per scale | **Density** (this scale's rows count more when launched) or **Expansion** (the next scale is cheaper) |
 
-- **Away from the game** it grows at full speed, so the best moment is coming back to a huge pile.
+- **Away from the game** it grows, so the best moment is coming back to a huge pile. How long it grows for is decision 2.
 - **On a phone:** the volcano on top, the rows in a drawer under it.
 - **Left out on purpose:** a second list of payload animals, Pressure as a number, timed powers, tapping for Heat, achievements that pay, skins, an endless mode, jobs, and a tree of 20 nodes.
 
@@ -42,11 +43,20 @@ Eruption Day already has the launch, the sky to break, the camera that follows, 
 - **Minute 10:** erupt now for Ash, or grow one more row first?
 - **Hour 1, the mid-game:** Heat no longer buys everything. Which rows get Breed and which get Keep, and how far past your last height to push before erupting.
 
-## The two other designs
+## The scale, hour by hour
 
-- **Two chains (the other AI's):** fire creatures make Heat while farm animals pile on the rim. Its one choice, engine or payload, has a single best order: engine first, then one switch to payload, fastest in 12 of 12 simulated cases. That is sums, not strategy, and it has four numbers. I kept its ten things to break, its ending at about five hours, and its launch: the pause on impact, the camera following the animals up, the flag at the top.
-- **The volcano factory:** Marz's liking is fair, and routed pressure is a thing to play with, not a timing test. But one valve flip beats any fixed setting by 64%, so with sliders it is a routine, and with real pipes it is a factory game at three or four times the work (my estimate).
-- **The dandelion chain** from the first draft is this design without the volcano or the launch.
+A target taken from the other AI's notes, which I agree with: keep the things you can picture (barns, towns, islands) on screen for longer, and hold the cosmic rows for the end. It matches the six scales already in the GDD.
+
+| When | Rows | What it feels like |
+|---|---|---|
+| Hour 1 | Chicken, Coop, Farm, Village, Town | An eruption every few minutes; whole towns pile up on the rim |
+| Hours 2 to 3 | Island, Mountain range, Continent, Moon | The launch leaves the Earth |
+| Hours 4 to 5 | Planet, Star, Solar system, Galaxy, Black hole | The numbers run away, then the ending Marz chose |
+
+## The other designs, briefly
+
+- **Two chains (the other AI's first version):** its one choice, engine or payload, has a single best order in 12 of 12 simulated cases. Kept from it: the ending at about five hours and the launch (the pause on impact, the camera following the animals up, the flag at the top).
+- **The volcano factory:** one valve flip beats any fixed setting by 64%, so with sliders it is a routine, and with real pipes it is a factory game.
 
 ## What the tuning pass found
 
@@ -68,11 +78,14 @@ A throwaway simulator, under a second per run, with simple pretend players: one 
 - **"Heavier animals" is not:** a gift that makes a row count 30 times more when launched never finished the game in 40 days. Breed always beat it.
 - **Not taken: burning part of a row for a 30-second boost.** It is a timed power, which this design leaves out, and Marz ruled out timing mechanics on 2026-12-22. It wasn't simulated.
 
-**What is still wrong**
+- **Density or Expansion is a real choice, with low stakes:** on an 11-row chain the two finished within half an hour of each other, and each won for one kind of player.
 
-- **A quiet second hour.** In one full game the third thing in the sky broke at 44 minutes and the fourth at 2.0 hours at the screen. The longest stretch with no new row or thing to break was 15 to 59 minutes, depending on the plan.
-- **Nights do too much.** Three of the ten things broke in one eruption after 14 hours away.
-- **The pretend players are simple,** and sitting is counted in whole days, so times within half an hour of each other are ties.
+**What the simulator could not lock**
+
+- **Hour one holds:** 8 to 12 eruptions, ending at Village, with Town early in hour two.
+- **Hours two to five do not.** Each eruption empties the chain, so a deep row is only reachable through Keep or a long time away. Once it is, the rows above it arrive within minutes of each other. Changing Heat prices alone could not fix it: an automatic search ran out of room.
+- **Nights do too much.** With full growth while closed, one night skips a whole scale. Stopping growth after the first hour away helped (one game went from 1.7 to 2.2 hours) but the game still ends in 2 to 4 hours, not 5.
+- **The real levers** are how many of the row below a row costs, how much Keep keeps, and growth while closed. That is work for a proper simulator in the repo, with this table as its targets, not for more throwaway runs.
 
 ## Marz decides
 
@@ -80,10 +93,11 @@ A throwaway simulator, under a second per run, with simple pretend players: one 
    - **A. Yes.** (my pick)
    - B. Yes to the chain, but as a new game.
    - C. No: the two chains, or the factory.
-2. **The chain grows while closed, and nothing is done by hand (pillar 4). Allow that?**
-   - **A. Yes, for this version, and judge after playing.** (my pick)
-   - B. No: keep one job for the hands.
-3. **Build now, or tune first?**
-   - **A. One more simulator pass to fix the quiet second hour, then build.** (my pick)
-   - B. Build a rough playable now and tune by playing.
-   - C. Play the Big One first, then decide.
+2. **What happens while the game is closed?** (The chain also means nothing is done by hand, pillar 4.)
+   - **A. It grows for the first hour away, then waits.** (my pick: a night can't skip a scale)
+   - B. It grows at full speed, as Swarm Simulator does.
+   - C. Nothing, as Eruption Day's rules say today.
+3. **What is built first?**
+   - **A. The chain's simulator in the repo, with the hour-by-hour table as its targets. The page comes once it meets them.** (my pick)
+   - B. A rough playable now, tuned by playing.
+   - C. Neither until Marz has played the Big One.
