@@ -2,6 +2,11 @@
 
 What players see change at https://eruption.marz.gg, newest first. Merged pull requests go live by themselves; why something changed is in the [Decision Log](GDD.md).
 
+## 2026-12-26: One chain, hurry an eruption
+
+- Click or tap the volcano to hurry an eruption. One that breaks something always plays out.
+- Clearer words on **Breed** and **Keep**. What they do and cost is the same.
+
 ## 2026-12-26: a new version to try, One chain
 
 - **One chain** on the title screen, or `/chain`: chickens, then coops that make chickens, then farms that make coops, up to a black hole.

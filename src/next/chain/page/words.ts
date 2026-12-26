@@ -22,7 +22,7 @@ export const several = (N: Numbers, k: number, n: number) => `${count(n)} ${n ==
 /** What all of a row makes each second. */
 export const makes = (g: R.Game, N: Numbers, k: number) => { const n = g.rows[k] * R.rate(g, N, k), one = few(n) === '1'; return `+${few(n)} ${k ? NAME[N.rows[k - 1].id][one ? 'one' : 'many'].toLowerCase() : 'Heat'} a second`; };
 export const breeds = (N: Numbers) => `×${Math.round(N.gifts.breed.power * 100) / 100} faster for good`;
-export const keeps = (g: R.Game, N: Numbers, k: number) => { const h = structuredClone(g); h.keep[k]++; return `${count(R.room(h, N, k))} can stay`; };
+export const keeps = (g: R.Game, N: Numbers, k: number) => { const h = structuredClone(g); h.keep[k]++; return `Up to ${count(R.room(h, N, k))} survive`; };
 
 export const SKY: Record<string, { the: string; broke: string }> = { ...BASE,
   luna: { the: 'the Moon', broke: 'The Moon has one more crater. Nobody will notice.' },

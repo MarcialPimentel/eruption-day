@@ -33,6 +33,11 @@ describe('the one chain: saves', () => {
     const others = { 'eruption-day-new-1': 'village', 'eruption-day-new-ash-1': 'ash', 'eruption-day-new-people-1': 'people', 'eruption-day-new-big-1': 'big', 'eruption-day-sandbox-2': 'first' }; for (const [k, v] of Object.entries(others)) kept.set(k, v); kept.set(G.SAVE, '{broken'); G.load(); G.save();
     expect(kept.get(G.ASIDE)).toBe('{broken'); for (const [k, v] of Object.entries(others)) expect(kept.get(k)).toBe(v); expect(kept.size).toBe(7);
   });
+  it('a press hurries an eruption that breaks nothing, keeps its Ash, and never hurries a break', () => {
+    G.hurry(); expect(play.show).toBeNull(); G.restart(MOMENTS['Ready to erupt'](N)); G.erupt(); expect(play.show!.report.broke).not.toBeNull(); G.step(1); G.hurry(); expect(play.show!.at).toBe(1); rest();
+    play.g.rows[R.bottom(play.g, N)] = 400; expect(G.erupt()).toBe(true); expect(play.show!.report.broke).toBeNull(); const ash = play.g.ash; G.step(0.2); G.hurry(); expect(play.show!.at).toBe(0.2);
+    G.step(0.8); G.hurry(); expect(play.show!.at).toBeCloseTo(play.show!.seconds * 0.8); G.hurry(); G.step(play.show!.seconds * 0.2 + 0.01); expect(play.show).toBeNull(); expect(play.g.ash).toBe(ash); expect(play.news).toEqual([]);
+  });
   it('an eruption cut short is already paid for', () => { G.restart(MOMENTS['Ready to erupt'](N)); expect(G.erupt()).toBe(true); expect(G.erupt()).toBe(false); const now = structuredClone(play.g); const at = play.wall; G.restart(); G.load(at); expect(play.g).toEqual(now); expect(play.g.broken).toBe(1); });
 });
 

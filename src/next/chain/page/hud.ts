@@ -6,7 +6,7 @@ import { letters, write } from '../../page/letters';
 import { NAME } from '../names';
 import * as R from '../rules';
 import { stepNow } from './first';
-import { buy, did, erupt, give, logText, play, restart, save, speed } from './game';
+import { buy, did, erupt, give, hurry, logText, play, restart, save, speed } from './game';
 import { heapAt, KEEP, tallOf, type V } from './scene';
 import { breeds, count, few, ICON, keeps, makes, opened, packed, several, SKY, time } from './words';
 
@@ -31,7 +31,7 @@ export function setup() {
   for (const k of ks()) { row(k).querySelector<HTMLButtonElement>('.buy')!.onclick = () => buy(k); row(k).querySelector<HTMLButtonElement>('.fast')!.onclick = () => speed(k); for (const x of ['breed', 'keep'] as const) gift(k).querySelector<HTMLButtonElement>(`.${x}`)!.onclick = () => give(k, x); }
   $('tabs').innerHTML = ([['rows', 'chickens', 'Grow'], ['gifts', 'ash', 'Gifts']] as const).map(([s, i, words]) => `<button type="button" role="tab" data-tab="${s}">${icon(i)}<span>${words}</span><i></i></button>`).join('');
   for (const s of ['rows', 'gifts'] as const) tabOf(s).onclick = () => { sheet = sheet === s ? null : s; };
-  $('canvas').addEventListener('click', () => { if (phone.matches) { sheet = null; play.news = []; } });
+  $('canvas').addEventListener('click', () => { if (play.show) hurry(); else if (phone.matches) { sheet = null; play.news = []; } });
   new ResizeObserver(() => { trayTall = $('tray').getBoundingClientRect().height; document.body.style.setProperty('--tray', `${Math.round(trayTall)}px`); }).observe($('tray'), { box: 'border-box' });
   $('heaps').innerHTML = '<span hidden></span>'.repeat(play.N.window.rows); $('news').onclick = () => { play.news = []; play.back = null; };
   $('hint').querySelector('button')!.onclick = () => { did($('hint').dataset.step!); save(); }; $('hint').classList.add('up');

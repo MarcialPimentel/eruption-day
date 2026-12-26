@@ -78,6 +78,10 @@ export function erupt(): boolean {
   write(`ERUPTED ${F.height(r.height)} after ${F.clock(age)} with ${r.went.map((n, k) => ({ n, k })).filter((x) => x.n >= 1).slice(-3).map((x) => several(N, x.k, x.n)).join(', ')}. +${r.ash} ash`);
   if (r.broke !== null) write(`BROKE ${SKY[N.sky[r.broke].id].the}`); save(); return true;
 }
+/** How long after Erupt a press does nothing, in seconds: the second half of a double tap lands on the volcano. */
+const GRACE = 0.6;
+/** A press on the volcano hurries an eruption to its end, but never one that breaks something: that always plays out. The Ash was paid when it began. */
+export function hurry() { const s = play.show, end = s ? s.seconds * 0.8 : 0; if (s && s.report.broke === null && s.at >= GRACE && s.at < end) s.at = end; }
 /** Lets a moment pass on the page. The chain never stops, not even for an eruption. */
 export function step(dt: number) {
   const { g, N, show } = play; play.fresh.at += dt; if (!R.isOver(g, N)) { play.played += dt; R.pass(g, N, dt); }
