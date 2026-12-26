@@ -95,7 +95,7 @@ Platform, tech and price are decided; the times are targets to test.
 - **Tech:** keep TypeScript, Vite and three.js, wrapped as a desktop app for Steam.
 - **Whole game:** about 6 to 8 hours to the ending, about 12 to see everything.
 - **One sitting:** any length. An eruption cycle is 1 to 3 minutes, a rebirth cycle 15 to 30 minutes, and the game saves itself after every eruption.
-- **Players:** one. No progress while the game is closed.
+- **Players:** one. No progress while the game is closed, except in the one-chain version, which grows while closed (Decision Log, 2026-12-25).
 
 ## Loops
 
@@ -550,3 +550,6 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-25 | New to launch: grand pianos after the first Big One (they come down as Stone), hot-air balloons once past your old flag (they lift everything else), whole barns with an upgrade. The sky goes on past the spy satellite: the Moon, a comet, Mars, Saturn | Decided by Studio Head as proxy, on Marz's "Not sure I see the progression past farm animals though" | Each does a different job, and all three were already in the game's art |
 | 2026-12-25 | Eight Magma upgrades in four pairs, each bought once, the second of a pair opened by the first. At most four cards show. They leave a mark on the mountain | Decided by Studio Head as proxy, on Marz's "Magma progression also less deep than the original 45min-1hr version" | Things that change how it plays, not a number to raise forever |
 | 2026-12-25 | A game from the people version carries on at the front page: everything built, everyone, all Magma. Upgrades bought more than once give the extra Magma back. That save is only read, never changed, and still plays at /people | Decided by Studio Head as proxy | Nobody loses progress, and a finished game has more sky ahead |
+| 2026-12-25 | The one-chain version grows while it is closed. The versions that are live today still don't ("No progress while the game is closed", under Platform and session) | Marz: "whieklgame is closed it should increment" | Said while choosing how the pure incremental should work ([incremental-direction.md](incremental-direction.md)) |
+| 2026-12-25 | Pacing has no hour-by-hour timetable. It scales logarithmically: each new thing takes longer to reach than the one before | Marz: "hour by hour probably doesnt need to be the rule, it should scale logrithmaically" | Said about the chain from chickens to galaxies, on the same page |
+| 2026-12-26 | Build the one-chain version at its own address: one chain from chicken to black hole, a window of four rows, an eruption that restarts you at your window, Heat and Ash, and Breed or Keep as kept gifts ([incremental-direction.md](incremental-direction.md)) | Marz: "summarize your final decision on what to build, then send it to an opus build to carry out making it". The design is Claude's recommendation after weighing a second AI's notes; Marz can change any part | Marz: "I would like to make a straight up incremental game like https://www.swarmsim.com but less like nguidle that has SO many sub systems" |
