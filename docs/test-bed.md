@@ -16,7 +16,7 @@ Marz, 2026-12-26: "I also noticed that there are a lot of versions of eruption o
 
 ## Adding a version
 
-1. Make its page at the top of the repo, such as `grow.html`: `noindex`, and a body that ends with its script. Its script is `src/next/<name>/page/main.ts`, and loads its panel only when `TEST` is on, as the one chain's does.
+1. Make its page at the top of the repo, such as `grow.html`: `noindex`, and a body that ends with its script. Its script is `src/next/<name>/page/main.ts`, and loads its panel only when `TEST` is on, as the one chain's and grow the volcano's do.
 2. Add one entry to `server/versions.mjs`. The server, the build, the release check, the test scene and the tests all read that list. A test fails if a version isn't in it.
 3. When it's ready for the front page, put its id in `LATEST` there. The test tools follow it.
 

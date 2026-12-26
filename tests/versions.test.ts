@@ -16,7 +16,7 @@ describe('the list of versions', () => {
   it('gives each its own address, page, save and words, and keeps each address and save players already have', () => {
     for (const k of ['id', 'at', 'page', 'name', 'line', 'save'] as const) expect(new Set(VERSIONS.map((v) => v[k])).size, k).toBe(VERSIONS.length);
     for (const v of VERSIONS) { expect(v.at).toBe(`/${v.id}`); expect(v.line.length).toBeLessThan(110); expect(read(v.page), v.page).toMatch(/name="robots" content="noindex"/); }
-    expect(Object.fromEntries(VERSIONS.map((v) => [v.at, v.save]))).toMatchObject({ '/chain': 'eruption-day-new-chain-1', '/big': 'eruption-day-new-big-1', '/people': 'eruption-day-new-people-1', '/ash': 'eruption-day-new-ash-1', '/before': 'eruption-day-new-1', '/old': 'eruption-day-sandbox-2' });
+    expect(Object.fromEntries(VERSIONS.map((v) => [v.at, v.save]))).toMatchObject({ '/grow': 'eruption-day-new-grow-1', '/chain': 'eruption-day-new-chain-1', '/big': 'eruption-day-new-big-1', '/people': 'eruption-day-new-people-1', '/ash': 'eruption-day-new-ash-1', '/before': 'eruption-day-new-1', '/old': 'eruption-day-sandbox-2' });
   });
   it('makes the latest the front page: its own page, under the game’s name, open to search engines', () => {
     expect(latest.id).toBe(LATEST); const front = asFront(read(latest.page)); expect(front).toContain('<title>Eruption Day</title>'); expect(front).not.toContain('noindex'); expect(front).toContain(scriptOf(latest.page));

@@ -4,6 +4,7 @@ How the game has looked over time, newest first. Each set repeats the same views
 
 | Set | Date | Commit | What changed |
 |---|---|---|---|
+| [Grow the volcano](2026-12-26-grow-the-volcano/) | 2026-12-26 | The commit that adds this set | The first playable page of the grow-the-volcano version, at `/grow`: the title, the sandcastle with its first sand to dig, a basalt cone at the forge, an eruption, an iron peak, the comet-iron giant, and two on a phone. The scenes were set up for the picture. The digger and block icons are stand-in shapes |
 | [One chain](2026-12-26-one-chain/) | 2026-12-26 | The commit that adds this set | The first playable page of the one-chain version, at `/chain`: the title, normal play, an eruption, near the end, and a phone. The scenes were set up for the picture. Rows from Town up are stand-in shapes |
 | [The Big One](2026-12-25-big-one/) | 2026-12-25 | The commit that adds this set | Everything on the island thrown in at once, on a PC and a phone: the card that shows what goes in and what stays, the show, starting again, and pianos, balloons and barns. The scenes were set up for the picture |
 | [The volcano first, on a phone](2026-12-25-volcano-first/) | 2026-12-25 | The commit that adds this set | Four moments on a phone, and before and after side by side at the height Safari leaves (390x660), and on a small phone with Bigger text (375x553): menus tucked away, and nothing over the eruption. The scenes were set up for the picture |

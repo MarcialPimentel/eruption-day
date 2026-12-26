@@ -8,15 +8,15 @@ Short on purpose (studio standard 5). Decisions live in the GDD Decision Log; pe
 
 The aim is now a Steam game at about $7 and 6 to 8 hours long, ending with an eruption that crosses the universe and blows up the volcano. Marz has accepted the redesign in [the GDD](GDD.md) and settled its conflicts with earlier decisions (Decision Log). The first game hasn't changed.
 
-**The front page is the latest version**, now the one chain (2026-12-26). Every version is in the [test scene](test-bed.md), at `/?test`, and keeps its own address and save.
+**The front page is the latest version**, now growing the volcano (2026-12-26). Every version is in the [test scene](test-bed.md), at `/?test`, and keeps its own address and save.
 
 **The Big One** is at `/big` (2026-12-25). The people version, plus one eruption that takes the whole island and starts you again on a bigger mountain with new things to launch. About 30 to 40 minutes, ending at Saturn ([one page](direction.md), [how to play it](big-one.md)). The question for the playtest: does Marz want to press it a second time?
 
 **The people version before it** is at `/people` ([how to play it](coop-loop.md)). Marz finished it on a phone on 2026-12-25 in 23:54, with 19 eruptions ([what they said](GDD.md#being-playtested-now-the-people-version)).
 
-**The one-chain version** ([design](incremental-direction.md)). One chain from a chicken to a black hole, growing while it's closed. It is the front page, and at `/chain` ([how to play it](chain-loop.md)), with plain stand-in shapes from Town up. The simulator meets 15 of 17 proposed targets ([results](balance/chain.md)). Marz finished it on 2026-12-26 in 298:22, with 84 eruptions.
+**The one-chain version** ([design](incremental-direction.md)). One chain from a chicken to a black hole, growing while it's closed. It is at `/chain` ([how to play it](chain-loop.md)), with plain stand-in shapes from Town up. The simulator meets 15 of 17 proposed targets ([results](balance/chain.md)). Marz finished it on 2026-12-26 in 298:22, with 84 eruptions.
 
-**Next: grow the volcano** ([the idea](grow-the-volcano.md)). Being designed; nothing is built yet.
+**Grow the volcano** ([the idea](grow-the-volcano.md), [the design](volcano-design.md)). A sandcastle volcano built up course by course from what you dig and forge, about two hours, ending at Jupiter. It is the front page, and at `/grow` ([how to play it](grow-loop.md)), with its own save. The simulator's findings, three of them not met, are in [grow.md](balance/grow.md). Three design calls were built as Claude's recommendations on Marz's go-ahead, and Marz can reverse them (Decision Log, 2026-12-26).
 
 **Also kept:** the ash loop at `/ash` ([how to play it](ash-loop.md)), the village version at `/before` and the first game at `/old`. [Changing the front page is one word](deploy.md#go-back-to-the-version-before).
 

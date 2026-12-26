@@ -76,9 +76,9 @@ Only these. Anything else goes to the game or says "not found".
 
 | Address | What it is |
 |---|---|
-| `/` and `/assets/…` | The latest version, now the one chain, with its fonts, pictures and sound. It has no button to another version |
+| `/` and `/assets/…` | The latest version, now growing the volcano, with its fonts, pictures and sound. It has no button to another version |
 | `/?test` | The [test scene](test-bed.md): every version, and the latest one's test tools. Players never download it, and search engines are asked to skip it |
-| `/chain` `/big` `/people` `/ash` `/before` `/old` | Each version, with its own save. Search engines are asked to skip them. `/chain` is the same game and save as the front page |
+| `/grow` `/chain` `/big` `/people` `/ash` `/before` `/old` | Each version, with its own save. Search engines are asked to skip them. `/grow` is the same game and save as the front page |
 | `/next` | Where the new game was before it became the front page. It goes to `/`, and a game saved there is still there |
 | `/healthz` | Which build is live |
 | `/api/feedback` | Takes a player's note. It can't be read here |

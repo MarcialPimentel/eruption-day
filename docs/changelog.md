@@ -2,6 +2,12 @@
 
 What players see change at https://eruption.marz.gg, newest first. Merged pull requests go live by themselves; why something changed is in the [Decision Log](GDD.md).
 
+## 2026-12-26: a new version to try, Grow the volcano
+
+- https://eruption.marz.gg opens **Grow the volcano**, the newest version (also at `/grow`): start with a sandcastle of a volcano and build it up, course by course, from what you dig and forge.
+- Build wider to fit more chickens, taller to hold more Heat. The Big One melts it all into Magma for a tree that lasts.
+- It keeps growing and digging while it's closed, and has its own save. The one chain is still at `/chain`, with your game.
+
 ## 2026-12-26: the front page is the latest version
 
 - https://eruption.marz.gg opens the one chain. A game you started at `/chain` carries on there, and `/chain` still works.
