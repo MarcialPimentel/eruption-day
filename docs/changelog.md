@@ -2,6 +2,11 @@
 
 What players see change at https://eruption.marz.gg, newest first. Merged pull requests go live by themselves; why something changed is in the [Decision Log](GDD.md).
 
+## 2026-12-26: a new version to try, One chain
+
+- **One chain** on the title screen, or `/chain`: chickens, then coops that make chickens, then farms that make coops, up to a black hole.
+- It keeps growing while it's closed, and has its own save. The front page hasn't changed.
+
 ## 2026-12-25: the Big One
 
 - A second button, **Big One**, throws in everything you built: animals, coops, huts, machines, Ash and Stone. You start again on a bigger mountain.

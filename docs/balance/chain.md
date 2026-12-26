@@ -15,11 +15,11 @@ Written by `npm run sim:chain`. The players are pretend: how often a person look
 | Most new rows in any ten minutes after the first hour, any player | at most 1 | 1 | Design: no rush of several rows at once |
 | **Missed:** New rows from a night away, late in the game | 0.7 to 1.3 | 0.64 | Design: about one row |
 | Often or rarely: how much each wins by, for the player it suits | at least 3% | 3.4% | Design: no single winner for every kind of player. The 3% is Claude's reading |
-| Breed or Keep: how much each wins by, for the player it suits | at least 3% | 9.6% | Design: no single winner for every kind of player. The 3% is Claude's reading |
+| Breed or Keep: how much each wins by, for the player it suits | at least 3% | 9.4% | Design: no single winner for every kind of player. The 3% is Claude's reading |
 | The worst pick against the best | at most 1.5 | 1.19 | Claude's proposal: a wrong pick should cost time, not the game |
 | Rows bought by the end, by every player | at least 14 | 14 | Claude's proposal: nobody finishes without a Black hole |
 | Things broken with their own row in the launch, by every player | at least 100% | 100% | Claude's proposal: the newest row is what breaks the newest thing |
-| The whole chain without a break, erupting often | 5 h to 8 h | 6.21 h | Design: about six and a half hours |
+| The whole chain without a break, erupting often | 5 h to 8 h | 6.22 h | Design: about six and a half hours |
 
 ## Every way of playing
 
@@ -27,14 +27,14 @@ Written by `npm run sim:chain`. The players are pretend: how often a person look
 
 | Player | Erupts | Ash goes to | Eruptions | In hour one | Finished, at the game | Average break |
 |---|---|---|---|---|---|---|
-| Never leaves | often | all Breed | 17 | 10 | 6.2 h, day 1 | 1.5 h |
-| Never leaves | often | all Keep | 18 | 11 | 4.8 h, day 1 | 72 min |
+| Never leaves | often | all Breed | 17 | 10 | 6.2 h, day 1 | 1.6 h |
+| Never leaves | often | all Keep | 18 | 11 | 4.4 h, day 1 | 68 min |
 | Never leaves | often | half and half | 17 | 10 | 6.2 h, day 1 | 1.6 h |
-| Never leaves | rarely | all Breed | 14 | 8 | 5.5 h, day 1 | 85 min |
+| Never leaves | rarely | all Breed | 14 | 8 | 5.5 h, day 1 | 84 min |
 | Never leaves | rarely | all Keep | 14 | 9 | 5.2 h, day 1 | 79 min |
 | Never leaves | rarely | half and half | 14 | 8 | 5.5 h, day 1 | 84 min |
 | Sits an hour a day | often | all Breed | 17 | 10 | 4.5 h, day 5 | 76 min |
-| Sits an hour a day | often | all Keep | 18 | 11 | 4.5 h, day 4 | 68 min |
+| Sits an hour a day | often | all Keep | 18 | 11 | 4.5 h, day 5 | 68 min |
 | Sits an hour a day | often | half and half | 17 | 10 | 4.5 h, day 5 | 76 min |
 | Sits an hour a day | rarely | all Breed | 14 | 8 | 3.5 h, day 4 | 62 min |
 | Sits an hour a day | rarely | all Keep | 14 | 9 | 4.5 h, day 5 | 70 min |
@@ -48,7 +48,7 @@ Written by `npm run sim:chain`. The players are pretend: how often a person look
 
 ## Is one way always best?
 
-- **Sits an hour a day:** rarely is 9.6% quicker than often, and Breed is 9.6% quicker than Keep.
+- **Sits an hour a day:** rarely is 9.4% quicker than often, and Breed is 9.4% quicker than Keep.
 - **Drops in three times a day:** often is 3.4% quicker than rarely, and Keep is 16.2% quicker than Breed.
 
 ## When each row is first bought
@@ -66,6 +66,6 @@ Written by `npm run sim:chain`. The players are pretend: how often a person look
 | Moon | 56 min | 15 min | 56 min, day 1 | 56 min, day 1 |
 | Planet | 79 min | 23 min | 79 min, day 1 | 73 min, day 1 |
 | Star | 1.9 h | 33 min | 1.8 h, day 2 | 1.5 h, day 2 |
-| Solar system | 2.8 h | 53 min | 2.5 h, day 3 | 1.9 h, day 2 |
-| Galaxy | 3.7 h | 55 min | 3.0 h, day 3 | 2.3 h, day 2 |
+| Solar system | 2.8 h | 54 min | 2.5 h, day 3 | 1.9 h, day 2 |
+| Galaxy | 3.7 h | 54 min | 3.0 h, day 3 | 2.3 h, day 2 |
 | Black hole | 5.6 h | 1.9 h | 4.0 h, day 4 | 2.5 h, day 3 |

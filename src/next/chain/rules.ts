@@ -110,7 +110,7 @@ function restart(g: Game, N: Numbers) {
 
 /** What the next gift for a row costs. Both kinds share one price, so each is always a pick of two. */
 export const giftPrice = (g: Game, N: Numbers, k: number) => Math.round(N.gifts.price * (1 + k * N.gifts.byRow) * N.gifts.grow ** (g.breed[k] + g.keep[k]));
-export const canGive = (g: Game, N: Numbers, k: number) => k < open(g, N) && k < g.reached && g.eruptions > 0 && !isOver(g, N) && g.ash >= giftPrice(g, N, k);
+export const canGive = (g: Game, N: Numbers, k: number) => listed(g, N, k) && k < g.reached && g.eruptions > 0 && !isOver(g, N) && g.ash >= giftPrice(g, N, k);
 export function give(g: Game, N: Numbers, k: number, gift: Gift): boolean {
   if (!canGive(g, N, k)) return false;
   g.ash -= giftPrice(g, N, k); g[gift][k]++; return true;

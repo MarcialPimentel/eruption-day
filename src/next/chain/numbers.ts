@@ -11,7 +11,7 @@ const named = (at: object): [string, unknown][] => (Array.isArray(at) ? at.map((
 export const paths = (at: unknown = data, path: string[] = []): [string, number][] => (typeof at === 'number' ? [[path.join('.'), at]] : at && typeof at === 'object' ? named(at).flatMap(([k, v]) => paths(v, [...path, k])) : []);
 /** Three figures, so a huge number stays readable in the data file. */
 export const tidy = (n: number) => Number(n.toPrecision(3));
-const whole = /^(window\.|start\.rows$)/, share = /^gifts\.keep\.share$/, power = /\.(power|room)$/;
+const whole = /^(window\.|start\.rows$)/, share = /^(gifts\.keep\.share|show\.(charge|top|hit))$/, power = /\.(power|room)$/;
 /** Every number by its path, with a sensible range. Nothing may be free, shrink by growing, or keep more than everything. */
 export const settings = (from: Numbers = data): Record<string, Setting> => Object.fromEntries(paths(from).map(([path, value]) => {
   if (whole.test(path)) return [path, { value, min: 1, max: path === 'start.rows' ? value * 100 : from.rows.length, step: 1 }];

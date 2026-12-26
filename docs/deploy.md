@@ -77,6 +77,7 @@ Only these. Anything else goes to the game or says "not found".
 | Address | What it is |
 |---|---|
 | `/` and `/assets/…` | The Big One, with its fonts, pictures and sound |
+| `/chain` | The one-chain version, being tried out, with its own save. Search engines are asked to skip it |
 | `/people` | The people version it replaced, with its own save. Search engines are asked to skip it |
 | `/ash` | The ash loop before that, with its own save. Search engines are asked to skip it |
 | `/before` | The village version before that, with its own save. Search engines are asked to skip it |

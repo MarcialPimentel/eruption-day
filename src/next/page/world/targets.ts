@@ -28,6 +28,12 @@ export function skyThings(): Record<string, THREE.Group> {
     comet: of([ball(0.9, 1.1, 0), W.shell], [cone(0.85, 3.4).rotateZ(Math.PI / 2).translate(-0.9, 0, 0), look.film], [cone(0.45, 4.4).rotateZ(Math.PI / 2).translate(-1.2, 0.1, 0.3), look.cloud]),
     mars: of([ball(1.7), look.mars], [ball(0.6, 0.6, 0.4, 1.15), look.marsDark], [ball(0.45, -0.7, -0.6, 1.15), look.marsDark], [ball(0.55, 0, 1.4), look.cloud]),
     saturn: of([ball(1.4), look.corn], [tube(1.42, 1.42, 0.25, 0, 0.15, 0, 14), W.thatch], [new THREE.TorusGeometry(2.35, 0.3, 4, 24).scale(1, 1, 0.25).rotateX(1.25).rotateZ(0.25), look.hay]),
+    // Further still, for the one chain (src/next/chain).
+    sun: of([ball(1.6), look.corn], ...Array.from({ length: 10 }, (_, i): Part => [cone(0.3, 0.9, 0, 2, 0, 5).rotateZ(i * 0.628), look.hay])),
+    neptune: of([ball(1.7), look.neptune], [tube(1.72, 1.72, 0.22, 0, 0.35, 0, 14), look.neptuneDark], [ball(0.4, 0.8, -0.5, 1.2), look.neptuneDark]),
+    nextstar: of([new THREE.OctahedronGeometry(1).scale(0.55, 2.4, 0.55), look.corn], [new THREE.OctahedronGeometry(1).scale(2.4, 0.55, 0.55), look.corn], [ball(0.8), look.cloud]),
+    milkyway: of([ball(0.75).scale(1, 0.7, 1), look.corn], ...Array.from({ length: 22 }, (_, i): Part => { const a = i * 0.42 + (i % 2) * Math.PI, r = 0.8 + i * 0.085; return [ball(0.42 - i * 0.012, Math.cos(a) * r, Math.sin(a) * r * 0.45, Math.sin(a) * r * 0.5), i % 3 ? look.film : look.cloud]; })),
+    universe: of([new THREE.TorusGeometry(2.1, 0.22, 5, 28), look.film], [ball(1.9).scale(1, 1, 0.1), look.ink], ...Array.from({ length: 9 }, (_, i): Part => { const a = i * 2.4, r = 0.35 + i * 0.16; return [ball(0.1 + (i % 3) * 0.06, Math.cos(a) * r, Math.sin(a) * r, 0.25), i % 2 ? look.cloud : look.corn]; })),
     // Your own things, left hanging up there by a Big One.
     'old-feeder': of([box(2, 1, 1.3), look.hay], [box(2.1, 0.2, 1.4, 0, 0.1), look.trunk], [tube(0.22, 0.26, 1, 0.3, 0.9), look.corn], [tube(0.22, 0.26, 1, -0.4, 0.9), look.corn]),
     'old-coop': of([tube(1.1, 1.2, 1.1, 0, -0.4, 0, 8), W.woodLight], [tube(1.2, 1.2, 0.15, 0, 0.05, 0, 8), W.teal], [cone(1.7, 1.5, 0, 0.9, 0, 8), W.thatch], [ball(0.4, 0, 1.8), look.chicken], [box(0.12, 0.22, 0.2, 0, 2.2, 0.1), look.comb]),

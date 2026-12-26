@@ -1,0 +1,37 @@
+# Playing the one-chain version
+
+One long chain, from a chicken to a black hole. It takes days of short visits, and it keeps growing while it's closed. [Why it's built this way](incremental-direction.md).
+
+## Open it
+
+- **Online:** https://eruption.marz.gg/chain, or **One chain** on the front page's title screen.
+- **Without the internet:** double-click `play/eruption-day-chain.html`, after `npm run new`. This copy has the **Test** button.
+- It has its own save. Your games in the other versions aren't touched.
+
+## What to do
+
+1. Buy chickens. They warm the mountain, and Heat is what you spend. **Buy** always gets as many as you can pay for.
+2. When the bar at the top is full, press **Erupt!**. Everything goes up, the seagull is hit, and a **Coop** opens.
+3. Coops make chickens. Farms make coops. Every row makes the row under it, by itself. A row costs Heat and some of the row under it, and its price never goes up.
+4. **×2** makes one row twice as fast until you erupt.
+5. After an eruption you start again with 14 of the lowest row in the list, plus whatever you've kept.
+6. Ash is never lost. **Breed** makes a row faster for good. **Keep** saves some of that row from the next eruption.
+7. After four rows, each new one packs the lowest into the pile in the middle. It still runs. You just don't have to buy it any more.
+8. Close it whenever you like. When you come back it says what grew.
+
+## What to notice
+
+- Did you want to open it again later the same day?
+- When did you choose to erupt early for Ash, and when did you wait to break something?
+- Breed or Keep: did one feel like the obvious pick every time?
+- After the first hour, eruptions get rare (the simulator has six or seven more in the whole game). Did that feel calm, or empty?
+
+At any point, press **Feedback**. In the copy on this PC, **Test** then **Copy the run log** gives Claude the whole game.
+
+## The Test button
+
+Every number is live. **Jump to** opens any moment, **Away 8 hours** lets a night pass, **×100** hurries the clock, and **Every shape** lines up all 14 rows. While `npm run dev` runs, open `/chain.html` and **Save to game** writes your numbers into `src/next/chain/numbers.json`. In the packed copy, use **Copy changes** and paste them to Claude.
+
+## What's a stand-in
+
+The shapes from Town to Black hole, and the five furthest things in the sky, are plain ones in the game's own colours. They wait for proper art until the version has been played.
