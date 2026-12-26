@@ -37,6 +37,7 @@ Stack: TypeScript + Vite + three.js.
 - `npm run walk:big -- pc|phone start|big|look|calm|whole`: plays the packed front page in a hidden browser. `npm run walk:coop` does the same for the people version. `npm run walk:front -- phone|pc` plays the finished live build from start to finish with real taps or clicks (about 6 minutes)
 - `npm run sim:big`: the front page's rules in the simulator (add `without` for what each thing is worth). `npx tsx sim/big/tune.ts <seed> <seconds>` looks for better numbers and prints them
 - `npm run budget:front`: the front page's drawing budget. `npm run budget:people`: the people version's
+- `npm run sim:chain`: the one-chain version in the simulator, writes `docs/balance/chain.md`. `npm run balance -- --targets docs/balance/chain-targets.json --check` scores it. `npx tsx sim/chain/tune.ts <seconds> <seed> [file]` looks for better numbers and prints them
 - `npm run walk:new`: plays the village version's file in a hidden browser with real mouse and touch input. Add `-- whole` to play all of it (several minutes)
 - `npm run walk:sound`: after `npm run new`, tries the new game's sound, settings and tap-to-explain, and measures how loud each moment is ([sound.md](docs/sound.md))
 - `npm run look:new`: takes pictures of the new game's look at PC and phone size, into `walk-pictures/look`. For judging art
@@ -54,6 +55,8 @@ Stack: TypeScript + Vite + three.js.
 **The people version** is at `/people` (`people.html`), in `src/next/coop/` and `sim/coop/`, with its save `eruption-day-new-people-1` and its `VERSION` in `src/next/coop/page/game.ts`.
 
 **The ash loop** is at `/ash` (`ash.html`), in `src/next/ash/` and `sim/ash/`, with its save `eruption-day-new-ash-1` and its `VERSION` in `src/next/ash/page/store.ts`.
+
+**The one-chain version** ([design](docs/incremental-direction.md)): rules, numbers and names in `src/next/chain/`, its simulator in `sim/chain/`. A change to a number can turn a target it met into a miss: `tests/chain.test.ts` names the ones that are missed today, and only a real improvement may shorten that list.
 
 All three borrow the village version's island, sky, sound, settings and title from `src/next/page/`, through a stand-in game that each one's `page/main.ts` fills in and never saves. A change to those shared files changes all four versions.
 

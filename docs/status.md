@@ -12,6 +12,8 @@ The aim is now a Steam game at about $7 and 6 to 8 hours long, ending with an er
 
 **The people version before it** is at `/people` ([how to play it](coop-loop.md)). Marz finished it on a phone on 2026-12-25 in 23:54, with 19 eruptions ([what they said](GDD.md#being-playtested-now-the-people-version)).
 
+**Being built: the one-chain version** ([design](incremental-direction.md)). Its rules, numbers and simulator are in the repo: 12 of 14 targets met ([results](balance/chain.md)). Its page, at `/chain`, comes next.
+
 **Kept beside it, each with its own save:** the ash loop at `/ash` ([how to play it](ash-loop.md)), the village version at `/before` and the first game at `/old`. [Going back is one pull request](deploy.md#go-back-to-the-version-before).
 
 The village version, now at `/before`. Step 0: the Village and the Island in the rules and the simulator ([results](balance/new-game.md)). Step 1: about an hour of it to play, the Village and the first ten minutes of the Island ([how to play it](new-game.md)). Games saved at `/next` carry on there. With it come the carved look, new balance, sound, settings, a title screen, and a Windows app for this PC. It waits on what the front page's playtest says.
