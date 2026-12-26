@@ -6,7 +6,7 @@ About 20 to 30 minutes, ending when you break the spy satellite. It was the fron
 
 - **Online:** https://eruption.marz.gg/people, on a phone or a computer. The build's number is at the bottom of **How to play**.
 - **Without the internet:** double-click `play/eruption-day-people.html`, after `npm run new`. This copy has the **Test** button and its own save.
-- **The versions before:** **Last version** on the title screen opens the ash loop, at https://eruption.marz.gg/ash. The village version is at `/before` and the first game at `/old`. Every save is untouched.
+- **Other versions:** https://eruption.marz.gg/?test lists them all. Every save is untouched.
 
 ## What to do
 

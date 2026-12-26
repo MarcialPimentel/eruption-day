@@ -32,12 +32,8 @@
         "to": "game",
         "filter": [
           "index.html",
-          "assets/**/*",
-          "!assets/chain-*",
-          "!assets/people-*",
-          "!assets/ash-*",
-          "!assets/before-*",
-          "!assets/old-*"
+          "assets/front-*",
+          "assets/*.{woff2,webp,png,jpg,glb,mp3,ogg}"
         ]
       }
     ],

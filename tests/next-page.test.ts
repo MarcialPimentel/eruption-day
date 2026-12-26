@@ -149,11 +149,6 @@ describe('the page', () => {
     const text = readFileSync('src/next/numbers.json', 'utf8').replace(/\r\n/g, '\n'); expect(asText(numbers())).toBe(text);
     expect(JSON.parse(asText(withChanges({ 'things.corn.size': 3 }))).things.corn.size).toBe(3); expect(() => withChanges({ 'things.corn.size': -1 })).toThrow();
   });
-  it('is kept at /before, beside the Big One at the front, the people version at /people, the ash loop at /ash and the first game at /old', () => {
-    const front = readFileSync('index.html', 'utf8'), ash = readFileSync('ash.html', 'utf8'), before = readFileSync('before.html', 'utf8'), old = readFileSync('old.html', 'utf8'); expect(front).toContain('/src/next/big/page/main.ts'); const people = readFileSync('people.html', 'utf8'); expect(people).toContain('/src/next/coop/page/main.ts'); expect(people).toContain('noindex'); expect(ash).toContain('/src/next/ash/page/main.ts'); expect(ash).toContain('noindex'); const chain = readFileSync('chain.html', 'utf8'); expect(chain).toContain('/src/next/chain/page/main.ts'); expect(chain).toContain('noindex'); expect(front).toContain('<title>Eruption Day</title>'); expect(front).not.toMatch(/noindex|next\/(ash|coop|chain)|\/src\/main\.ts|\/src\/next\/page/);
-    expect(before).toContain('/src/next/page/main.ts'); expect(before).toContain('noindex'); expect(before).not.toMatch(/next\/(ash|coop|big)/);
-    expect(old).toContain('/src/main.ts'); expect(old).toContain('noindex'); expect(old).not.toContain('src/next'); expect(readFileSync('vite.config.ts', 'utf8')).not.toMatch(/(old|before|ash|people|chain)\.html/);
-  });
   it('keeps every color in look.ts, and the look apart from the rules', () => {
     const files = (readdirSync('src/next/page', { recursive: true }) as string[]).filter((f) => /\.(ts|css)$/.test(f) && f !== 'look.ts'); expect(files.length).toBeGreaterThan(24);
     for (const f of files) { const text = readFileSync(`src/next/page/${f}`, 'utf8'); expect(text, f).not.toMatch(/['"\s:(]#[0-9a-f]{3,8}['";\s),]|rgba?\(|hsla?\(|0x[0-9a-f]{6}/i); expect(text, f).not.toMatch(/['"](\.\.\/)+(theme|style|game|core|data)\b/); }

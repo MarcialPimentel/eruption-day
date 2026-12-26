@@ -24,7 +24,7 @@ const TEST = import.meta.env.DEV || import.meta.env.VITE_TEST_SCENE === '1';
 if (TEST) loadNumbers();
 const told = load(); hud.setup(); setupFeedback(); tellSave(told);
 const world = makeWorld(canvas); setupSound(); setupSettings(world); setupZoom(world);
-setupTitle(world, app.g.best > 0 || app.g.bigOnes > 0, undefined, location.protocol === 'file:' ? [] : [{ id: 'newest', label: 'Newest version', blurb: 'Put people to work, and choose when to erupt.', run: () => location.assign('/') }]);
+setupTitle(world, app.g.best > 0 || app.g.bigOnes > 0);
 if (TEST) void import('./panel').then((m) => m.openPanel(world));
 listen(canvas, world.ground, world.unit, hurry, world, hud.meet);
 

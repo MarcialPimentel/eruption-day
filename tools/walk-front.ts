@@ -1,5 +1,5 @@
 /**
- * npm run walk:front -- [phone|pc]: plays the front page from start to finish on the finished live build, with real taps (or clicks), through the live server on this PC.
+ * npm run walk:front -- [phone|pc]: plays the Big One, at /big, from start to finish on the finished live build, with real taps (or clicks), through the live server on this PC.
  * The live build has no test scene, so it reads the player's own save to decide, like a thoughtful player, and only touches what's on the screen. The page is told that more time has passed between frames, up to the tenth of a second it accepts.
  */
 import { spawn } from 'node:child_process';
@@ -23,7 +23,7 @@ try {
   const press = (s: string) => (phone ? page.tap(s) : page.click(s)), shot = (name: string) => page.screenshot({ path: `${out}${who}-${name}.jpg`, type: 'jpeg', quality: 80 }), quick = (on: boolean) => page.evaluate((on) => { (window as any).__quick = on; }, on);
   /** The save, freshly written the way the page does as it closes, and what's on the screen. */
   const see = () => page.evaluate(() => { dispatchEvent(new Event('pagehide')); const s = JSON.parse(localStorage.getItem('eruption-day-new-big-1')!); return { ...s, step: document.getElementById('hint')!.hidden ? '' : document.getElementById('hint')!.dataset.step!, words: document.querySelector('#hint span')!.textContent!, busy: !document.getElementById('climb')!.hidden || (document.getElementById('erupt') as HTMLButtonElement).disabled, over: !document.getElementById('ending')!.hidden, away: document.body.classList.contains('away'), tab: document.querySelector('#buy-tabs [aria-selected=true]')?.getAttribute('data-tab') ?? (innerWidth < 760 ? '' : 'ash') }; });
-  const N = numbers(), me = WAYS[0], steps = new Map<string, string>(), cdp = await page.context().newCDPSession(page); await page.goto(url); await page.waitForSelector('#title'); await page.waitForTimeout(800); await shot('1-title'); await press('#title [data-id=play]'); await page.waitForTimeout(600); await shot('2-start'); await quick(true);
+  const N = numbers(), me = WAYS[0], steps = new Map<string, string>(), cdp = await page.context().newCDPSession(page); await page.goto(`${url}/big`); await page.waitForSelector('#title'); await page.waitForTimeout(800); await shot('1-title'); await press('#title [data-id=play]'); await page.waitForTimeout(600); await shot('2-start'); await quick(true);
   let last = 0, news = 0, bigs = 0, broken = 0, over = false; const until = Date.now() + Number(process.argv[3] ?? 540) * 1000, broke: string[] = [];
   while (Date.now() < until) {
     const s = await see(), g = { ...s.g, broken: s.g.sky.length, under: s.g.then.length } as R.Game; over = s.over; if (over) break;

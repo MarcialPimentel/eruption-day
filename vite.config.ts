@@ -8,6 +8,7 @@ import { problems } from './src/core/tuning';
 import { asText, withChanges } from './src/next/numbers';
 import * as ash from './src/next/ash/numbers';
 import * as chain from './src/next/chain/numbers';
+import { latest, pageAt } from './server/versions.mjs';
 
 const file = fileURLToPath(new URL('./src/data/tuning.json', import.meta.url)), newFile = fileURLToPath(new URL('./src/next/numbers.json', import.meta.url)), ashFile = fileURLToPath(new URL('./src/next/ash/numbers.json', import.meta.url)), chainFile = fileURLToPath(new URL('./src/next/chain/numbers.json', import.meta.url));
 
@@ -62,6 +63,31 @@ const systemsPage = (): Plugin => ({
   },
 });
 
+/** The latest version's page for the test scene (src/test-page): its markup, and a way to start its script. It follows LATEST in server/versions.mjs. */
+const latestPage = (): Plugin => ({
+  name: 'latest-page',
+  resolveId: (id) => (id === 'virtual:latest-page' ? '\0latest-page' : null),
+  load(id) {
+    if (id !== '\0latest-page') return null;
+    const found = /<body>([\s\S]*)<script type="module" src="([^"]+)"><\/script>/.exec(readFileSync(fileURLToPath(new URL(latest.page, import.meta.url)), 'utf8'));
+    if (!found) throw new Error(`${latest.page} needs a body that ends with its script`);
+    return `export const body = ${JSON.stringify(found[1])}; export const start = () => import(${JSON.stringify(found[2])});`;
+  },
+});
+
+/** Dev only: the same addresses as the live server, so /, /?test, /big and the rest open the same pages. */
+const addresses = (): Plugin => ({
+  name: 'addresses',
+  apply: 'serve',
+  configureServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      const url = new URL(req.url ?? '/', 'http://x'), page = pageAt(url.pathname, url.searchParams);
+      if (page) req.url = `/${page === 'index.html' ? latest.page : page}${url.search}`;
+      next();
+    });
+  },
+});
+
 export default defineConfig({
   assetsInclude: ['**/*.glb'],
-  plugins: [saveTuning(), systemsPage()], build: { chunkSizeWarningLimit: 900 }, test: { include: ['tests/**/*.test.ts'] } });
+  plugins: [saveTuning(), systemsPage(), latestPage(), addresses()], build: { chunkSizeWarningLimit: 900 }, test: { include: ['tests/**/*.test.ts'] } });

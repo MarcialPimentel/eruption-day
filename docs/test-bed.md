@@ -1,6 +1,30 @@
 # Test scene
 
-For trying numbers and situations while the game runs. This is the first game's, at `/old` while `npm run dev` runs; the new game has [its own](new-game.md). It's in development builds only; `npm run build` fails if any of it gets into a release.
+**Open it:** https://eruption.marz.gg/?test, on a phone or a computer. Nothing in the game links to it.
+
+- **Every version** is listed, newest first, with a line on each. **Play** opens it as players see it, with your own save.
+- **Open the test tools** opens the latest version with its panel: change any number, jump to a moment, speed up time, let a night pass, and look at every shape. The **Test** button or the **`** key hides and shows the panel. What each part does is on that version's page, now [the one chain's](chain-loop.md#the-test-button).
+- **It never touches a real save.** The tools keep a game, settings and numbers of their own, on the same device. Tests check that every version's save is exactly the same afterwards.
+- **To keep numbers you like:** press **Copy changes** and paste them to Claude. **Save to game** is there only while `npm run dev` runs on this PC, at `/?test`.
+- A Feedback note sent from it says "test scene" in its build.
+
+## The rule
+
+The front page is only ever the latest version, and no version has a button to another. Older versions are in the test scene. Every new version, model and number is added to the test scene in the same PR.
+
+Marz, 2026-12-26: "I also noticed that there are a lot of versions of eruption on the site.. Le keep the the front page for just the latest version. Make sure it has a test scene and we can put the other versions into a testing scene."
+
+## Adding a version
+
+1. Make its page at the top of the repo, such as `grow.html`: `noindex`, and a body that ends with its script. Its script is `src/next/<name>/page/main.ts`, and loads its panel only when `TEST` is on, as the one chain's does.
+2. Add one entry to `server/versions.mjs`. The server, the build, the release check, the test scene and the tests all read that list. A test fails if a version isn't in it.
+3. When it's ready for the front page, put its id in `LATEST` there. The test tools follow it.
+
+Its panel needs the ids `test-scene` and `test-scene-key`, which it gets by copying the one chain's.
+
+# The first game's test scene
+
+For trying numbers and situations while the game runs. This is the first game's, at `/old` while `npm run dev` runs; the new game has [its own](new-game.md). It's in development builds only.
 
 **Open it:** press the **`** key (left of 1), or the **Test** button at the top left.
 
