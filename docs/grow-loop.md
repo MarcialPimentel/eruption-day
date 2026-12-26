@@ -40,4 +40,4 @@ On a phone or a PC, at the front page once it is live. Nothing here needs the te
 
 ## The test scene
 
-Online at `/?test`, then **Open the test tools** (it has a save of its own). On this PC, `npm run dev` and the same address. Speed up to ×100, time away, twelve moments to jump to, +Heat, Ash, ore and Magma, wide and tall courses, every model, an eruption to scrub, and every number live, with **Save to game** on this PC only ([more](test-bed.md)). `npm run new grow` packs it into `play/eruption-day-grow.html` to double-click.
+Online at `/?test`, then **Open the test tools** (it has a save of its own). On this PC, `npm run dev` and the same address. Speed up to ×100, time away, thirteen moments to jump to, +Heat, Ash, ore and Magma, wide and tall courses, every model, an eruption to scrub, and every number live, with **Save to game** on this PC only ([more](test-bed.md)). `npm run new grow` packs it into `play/eruption-day-grow.html` to double-click.

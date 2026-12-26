@@ -26,6 +26,7 @@ export const MOMENTS: Record<string, (N: Numbers) => R.Game> = {
   'After a Big One': (N) => make(N, { broken: 6, bigs: 1, magma: 12, rows: [0], dig: [25, 5], heat: 0, ash: 0 }),
   'The Moon': (N) => make(N, { broken: 7, bigs: 2, magma: 3, tree: ['hens', 'picks', 'bellows'], wide: 13, tall: 14, rows: [9e6, 8e4, 2000, 60, 3], dig: [28, 8, 2], heat: 6e8, ash: 9000, ore: [600, 600, 0, 200] }),
   'Iron peak': (N) => make(N, { broken: 8, bigs: 3, magma: 5, tree: ['hens', 'picks', 'bellows', 'ashfall', 'mason'], wide: 17, tall: 17, rows: [4e7, 3e5, 8000, 300, 12], dig: [30, 12, 3], heat: 4e9, ash: 6e4, ore: [900, 900, 0, 300] }),
+  'Steel mountain': (N) => make(N, { broken: 8, bigs: 4, magma: 8, tree: ['hens', 'hatch', 'picks', 'seams', 'bellows', 'mason', 'ashfall'], wide: 22, tall: 22, rows: [6e9, 4e7, 6e5, 9000, 200, 6], dig: [34, 16, 6, 1], heat: 4e11, ash: 6e5, ore: [2000, 2000, 0, 900], blocks: [0, 0, 0, 0, 40] }),
   'Biggest volcano': (N) => make(N, { broken: 9, bigs: 6, magma: 40, tree: N.tree.map((t) => t.id), wide: 30, tall: 30, rows: [8e12, 6e9, 5e7, 4e5, 6000, 90], dig: [40, 20, 9, 4], heat: 3e15, ash: 4e7, ore: [1e4, 1e4, 0, 1e4, 0, 1e4], bombs: [900, 900, 900, 900, 900, 900] }),
   'The end': (N) => make(N, { broken: N.sky.length, bigs: 6, tree: N.tree.map((t) => t.id), wide: 30, tall: 30, rows: [100, 50, 20, 9, 4, 2], dig: [40, 20, 9, 4] }),
 };
