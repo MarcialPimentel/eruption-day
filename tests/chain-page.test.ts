@@ -17,6 +17,10 @@ describe('the one chain: saves', () => {
   it('opens a real save from its first version', () => {
     kept.set(G.SAVE, readFileSync('tests/saves/chain-v1.json', 'utf8')); G.load(1766700000000); expect(play.g).toMatchObject({ broken: 4, reached: 5 }); expect(play.g.breed[2]).toBe(1); expect(play.g.rows[R.bottom(play.g, N)]).toBeGreaterThan(0); expect(play.did).toContain('row');
   });
+  it('a game from the first version, with its older and dearer gifts, carries on to the end', () => {
+    kept.set(G.SAVE, readFileSync('tests/saves/chain-v1.json', 'utf8')); G.load(1766700000000); const g = play.g, ash = g.ash; expect(ash).toBe(45); expect(R.canGive(g, N, 4)).toBe(true); g.keep[1] = 2; expect(R.room(g, N, 1)).toBeGreaterThan(0);
+    for (let i = 0; i < 60000 && !R.isOver(g, N); i++) { for (let k = R.open(g, N) - 1; k >= R.bottom(g, N); k--) if (R.most(g, N, k) >= Math.max(1, g.rows[k] * 0.25)) R.buy(g, N, k); if (R.reaches(g, N)) R.erupt(g, N); R.pass(g, N, 60); } expect(R.isOver(g, N)).toBe(true); expect(g.breed[2]).toBe(1);
+  });
   it('goes by name, so new rows and new things in the sky lose nothing', () => {
     G.restart(MOMENTS['Four rows'](N)); G.save(); const was = structuredClone(play.g), s = JSON.parse(kept.get(G.SAVE)!); s.g.rows.dragon = 7; delete s.g.breed.blackhole; s.g.sky.reverse(); const g = G.read(JSON.stringify(s))!.g; expect(g.rows).toEqual(was.rows); expect(g.breed).toEqual(was.breed); expect(g.broken).toBe(was.broken);
   });

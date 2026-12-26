@@ -5,7 +5,8 @@
 import type { Numbers } from '../../src/next/chain/numbers';
 import { game, type Day, type Plan, type Run, type Spend, type When } from './player';
 
-export const WHENS: When[] = ['often', 'rarely'], SPENDS: Spend[] = ['breed', 'keep', 'mix'], REAL: Day[] = ['sits', 'visits'];
+/** The two ways of erupting and three ways of spending that somebody would choose on purpose. */
+export const WHENS: Exclude<When, 'whenever'>[] = ['often', 'rarely'], SPENDS: Exclude<Spend, 'any'>[] = ['breed', 'keep', 'mix'], REAL: Day[] = ['sits', 'visits'];
 export type Runs = (day: Day, when: When, spend: Spend) => Run;
 export function runs(N: Numbers): Runs {
   const kept = new Map<string, Run>();
@@ -23,6 +24,12 @@ export function longer(w: number[]): number {
 /** The most new rows inside any ten minutes at the game, after the first hour. */
 export const rush = (r: Run): number => { const late = r.rows.map((m) => m.at).filter((t) => t > 60); return Math.max(0, ...late.map((t) => late.filter((x) => x >= t && x < t + 10).length)); };
 
+/** Minutes at the game, after the first hour, for each eruption that broke something or bought a gift. */
+export const gap = (r: Run): number => (r.minutes - 60) / Math.max(1, r.shows.filter((s) => s.at > 60 && s.worth).length);
+/** Six careless people: they erupt at random times and buy any gift at random. How quick they are, on average. One who never finishes counts what broke, and then the whole month. */
+export const CARELESS = [1, 2, 3, 4, 5, 6];
+export const careless = (N: Numbers, day: Day, when: When = 'whenever'): { quick: number; won: number } => { const all = CARELESS.map((seed) => game(N, { day, when, spend: 'any', seed })); return { quick: all.reduce((s, r) => s + (r.broke.reduce((a, b) => a + b.at, 0) + (N.sky.length - r.broke.length) * r.minutes) / N.sky.length, 0) / all.length, won: all.filter((r) => r.won).length }; };
+
 export function measures(N: Numbers, R = runs(N)): Record<string, number> {
   const m: Record<string, number> = {}, things = N.sky.length, all = REAL.flatMap((d) => WHENS.flatMap((w) => SPENDS.map((s) => R(d, w, s))));
   const hour = SPENDS.map((s) => R('sits', 'often', s).firstHour); m['often.firstHour.least'] = Math.min(...hour); m['often.firstHour.most'] = Math.max(...hour);
@@ -39,6 +46,10 @@ export function measures(N: Numbers, R = runs(N)): Record<string, number> {
   const best = (d: Day, ws: When[], ss: Spend[]) => Math.min(...ws.flatMap((w) => ss.map((s) => quick(R(d, w, s), things))));
   const often = REAL.map((d) => best(d, ['often'], SPENDS) / best(d, ['rarely'], SPENDS)), breed = REAL.map((d) => best(d, WHENS, ['breed']) / best(d, WHENS, ['keep']));
   REAL.forEach((d, i) => { m[`often.against.rarely.${d}`] = often[i]; m[`breed.against.keep.${d}`] = breed[i]; });
+  // Someone at the screen: an hour a day, or never leaving. Someone who drops in finds more waiting each time, so sees them oftener.
+  const late = (['straight', 'sits'] as const).flatMap((d) => SPENDS.map((s) => gap(R(d, 'often', s)))); m['later.gap.least'] = Math.min(...late); m['later.gap.most'] = Math.max(...late);
+  // Against the slower of the good plans, so choosing well has to beat not choosing whichever plan it is.
+  const plans = REAL.map((d) => Math.max(best(d, ['often'], SPENDS), best(d, ['rarely'], SPENDS), best(d, WHENS, ['breed']), best(d, WHENS, ['keep']))); m['choice.careless'] = Math.min(...REAL.map((d, i) => careless(N, d).quick / plans[i] - 1));
   // One side has to win for one kind of player and the other side for the other: the smaller of the two leads. Below zero, one side wins for both.
   const split = (x: number[]) => Math.min(Math.max(...x) - 1, 1 - Math.min(...x));
   m['choice.when'] = split(often); m['choice.gift'] = split(breed); m['choice.worst'] = Math.max(...[...often, ...breed].map((x) => Math.max(x, 1 / x)));

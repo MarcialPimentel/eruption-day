@@ -1,7 +1,7 @@
 {
   "show": {"seconds": 5.5, "charge": 0.24, "top": 0.66, "hit": 0.13},
   "window": {"rows": 4, "first": 1},
-  "start": {"heat": 50, "rows": 14, "heats": 1},
+  "start": {"heat": 50, "rows": 9, "heats": 1},
   "rows": [
     {"id": "chicken", "heat": 10, "below": 0, "rate": 0.98, "size": 1},
     {"id": "coop", "heat": 200, "below": 480, "rate": 0.37, "size": 920},
@@ -19,13 +19,13 @@
     {"id": "blackhole", "heat": 690000000000000000, "below": 2, "rate": 0.0021, "size": 130000000000000}
   ],
   "fast": {"power": 2, "price": 58, "grow": 48},
-  "ash": {"floor": 0.5, "per": 3.5},
+  "ash": {"floor": 0.87, "per": 2.9},
   "gifts": {
-    "price": 7.3,
-    "byRow": 0.73,
-    "grow": 3,
+    "price": 4.1,
+    "byRow": 0.64,
+    "grow": 1.6,
     "breed": {"power": 1.4},
-    "keep": {"share": 0.57, "room": 45}
+    "keep": {"share": 0.88, "room": 30}
   },
   "sky": [
     {"id": "treetops", "height": 30, "pile": 160},
