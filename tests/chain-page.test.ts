@@ -38,6 +38,10 @@ describe('the one chain: saves', () => {
     play.g.rows[R.bottom(play.g, N)] = 400; expect(G.erupt()).toBe(true); expect(play.show!.report.broke).toBeNull(); const ash = play.g.ash; G.step(0.2); G.hurry(); expect(play.show!.at).toBe(0.2);
     G.step(0.8); G.hurry(); expect(play.show!.at).toBeCloseTo(play.show!.seconds * 0.8); G.hurry(); G.step(play.show!.seconds * 0.2 + 0.01); expect(play.show).toBeNull(); expect(play.g.ash).toBe(ash); expect(play.news).toEqual([]);
   });
+  it('the log to copy says how things stand, then every choice in order', () => {
+    G.restart(); expect(G.logText()).toMatch(/nothing yet\. Gifts: none\./); G.restart(MOMENTS['Four rows'](N)); play.g.ash = 100; G.give(1, 'breed'); G.give(2, 'keep'); G.buy(3); const lines = G.logText().split('\n');
+    expect(lines[1]).toMatch(/^Now: .* heat, \d+ ash, .*chickens.*Gifts: Coop Breed 1, Farm Keep 1\.$/); expect(lines.slice(2)).toEqual(play.log); expect(lines.slice(2).join()).toMatch(/gave breed.*gave keep.*bought/);
+  });
   it('an eruption cut short is already paid for', () => { G.restart(MOMENTS['Ready to erupt'](N)); expect(G.erupt()).toBe(true); expect(G.erupt()).toBe(false); const now = structuredClone(play.g); const at = play.wall; G.restart(); G.load(at); expect(play.g).toEqual(now); expect(play.g.broken).toBe(1); });
 });
 

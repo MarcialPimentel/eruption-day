@@ -21,7 +21,9 @@ export const play = {
   /** What the player has done at least once, or skipped: the first steps (first.ts) go by this, and it is saved. */ did: [] as string[],
 };
 export const write = (words: string) => { play.log.push(`${F.clock(play.played).padStart(6)}  ${words}`); if (play.log.length > 800) play.log.shift(); };
-export const logText = () => [`Eruption Day, the one chain. Played ${F.clock(play.played)}, ${play.g.eruptions} eruptions, ${play.g.broken} of ${play.N.sky.length} broken.`, ...play.log].join('\n');
+export const logText = () => [`Eruption Day, the one chain. Played ${F.clock(play.played)}, ${play.g.eruptions} eruptions, ${play.g.broken} of ${play.N.sky.length} broken.`, now(), ...play.log].join('\n');
+/** How things stand, for the top of the log: everything owned, and every gift. */
+const now = () => { const { g, N } = play, gifts = N.rows.flatMap((r, k) => [g.breed[k] ? `${NAME[r.id].one} Breed ${g.breed[k]}` : '', g.keep[k] ? `${NAME[r.id].one} Keep ${g.keep[k]}` : '']).filter(Boolean); return `Now: ${count(g.heat)} heat, ${g.ash} ash, ${N.rows.map((_, k) => k).filter((k) => g.rows[k] >= 1).map((k) => several(N, k, g.rows[k])).join(', ') || 'nothing yet'}. Gifts: ${gifts.join(', ') || 'none'}.`; };
 export function restart(g: R.Game = R.newGame(play.N), played = 0, log: string[] = [], did: string[] = []) { Object.assign(play, { g, played, log, did, show: null, back: null, news: [], wall: Date.now(), fresh: { k: -1, at: 9 }, sounds: [], pops: [] }); }
 
 const byId = (N: typeof play.N, list: number[]) => Object.fromEntries(N.rows.map((r, k) => [r.id, list[k]]));
