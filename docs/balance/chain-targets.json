@@ -1,5 +1,5 @@
 {
-  "about": "What the one chain (src/next/chain) must show, for `npm run balance -- --targets docs/balance/chain-targets.json`. Proposals for Marz, from the design in docs/incremental-direction.md. Change one only with a reason in the Decision Log, never to make a run pass. The pretend players are in sim/chain/player.ts: 'sits' plays an hour a day, 'visits' drops in three times a day, and 'straight' never leaves, which nobody does: it is the yardstick for the chain itself.",
+  "about": "PROPOSED, not agreed: nothing here may fail a check until Marz says yes. What the one chain (src/next/chain) must show, for `npm run balance -- --targets docs/balance/chain-targets.json`. They come from the design in docs/incremental-direction.md. Change one only with a reason in the Decision Log, never to make a run pass. The pretend players are in sim/chain/player.ts: 'sits' plays an hour a day, 'visits' drops in three times a day, and 'straight' never leaves, which nobody does: it is the yardstick for the chain itself.",
   "sim": { "command": ["npm", "run", "--silent", "sim:chain", "--"], "seeds": 1, "checkSeeds": 1 },
   "budget": { "maxRuns": 60, "maxMinutes": 10 },
   "maxChange": 0.4,

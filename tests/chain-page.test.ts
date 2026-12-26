@@ -65,6 +65,10 @@ describe('the one chain: words and shapes', () => {
     expect([0, 7.9, 999, 1000, 9999, 12345, 999999, 1e6, 1.5e15, 1.3e20, 1e30, 1e33].map(W.count)).toEqual(['0', '7', '999', '1K', '9.99K', '12.3K', '999K', '1M', '1.5Qa', '130Qi', '1No', '1Dc']);
     for (let e = 0; e < 90; e += 0.07) expect(W.count(10 ** e).length, String(e)).toBeLessThanOrEqual(8); expect(W.few(0.0042)).toBe('0.004');
   });
+  it('shows the whole chain up to the black hole, and a hundred nights past it, in words that fit', () => {
+    const g = MOMENTS['Biggest heaps'](N); for (let i = 0; i < 100; i++) R.pass(g, N, 14 * 3600);
+    N.rows.forEach((_, k) => { for (const w of [W.count(g.rows[k]), W.count(R.fastPrice(g, N, k)), W.count(R.price(N, k).heat)]) { expect(w).not.toMatch(/NaN|∞|undefined/); expect(w.length).toBeLessThanOrEqual(8); } expect(W.makes(g, N, k)).not.toMatch(/NaN|∞/); }); expect(W.count(g.heat).length).toBeLessThanOrEqual(8);
+  });
   it('keeps its colors in look.ts, its rules free of graphics, and its test scene out of the live game', () => {
     for (const f of readdirSync('src/next/chain/page')) expect(readFileSync(`src/next/chain/page/${f}`, 'utf8'), f).not.toMatch(/['"\s:(]#[0-9a-f]{3,8}['";\s),]|rgba?\(|hsla?\(|0x[0-9a-f]{6}/i);
     for (const f of ['rules.ts', 'numbers.ts', 'names.ts']) expect(readFileSync(`src/next/chain/${f}`, 'utf8'), f).not.toMatch(/from ['"](three|.*page)/);
