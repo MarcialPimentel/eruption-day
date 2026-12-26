@@ -1,116 +1,79 @@
-# The pure incremental: where it should live
+# The pure incremental: which one, and where
 
-_Written 2026-12-25 for Marz. Advice only: nothing here is a decision until Marz picks below._
+_Written 2026-12-25 for Marz, revised the same day. Advice only: nothing here is a decision until Marz picks below._
 
 ## The recommendation
 
-**Make the pure incremental as a small new game, and leave Eruption Day as the game about the show.** Eruption Day's pillars (the eruption is the show, do it by hand, an ending) pull away from a list of numbers that grows by itself, so turning it pure would mean dropping what is special about it.
+**Build the animal chain, as Eruption Day's next version at its own address.** It is a true chain like Swarm Simulator's, and it keeps the one thing no other volcano game has: everything you grow gets launched.
 
-- **Reason:** five loops in three days (first game, village, ash, people, Big One) each added a system to fix the feel. That is what looking for a different game looks like.
-- **Cost:** one build for a first playable, because it is a list on one page with no 3D, and its simulator is most of its rules. A second build for the studio's first-build standards (test panel, Feedback, its own look).
-- **Kept:** all of Eruption Day, every save, the woodcut look, the live site.
-- **Lost:** speed on Eruption Day's road to Steam, and some focus.
-- **The strongest case against:** Eruption Day already has a theme, a look, a live site, Feedback and simulators, and the studio has many open games. The Big One might scratch the itch by itself, and Marz hasn't played it. So play it first: that costs nothing.
+This changes my first advice, which was a separate new game. That advice assumed a pure incremental had to be a plain list with no volcano. The animal chain keeps Eruption Day's founding rules (everything pours in together, each thing is worth its size, height opens what's next), so a second volcano game beside it has no reason to exist.
 
-## What I read
+- **Cost:** one build. It borrows the island, sky, sound, look, Feedback and saves, as the ash and people versions did.
+- **Kept:** every earlier version and save.
+- **Lost:** jobs for people, Stone, machines, and doing things by hand.
+- **The strongest case against:** it would be Eruption Day's sixth loop this week, and Marz hasn't played the fifth (the Big One) yet.
 
-- **Read today:** Swarm Simulator's public source on GitHub (its data tables), and both games' store pages. The tables show five tabs, one main chain 20 steps deep, a second chain 11 deep, and 88 upgrades.
-- **From memory:** how Swarm Simulator plays, and nearly all of NGU Idle (its wikis refused to load). No names, text, numbers or art from either are used below.
+## Why Eruption Day isn't pure today
 
-**Why one feels pure:** every row does the same thing, which is make the row under it. You learn one rule in a minute and it carries for weeks. Prices never rise, so the only question is "which row do I pour into?".
+1. **Nothing makes the makers.** Coops make chickens, but nothing makes coops. This is "Not sure I see the progression past farm animals": in this genre the depth of the chain is the progression.
+2. **It grows in bursts you set off,** not while you watch or while you're away.
+3. **Seven systems in 25 minutes:** Ash, Stone, Magma, jobs, machines, the sky, the Big One.
 
-**Why the other feels crowded:** about twenty menus, each with its own rule, and three pools of points to split across them. Every new menu is one more thing to check on each visit.
+**What I read:** Swarm Simulator's public source tables (one main chain 20 rows deep) and both store pages. NGU Idle is from memory: about twenty menus, each with its own rule. Nothing is copied from either.
 
-## What stops Eruption Day being pure
+## The three designs
 
-1. **Nothing makes the makers.** Coops make chickens, but nothing makes coops. The chain is one link long. This is "Not sure I see the progression past farm animals": in a pure incremental the depth of the chain is the progression.
-2. **It grows in bursts you set off.** Ash arrives when you erupt. It is a harvest-and-sell loop, not a number that climbs while you watch.
-3. **Three kinds of money, three different rules.** Ash from height, Stone from people's time, Magma from doubling a record, plus jobs, machines, the sky and the Big One. That is seven systems in a 25-minute game.
-4. **Its own rules say so.** The design asks for a show to watch, a job for the hands, an ending, and no progress while closed.
+| | **Animal chain** | **Volcano factory** | **Dandelion chain** |
+|---|---|---|---|
+| Fantasy | A village breeds a mountain of animals, launches all of it, and starts again higher | You plumb a volcano: pipes and valves send heat where you want pressure | One dandelion in a pavement crack takes over the planet |
+| Numbers | **Heat** to spend, **Height** record (kept) | **Heat**, **Pressure**, **Height** | Seeds, Ground, Roots |
+| Systems | One chain of 8 rows, one upgrade (a row grows twice as fast), one reset: the eruption | Vents, one valve per chamber, one reset | One chain of 8 rows, two upgrades, one reset |
+| The one decision | Which row to pour into | Where the heat goes | Which row to pour into |
+| Minute 1 | Buy chickens, then the first coop | Open a vent | Buy dandelions |
+| Minute 10 | Erupt now, or grow one more row first? | Heat to more vents, or to the chamber? | Upgrade, or save for the next row? |
+| Hour 1 | Spend the record on speed or the next row; leave a pile to grow overnight | The same valve flip, each eruption | Reset now or push on? |
+| Still "straight up incremental"? | Yes | No: with pipes you lay out, it is a factory game | Yes |
+| Build cost (my estimate) | One build, on Eruption Day's parts | Three or four: a board, pipes to draw, saved layouts, a pretend player that can lay pipes | One build, plus a new game's first-build standards |
+| On a phone | The volcano on top, the rows in a drawer under it | Sliders work; dragging pipes is fiddly | One column |
 
-## The game (working theme: dandelions)
+**The animal chain, in full.** Chicken ← Coop ← Farm ← Village ← Town ← Island, and two more: each row raises the row under it every second, and chickens warm the mountain, which is Heat. A row costs Heat plus some of the row under it, at a price that never rises. Erupt, by hand only, launches every row; the height record is kept and opens the next row and faster breeding. It grows at full speed while closed, so the best moment is coming back to a huge pile. Goats and cows can be rows too: the names are Marz's.
 
-**Fantasy:** one dandelion in a crack in the pavement takes over the planet.
+- **Launch the chain itself.** Separate payload animals would be a second list with its own rule, and Pressure a third number. With the chain as the ammo, neither is needed.
+- **No Pressure number.** What you've grown is the pressure, and you can see it.
 
-**The chain:** Seeds ← Dandelion ← Patch ← Lawn ← Park ← Town ← Country ← Continent ← Planet. Each row grows the row under it every second. A row costs Seeds plus some of the row under it, at a price that never rises.
+**The volcano factory, honestly.** Marz's liking is fair: stored, routed pressure is a thing to play with, not a wait or a timing test, so the 2026-12-22 rule doesn't block it. It comes in two sizes. With pipes you lay out, it is a different genre and several times the work. With sliders only, it is the people version's "who works where" again. From the other AI's first idea I would keep its feel (the glow from grey to red, the shake, the zoom out, the rumble) for any volcano version, and leave its six or seven currencies and its tapping.
 
-**Everything in it, as a hard cap:**
+## What the simulators say
 
-| | Cap | What it is |
-|---|---|---|
-| Numbers | 3 | **Seeds** to spend, **Ground** (give up dandelions for more Seeds, this run), **Roots** (kept for good) |
-| Rows | 8 | The chain above |
-| Upgrades | 2 kinds | **Bigger** (one row grows twice as fast) and **Ground** |
-| Resets | 1 | **Winter** |
-| Root gifts | 8 at most | Everything faster, rows 6 to 8, and a helper that buys a row for you |
+Throwaway simulators, each under a second, with a perfect pretend player. The two chains share one simulator: the animal chain is the dandelion chain's rules with the reset made to come earlier.
 
-**Left out on purpose:** a second chain, timed powers, tapping for Seeds, a limit on how often you can buy, random events, achievements that pay, a second reset, paid money, people to assign, and 3D.
+| | Animal chain | Dandelion chain | Volcano factory (one valve) |
+|---|---|---|---|
+| First reset | 15.2 min | 52.6 min | Every 2 min, as set |
+| Resets in the first hour | 4, at 15, 27, 39 and 54 min | 1 | |
+| The end | Day 3, after 3.0 h at the screen | Day 4, after 3.8 h | |
+| Finding | Run two is barely faster than run one (12 against 15 min) | Half an hour between rows four and five | Flipping the valve once, 50 s before erupting, beats the best fixed setting by 64% |
 
-**What you decide:**
-- **Minute 1:** nothing. Buy dandelions, then the first Patch.
-- **Minute 10:** Bigger now, or save for the Lawn? Give up dandelions for Ground?
-- **Hour 1:** Winter now for 3 Roots, or push on for more?
-- **Day 2:** which row gets what grew overnight, and Roots on speed or on the next row.
+**Main reason each could fail**
 
-**How numbers grow:** each new row adds one power of time (with three rows, Seeds grow with time cubed). Rows cost 100 times the last one at first and ten million times by the end. Bigger doubles a row for 25 times the price.
+- **Animal chain:** four eruptions an hour is few for a game about the show (Marz's people-version game had 19 in 24 minutes). Erupting more often resets the chain before it gets deep. This needs tuning before a build, and it is the real risk.
+- **Volcano factory:** the best play is a routine. Mixed settings never win: it is "all to growing, then all to the chamber", once per eruption.
+- **Dandelion chain:** nothing wrong that the animal chain doesn't share, but it gives up the volcano and the launch.
 
-**Winter:** everything dies back and Roots stay. Roots come from how many Seeds the run made. You want it because the next run passes the old one quickly and opens a row you couldn't buy before.
+Both chains also break late: from day 2 each visit is one reset straight away, the main number reaches 10 with 79 zeros, and the kept currency piles up unused.
 
-**Away from the game:** it grows at full speed with no cap. The maths is exact, so a night away and a night at the screen give the same number. Helpers don't buy while you're away.
-
-**On a phone:** one column, one line per row: name, how many, how fast, one Buy button that buys all you can afford. Newest row on top, three numbers in the top bar, Winter on its own tab.
-
-## What the simulator says
-
-A throwaway simulator with a perfect pretend player, three sittings a day (90 minutes on day one, 60 after). It runs in 0.1 seconds. The first numbers finished the whole game in 25.5 minutes; these are the fourth try.
-
-| Moment | At the screen | On the clock |
-|---|---|---|
-| First Patch | 1.4 min | |
-| Lawn, then Park | 13.8 and 15.6 min | |
-| Town | 46.3 min | |
-| First Winter (3 Roots) | 52.6 min | |
-| Row 6 opens | 1.3 h | 10.3 h |
-| Row 7, then row 8 open | 2.0 and 2.5 h | Day 2, then day 3 |
-| The Planet (the end) | 3.8 h | Day 4, after 9 Winters |
-
-**Where it drags**
-- **Minutes 1.4 to 13.8:** twelve minutes between the second and third rows, and the first Bigger only at 5.7 minutes.
-- **Minutes 15.6 to 46.3:** half an hour between Park and Town, with only an upgrade every minute or two.
-- **Longest with nothing to buy:** 7.3 minutes, at 1.2 hours.
-
-**Where it breaks**
-- **From day 2, each visit is one Winter straight away.** Time away does the work and the sittings have little in them.
-- **Seeds reach 10 with 79 zeros,** which nobody can read.
-- **4,168 Roots are earned and almost none have a use.** Roots need more gifts or a slower supply.
-
-So the first hour holds up, and the days after need tuning before a build. The helper wasn't simulated.
-
-## The other volcano idea Marz shared
-
-Another AI proposed a pressure-and-eruption clicker. Weighed against Marz's words, "straight up incremental" and "less like nguidle that has SO many sub systems":
-
-- **It has six or seven numbers:** Heat, Pressure, Ash, Obsidian, Magma, and Glass or Islands. That is twice this page's cap, and each has its own rule.
-- **Its tiers are a longer shop, not a chain.** Every building is bought with Ash and pays out by itself. Nothing makes the makers, which is the same gap Eruption Day has.
-- **Pressure is mostly a wait.** Away from the game it stops at 99% until you press the button. Marz ruled out "a pressure or timing mechanic" on 2026-12-22, and "erupt now or hold" is what the people version already tests.
-- **The animals are gone.** Without launching chickens, goats and cows it could be any volcano game.
-
-**Taken:** the reset is always set off by hand; a big-number library from the first build; a new place as the reward for a reset; and its sub-genre question, answered here as a quiet idle game of short visits, with no tapping for money.
-
-**Left:** tapping for Heat, pressure, prices that rise with each one owned (they turn "which row?" into sums), and the extra currencies. Its glow, shake, zoom-out and rumble are good, and belong to Eruption Day's show.
+**Ranked by the itch Marz described:** 1. animal chain, 2. dandelion chain, 3. volcano factory. The first two are the same game underneath; the factory has the most charm and is the furthest from "straight up".
 
 ## Marz decides
 
-1. **Where does the pure incremental live?**
-   - **A. A small new game. Eruption Day stays as it is.** (my pick)
-   - B. Eruption Day becomes it.
-   - C. A pure page inside Eruption Day, with the volcano's names.
-2. **What happens to Eruption Day meanwhile?**
-   - **A. Play the Big One, and no new systems until those notes are in.** (my pick)
-   - B. Stop it now.
-   - C. Keep both going at full speed.
-3. **Does the new game end?**
-   - **A. Yes, in about a week of short visits.** (my pick: the research for the GDD found an ending is what players of short incrementals praise)
-   - B. No, it goes on, like the reference.
-
-The theme would be settled by `/new-game`; dandelions are a stand-in.
+1. **Which design?**
+   - **A. The animal chain.** (my pick)
+   - B. The volcano factory, small size (sliders, no pipes to lay).
+   - C. The dandelion chain.
+2. **Where does it live?**
+   - **A. Eruption Day's next version, at its own address, with the others kept.** (my pick)
+   - B. A new game.
+3. **The chain bends two of Eruption Day's rules: it grows while closed, and nothing is done by hand (pillar 4). Allow that?**
+   - **A. Yes, for this version, and judge after playing.** (my pick)
+   - B. No: keep one job for the hands.
+   - C. Play the Big One first, then answer.
