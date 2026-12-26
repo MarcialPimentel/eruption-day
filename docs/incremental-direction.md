@@ -1,16 +1,26 @@
 # The pure incremental: which one, and where
 
-_Written 2026-12-25 for Marz, last revised after two tuning passes in the simulator. Advice only: nothing here is a decision until Marz picks below._
+_Written 2026-12-25 for Marz, last revised 2026-12-26 with the design Marz asked to have built._
 
-## The recommendation
+## What to build (final, 2026-12-26)
 
-**Give Eruption Day one deep chain that is also the ammo, as its next version at its own address.** Chicken ← Coop ← Farm ← Village ← Town ← Island and up: each row raises the row under it, and the eruption launches every row.
+Marz asked for this to be built. The rest of this page is how we got here; where it disagrees with this section, this section wins.
 
-Eruption Day already has the launch, the sky to break, the camera that follows, the pile, a reset and kept upgrades. What it lacks is a chain that makes the makers, and adding that is far cheaper than a second volcano game. (My first advice was a separate new game. This replaces it.)
+**One unbroken chain, as Eruption Day's next version at its own address.** Chicken ← Coop ← Farm ← Village ← Town ← Island ← Mountain range ← Continent ← Moon ← Planet ← Star ← Solar system ← Galaxy ← Black hole. Each row raises the row under it, so buying a Planet floods everything below it, down to chickens.
 
-- **Cost:** one build on Eruption Day's own parts. **Kept:** every earlier version and save.
-- **Lost:** jobs for people, Stone, machines, and doing things by hand.
-- **The strongest case against:** it would be Eruption Day's sixth loop this week with the fifth (the Big One) unplayed, and the simulator can't yet hold the pacing past the first hour.
+- **A window of four rows.** You only see and buy the top four. When a new row opens, the lowest drops off the list, keeps running by itself, and shows as a packed layer in the pile.
+- **The eruption** is set off by hand and launches everything. You restart at the bottom of your window, never back at one chicken.
+- **Two numbers:** Heat to spend, and Ash, kept, from how high the launch went.
+- **Kept gifts,** bought with Ash: for each row, **Breed** (it grows twice as fast) or **Keep** (part of it survives the eruption).
+- **The sky:** breaking a thing opens the next row.
+- **It grows while closed,** and each row takes longer to reach than the last (Marz's two rules).
+- **Left out:** a second chain, Pressure as a number, timed powers, tapping for Heat, achievements that pay, skins, jobs, Stone, machines, and a per-run "tall or wide" pick unless the mid-game plays flat.
+
+**Order of work:** the chain's simulator and numbers first, in the repo, then the page.
+
+**What the simulator must show before the page is built:** 8 to 12 eruptions in the first hour for a player who erupts often; each row taking longer than the last, by about 1.4 times; a night away worth about one row late in the game; and neither "erupt often or rarely" nor "Breed or Keep" having one answer for every kind of player.
+
+**Changed since the sections below:** the sliding window and "restart at your window" replace the plain reset; the five scale picks (Density or Expansion) are dropped as one system too many; and there is no hour-by-hour timetable.
 
 ## What Marz has said so far (2026-12-25)
 
@@ -93,16 +103,6 @@ A throwaway simulator, under a second per run, with simple pretend players: one 
 - **Nights do too much.** With full growth while closed, one night skips a whole scale. Stopping growth after the first hour away helped (one game went from 1.7 to 2.2 hours) but the game still ends in 2 to 4 hours, not 5.
 - **The real levers** are how many of the row below a row costs, how much Keep keeps, and growth while closed. That is work for a proper simulator in the repo, with this table as its targets, not for more throwaway runs.
 
-## Marz decides
+## Still open
 
-1. **Go ahead with the one chain as Eruption Day's next version, at its own address?**
-   - **A. Yes.** (my pick)
-   - B. Yes to the chain, but as a new game.
-   - C. No: the two chains, or the factory.
-2. **Which kind of "multiple chains"?**
-   - **A. A short chain for each scale** (barnyard, settlement, land, planets, galaxies). Old chains keep running while you work the newest, so an eruption never empties everything. (my pick)
-   - B. An engine chain and a payload chain, as the other AI wrote. In the simulator this had one best order every time.
-   - C. Keep it to one long chain.
-3. **While closed, does it grow without limit?**
-   - **A. Yes, with each row taking longer than the last so a night is worth about one row.** (my pick, now that there is no timetable)
-   - B. Only for a set time, such as the first hours away.
+Nothing blocks the build. Marz hasn't played the Big One (PR 38) yet; what they say about it may change this version too.
