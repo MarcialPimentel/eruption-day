@@ -16,6 +16,7 @@
     "sim:ash": "tsx sim/ash/run.ts",
     "sim:coop": "tsx sim/coop/run.ts",
     "sim:big": "tsx sim/big/run.ts",
+    "sim:chain": "tsx sim/chain/run.ts",
     "walk:coop": "node tools/build-new.mjs people && tsx tools/walk-coop.ts",
     "walk:big": "node tools/build-new.mjs front && tsx tools/walk-big.ts",
     "walk:ash": "node tools/build-new.mjs ash && tsx tools/walk-ash.ts",

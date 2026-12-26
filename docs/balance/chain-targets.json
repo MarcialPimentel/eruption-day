@@ -1,0 +1,25 @@
+{
+  "about": "What the one chain (src/next/chain) must show, for `npm run balance -- --targets docs/balance/chain-targets.json`. Proposals for Marz, from the design in docs/incremental-direction.md. Change one only with a reason in the Decision Log, never to make a run pass. The pretend players are in sim/chain/player.ts: 'sits' plays an hour a day, 'visits' drops in three times a day, and 'straight' never leaves, which nobody does: it is the yardstick for the chain itself.",
+  "sim": { "command": ["npm", "run", "--silent", "sim:chain", "--"], "seeds": 1, "checkSeeds": 1 },
+  "budget": { "maxRuns": 60, "maxMinutes": 10 },
+  "maxChange": 0.4,
+  "report": "docs/balance/chain-loop.md",
+  "changesFile": "docs/balance/chain-loop-changes.json",
+  "targets": [
+    { "measure": "often.firstHour.least", "label": "Eruptions in the first hour, erupting often (fewest of three ways to spend Ash)", "min": 8, "max": 12, "weight": 2, "why": "Design: 8 to 12" },
+    { "measure": "often.firstHour.most", "label": "Eruptions in the first hour, erupting often (most of three)", "min": 8, "max": 12, "weight": 2, "why": "Design: 8 to 12" },
+    { "measure": "rows.longer.often", "label": "Each new row against the wait before it, erupting often", "min": 1.3, "max": 1.5, "weight": 3, "why": "Design: about 1.4 times" },
+    { "measure": "rows.longer.rarely", "label": "Each new row against the wait before it, erupting rarely", "min": 1.3, "max": 1.5, "weight": 3, "why": "Design: about 1.4 times" },
+    { "measure": "rows.shortest.often", "label": "The worst single wait against the one before, erupting often", "min": 1, "weight": 6, "why": "Marz: each new thing takes longer to reach than the last" },
+    { "measure": "rows.shortest.rarely", "label": "The worst single wait against the one before, erupting rarely", "min": 1, "weight": 6, "why": "Marz: each new thing takes longer to reach than the last" },
+    { "measure": "rows.rush", "label": "Most new rows in any ten minutes after the first hour, any player", "max": 1, "weight": 2, "why": "Design: no rush of several rows at once" },
+    { "measure": "night.rows", "label": "New rows from a night away, late in the game", "min": 0.7, "max": 1.3, "weight": 10, "why": "Design: about one row" },
+    { "measure": "choice.when", "label": "Often or rarely: how much each wins by, for the player it suits", "min": 0.03, "unit": "%", "weight": 3, "why": "Design: no single winner for every kind of player. The 3% is Claude's reading" },
+    { "measure": "choice.gift", "label": "Breed or Keep: how much each wins by, for the player it suits", "min": 0.03, "unit": "%", "weight": 3, "why": "Design: no single winner for every kind of player. The 3% is Claude's reading" },
+    { "measure": "choice.worst", "label": "The worst pick against the best", "max": 1.5, "why": "Claude's proposal: a wrong pick should cost time, not the game" },
+    { "measure": "all.rows", "label": "Rows bought by the end, by every player", "min": 14, "weight": 2, "why": "Claude's proposal: nobody finishes without a Black hole" },
+    { "measure": "rows.needed", "label": "Things broken with their own row in the launch, by every player", "min": 1, "unit": "%", "weight": 6, "why": "Claude's proposal: the newest row is what breaks the newest thing" },
+    { "measure": "straight.hours", "label": "The whole chain without a break, erupting often", "min": 5, "max": 8, "unit": "h", "why": "Design: about six and a half hours" }
+  ],
+  "knobs": ["gifts.breed.power", "gifts.keep.room", "gifts.keep.share", "gifts.price", "gifts.grow", "gifts.byRow", "ash.floor", "ash.per", "fast.price", "fast.grow", "start.rows", "start.heats"]
+}
