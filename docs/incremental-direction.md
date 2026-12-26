@@ -24,8 +24,8 @@ Marz asked for this to be built. The rest of this page is how we got here; where
 
 ## What Marz has said so far (2026-12-25)
 
-- "i dont mind multiuple chains": more than one chain is allowed. Which kind is question 2 below.
-- "whieklgame is closed it should increment": it grows while closed. This is in the Decision Log.
+- "i dont mind multiuple chains": more than one chain is allowed. The design to build uses one.
+- "whieklgame is closed it should increment": the one-chain version grows while closed. This is in the Decision Log.
 - "hour by hour probably doesnt need to be the rule, it should scale logrithmaically": no timetable. Each row takes longer to reach than the one before. Also in the Decision Log.
 
 ## Why Eruption Day isn't pure today
@@ -50,7 +50,7 @@ Marz asked for this to be built. The rest of this page is how we got here; where
 | The sky | Things to break | Breaking one opens the next row. In hour one they are sky marks (clouds, an airliner, the edge of space) while the chain stays on the ground |
 | Scale picks | 5, one per scale | **Density** (this scale's rows count more when launched) or **Expansion** (the next scale is cheaper) |
 
-- **Away from the game** it grows, so the best moment is coming back to a huge pile. How long it grows for is decision 2.
+- **Away from the game** it grows, so the best moment is coming back to a huge pile. It grows for as long as you are away.
 - **On a phone:** the volcano on top, the rows in a drawer under it.
 - **Left out on purpose:** a second list of payload animals, Pressure as a number, timed powers, tapping for Heat, achievements that pay, skins, an endless mode, jobs, and a tree of 20 nodes.
 
@@ -105,4 +105,4 @@ A throwaway simulator, under a second per run, with simple pretend players: one 
 
 ## Still open
 
-Nothing blocks the build. Marz hasn't played the Big One (PR 38) yet; what they say about it may change this version too.
+Nothing blocks the build. There are no notes from Marz on the Big One (PR 38) yet; what they say about it may change this version too.

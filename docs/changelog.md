@@ -2,6 +2,14 @@
 
 What players see change at https://eruption.marz.gg, newest first. Merged pull requests go live by themselves; why something changed is in the [Decision Log](GDD.md).
 
+## 2026-12-25: the Big One
+
+- A second button, **Big One**, throws in everything you built: animals, coops, huts, machines, Ash and Stone. You start again on a bigger mountain.
+- Your people, your Magma and everything you broke in the sky stay. Your own old things hang up there now: knock them down to get some back.
+- Magma comes only from Big Ones, and buys eight upgrades that stay for good.
+- New to launch: grand pianos, hot-air balloons and whole barns. New to break: the Moon, a comet, Mars and Saturn.
+- Your game from the version before carries on. That version is still at `/people`, or **Last version** on the title screen, with its save untouched.
+
 ## 2026-12-25: the volcano first, on a phone
 
 - The volcano has most of the page. Build, People, Machines and Mountain are a slim row at the bottom: tap one to bring it out, and tap it again, or the volcano, to put it away.

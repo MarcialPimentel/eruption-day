@@ -13,24 +13,31 @@ _"Eruption Day" is a working title. A light search found no game using it, but i
 - The research behind it: [docs/research/incremental-games.md](research/incremental-games.md).
 - The plan this replaces (a 30-minute browser game) is in this file's history, at commit `1ddfbde`. The game as built today is described in [test-bed.md](test-bed.md) and on the systems page.
 
-## Being playtested now: the people version
+## Being playtested now: the Big One
 
-The front page plays this. The ash loop it replaced is at `/ash`, and the rest of this document describes the village version, at `/before`. If the playtest goes well, the sections below are rewritten around it. If not, an earlier version comes back ([how](deploy.md#go-back-to-the-version-before)).
+The front page plays this. The people version it grew out of is at `/people`, the ash loop at `/ash`, and the rest of this document describes the village version, at `/before`. If the playtest goes well, the sections below are rewritten around it. If not, an earlier version comes back ([how](deploy.md#go-back-to-the-version-before)).
 
-Put your people to work while the pile grows, then choose: erupt soon for Ash to build with, or hold for a bigger eruption that breaks something new and brings up Magma. [One page](direction.md) has the three resources, what was cut and why.
+Put your people to work while the pile grows, then choose: erupt soon for Ash to build with, or hold for a bigger eruption that breaks something new. In the end, throw in everything: the Big One takes the whole island, is the only source of Magma, and you start again on a bigger mountain with new things to launch. [One page](direction.md) has the resources, what was cut and why.
 
-**What the playtest has to answer**, and what would change it:
+**What this playtest has to answer: does Marz want to press the Big One a second time?**
+
+- Not pressed once it lights up: it feels like a loss, so what stays has to be clearer, or worth more.
+- Pressed once, then bored: run two needs to differ more. More new things to launch comes before more Magma.
+- Pressed over and over: the wait for the old flag is too short.
+
+**Still open from the people version**, and what would change it:
 
 - Moving people is a chore, or set once and forgotten: the wait is still empty, and jobs need a reason to change.
-- Marz never holds an eruption for Magma or the next thing in the sky: the choice before each eruption isn't real.
+- Marz never holds an eruption for the next thing in the sky: the choice before each eruption isn't real.
 - The Magma pick doesn't change how Marz plays: its gifts need to be bigger, or go.
 
-**What Marz said after finishing it** (on a phone, 2026-12-25: 23:54, 19 eruptions; quoted as input, not logged as decisions):
+**What Marz said after finishing the people version** (on a phone, 2026-12-25: 23:54, 19 eruptions; quoted as input, not logged as decisions):
 
 - "Better than the fling build."
 - "Less active than the original build but not necessarily in a bad way"
 - "Not sure I see the progression past farm animals though."
 - "Magma progression also less deep than the original 45min-1hr version."
+- "I think we should think about leaving magma behind "the big ones" that eat up all the production and makes the players start from 0. Im trying to be mindful of the eventual goal of a $7 game too"
 
 ## Why redesign
 
@@ -88,7 +95,7 @@ Platform, tech and price are decided; the times are targets to test.
 - **Tech:** keep TypeScript, Vite and three.js, wrapped as a desktop app for Steam.
 - **Whole game:** about 6 to 8 hours to the ending, about 12 to see everything.
 - **One sitting:** any length. An eruption cycle is 1 to 3 minutes, a rebirth cycle 15 to 30 minutes, and the game saves itself after every eruption.
-- **Players:** one. No progress while the game is closed.
+- **Players:** one. No progress while the game is closed, except in the one-chain version, which grows while closed (Decision Log, 2026-12-25).
 
 ## Loops
 
@@ -535,6 +542,14 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-25 | People get a tab of their own on a phone, with "Every second" on the same sheet | Decided by Studio Head as proxy, on the same words from Marz | One tap brings it, and it stays out while people are moved about |
 | 2026-12-25 | While it erupts on a phone, every menu and card leaves for those 4.5 seconds. The height and what it brings read along the bottom edge | Decided by Studio Head as proxy, on the same words from Marz | The height sat on the middle of the blast. The price: nothing can be bought during those seconds, though everything keeps growing |
 | 2026-12-25 | With the shop shut, a first step whose button is inside it marks the tab and says nothing. On a phone the news card sits low and goes away by itself after 9 seconds | Claude's pick, to keep to "show it, don't say it"; Marz can change it | Words about a button that isn't on the screen confuse, and the card covered the crater |
-| 2026-12-25 | The game grows while it is closed. This replaces "No progress while the game is closed" under Platform and session | Marz: "whieklgame is closed it should increment" | Said while choosing how the pure incremental should work ([incremental-direction.md](incremental-direction.md)) |
+| 2026-12-25 | After a Big One the player keeps Magma, people and sky | Marz: "Magma, people and sky" (passed on by the Studio Head) | Asked what to keep, with "Only Magma" as the other choice |
+| 2026-12-25 | Magma comes only from Big Ones, more the higher they go. Ordinary eruptions give none. Replaces Magma from doubling the best height | Decided by Studio Head as proxy, on Marz's "leaving magma behind 'the big ones' that eat up all the production and makes the players start from 0" | One clear reason to throw it all in |
+| 2026-12-25 | The Big One is its own button. A tap only shows what goes in and what stays; it has to be held for over a second, and letting go calms it. It opens with the weather balloon, and again each time you pass your own old flag | Decided by Studio Head as proxy | It can't be pressed by accident, and pressing it non-stop would skip the game |
+| 2026-12-25 | A hut brings one more person, who stays for good. The hut itself goes in. With no huts, people camp round a fire on the shore | Decided by Studio Head as proxy, to fit "people" stay and huts go | Huts stay worth buying on every run, and the last ones you buy before a Big One are never wasted |
+| 2026-12-25 | Your own old things hang in the sky on the next run: corn feeder, coop, goat pen, hut, cow barn, and your old flag at your old record. Knocking one down gives some of it back | Decided by Studio Head as proxy | The seagull stays broken, so early goals had to come from somewhere, close together |
+| 2026-12-25 | New to launch: grand pianos after the first Big One (they come down as Stone), hot-air balloons once past your old flag (they lift everything else), whole barns with an upgrade. The sky goes on past the spy satellite: the Moon, a comet, Mars, Saturn | Decided by Studio Head as proxy, on Marz's "Not sure I see the progression past farm animals though" | Each does a different job, and all three were already in the game's art |
+| 2026-12-25 | Eight Magma upgrades in four pairs, each bought once, the second of a pair opened by the first. At most four cards show. They leave a mark on the mountain | Decided by Studio Head as proxy, on Marz's "Magma progression also less deep than the original 45min-1hr version" | Things that change how it plays, not a number to raise forever |
+| 2026-12-25 | A game from the people version carries on at the front page: everything built, everyone, all Magma. Upgrades bought more than once give the extra Magma back. That save is only read, never changed, and still plays at /people | Decided by Studio Head as proxy | Nobody loses progress, and a finished game has more sky ahead |
+| 2026-12-25 | The one-chain version grows while it is closed. The versions that are live today still don't ("No progress while the game is closed", under Platform and session) | Marz: "whieklgame is closed it should increment" | Said while choosing how the pure incremental should work ([incremental-direction.md](incremental-direction.md)) |
 | 2026-12-25 | Pacing has no hour-by-hour timetable. It scales logarithmically: each new thing takes longer to reach than the one before | Marz: "hour by hour probably doesnt need to be the rule, it should scale logrithmaically" | Said about the chain from chickens to galaxies, on the same page |
 | 2026-12-26 | Build the one-chain version at its own address: one chain from chicken to black hole, a window of four rows, an eruption that restarts you at your window, Heat and Ash, and Breed or Keep as kept gifts ([incremental-direction.md](incremental-direction.md)) | Marz: "summarize your final decision on what to build, then send it to an opus build to carry out making it". The design is Claude's recommendation after weighing a second AI's notes; Marz can change any part | Marz: "I would like to make a straight up incremental game like https://www.swarmsim.com but less like nguidle that has SO many sub systems" |

@@ -1,5 +1,5 @@
 /**
- * The front page (index.html): the people version. Put your people to work while the pile grows, then choose when to erupt.
+ * The people version (people.html, at /people). Put your people to work while the pile grows, then choose when to erupt.
  * Like the ash loop (/ash), it borrows the island, sky, fire, print, sound and settings from src/next/page by giving them a stand-in game. No other version's save is touched.
  */
 import '../../page/look';
@@ -41,7 +41,7 @@ hud.setup(); setupSound(); setupSettings(world); setupHowto();
 setupFeedback(() => ({ screen: `people version, ${play.show ? 'eruption' : R.isOver(play.g, play.N) ? 'the end' : 'island'}`, goal: SKY[(R.next(play.g, play.N) ?? play.N.sky.at(-1)!).id].the, eruptions: play.g.eruptions, minutes: Math.floor(play.played / 60), ash: Math.round(play.g.ash),
   plots: `${R.thingsOf(play.N).filter((t) => R.owned(play.g, play.N, t)).map((t) => `${t} ${R.owned(play.g, play.N, t)}`).join(', ')}; stone ${Math.round(play.g.stone)}, magma ${play.g.magma}`, helpers: R.jobsOf(play.N).map((j) => `${play.g.jobs[j]} ${j}`).join(', '), build: import.meta.env.VITE_BUILD_ID || 'local', size: `${innerWidth}x${innerHeight}`, browser: navigator.userAgent, run: play.log.slice(-8).join('; ').slice(-RUN_MAX) }), logText);
 setupTitle(world, play.g.eruptions > 0 || play.g.homes.chickens > 0, { play: 'Put your people to work. Let it pile up. Erupt whenever you like.', carry: 'Back to your people, just as you left them.' }, [{ id: 'howto', label: 'How to play', blurb: 'The short version, whenever you want it.', run: openHowto, stays: true },
-  ...(location.protocol === 'file:' ? [] : [{ id: 'ash', label: 'Last version', blurb: 'The ash version. Your save there is safe.', run: () => location.assign('/ash') }])]);
+  ...(location.protocol === 'file:' ? [] : [{ id: 'newest', label: 'Newest version', blurb: 'Throw in everything, and start again on a bigger mountain.', run: () => location.assign('/') }, { id: 'ash', label: 'Last version', blurb: 'The ash version. Your save there is safe.', run: () => location.assign('/ash') }])]);
 if (TEST) void import('./panel').then((m) => m.openPanel({ world, stand }));
 
 /** The most drawn in the air at once here. The piles on the ground cost some of the frame too (npm run budget:front). */

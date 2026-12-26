@@ -23,10 +23,17 @@ export function makeSky(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
   const starSkin = new THREE.PointsMaterial({ color: look.star, size: 0.35, transparent: true }), starField = new THREE.Points(starPoints, starSkin); scene.add(starField);
   // A break throws two thin rings across the sky: a pale one, then the village's teal mark. Never brighter than the fire.
   const rings = [W.shell, W.teal].map((c) => { const r = new THREE.Mesh(new THREE.RingGeometry(0.91, 1, 48), new THREE.MeshBasicMaterial({ color: C(c).multiplyScalar(0.6), transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); r.visible = false; r.frustumCulled = false; scene.add(r); return r; });
-  const inOrder = () => { const all = skyThings(); return app.N.sky.map((s) => all[s.id] ?? new THREE.Group()); };
-  const things = inOrder(); things.forEach((o) => scene.add(o));
+  let signed = '';
+  const inOrder = (all: Record<string, THREE.Group>) => app.N.sky.map((s) => (all[s.id] ??= new THREE.Group())), big = skyThings(), small = skyThings();
+  let things = inOrder(big); things.forEach((o) => scene.add(o));
   // The next thing to hit also hangs in the corner of the view, so there's always something to look up at.
-  const corner = inOrder(); corner.forEach((o) => camera.add(o));
+  let corner = inOrder(small), hung = app.N.sky.map((s) => s.id).join(); corner.forEach((o) => camera.add(o));
+  /** The front page hangs other things in the sky after a Big One. */
+  function again(M: Mountain) {
+    const now = app.N.sky.map((s) => s.id).join(); if (now === hung) return; hung = now;
+    things.forEach((o) => scene.remove(o)); things = inOrder(big); things.forEach((o, i) => { scene.add(o); o.userData.y = climbY(app.N.sky[i].height, M.height); });
+    corner.forEach((o) => camera.remove(o)); corner = inOrder(small); corner.forEach((o) => camera.add(o)); signed = '';
+  }
 
   function sign(id: string, words: string, back: string) {
     const c = document.createElement('canvas'), x = c.getContext('2d')!, font = `700 44px ${look.font}`;
@@ -36,7 +43,7 @@ export function makeSky(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
     const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); o.userData.wide = w / 80; scene.add(o); return o;
   }
   const free = (o: THREE.Sprite) => { scene.remove(o); o.material.map?.dispose(); o.material.dispose(); };
-  let signs: THREE.Sprite[] = [], signed = '', flag: THREE.Sprite | null = null, flagged = -1;
+  let signs: THREE.Sprite[] = [], flag: THREE.Sprite | null = null, flagged = -1;
   return {
     /** Hangs everything at its height again, after the mountain has grown. */
     hang(M: Mountain) {
@@ -44,10 +51,11 @@ export function makeSky(scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
       things.forEach((o, i) => { o.userData.y = top(app.N.sky[i]?.height ?? 1e12); o.userData.z = M.z; });
       cloudAt(top(700), M.z); starField.position.set(0, top(60000), M.z); signed = '';
     },
-    label({ show }: Frame) {
+    label({ show, M }: Frame) {
+      again(M);
       const { g, N } = app;
       const heights = N.sky.map((s) => s.height);
-      if (signed !== heights.join()) { signed = heights.join(); signs.forEach(free); signs = heights.map((h, i) => sign(N.sky[i].id, heightText(h), look.paper)); flagged = -1; }
+      if (signed !== heights.join()) { signed = heights.join(); signs.forEach(free); things.forEach((o, i) => { o.userData.y = climbY(heights[i] ?? 1e12, M.height); }); signs = heights.map((h, i) => sign(N.sky[i].id, heightText(h), look.paper)); flagged = -1; }
       const best = show ? show.before : g.best;
       if (best !== flagged) { flagged = best; if (flag) free(flag); flag = best > 0 ? sign('flag', `Best ${heightText(best)}`, look.lavaHot) : null; }
     },
