@@ -1,0 +1,45 @@
+{
+  "window": {"rows": 4, "first": 1},
+  "start": {"heat": 50, "rows": 14, "heats": 1},
+  "rows": [
+    {"id": "chicken", "heat": 10, "below": 0, "rate": 0.98, "size": 1},
+    {"id": "coop", "heat": 200, "below": 480, "rate": 0.37, "size": 920},
+    {"id": "farm", "heat": 3900, "below": 2, "rate": 0.24, "size": 3500},
+    {"id": "village", "heat": 77000, "below": 2, "rate": 0.15, "size": 13000},
+    {"id": "town", "heat": 1500000, "below": 2, "rate": 0.1, "size": 50000},
+    {"id": "island", "heat": 30000000, "below": 2, "rate": 0.066, "size": 190000},
+    {"id": "mountains", "heat": 590000000, "below": 2, "rate": 0.043, "size": 730000},
+    {"id": "continent", "heat": 12000000000, "below": 2, "rate": 0.028, "size": 2800000},
+    {"id": "moon", "heat": 230000000000, "below": 19, "rate": 0.018, "size": 100000000},
+    {"id": "planet", "heat": 4500000000000, "below": 39, "rate": 0.012, "size": 7400000000},
+    {"id": "star", "heat": 90000000000000, "below": 2, "rate": 0.0076, "size": 28000000000},
+    {"id": "solar", "heat": 1800000000000000, "below": 2, "rate": 0.005, "size": 110000000000},
+    {"id": "galaxy", "heat": 35000000000000000, "below": 160, "rate": 0.0032, "size": 34000000000000},
+    {"id": "blackhole", "heat": 690000000000000000, "below": 2, "rate": 0.0021, "size": 130000000000000}
+  ],
+  "fast": {"power": 2, "price": 58, "grow": 48},
+  "ash": {"floor": 0.5, "per": 3.5},
+  "gifts": {
+    "price": 7.3,
+    "byRow": 0.73,
+    "grow": 3,
+    "breed": {"power": 1.4},
+    "keep": {"share": 0.57, "room": 45}
+  },
+  "sky": [
+    {"id": "treetops", "height": 30, "pile": 160},
+    {"id": "kite", "height": 130, "pile": 9100},
+    {"id": "clouds", "height": 1200, "pile": 460000},
+    {"id": "mountain", "height": 4100, "pile": 4900000},
+    {"id": "jet", "height": 11000, "pile": 71000000},
+    {"id": "edge", "height": 100000, "pile": 4000000000},
+    {"id": "station", "height": 420000, "pile": 93000000000},
+    {"id": "luna", "height": 384000000, "pile": 2800000000000},
+    {"id": "mars", "height": 78000000000, "pile": 99000000000000},
+    {"id": "sun", "height": 150000000000, "pile": 6100000000000000},
+    {"id": "neptune", "height": 4350000000000, "pile": 28000000000000000},
+    {"id": "nextstar", "height": 40000000000000000, "pile": 110000000000000000},
+    {"id": "milkyway", "height": 500000000000000000000, "pile": 25000000000000000000},
+    {"id": "universe", "height": 4.35e+26, "pile": 130000000000000000000}
+  ]
+}
