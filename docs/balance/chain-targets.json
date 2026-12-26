@@ -8,6 +8,9 @@
   "targets": [
     { "measure": "often.firstHour.least", "label": "Eruptions in the first hour, erupting often (fewest of three ways to spend Ash)", "min": 8, "max": 12, "weight": 2, "why": "Design: 8 to 12" },
     { "measure": "often.firstHour.most", "label": "Eruptions in the first hour, erupting often (most of three)", "min": 8, "max": 12, "weight": 2, "why": "Design: 8 to 12" },
+    { "measure": "later.gap.least", "label": "After hour one, minutes at the screen for each worthwhile eruption (fewest)", "min": 10, "max": 20, "unit": "min", "weight": 4, "why": "Proposed by the Studio Head: every 10 to 20 minutes. Worthwhile means it breaks something or buys a gift" },
+    { "measure": "later.gap.most", "label": "After hour one, minutes at the screen for each worthwhile eruption (most)", "min": 10, "max": 20, "unit": "min", "weight": 4, "why": "Proposed by the Studio Head: every 10 to 20 minutes" },
+    { "measure": "choice.careless", "label": "How much slower a careless player is than the slower of the good plans", "min": 0.3, "unit": "%", "weight": 2, "why": "Studio Head: choosing has to matter. The 30% is Claude's reading" },
     { "measure": "rows.longer.often", "label": "Each new row against the wait before it, erupting often", "min": 1.3, "max": 1.5, "weight": 3, "why": "Design: about 1.4 times" },
     { "measure": "rows.longer.rarely", "label": "Each new row against the wait before it, erupting rarely", "min": 1.3, "max": 1.5, "weight": 3, "why": "Design: about 1.4 times" },
     { "measure": "rows.shortest.often", "label": "The worst single wait against the one before, erupting often", "min": 1, "weight": 6, "why": "Marz: each new thing takes longer to reach than the last" },

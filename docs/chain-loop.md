@@ -14,7 +14,7 @@ One long chain, from a chicken to a black hole. It takes days of short visits, a
 2. When the bar at the top is full, press **Erupt!**. Everything goes up, the seagull is hit, and a **Coop** opens.
 3. Coops make chickens. Farms make coops. Every row makes the row under it, by itself. A row costs Heat and some of the row under it, and its price never goes up.
 4. **×2** makes one row twice as fast until you erupt.
-5. After an eruption you start again with 14 of the lowest row in the list, plus whatever you've kept.
+5. After an eruption you start again with 9 of the lowest row in the list, plus whatever you've kept.
 6. Ash is never lost. **Breed** makes a row faster for good. **Keep** saves some of that row from the next eruption.
 7. After four rows, each new one packs the lowest into the pile in the middle. It still runs. You just don't have to buy it any more.
 8. Close it whenever you like. When you come back it says what grew.
@@ -24,7 +24,7 @@ One long chain, from a chicken to a black hole. It takes days of short visits, a
 - Did you want to open it again later the same day?
 - When did you choose to erupt early for Ash, and when did you wait to break something?
 - Breed or Keep: did one feel like the obvious pick every time?
-- After the first hour, eruptions get rare (the simulator has six or seven more in the whole game). Did that feel calm, or empty?
+- After the first hour, there should be an eruption worth having about every 10 to 20 minutes. Was there? Did you want to press it, or did it feel like losing your things?
 
 At any point, press **Feedback**. In the copy on this PC, **Test** then **Copy the run log** gives Claude the whole game.
 
