@@ -9,6 +9,10 @@
 # The game runs in the player's browser and saves there, so a deploy interrupts nobody. They get the new
 # build the next time they open the page.
 #
+# It never puts an older build over a newer one. Several merges close together finish CI in any order, and GitHub
+# keeps only the last run to join the queue, so every automatic run deploys the newest commit on main that has
+# passed CI, and does nothing if that build, or a newer one, is already live.
+#
 # Run it by hand from the Actions tab (Deploy -> Run workflow) to redeploy main, or give it a
 # commit from main to roll back to that build.
 #
@@ -69,6 +73,7 @@ jobs:
           DEFAULT_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          passed_ci() { [ "$(gh run list -R "$GITHUB_REPOSITORY" --workflow check.yml --commit "$1" --status success --json databaseId -q 'length')" -gt 0 ]; }
           sha=$DEFAULT_SHA
           if [ -n "$REQUESTED" ]; then
             sha=$(git rev-parse --verify --quiet "$REQUESTED^{commit}") || { echo "::error::No commit $REQUESTED in this repo."; exit 1; }
@@ -76,22 +81,37 @@ jobs:
             echo "Rolling back to $(git log -1 --format='%h %s' "$sha")"
           fi
           if [ "${{ github.event_name }}" = workflow_dispatch ]; then
-            passed=$(gh run list -R "$GITHUB_REPOSITORY" --workflow check.yml --commit "$sha" --status success --json databaseId -q 'length')
-            [ "$passed" -gt 0 ] || { echo "::error::CI never passed on ${sha:0:7}, so it can't go live."; exit 1; }
+            passed_ci "$sha" || { echo "::error::CI never passed on ${sha:0:7}, so it can't go live."; exit 1; }
+          else
+            # The newest merge that passed, which may be newer than the one that started this run.
+            for newer in $(git rev-list --first-parent "$sha..origin/main"); do
+              if passed_ci "$newer"; then echo "Taking ${newer:0:7}: it's newer than ${sha:0:7} and passed too."; sha=$newer; break; fi
+            done
+            # If the site doesn't answer, or names a build that isn't on main, deploy as usual.
+            live=$(curl -fsS -m 10 "$SITE/healthz" 2> /dev/null | sed -nE 's/.*"build":"([0-9a-f]{7,40})".*/\1/p' || true)
+            live=$(git rev-parse --verify --quiet "${live:-none}^{commit}" || true)
+            if [ -n "$live" ] && git merge-base --is-ancestor "$live" origin/main && git merge-base --is-ancestor "$sha" "$live"; then
+              echo "::notice::Nothing to do: build ${live:0:7} is live, and ${sha:0:7} is not newer."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           fi
           git checkout -q "$sha"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "short=${sha:0:7}" >> "$GITHUB_OUTPUT"
 
       - uses: docker/login-action@v3
+        if: steps.pick.outputs.skip != 'true'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: docker/setup-buildx-action@v3
+        if: steps.pick.outputs.skip != 'true'
 
       - name: Build the image (or reuse it if this commit was built before)
+        if: steps.pick.outputs.skip != 'true'
         env:
           SHA: ${{ steps.pick.outputs.sha }}
           SHORT: ${{ steps.pick.outputs.short }}
@@ -108,6 +128,7 @@ jobs:
           docker buildx imagetools create -t "$IMAGE:latest" "$IMAGE:$SHA"
 
       - name: Switch builds on the droplet, check health (rolls back on failure)
+        if: steps.pick.outputs.skip != 'true'
         uses: appleboy/ssh-action@v1
         env:
           DEPLOY_SHA: ${{ steps.pick.outputs.sha }}
@@ -193,6 +214,7 @@ jobs:
             exit "$rc"
 
       - name: Check the live site
+        if: steps.pick.outputs.skip != 'true'
         env:
           SHORT: ${{ steps.pick.outputs.short }}
         run: |
