@@ -4,6 +4,7 @@ How the game has looked over time, newest first. Each set repeats the same views
 
 | Set | Date | Commit | What changed |
 |---|---|---|---|
+| [The volcano first, on a phone](2026-12-25-volcano-first/) | 2026-12-25 | The commit that adds this set | Four moments on a phone, and before and after side by side at the height Safari leaves (390x660), and on a small phone with Bigger text (375x553): menus tucked away, and nothing over the eruption. The scenes were set up for the picture |
 | [A tidier main screen](2026-12-25-tidier-screen/) | 2026-12-25 | The commit that adds this set | Three moments on a phone, and before and after side by side at two phone sizes: a quieter goal card, shorter shop cards, more island. The scenes were set up for the picture |
 | [The people version](2026-12-25-people-version/) | 2026-12-25 | The commit that adds this set ([PR #35](https://github.com/MarcialPimentel/eruption-day/pull/35)) | The new front page: coops fill a pile, people herd, dig and stoke, and Stone and Magma join Ash. In the woodcut colours and print. The scenes were set up for the picture |
 | [Before the woodcut](2026-12-24-before-woodcut/) | 2026-12-24 | `71ea03b` ([PR #29](https://github.com/MarcialPimentel/eruption-day/pull/29)) | The last look at the carved island before the woodcut art replaces it, with the playtest fixes in: Erupt in the middle, no rings on the volcano, drawn icons, zoom and settings. Same views as the set below, plus `0-title`. `5-phone` now shows the village, to match `7-phone-night` |

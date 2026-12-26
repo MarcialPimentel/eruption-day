@@ -8,7 +8,7 @@ Short on purpose (studio standard 5). Decisions live in the GDD Decision Log; pe
 
 The aim is now a Steam game at about $7 and 6 to 8 hours long, ending with an eruption that crosses the universe and blows up the volcano. Marz has accepted the redesign in [the GDD](GDD.md) and settled its conflicts with earlier decisions (Decision Log). The first game hasn't changed.
 
-**The front page: the people version** (2026-12-25). Coops fill a pile, your people herd, dig or stoke, and you choose when to erupt; Stone builds machines and Magma changes the mountain. 20 to 30 minutes, ending at the spy satellite ([one page](direction.md), [how to play it](coop-loop.md)).
+**The front page: the people version** (2026-12-25). Coops fill a pile, your people herd, dig or stoke, and you choose when to erupt; Stone builds machines and Magma changes the mountain. 20 to 30 minutes, ending at the spy satellite ([one page](direction.md), [how to play it](coop-loop.md)). Marz finished it on a phone on 2026-12-25 in 23:54, with 19 eruptions ([what they said](GDD.md#being-playtested-now-the-people-version)).
 
 **Kept beside it, each with its own save:** the ash loop at `/ash` ([how to play it](ash-loop.md)), the village version at `/before` and the first game at `/old`. [Going back is one pull request](deploy.md#go-back-to-the-version-before).
 
