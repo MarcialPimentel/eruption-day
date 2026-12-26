@@ -2,6 +2,13 @@
 
 What players see change at https://eruption.marz.gg, newest first. Merged pull requests go live by themselves; why something changed is in the [Decision Log](GDD.md).
 
+## 2026-12-25: the volcano first, on a phone
+
+- The volcano has most of the page. Build, People, Machines and Mountain are a slim row at the bottom: tap one to bring it out, and tap it again, or the volcano, to put it away.
+- While it erupts, everything else leaves the page. The height and what it brings are along the bottom edge.
+- What you have is one small strip at the top, and the next thing to break is written on its own bar.
+- "Bigger" text fits on small phones now. Computers look the same as before.
+
 ## 2026-12-25: a tidier main screen
 
 - The card at the top shows only the target and its height. The bar shows how close you are, and turns bright orange when it's full.

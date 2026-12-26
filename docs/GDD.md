@@ -25,6 +25,13 @@ Put your people to work while the pile grows, then choose: erupt soon for Ash to
 - Marz never holds an eruption for Magma or the next thing in the sky: the choice before each eruption isn't real.
 - The Magma pick doesn't change how Marz plays: its gifts need to be bigger, or go.
 
+**What Marz said after finishing it** (on a phone, 2026-12-25: 23:54, 19 eruptions; quoted as input, not logged as decisions):
+
+- "Better than the fling build."
+- "Less active than the original build but not necessarily in a bad way"
+- "Not sure I see the progression past farm animals though."
+- "Magma progression also less deep than the original 45min-1hr version."
+
 ## Why redesign
 
 **What Marz said after playing** (playtest notes, 2026-12-23; quoted as input, not logged as decisions):
@@ -524,3 +531,7 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-25 | The goal card never says you're ready, and never shows a number bigger than its target: it has the name, the height and the bar. A full bar turns bright orange and the picture hops | Marz (passed on by the Studio Head), asked about "38 m of 30 m" and a "Ready!" label: "Yea not sure if we need to tell the player we are ready to hit the seagull" | Show it, don't say it |
 | 2026-12-25 | The Erupt button drops "goes 38 m". One locked card at most in the shop, naming what opens it. Shorter cards, with the room given to the island, and every button at least 44 px tall. What's ahead shows as dark shapes instead of dots | Decided by Studio Head as proxy; Marz hasn't commented on these one by one | The screen said things twice, and three of its four cards said nothing |
 | 2026-12-25 | An orange line marks every shape the next eruption would break | Claude's pick, to replace what "goes 38 m" was still good for | Past a full bar, that number was the only sign that holding on would break two things at once |
+| 2026-12-25 | On a phone held upright the volcano has the page. Erupt and a slim row of tabs stay at the bottom; a tab brings out its shop as a low sheet, and the same tab, the volcano or Erupt puts it away. Computers keep the open menus | Decided by Studio Head as proxy. Marz, playing on a phone (passed on by the Studio Head): "The mobile for eruption day needs less focus for the menu of buying and more on the volcano" | Late in the game the menus took 54% of a phone page in Safari; now 19%. The tabs and Erupt never move, so the thumb learns them |
+| 2026-12-25 | People get a tab of their own on a phone, with "Every second" on the same sheet | Decided by Studio Head as proxy, on the same words from Marz | One tap brings it, and it stays out while people are moved about |
+| 2026-12-25 | While it erupts on a phone, every menu and card leaves for those 4.5 seconds. The height and what it brings read along the bottom edge | Decided by Studio Head as proxy, on the same words from Marz | The height sat on the middle of the blast. The price: nothing can be bought during those seconds, though everything keeps growing |
+| 2026-12-25 | With the shop shut, a first step whose button is inside it marks the tab and says nothing. On a phone the news card sits low and goes away by itself after 9 seconds | Claude's pick, to keep to "show it, don't say it"; Marz can change it | Words about a button that isn't on the screen confuse, and the card covered the crater |

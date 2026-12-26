@@ -20,6 +20,8 @@ The first steps show one line at a time and mark the button they mean. **✕** s
 
 The bar at the top fills as the pile grows. When it's full, the next eruption breaks that thing. The row under it shows everything ahead as dark shapes, with an orange line under each one you'd break now.
 
+On a phone the shops are put away, so the volcano has the page. Tap **Build**, **People**, **Machines** or **Mountain** to bring one out, and tap it again, or the volcano, to put it away. People are moved in **People**.
+
 An orange diamond on a tab means you can buy something there. Hold a button to keep pressing it. It saves by itself.
 
 ## What to notice

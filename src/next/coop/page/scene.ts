@@ -19,6 +19,8 @@ const fat = (a: R.Animal, n: number) => 1 + 0.09 * Math.log10(Math.max(1, n / MO
 let wide = true;
 /** Where each pile stands. */
 export const heapAt = (a: R.Animal): V => ({ x: { chickens: 0, goats: 1, cows: -1 }[a] * (wide ? 3.1 : 2.5), y: 0.08, z: (wide ? 3.5 : 5.6) - (a === 'chickens' ? 0 : wide ? 1.9 : 2.7) });
+/** What a phone's picture keeps in sight besides the crater: the homes, and the whole pile, or only its top while a sheet is out. */
+export const KEEP = { all: [[-3.6, 0, 1], [3.6, 0, 1], [-2.4, 0, 7.4], [2.4, 0, 7.4]], sheet: [[-3.4, 0, 1], [3.4, 0, 1], [0, 0, 5.6]] };
 function homeAt(a: R.Animal, i: number): V {
   if (a === 'cows') return { x: (i % 2 ? 1 : -1) * ((wide ? 3.1 : 1.7) + Math.floor(i / 2) * (wide ? 1.9 : 1.15)), y: 0, z: wide ? -3.7 : -2.6 };
   const side = a === 'chickens' ? -1 : 1, col = i % (wide ? 3 : 2), row = Math.floor(i / (wide ? 3 : 2));

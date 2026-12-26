@@ -75,6 +75,6 @@ function frame(now: number) {
   const s = stage(still ? 0 : real * play.speed); world.draw(clock, s.draw); hear(s.hear, real, still);
   for (const x of play.sounds.splice(0)) { if (x === 'home') { engine.take('plank', 0.5, 1.1); engine.take('knock', 0.35, 1.2, { at: 0.06 }); } if (x === 'move') engine.take('knock', 0.3, 1.5); if (x === 'machine') app.cues.push({ what: 'learn' }); if (x === 'erupt') engine.hiss('bandpass', 400, 1600, 0.5, 0.9, { q: 1.2, attack: 0.3 }); }
   for (const x of play.pops.splice(0)) hud.pop(x);
-  hud.draw(eye.spot); unsaved += real; if (unsaved > 3) { unsaved = 0; save(); }
+  hud.draw(eye.spot); world.cover(...hud.covers()); unsaved += real; if (unsaved > 3) { unsaved = 0; save(); }
 }
 requestAnimationFrame(frame); addEventListener('pagehide', () => save());
