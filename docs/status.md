@@ -12,7 +12,9 @@ The aim is now a Steam game at about $7 and 6 to 8 hours long, ending with an er
 
 **The people version before it** is at `/people` ([how to play it](coop-loop.md)). Marz finished it on a phone on 2026-12-25 in 23:54, with 19 eruptions ([what they said](GDD.md#being-playtested-now-the-people-version)).
 
-**Being tried: the one-chain version** ([design](incremental-direction.md)). One chain from a chicken to a black hole, growing while it's closed. It is playable at `/chain` ([how to play it](chain-loop.md)), with plain stand-in shapes from Town up. The simulator meets 15 of 17 proposed targets ([results](balance/chain.md)). The question for the playtest: does Marz want to open it again later the same day?
+**Being tried: the one-chain version** ([design](incremental-direction.md)). One chain from a chicken to a black hole, growing while it's closed. It is playable at `/chain` ([how to play it](chain-loop.md)), with plain stand-in shapes from Town up. The simulator meets 15 of 17 proposed targets ([results](balance/chain.md)). Marz finished it on 2026-12-26 in 298:22, with 84 eruptions.
+
+**Next: grow the volcano** ([the idea](grow-the-volcano.md)). Being designed; nothing is built yet.
 
 **Kept beside it, each with its own save:** the ash loop at `/ash` ([how to play it](ash-loop.md)), the village version at `/before` and the first game at `/old`. [Going back is one pull request](deploy.md#go-back-to-the-version-before).
 
