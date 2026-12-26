@@ -1,6 +1,6 @@
 {
   "show": {"seconds": 5.5, "charge": 0.24, "top": 0.66, "hit": 0.13},
-  "hand": {"stoke": 1, "stokeShare": 0.25, "dig": 1, "digShare": 0.25},
+  "hand": {"warm": 1, "stoke": 1, "stokeShare": 0.25, "dig": 1, "digShare": 0.25},
   "rise": 1.12,
   "rows": [
     {"id": "chicken", "opens": "", "heat": 10, "below": 0, "rate": 1, "weight": 1},
@@ -11,18 +11,18 @@
     {"id": "city", "opens": "moon", "heat": 150000000, "below": 5, "rate": 0.015, "weight": 3200000}
   ],
   "diggers": [
-    {"id": "digger", "opens": "kite", "ash": 5, "below": 0, "rate": 0.5},
+    {"id": "digger", "opens": "seagull", "ash": 5, "below": 0, "rate": 0.5},
     {"id": "crew", "opens": "clouds", "ash": 60, "below": 4, "rate": 0.1},
     {"id": "mine", "opens": "station", "ash": 1500, "below": 4, "rate": 0.04},
     {"id": "quarry", "opens": "comet", "ash": 60000, "below": 4, "rate": 0.015}
   ],
   "materials": [
-    {"id": "sand", "from": "", "opens": "seagull", "hard": 1, "ore": 1, "heat": 0, "ash": 0, "temp": 0},
-    {"id": "rock", "from": "", "opens": "clouds", "hard": 6, "ore": 1, "heat": 0, "ash": 0, "temp": 0},
-    {"id": "basalt", "from": "rock", "opens": "plane", "hard": 6, "ore": 3, "heat": 4000, "ash": 0, "temp": 20000},
-    {"id": "iron", "from": "", "opens": "station", "hard": 80, "ore": 1, "heat": 200000, "ash": 0, "temp": 1000000},
-    {"id": "steel", "from": "iron", "opens": "moon", "hard": 80, "ore": 3, "heat": 10000000, "ash": 400, "temp": 60000000},
-    {"id": "comet", "from": "", "opens": "comet", "hard": 3000, "ore": 1, "heat": 600000000, "ash": 8000, "temp": 4000000000}
+    {"id": "sand", "from": "", "opens": "seagull", "hard": 10, "ore": 1, "heat": 0, "ash": 0, "temp": 0},
+    {"id": "rock", "from": "", "opens": "clouds", "hard": 0.5, "ore": 1, "heat": 0, "ash": 0, "temp": 0},
+    {"id": "basalt", "from": "rock", "opens": "plane", "hard": 0.5, "ore": 3, "heat": 1800000, "ash": 0, "temp": 8900000},
+    {"id": "iron", "from": "", "opens": "station", "hard": 94000, "ore": 1, "heat": 200000, "ash": 0, "temp": 1000000},
+    {"id": "steel", "from": "iron", "opens": "moon", "hard": 94000, "ore": 3, "heat": 23000000000, "ash": 400, "temp": 110000000000},
+    {"id": "comet", "from": "", "opens": "comet", "hard": 10, "ore": 1, "heat": 600000000, "ash": 8000, "temp": 4000000000}
   ],
   "body": {"size": 20, "strength": 60, "wide": 2, "tall": 2, "each": 10, "course": 8, "grow": 1.4},
   "ash": {"per": 0.5, "power": 0.3, "settle": 45, "slower": 1.3},
@@ -46,7 +46,7 @@
   ],
   "sky": [
     {"id": "dragonfly", "height": 2, "need": 100},
-    {"id": "seagull", "height": 30, "need": 1200},
+    {"id": "seagull", "height": 30, "need": 600},
     {"id": "kite", "height": 150, "need": 19000},
     {"id": "clouds", "height": 2000, "need": 610000},
     {"id": "plane", "height": 11000, "need": 79000000},
@@ -54,6 +54,6 @@
     {"id": "station", "height": 420000, "need": 640000000000},
     {"id": "moon", "height": 384000000, "need": 160000000000000},
     {"id": "comet", "height": 75000000000, "need": 84000000000000000},
-    {"id": "jupiter", "height": 630000000000, "need": 350000000000000000000}
+    {"id": "jupiter", "height": 630000000000, "need": 3.5e+23}
   ]
 }

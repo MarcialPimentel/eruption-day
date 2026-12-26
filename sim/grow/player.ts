@@ -48,8 +48,8 @@ function shop(p: Player, N: Numbers, plan: Plan) {
   if (m >= 0 && R.forged(N, m) && R.opened(g, N, N.materials[m].opens) && g.blocks[m] < R.coursePrice(g, N)) {
     const r = R.recipe(g, N, m), short = R.coursePrice(g, N) - g.blocks[m];
     if (g.ore[R.seamOf(N, m)] >= r.ore && (!r.ash || g.ash >= r.ash)) {
-      if (R.cold(g, N, m)) { if (r.temp <= (plan.forge ? 600 : 120) * R.heatRate(g, N)) saving = r.temp; } else if (R.forge(g, N, m, plan.forge ? Infinity : Math.ceil(short))) did(p);
-      if (plan.forge) saving = Math.max(saving, Math.min(Math.min(short, g.ore[R.seamOf(N, m)] / r.ore) * r.heat, 300 * R.heatRate(g, N)));
+      if (R.cold(g, N, m)) { if (r.temp <= (plan.forge ? 240 : 120) * R.heatRate(g, N)) saving = r.temp; } else if (R.forge(g, N, m, plan.forge ? Infinity : Math.ceil(short))) did(p);
+      if (plan.forge) saving = Math.max(saving, Math.min(Math.min(short, g.ore[R.seamOf(N, m)] / r.ore) * r.heat, 60 * R.heatRate(g, N)));
     }
   }
   // The body: every course that can be paid for. Someone with no plan builds wide while the flock overflows the crater, and tall while it doesn't.
@@ -86,9 +86,9 @@ function wants(p: Player, N: Numbers, plan: Plan): boolean {
   if (plan.erupt === 'whim') return p.since >= p.whim;
   if (R.reaches(g, N)) return true;
   if (plan.erupt === 'break') return false;
-  if (R.ready(g, N) < 1 || R.ashFor(g, N) < 1) return false;
+  if (R.ready(g, N) < 1 || R.ashFor(g, N) < 1 || toBreak(p, N) > 0) return false;
   const S = R.sizeOf(g, N), P = R.strength(g, N);
-  if (plan.erupt === 'beat') return (g.rows[0] >= 0.5 * S && g.heat >= want(p, N, plan) * 0.98) || p.since > R.settle(g, N) * 3;
+  if (plan.erupt === 'beat') return (g.rows[0] >= 0.5 * S && g.heat >= want(p, N, plan) * 0.98) || (p.since > R.settle(g, N) * 3 && g.rows[1] >= 1);
   return g.rows[0] >= S && g.heat >= P;
 }
 function tree(p: Player, N: Numbers, plan: Plan) {
@@ -132,7 +132,7 @@ export function play(p: Player, N: Numbers, plan: Plan, done: (p: Player) => boo
 export const game = (N: Numbers, plan: Plan, most?: number): Run => play(start(N, plan), N, plan, undefined, most).run;
 export const clone = (p: Player): Player => { const { dice, ...rest } = p; return { ...structuredClone(rest), dice }; };
 
-const base = { day: 'straight' as Day, taps: 2, wide: -1, hold: 0.5, forge: false, big: true, tree: [] as string[] };
+const base = { day: 'straight' as Day, taps: 2, bigAt: 3, wide: -1, hold: 0.5, forge: false, big: true, tree: [] as string[] };
 /** The ways of playing the report compares. */
 export const PLANS: Record<string, Plan> = {
   builder: { ...base, name: 'Builds: erupts on the beat, builds evenly', erupt: 'beat' },

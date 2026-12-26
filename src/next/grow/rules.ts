@@ -41,7 +41,9 @@ export const rate = (g: Game, N: Numbers, k: number) => N.rows[k].rate * leaf(g,
 /** How fast one of a digging row makes the row under it. For diggers, ore. */
 export const digRate = (g: Game, N: Numbers, k: number) => N.diggers[k].rate * (k ? 1 : leaf(g, N, 'seams') * (1 + leaf(g, N, 'sapper', 0) * N.hand.digShare));
 /** Heat a second, and ore a second before a seam's hardness. */
-export const heatRate = (g: Game, N: Numbers) => g.rows[0] * rate(g, N, 0) + leaf(g, N, 'stoker', 0) * N.hand.stoke * leaf(g, N, 'picks');
+/** The mountain's own warmth: a little Heat a second whatever happens, so nobody is ever left with nothing. */
+const warm = (g: Game, N: Numbers) => N.hand.warm + leaf(g, N, 'stoker', 0) * N.hand.stoke * leaf(g, N, 'picks');
+export const heatRate = (g: Game, N: Numbers) => g.rows[0] * rate(g, N, 0) + warm(g, N);//leaf(g, N, 'stoker', 0) * N.hand.stoke * leaf(g, N, 'picks');
 export const oreRate = (g: Game, N: Numbers) => g.dig[0] * digRate(g, N, 0) + (seams(g, N).length ? leaf(g, N, 'sapper', 0) * N.hand.dig * leaf(g, N, 'picks') : 0);
 /** The seams that can be dug: every open material with ground of its own. */
 export const seams = (g: Game, N: Numbers) => N.materials.map((_, m) => m).filter((m) => opened(g, N, N.materials[m].opens) && !N.materials[m].from);
@@ -61,7 +63,7 @@ function grow(counts: number[], r: number[], seconds: number): number {
 /** Lets any stretch of time pass. */
 export function pass(g: Game, N: Numbers, seconds: number) {
   if (!(seconds > 0)) return;
-  g.heat += grow(g.rows, g.rows.map((_, k) => rate(g, N, k)), seconds) + leaf(g, N, 'stoker', 0) * N.hand.stoke * leaf(g, N, 'picks') * seconds;
+  g.heat += grow(g.rows, g.rows.map((_, k) => rate(g, N, k)), seconds) + warm(g, N) * seconds;
   const open = seams(g, N), dug = grow(g.dig, g.dig.map((_, k) => digRate(g, N, k)), seconds) + (open.length ? leaf(g, N, 'sapper', 0) * N.hand.dig * leaf(g, N, 'picks') * seconds : 0);
   for (const m of open) g.ore[m] += dug / N.materials[m].hard;
   g.age += seconds; g.run += seconds;

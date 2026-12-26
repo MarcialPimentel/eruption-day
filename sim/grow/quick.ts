@@ -1,9 +1,10 @@
 /** npx tsx sim/grow/quick.ts [plans...] [--pace] [--most=minutes]: a quick look at how each way of playing goes, for tuning by hand. */
+import { writeFileSync } from 'node:fs';
 import { asText, numbers } from '../../src/next/grow/numbers';
 import { pace } from './pace';
 import { game, PLANS } from './player';
 const N = numbers(), names = process.argv.slice(2).filter((a) => !a.startsWith('-')), most = Number(process.argv.find((a) => a.startsWith('--most='))?.slice(7) ?? 600);
-if (process.argv.includes('--pace')) { pace(N); console.log(asText(N).split('\n').filter((l) => /"(sand|rock|basalt|iron|steel|comet)"/.test(l) && /hard/.test(l)).join('\n')); }
+if (process.argv.includes('--pace')) { pace(N); if (process.argv.includes('--write')) writeFileSync('src/next/grow/numbers.json', asText(N)); console.log(asText(N).split('\n').filter((l) => /"(sand|rock|basalt|iron|steel|comet)"/.test(l) && /hard/.test(l)).join('\n')); }
 for (const [id, plan] of Object.entries(PLANS)) {
   if (names.length && !names.includes(id)) continue;
   const t = Date.now(), r = game(N, plan, most);

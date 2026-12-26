@@ -6,7 +6,7 @@ import type { Numbers } from '../../src/next/grow/numbers';
 import { play, start, PLANS, type Plan } from './player';
 
 /** Minutes at the game when each thing should break, for the yardstick player. */
-export const DUE = [1, 2.5, 5, 9, 14, 21, 31, 45, 64, 90];
+export const DUE = [1, 2.5, 5, 9, 14, 21, 32, 52, 72, 100];
 type Knob = (N: Numbers, x: number) => void;
 const two = (n: number) => Number(n.toPrecision(2));
 const hard = (id: string): Knob => (N, x) => { N.materials.find((m) => m.id === id)!.hard = two(x); for (const m of N.materials) if (m.from === id) m.hard = two(x); };
