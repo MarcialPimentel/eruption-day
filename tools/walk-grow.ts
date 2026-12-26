@@ -73,8 +73,10 @@ if (part === 'calm') { await page.emulateMedia({ reducedMotion: 'reduce' }); awa
 if (part === 'whole') {
   // Presses the page's own buttons the way a new player is told to, with the clock hurried on, until everything is broken.
   await page.keyboard.press('Enter'); const until = Date.now() + 240000, N = numbers(); let seen = 0;
-  while (Date.now() < until && !(await page.locator('#ending').isVisible())) {
-    await page.evaluate(() => {
+  // If the page ever stops answering, say where it was.
+  const cdp = await page.context().newCDPSession(page); await cdp.send('Debugger.enable'); let hung = false;
+  while (Date.now() < until && !hung && !(await page.locator('#ending').isVisible({ timeout: 5000 }).catch(() => false))) {
+    const turn = page.evaluate(() => {
       const c = (window as any).__grow, { play, R } = c, press = (s: string) => { const b = document.querySelector<HTMLButtonElement>(s); if (b && !b.disabled && !b.hidden) { b.click(); return true; } return false; };
       for (let round = 0; round < 40; round++) {
         if (play.show) { c.step(6); continue; } const { g, N } = play; if (R.isOver(g, N)) return;
@@ -87,13 +89,15 @@ if (part === 'whole') {
         N.materials.forEach((x: { id: string }, i: number) => { if (i === m && R.forged(N, i)) press(`[data-forge=${x.id}]`); });
         if (R.canBuild(g, N)) { const why = R.held(g, N); press(`[data-build=${why === 'crater' || (why !== 'walls' && g.wide <= g.tall) ? 'wide' : 'tall'}]`); continue; }
         for (let k = N.diggers.length - 1; k >= 0; k--) press(`[data-dig=${N.diggers[k].id}] .buy`);
-        // Heat is held back for the forge while the next course needs forging.
+        // Heat is held back for the forge once the volcano is hot enough to forge the next course.
         const saving = m >= 0 && R.forged(N, m) && R.opened(g, N, N.materials[m].opens) && g.ore[R.seamOf(N, m)] >= R.recipe(g, N, m).ore; let did = false;
-        if (!saving || R.cold(g, N, m) === false) for (let k = N.rows.length - 1; k >= 0; k--) if (R.most(g, N, 'rows', k) >= 1 && (k > 0 || g.rows[0] < R.sizeOf(g, N) * 1.5)) { did = press(`[data-row=${N.rows[k].id}] .buy`) || did; }
+        if (!saving || R.cold(g, N, m) || g.heat > R.recipe(g, N, m).heat * 40) for (let k = N.rows.length - 1; k >= 0; k--) if (R.most(g, N, 'rows', k) >= 1 && (k > 0 || g.rows[0] < R.sizeOf(g, N) * 1.5)) { did = press(`[data-row=${N.rows[k].id}] .buy`) || did; }
         if (R.canErupt(g, N) && g.age > R.settle(g, N) && R.ashFor(g, N) >= 1 && R.held(g, N) !== 'heat') { press('#erupt'); continue; }
         for (let i = 0; i < 5; i++) c.stoke(); c.step(did ? 8 : 40);
       }
-    }); await wait(15);
+    }).then(() => true);
+    if (!(await Promise.race([turn, new Promise<boolean>((r) => setTimeout(() => r(false), 20000))]))) { hung = true; cdp.once('Debugger.paused', (p) => console.log(`The page stopped answering in:\n${p.callFrames.slice(0, 8).map((x) => `  ${x.functionName || '(top)'} at ${x.location.lineNumber}:${x.location.columnNumber}`).join('\n')}`)); await cdp.send('Debugger.pause'); await new Promise((r) => setTimeout(r, 3000)); check(false, 'the page keeps answering'); await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 4000))]); process.exit(1); }
+    await wait(15);
     const now = await g(); if (now.broken + now.bigs * 100 !== seen) { seen = now.broken + now.bigs * 100; console.log(`  ${(now.played / 60).toFixed(0)} min: ${now.broken} broken, ${now.bigs} Big Ones, ${now.wide} wide ${now.tall} tall, ${now.eruptions} eruptions`); }
   }
   const end = await g(); check(await page.locator('#ending').isVisible(), `reaches the end after ${(end.played / 3600).toFixed(1)} hours of the game's own time, ${end.eruptions} eruptions, ${end.bigs} Big Ones, ${end.broken} of ${N.sky.length} broken`); await shot('whole'); console.log(end.log.filter((l) => /BROKE|BIG ONE/.test(l)).join('\n'));

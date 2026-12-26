@@ -33,10 +33,10 @@ export const tallOf = (n: number) => (0.75 + 0.3 * drawn(n) ** 0.42) * BIG();
 export function seamAt(i: number): V { const a = ([-0.52, 0.52, -0.9, 0.9][i % 4]) * (wideLand ? 1 : 0.62), r = M.base + (wideLand ? 1.5 : 1.2); return { x: M.x + Math.sin(a) * r, y: 0.06, z: M.z + Math.cos(a) * r }; }
 /** Hot rocks lie in front of the volcano. */
 export function rockAt(i: number): V { const w = wideLand ? 1 : 0.55; return { x: (((i * 2.3 + 1.2) % 7) - 3.2) * 0.95 * w, y: 0.3, z: -3.5 + (i % 3) * 0.75 }; }
-/** What the picture must keep in sight besides the top of the volcano. The same list until something moves, so the camera isn't fitted again for nothing. */
+/** What the picture must keep in sight besides the top of the volcano: only as far forward as the heaps that are there, so a new game is all sandcastle. The same list until something moves, so the camera isn't fitted again for nothing. */
 let kept: number[][] = [], keptKey = '';
 export function keep(sheet: boolean): number[][] {
-  const reach = Math.max(wideLand ? 6.6 : 3.3, M.base * 0.82 + 1), front = wideLand ? (sheet ? 5.6 : 6.4) : sheet ? 6.6 : 7.6, key = `${reach.toFixed(2)}|${front}|${M.z.toFixed(2)}`;
+  const reach = Math.max(wideLand ? 6.6 : 3.3, M.base * 0.82 + 1), far = Math.max(0, play.g.rows.reduce((top, n, k) => (n >= 1 ? k : top), 0)) >> 1, front = wideLand ? [3.4, 4.8, sheet ? 5.6 : 6.4][far] : [3.2, 5.4, sheet ? 6.6 : 7.6][far], key = `${reach.toFixed(2)}|${front}|${M.z.toFixed(2)}`;
   if (key !== keptKey) { keptKey = key; kept = [[-reach, 0, front], [reach, 0, front], [-reach, 0, M.z + M.base * 0.6], [reach, 0, M.z + M.base * 0.6]]; }
   return kept;
 }

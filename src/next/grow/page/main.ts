@@ -75,7 +75,8 @@ function frame(now: number) {
   if (still) play.wall = wall; else if (gone > 2 || gone < 0) catchUp(wall); else { step(Math.max(0, gone) * play.speed); play.wall = wall; }
   hud.holding(still ? 0 : real);
   if (!still) clock += real * Math.min(play.speed, 4); const s = stage(still ? 0 : real * play.speed); world.draw(clock, s.draw); hear(s.hear, real, still);
-  for (const x of play.sounds.splice(0)) {
+  // A frame plays a few sounds and shows a few numbers at most, however many presses it held.
+  for (const x of play.sounds.splice(0).slice(-4)) {
     if (titled()) continue; notes = (notes + 1) % 5; const lift = 1 + notes * 0.03; // never the same knock twice in a row
     if (x === 'buy') { engine.take('knock', 0.32, 1.35 * lift); engine.take('plank', 0.22, 1.3 * lift, { at: 0.04 }); }
     if (x === 'new') { engine.take('plank', 0.5, 1); engine.take('knock', 0.4, 1.2, { at: 0.07 }); app.cues.push({ what: 'learn' }); }
@@ -88,7 +89,7 @@ function frame(now: number) {
     if (x === 'erupt') engine.hiss('bandpass', 400, 1600, 0.5, 0.9, { q: 1.2, attack: 0.3 });
     if (x === 'big') { engine.hiss('bandpass', 200, 1800, 1.4, 1, { q: 0.9, attack: 0.6 }); engine.take('thud', 0.8, 0.6); engine.take('thud', 0.6, 0.5, { at: 0.3 }); }
   }
-  for (const x of play.pops.splice(0)) hud.pop(x.at, x.words, eye);
+  for (const x of play.pops.splice(0).slice(-6)) hud.pop(x.at, x.words, eye);
   hud.draw(eye); world.cover(...hud.covers()); unsaved += real; if (unsaved > 3) { unsaved = 0; save(); }
 }
 requestAnimationFrame(frame); addEventListener('pagehide', () => save()); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });

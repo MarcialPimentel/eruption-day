@@ -14,7 +14,7 @@ The aim is now a Steam game at about $7 and 6 to 8 hours long, ending with an er
 
 **Being tried: the one-chain version** ([design](incremental-direction.md)). One chain from a chicken to a black hole, growing while it's closed. It is playable at `/chain` ([how to play it](chain-loop.md)), with plain stand-in shapes from Town up. The simulator meets 15 of 17 proposed targets ([results](balance/chain.md)). Marz finished it on 2026-12-26 in 298:22, with 84 eruptions.
 
-**Next: grow the volcano** ([the idea](grow-the-volcano.md)). Being designed; nothing is built yet.
+**Being tried next: grow the volcano** ([the idea](grow-the-volcano.md), [the design](volcano-design.md)). A sandcastle volcano built up course by course from what you dig and forge, about two hours, ending at Jupiter. It is playable at `/grow` ([how to play it](grow-loop.md)), with its own save. The simulator's findings, three of them not met, are in [grow.md](balance/grow.md). Three design calls are Claude's picks until Marz answers (Decision Log, 2026-12-26).
 
 **Kept beside it, each with its own save:** the ash loop at `/ash` ([how to play it](ash-loop.md)), the village version at `/before` and the first game at `/old`. [Going back is one pull request](deploy.md#go-back-to-the-version-before).
 
