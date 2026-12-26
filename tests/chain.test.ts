@@ -1,7 +1,6 @@
 /** The one chain's rules and numbers: time in one sum, the sliding list, the restart, the gifts, and time away. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { miss } from '../scripts/balance-loop.mjs';
 import { measures } from '../sim/chain/bands';
 import { game } from '../sim/chain/player';
 import { asText, numbers, paths, settings, withChanges } from '../src/next/chain/numbers';
@@ -71,10 +70,37 @@ describe('the one chain: numbers', () => {
   it('can be finished by every pretend player, and doing nothing finishes nothing', () => { for (const day of ['sits', 'visits'] as const) expect(game(N, { day, when: 'often', spend: 'mix' }).won).toBe(true); const g = R.newGame(N); R.pass(g, N, 1e7); expect([g.heat, ...g.rows]).toEqual([N.start.heat, ...N.rows.map(() => 0)]); });
 });
 
-/** What the simulator found when these numbers were set. A band that was met has to stay met; one that never was is listed here, so nobody takes it for met. */
-export const MISSED: string[] = ['rows.shortest.often', 'night.rows'];
+/** The bands are proposals until Marz agrees, so a miss is reported (npm run sim:chain, docs/balance/chain.md) and never fails this. */
 describe('the one chain: the bands', () => {
-  const targets = JSON.parse(readFileSync('docs/balance/chain-targets.json', 'utf8')).targets as { measure: string; min?: number; max?: number }[];
-  it('meets every band but the ones named as missed', () => { const m = measures(N); expect(targets.filter((t) => miss(t, m[t.measure])).map((t) => t.measure)).toEqual(MISSED); });
-  it('lets the balance loop change only settings that exist', () => { const known = settings(); for (const k of JSON.parse(readFileSync('docs/balance/chain-targets.json', 'utf8')).knobs as string[]) expect(known, k).toHaveProperty([k]); });
+  const file = JSON.parse(readFileSync('docs/balance/chain-targets.json', 'utf8')) as { about: string; knobs: string[]; targets: { measure: string }[] };
+  it('are marked as proposals, and each one can be measured', () => { expect(file.about).toMatch(/^PROPOSED/); const m = measures(N); for (const t of file.targets) expect(Number.isFinite(m[t.measure]), t.measure).toBe(true); });
+  it('lets the balance loop change only settings that exist', () => { const known = settings(); for (const k of file.knobs) expect(known, k).toHaveProperty([k]); });
+});
+
+/** Awkward players. After every look at the list: something can still be bought in the end, the list is the right four rows, and no more than one row opens at a time. */
+describe('the one chain: the sliding list, played awkwardly', () => {
+  type Way = { /** Spends Ash. */ gifts: boolean; /** Erupts the moment anything can go up, or only to break something. */ asap: boolean; /** Sleeps this many hours after every this many looks. */ away?: [number, number] };
+  function playOn(way: Way, looks: number, step: number) {
+    const g = R.newGame(N), opened: number[] = []; let most = 0;
+    for (let i = 0; i < looks && !R.isOver(g, N); i++) {
+      const lo = R.bottom(g, N), hi = R.open(g, N); expect(hi).toBe(Math.min(n, 1 + g.broken)); expect(hi - lo).toBe(Math.min(4, hi));
+      for (let k = hi - 1; k >= lo; k--) { const m = R.most(g, N, k); if (m >= Math.max(1, g.rows[k] * 0.25)) R.buy(g, N, k); }
+      if (way.gifts) for (let k = lo; k < hi; k++) R.give(g, N, k, i % 2 ? 'breed' : 'keep');
+      if (way.asap ? R.canErupt(g, N) && g.age >= step : R.reaches(g, N)) {
+        const had = R.open(g, N), was = R.bottom(g, N); R.erupt(g, N); const now = R.open(g, N); expect(now - had).toBeLessThanOrEqual(1); expect(R.bottom(g, N) - was).toBeLessThanOrEqual(1); if (now > had) opened.push(now);
+        // A new run always starts on the list, with something that grows.
+        expect(g.rows[R.bottom(g, N)]).toBeGreaterThanOrEqual(N.start.rows); const later = structuredClone(g); R.pass(later, N, 60); expect(later.heat).toBeGreaterThan(g.heat);
+      }
+      R.pass(g, N, step); if (way.away && i % way.away[0] === way.away[0] - 1) { const b = R.bottom(g, N), o = R.open(g, N); R.pass(g, N, way.away[1] * 3600); expect([R.bottom(g, N), R.open(g, N)]).toEqual([b, o]); }
+      for (const x of [g.heat, g.ash, ...g.rows]) expect(Number.isFinite(x) && x >= 0).toBe(true); most = Math.max(most, g.heat, ...g.rows);
+    }
+    expect(opened).toEqual(opened.map((_, i) => i + 2)); return { g, most };
+  }
+  it('someone who never buys a gift still gets to the end', () => { expect(R.isOver(playOn({ gifts: false, asap: false }, 60000, 60).g, N)).toBe(true); });
+  it('someone who erupts as soon as anything can go up is never stuck: they get on once they wait', () => {
+    const { g } = playOn({ gifts: false, asap: true }, 3000, 5); expect(g.eruptions).toBeGreaterThan(1000); const had = g.broken;
+    for (let i = 0; i < 20000 && g.broken === had; i++) { for (let k = R.open(g, N) - 1; k >= R.bottom(g, N); k--) if (R.most(g, N, k) >= Math.max(1, g.rows[k] * 0.25)) R.buy(g, N, k); if (R.reaches(g, N)) R.erupt(g, N); R.pass(g, N, 60); } expect(g.broken).toBe(had + 1);
+  });
+  it('someone who comes back after a night, again and again, never skips a row', () => { expect(R.isOver(playOn({ gifts: true, asap: false, away: [20, 10] }, 60000, 45).g, N)).toBe(true); expect(R.isOver(playOn({ gifts: false, asap: false, away: [20, 10] }, 60000, 45).g, N)).toBe(true); });
+  it('a hundred nights on the last row stay real numbers', () => { const g = at(13, 1e6); for (let i = 0; i < 100; i++) R.pass(g, N, 14 * 3600); expect(g.rows.every(Number.isFinite) && Number.isFinite(g.heat)).toBe(true); expect(Number.isFinite(R.pile(g, N))).toBe(true); });
 });

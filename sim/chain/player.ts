@@ -47,12 +47,12 @@ function shop(p: Player, N: Numbers) {
   }
   for (let k = hi - 1; k >= lo; k--) if (R.canSpeed(g, N, k) && R.fastPrice(g, N, k) <= 0.5 * g.heat) R.speed(g, N, k);
 }
-/** Gifts: the cheapest on the list first, and only then the rows that are packed away. */
+/** Gifts: always the cheapest on the list. */
 function spend(p: Player, N: Numbers, how: Spend) {
   const { g } = p;
   for (let i = 0; i < 500; i++) {
     let at = -1, best = Infinity;
-    for (let k = 0; k < g.reached; k++) { const c = R.giftPrice(g, N, k) * (k < R.bottom(g, N) ? 3 : 1); if (c < best) { best = c; at = k; } }
+    for (let k = R.bottom(g, N); k < g.reached; k++) { const c = R.giftPrice(g, N, k); if (c < best) { best = c; at = k; } }
     if (at < 0) return;
     const gift: R.Gift = how === 'mix' ? (g.breed[at] > g.keep[at] ? 'keep' : 'breed') : how;
     if (!R.give(g, N, at, gift)) return;

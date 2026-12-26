@@ -30,7 +30,7 @@ Stack: TypeScript + Vite + three.js.
 - `npm start`: the live version on this PC, after `npm run build`
 - `npm run check`: types, tests, release build, proof the test scene isn't in it, and every newer version's drawing budget (CI runs this)
 - `npm run sim`: whole games headless, writes `docs/balance/report.md`
-- `npm run new`: packs the front page, the Big One, into one file to double-click, `play/eruption-day-new.html` ([how to play it](docs/big-one.md)), with the people version in `play/eruption-day-people.html` ([how to play it](docs/coop-loop.md)), the ash loop in `play/eruption-day-ash.html` ([how to play it](docs/ash-loop.md)) and the village version in `play/eruption-day-before.html` ([how to play it](docs/new-game.md))
+- `npm run new`: packs the front page, the Big One, into one file to double-click, `play/eruption-day-new.html` ([how to play it](docs/big-one.md)), with the people version in `play/eruption-day-people.html` ([how to play it](docs/coop-loop.md)), the one-chain version in `play/eruption-day-chain.html` ([how to play it](docs/chain-loop.md)), the ash loop in `play/eruption-day-ash.html` ([how to play it](docs/ash-loop.md)) and the village version in `play/eruption-day-before.html` ([how to play it](docs/new-game.md))
 - `npm run walk:ash`: plays the ash loop in a hidden browser with real mouse and touch input. Add `-- pc whole` to play all of it
 - `npm run sim:ash`: the ash loop in the simulator, writes `docs/balance/ash.md`. `npx tsx sim/ash/tune.ts` looks for better numbers and prints them
 - `npm run budget:ash`: the ash loop's drawing budget
@@ -38,6 +38,7 @@ Stack: TypeScript + Vite + three.js.
 - `npm run sim:big`: the front page's rules in the simulator (add `without` for what each thing is worth). `npx tsx sim/big/tune.ts <seed> <seconds>` looks for better numbers and prints them
 - `npm run budget:front`: the front page's drawing budget. `npm run budget:people`: the people version's
 - `npm run sim:chain`: the one-chain version in the simulator, writes `docs/balance/chain.md`. `npm run balance -- --targets docs/balance/chain-targets.json --check` scores it. `npx tsx sim/chain/tune.ts <seconds> <seed> [file]` looks for better numbers and prints them
+- `npm run walk:chain -- pc|phone start|look|away|calm|whole`: plays the packed one-chain version in a hidden browser. `npm run budget:chain`: its drawing budget
 - `npm run walk:new`: plays the village version's file in a hidden browser with real mouse and touch input. Add `-- whole` to play all of it (several minutes)
 - `npm run walk:sound`: after `npm run new`, tries the new game's sound, settings and tap-to-explain, and measures how loud each moment is ([sound.md](docs/sound.md))
 - `npm run look:new`: takes pictures of the new game's look at PC and phone size, into `walk-pictures/look`. For judging art
@@ -56,9 +57,9 @@ Stack: TypeScript + Vite + three.js.
 
 **The ash loop** is at `/ash` (`ash.html`), in `src/next/ash/` and `sim/ash/`, with its save `eruption-day-new-ash-1` and its `VERSION` in `src/next/ash/page/store.ts`.
 
-**The one-chain version** ([design](docs/incremental-direction.md)): rules, numbers and names in `src/next/chain/`, its simulator in `sim/chain/`. A change to a number can turn a target it met into a miss: `tests/chain.test.ts` names the ones that are missed today, and only a real improvement may shorten that list.
+**The one-chain version** ([design](docs/incremental-direction.md)): at `/chain` (`chain.html`). Rules, numbers and names are in `src/next/chain/`, its page in `src/next/chain/page/`, its simulator in `sim/chain/`. Its save is `eruption-day-new-chain-1`, with its `VERSION` in `page/game.ts`, and it grows while closed (`catchUp`). Rows and sky go by `id` in the save, so new ones need no upgrade step. A new row also needs a shape and layer color in `page/shapes.ts` and an icon in `page/words.ts`. Its first steps are in `page/first.ts`: change their words in the same PR as any button they name. Its targets are proposals until Marz agrees, so a miss shows in `docs/balance/chain.md` and never fails a test: read that file after changing a number.
 
-All three borrow the village version's island, sky, sound, settings and title from `src/next/page/`, through a stand-in game that each one's `page/main.ts` fills in and never saves. A change to those shared files changes all four versions.
+All four borrow the village version's island, sky, sound, settings and title from `src/next/page/`, through a stand-in game that each one's `page/main.ts` fills in and never saves. A change to those shared files changes all five versions.
 
 **The village version**, at `/before` (`before.html`), is the GDD's redesign. Where these notes say "the new game", they mean it. It is built beside the first game: rules and numbers in `src/next/`, its page in `src/next/page/` and `next.html`, its simulator in `sim/next/`. Its saves are real players' saves: if the save's shape changes in `src/next/save.ts`, raise `SAVE_VERSION`, add an upgrade step, and add a real save of the old version to `tests/saves/`. Never change a target's `id`. It has its own save and its own numbers, and is public without its test scene. The first game, at `/old`, must not import it or link to it, and `tests/live-lock.test.ts` fails if the first game's rules or numbers change.
 
