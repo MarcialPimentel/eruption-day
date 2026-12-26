@@ -24,7 +24,7 @@ const TALL = 0.42;
 /** How far out each step of the pile reaches: the more rows packed, the narrower the steps, so it never outgrows its place. */
 const stepOf = (k: number, packed: number) => { const wideAt = wide ? 2.75 : 1.5, top = wide ? 1.15 : 0.7, foot = Math.min(wideAt, top + (packed - 1) * (wide ? 0.62 : 0.36)); return packed < 2 ? top * 1.25 : foot - ((foot - top) * k) / (packed - 1); };
 /** Where the pile's count sits. */
-export const pileTop = (packed: number): V => { const P = pileAt(); return { x: P.x, y: P.y + packed * TALL + (wide ? 2.1 : 1.5), z: P.z }; };
+export const pileTop = (packed: number): V => { const P = pileAt(); return { x: P.x, y: P.y + packed * TALL + (wide ? 2.1 : 2.3), z: P.z }; };
 /** How much bigger than life everything stands, so a heap reads from this far away. */
 const BIG = () => (wide ? 1.85 : 1.35);
 /** Counts sit over their heaps. */
