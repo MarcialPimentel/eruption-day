@@ -68,8 +68,8 @@ export function pass(g: Game, N: Numbers, seconds: number, share = 1) {
   for (const m of open) g.ore[m] += dug / N.materials[m].hard;
   g.age += seconds; g.run += seconds;
 }
-/** The share of a stretch with the page shut or hidden that counts for growing and digging. A short look away counts in full (Marz, 2026-12-27: "slow growth while away, lightly"). */
-export const awayShare = (N: Numbers, seconds: number) => (seconds >= N.away.after ? N.away.rate : 1);
+/** The share of a stretch with the page shut or hidden that counts for growing and digging: the first minute in full, and the rest at the away rate, so a longer time away never earns less than a shorter one (Marz, 2026-12-27: "slow growth while away, lightly"). */
+export const awayShare = (N: Numbers, seconds: number) => (seconds > N.away.after ? (N.away.after + (seconds - N.away.after) * N.away.rate) / seconds : 1);
 /** Time with nobody there. */
 export function away(g: Game, N: Numbers, seconds: number) { pass(g, N, seconds, awayShare(N, seconds)); }
 

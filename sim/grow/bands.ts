@@ -4,6 +4,7 @@
  * how often the walls were full, how much Heat was spare, how much of it the forge took, and what coming back from a break is worth.
  */
 import type { Numbers } from '../../src/next/grow/numbers';
+import * as R from '../../src/next/grow/rules';
 import { clone, game, leave, play, PLANS, start, type Plan, type Run } from './player';
 
 /** How the pretend players are timed. There is no chance in the game, so the balance loop's three blocks of seeds are three sets of timings: tuned on the first, agreed by the second, checked on the third. */
@@ -70,4 +71,18 @@ export function measures(N: Numbers, t: Timing = TIMINGS.tuned, most = 12 * 60):
     'marz.wallsFull': wm.full, 'marz.spare': wm.spare, 'marz.forgeShare': fm.share, 'marz.forgeStages': fm.stages, 'marz.first5': bm.first5, 'marz.stayed': bm.stayed, 'marz.share': bm.share, 'marz.worth': bm.worth, 'marz.own5': own5(N, runs.marz), 'marz.minutes': runs.marz.won ? runs.marz.minutes : NaN, 'marz.eruptions': runs.marz.eruptions, 'marz.bigs': runs.marz.bigs,
   };
   return { flat, runs, back: b, backMarz: bm };
+}
+
+/** A kept save (tests/saves) as a game, by name, as the page reads it. Only what the rules need. */
+export function fromSave(N: Numbers, text: string): R.Game {
+  const f = JSON.parse(text).g, g = R.newGame(N), each = (list: { id: string }[], from: Record<string, number>, into: number[]) => list.forEach((r, k) => { into[k] = from?.[r.id] ?? 0; });
+  Object.assign(g, { heat: f.heat, ash: f.ash, magma: f.magma, wide: f.wide, tall: f.tall, best: f.best, eruptions: f.eruptions, age: f.age, bombs: f.bombs, bigs: f.bigs, tree: f.tree, run: f.run, broken: 1 + Math.max(-1, ...(f.sky as string[]).map((id) => N.sky.findIndex((s) => s.id === id))) });
+  each(N.rows, f.rows, g.rows); each(N.rows, f.bought, g.bought); each(N.diggers, f.dig, g.dig); each(N.diggers, f.dug, g.dug); each(N.materials, f.ore, g.ore); each(N.materials, f.blocks, g.blocks); return g;
+}
+/** A long time away from a kept save: what it earns, what breaks in the first five minutes back, and what staying and playing all that time would have done. Time away is one exact sum however long it is (rules.pass): nothing is capped or cut short. */
+export function longAway(N: Numbers, save: string, hours = 8, plan: Plan = PLANS.builder) {
+  const at = () => { const p = start(N, plan); Object.assign(p.g, fromSave(N, save)); return p; }, goes = at(), stays = at(), was = structuredClone(goes.g);
+  leave(goes, N, hours * 60); const back = structuredClone(goes.g); play(goes, N, plan, (p) => p.run.minutes >= 5);
+  play(stays, N, plan, (p) => p.run.minutes >= hours * 60, hours * 60);
+  return { heat: back.heat - was.heat, chickens: back.rows[0] - was.rows[0], rate: R.heatRate(back, N), was: was.broken, first5: goes.g.broken - was.broken, bigs5: goes.run.bigs, stayed: stays.g.broken - was.broken, stayedWon: stays.run.won, stayedMinutes: stays.run.minutes };
 }

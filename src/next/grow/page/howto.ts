@@ -9,9 +9,9 @@ const LINES: [string, string, string][] = [
   ['volcano', 'Erupt!', 'Burns the chickens that fit in the crater and the Heat the walls can hold. How high it goes is one times the other. Everything else stays. Press the volcano to hurry an eruption, unless it is breaking something.'],
   ['ash', 'Ash', 'Falls from every eruption, more the higher it went and the longer the volcano had to settle. Some lands as hot rocks to pick up. Ash hires diggers.'],
   ['digger', 'Digging', 'Press a seam to dig it. Diggers do it for you, at every open seam at once.'],
-  ['block-sand', 'The volcano', 'Build it a course at a time from what you dig. Each course fits more chickens and holds more Heat. The walls grow faster than the crater, so a bigger volcano wants more Heat behind it. Harder materials come from higher up, and some must be forged while the volcano is hot.'],
+  ['block-sand', 'The volcano', 'Build it a course at a time from what you dig. Each course fits more chickens and holds more Heat, and two courses double both. Harder materials come from higher up, and some must be forged while the volcano is hot.'],
   ['magma', 'The Big One', 'Throws in everything, and melts the volcano down into Magma. You start again from a sandcastle, with your diggers, your tree, and everything you have broken.'],
-  ['longer', 'Away', 'It keeps growing and digging while the game is closed, more slowly than when you are here.'],
+  ['longer', 'Away', 'It keeps growing and digging while the game is closed: at full speed for the first minute, then more slowly than when you are here.'],
 ];
 const box = () => document.getElementById('howto') as HTMLDialogElement;
 export const openHowto = () => { if (!box().open) box().showModal(); };

@@ -50,13 +50,15 @@ Allowed to change: body.tall (2–3.6), body.strength (30–240), materials.iron
 
 ## What was done with it (written by hand, 2026-12-27)
 
+**NOT APPLIED. None of the Heat numbers below are in the game.** After review the Studio Head held them for Marz. They are on the branch `claude/grow-heat-numbers`; the game keeps its old body and material numbers. Only the away rule shipped, and in a changed form: the first 60 seconds away count in full and the rest at half speed. The scores below were measured on that branch, with the earlier form of the away rule (a whole stretch of 60 seconds or more at the away rate), and are kept as the record of the proposal. Why held: the forge's share of Heat fell, and the numbers change the crater and walls of games under way.
+
 One pass only, by the Studio Head's word: a rework of how Heat is made may replace this soon.
 
 **The pass.** `npm run balance:grow`, 37 simulator runs. It tried the walls against the crater (`body.tall`), the starting walls (`body.strength`), what iron and comet iron cost to forge, and the away rate. There is no chance in the game, so its three blocks of seeds are three sets of player timings (`sim/grow/bands.ts`): it tuned on one, a second had to agree, and the table above is from the third.
 
-**Kept: `body.tall` 2 to 2.4** (and `body.wide` 2 to 1.67), with sand, basalt, iron and steel re-paced by `sim/grow/pace.ts`.
+**Proposed: `body.tall` 2 to 2.4** (and `body.wide` 2 to 1.67), with sand, basalt, iron and steel re-paced by `sim/grow/pace.ts`.
 
-**Not kept: comet iron's forge cost, 600M to 45.6B.** The loop wanted it for a gain of 0.03 in a score of 8: 76 times the cost for a forge share that goes from 0.05% to 0.3%. Too big a change for nothing a player would feel.
+**Left out of the proposal: comet iron's forge cost, 600M to 45.6B.** The loop wanted it for a gain of 0.03 in a score of 8: 76 times the cost for a forge share that goes from 0.05% to 0.3%. Too big a change for nothing a player would feel.
 
 **Picked by hand: `away.rate` 0.5.** The loop left it at 1, because with the walls changed the away band was already met on the timings it checked. Marz picked slowing, so four rates were measured once each on all three timings:
 
@@ -87,5 +89,5 @@ One pass only, by the Studio Head's word: a rework of how Heat is made may repla
 
 **Two things to know.**
 
-- **The product of the two halves is 4.008, not 4.** The loop's own run rounded `body.wide` to 1.67. With it at 1.6667 (product 4.000) the pace tool went wrong: it set iron, steel and comet iron to its limits, the builder finished in 1.55 hours and the player like Marz in 155 minutes, outside the limit. So the rounded pair is what was measured and what is in the game. Over a whole 60-course mountain it makes an eruption about 6% harder than a clean 4 would.
+- **The product of the two halves is 4.008, not 4.** The loop's own run rounded `body.wide` to 1.67. With it at 1.6667 (product 4.000) the pace tool went wrong: it set iron, steel and comet iron to its limits, the builder finished in 1.55 hours and the player like Marz in 155 minutes, outside the limit. So the rounded pair is what was measured and what is on the branch. Over a whole 60-course mountain it makes an eruption about 6% harder than a clean 4 would.
 - **The forge share fell.** The pace tool lowered steel's forge cost (23B to 7.5B Heat) to keep the comet on schedule, because Heat is now also wanted behind the walls. Raising what the forge takes and keeping the pace pull against each other with these knobs.

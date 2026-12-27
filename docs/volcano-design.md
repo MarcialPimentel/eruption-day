@@ -31,7 +31,7 @@ From the reference library: the **Architecture Effects** entry (a building that 
 | **Your hands** | Presses | Heat from the volcano, sand and ore from a seam, Ash from hot rocks | Nothing. Always there |
 | **Digging chain:** Digger ← Crew ← Mine ← Quarry | Ash | Every open seam at once, harder ones slower | Ash, so eruptions |
 | **Forge** | Ore, Heat, sometimes Ash | Blocks | The mountain must be holding enough Heat to melt that material |
-| **The volcano's body** | Sand, rock, blocks | Every course makes the crater fit more and the walls hold more. Two courses: 1.67 times the chickens and 2.4 times the Heat, so an eruption is still about 4 times as hard, and Heat is the short thing more often the bigger it gets (tuned 2026-12-27; until then two courses doubled both). (Until 2026-12-27 each course was wide or tall: Marz dropped the choice, Decision Log) | Ten courses of each material, in order. The next material opens by breaking something |
+| **The volcano's body** | Sand, rock, blocks | Every course makes the crater fit more and the walls hold more; two courses double both. (Until 2026-12-27 each course was wide or tall: Marz dropped the choice, Decision Log) | Ten courses of each material, in order. The next material opens by breaking something |
 | **Pressure** | Heat you hold | Height | What the walls hold |
 | **Eruption** | The chickens that fit, and the Heat the walls hold | Ash, hot rocks, and the next thing broken | The crater and the walls |
 | **Big One** | Everything alive, and the mountain | Magma | How big you built it |

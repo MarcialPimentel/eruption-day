@@ -57,7 +57,7 @@ export function load(now = Date.now()) {
   let s = null; try { const text = localStorage.getItem(SAVE); s = read(text); if (text && !s) localStorage.setItem(ASIDE, text); /* kept, never thrown away */ } catch { /* start fresh */ }
   if (!s) return restart(); restart(s.g, s.played, s.log, s.did); play.wall = s.at || now; catchUp(now);
 }
-/** Lets the time since the last look at the clock pass, all at once. A minute or more away grows and digs at the away rate (rules.away). A clock set back counts as no time. */
+/** Lets the time since the last look at the clock pass, all at once. Past the first minute away it grows and digs at the away rate (rules.away). A clock set back counts as no time. */
 export function catchUp(now = Date.now()) {
   const { g, N } = play, s = (now - play.wall) / 1000; play.wall = now; if (!(s > 0) || R.isOver(g, N)) return;
   const rows = [...g.rows], ore = [...g.ore], heat = g.heat, share = R.awayShare(N, s); R.away(g, N, s);
@@ -66,7 +66,7 @@ export function catchUp(now = Date.now()) {
   // Two looks away in a row are told as one.
   const was = play.back, add = <T extends { n: number }>(list: T[], old: T[] | undefined, same: (a: T, b: T) => boolean) => list.map((x) => ({ ...x, n: x.n + (old?.find((y) => same(x, y))?.n ?? 0) }));
   play.back = { seconds: s + (was?.seconds ?? 0), share: (s * share + (was ? was.seconds * was.share : 0)) / (s + (was?.seconds ?? 0)), heat: g.heat - heat + (was?.heat ?? 0), rows: add(grew, was?.rows, (a, b) => a.k === b.k), ore: add(dug, was?.ore, (a, b) => a.m === b.m) };
-  write(`AWAY ${F.clock(s)}${share < 1 ? ` at ${Math.round(share * 100)}% speed` : ''}: +${count(g.heat - heat)} heat${grew.length ? `, +${grew.map((x) => several(N, 'rows', x.k, x.n)).join(', +')}` : ''}${dug.length ? `, dug ${dug.map((x) => `${count(x.n)} ${MATERIAL[N.materials[x.m].id].ore.toLowerCase()}`).join(', ')}` : ''}`); save();
+  write(`AWAY ${F.clock(s)}${share < 1 ? `, at ${Math.round(N.away.rate * 100)}% speed after the first ${F.clock(N.away.after)}` : ''}: +${count(g.heat - heat)} heat${grew.length ? `, +${grew.map((x) => several(N, 'rows', x.k, x.n)).join(', +')}` : ''}${dug.length ? `, dug ${dug.map((x) => `${count(x.n)} ${MATERIAL[N.materials[x.m].id].ore.toLowerCase()}`).join(', ')}` : ''}`); save();
 }
 const hop = (what: string) => { play.fresh = { what, at: 0 }; };
 

@@ -56,11 +56,18 @@ describe('grow the volcano: time away', () => {
     G.restart(MOMENTS['Rock pile'](N)); const at = play.wall, open = structuredClone(play.g); G.save(); R.away(open, N, 8 * 3600); G.restart(); G.load(at + 8 * 3.6e6);
     expect(play.g.heat).toBeCloseTo(open.heat, -3); expect(play.g.rows).toEqual(open.rows); expect(play.g.ore).toEqual(open.ore); expect(play.back!.seconds).toBeCloseTo(8 * 3600); expect(play.back!.ore.length).toBeGreaterThan(0); const heat = play.g.heat; G.load(at + 8 * 3.6e6); expect(play.g.heat).toBe(heat);
   });
-  it('counts a minute or more away at the away rate, the mountain\'s rest in full, and says so', () => {
+  it('counts the first minute away in full and the rest at the away rate, the mountain\'s rest in full, and says so', () => {
     const slow = { ...N, away: { rate: 0.5, after: 60 } }, a = MOMENTS['Rock pile'](N), b = structuredClone(a), c = structuredClone(a); a.age = b.age = c.age = 0;
-    R.away(a, slow, 600); R.pass(b, slow, 300); expect(a.heat).toBeCloseTo(b.heat, 6); expect(a.rows).toEqual(b.rows); expect(a.ore).toEqual(b.ore); expect(a.age).toBe(600); expect(b.age).toBe(300);
-    R.away(c, slow, 59); const d = MOMENTS['Rock pile'](N); d.age = 0; R.pass(d, slow, 59); expect(c).toEqual(d); expect(R.awayShare(slow, 59)).toBe(1); expect(R.awayShare(slow, 60)).toBe(0.5);
-    const was = play.N; play.N = slow; try { G.restart(MOMENTS['Rock pile'](slow)); G.catchUp(play.wall + 600e3); expect(play.back!.share).toBeCloseTo(0.5); expect(G.logText()).toMatch(/AWAY 10:00 at 50% speed/); } finally { play.N = was; G.restart(); }
+    R.away(a, slow, 600); R.pass(b, slow, 60 + 540 / 2); expect(a.heat).toBeCloseTo(b.heat, 6); a.rows.forEach((n, k) => expect(n).toBeCloseTo(b.rows[k], 6)); a.ore.forEach((n, m) => expect(n).toBeCloseTo(b.ore[m], 6)); expect(a.age).toBe(600); expect(b.age).toBe(330);
+    R.away(c, slow, 59); const d = MOMENTS['Rock pile'](N); d.age = 0; R.pass(d, slow, 59); expect(c).toEqual(d); expect(R.awayShare(slow, 60)).toBe(1); expect(R.awayShare(slow, 120)).toBeCloseTo(0.75); expect(R.awayShare(slow, 36000)).toBeCloseTo(0.5, 2);
+    const was = play.N; play.N = slow; try { G.restart(MOMENTS['Rock pile'](slow)); G.catchUp(play.wall + 600e3); expect(play.back!.share).toBeCloseTo(0.55); expect(G.logText()).toMatch(/AWAY 10:00, at 50% speed after the first 1:00/); } finally { play.N = was; G.restart(); }
+  });
+  it('never earns less for a longer time away than for a shorter one', () => {
+    const gaps = [1, 30, 58, 59, 59.9, 60, 60.1, 61, 62, 90, 120, 600, 1996, 3600, 8 * 3600, 86400, 30 * 86400];
+    for (const rate of [N.away.rate, 0.01, 0.5, 1]) for (const moment of ['Rock pile', 'The Moon', 'Steel mountain']) {
+      const M = { ...N, away: { ...N.away, rate } }; let last: R.Game | null = null;
+      for (const s of gaps) { const g = MOMENTS[moment](M); R.away(g, M, s); if (last) { expect(g.heat, `${moment} ${s}s`).toBeGreaterThanOrEqual(last.heat); g.rows.forEach((n, k) => expect(n, `${moment} ${s}s row ${k}`).toBeGreaterThanOrEqual(last!.rows[k])); g.ore.forEach((n, m) => expect(n, `${moment} ${s}s ore ${m}`).toBeGreaterThanOrEqual(last!.ore[m])); expect(g.age).toBeGreaterThan(last.age); } last = g; }
+    }
   });
   it('a clock set back costs nothing and gives nothing, and a short look away says nothing', () => { G.restart(MOMENTS['Rock pile'](N)); const g = structuredClone(play.g), at = play.wall; G.catchUp(at - 1e9); expect(play.g).toEqual(g); G.catchUp(at - 1e9 + 20000); expect(play.back).toBeNull(); expect(play.g.heat).toBeGreaterThan(g.heat); });
   it('writes the first eruption with no time before it, and a course with no wide or tall', () => {
