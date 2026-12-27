@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { world as W } from '../../page/look';
 import type { Mountain } from '../../page/layout';
 import type { Cast } from '../../page/world';
+import { sender } from '../../page/world/sent';
 import { clamp, noise } from '../../page/world/shapes';
 import * as R from '../rules';
 import { play } from './game';
@@ -55,8 +56,8 @@ export function makeCast(canvas: HTMLCanvasElement) {
   const cast = (scene: THREE.Scene, eyeOf: THREE.PerspectiveCamera): Cast => {
     camera = eyeOf; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), turned = new THREE.Euler(), p3 = new THREE.Vector3(), s3 = new THREE.Vector3(), skin = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), tint = new THREE.Color();
     const many = (geometry: THREE.BufferGeometry, max: number, material: THREE.Material = skin) => {
-      const mesh = new THREE.InstancedMesh(geometry, material, max); mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(mesh); mesh.count = 0;
-      return { mesh, put(x: number, y: number, z: number, size: number, turn = 0, tall = size, tip = 0, ink?: string) { if (mesh.count >= max) return; if (ink) mesh.setColorAt(mesh.count, tint.set(ink)); mesh.setMatrixAt(mesh.count++, m4.compose(p3.set(x, y, z), q.setFromEuler(turned.set(tip, turn, tip * 0.7)), s3.set(size, tall, size))); } };
+      const mesh = new THREE.InstancedMesh(geometry, material, max); mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(mesh); mesh.count = 0; const to = sender(mesh);
+      return { mesh, /** Sends what changed this frame, and nothing if nothing did. */ send: () => to.send(), put(x: number, y: number, z: number, size: number, turn = 0, tall = size, tip = 0, ink?: string) { if (mesh.count >= max) return; if (ink) to.ink(mesh.count, tint.set(ink)); to.place(mesh.count++, m4.compose(p3.set(x, y, z), q.setFromEuler(turned.set(tip, turn, tip * 0.7)), s3.set(size, tall, size))); } };
     };
     const rows = play.N.rows.map((r) => many(SHAPES[r.id](), MOST.heap + 46)), men = many(digger(), 24);
     // The courses: one cut ring each, a little narrower at its top than its foot, so the whole stands in steps like a castle of sand. A dark line lies under each.
@@ -110,7 +111,7 @@ export function makeCast(canvas: HTMLCanvasElement) {
         if (hot > 0.03) models.spark.put(M.x, M.height + 0.2 + 0.6 * hot ** 0.5, M.z, (0.5 + hot * 0.9) * Math.max(1, M.crater), t, 0.7);
         if (!stage && g.rows[0] >= 1) { const a = heapAt(0), w = Math.min(12, 2 + Math.round(1.3 * Math.log10(1 + g.rows[0]))); for (let i = 0; i < w; i++) { const p = (t * 0.3 + noise(i + 11)) % 1, side = (noise(i) - 0.5) * 1.6; models.ember.put(a.x + side + (M.x - a.x) * p, 0.4 + p * p * (M.height - 0.2), a.z + (M.z + M.base * 0.3 - a.z) * p, 0.14 * Math.min(1, 7 * p, 7 * (1 - p)) + 0.03); } }
         if (!stage) models.pool.skin.opacity = 0.5 * night;
-        for (const r of [...rows, men, course, line, ore]) { r.mesh.visible = r.mesh.count > 0; r.mesh.instanceMatrix.needsUpdate = true; if (r.mesh.instanceColor) r.mesh.instanceColor.needsUpdate = true; }
+        for (const r of [...rows, men, course, line, ore]) { r.mesh.visible = r.mesh.count > 0; r.send(); }
       },
     };
   };
