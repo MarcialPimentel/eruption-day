@@ -25,7 +25,7 @@ const line = (words: string) => { play.log.push(`${F.clock(play.played).padStart
 export const write = (words: string) => { const { stoke, dig } = play.taps; if (stoke + dig > 0) { line(`pressed the volcano ${stoke} times and dug ${dig} times`); play.taps = { stoke: 0, dig: 0 }; } line(words); };
 export const logText = () => { const { g, N } = play; return [`Eruption Day, grow the volcano. Played ${F.clock(play.played)}, ${g.eruptions} eruptions, ${g.bigs} Big Ones, ${g.broken} of ${N.sky.length} broken.`, now(), ...play.log].join('\n'); };
 /** How things stand, for the top of the log. */
-export const now = () => { const { g, N } = play; return `Now: ${count(g.heat)} heat (+${few(R.heatRate(g, N))}/s), ${count(g.ash)} ash, ${g.magma} magma. ${have()}. Volcano: ${g.wide} wide and ${g.tall} tall, fits ${count(R.sizeOf(g, N))}, holds ${count(R.strength(g, N))}. Diggers: ${N.diggers.map((_, k) => k).filter((k) => g.dig[k] >= 1).map((k) => several(N, 'dig', k, g.dig[k])).join(', ') || 'none'}. Tree: ${g.tree.map((id) => TREE[id].name).join(', ') || 'none'}.`; };
+export const now = () => { const { g, N } = play; return `Now: ${count(g.heat)} heat (+${few(R.heatRate(g, N))}/s), ${count(g.ash)} ash, ${g.magma} magma. ${have()}. Volcano: ${R.courses(g)} courses, fits ${count(R.sizeOf(g, N))}, holds ${count(R.strength(g, N))}. Diggers: ${N.diggers.map((_, k) => k).filter((k) => g.dig[k] >= 1).map((k) => several(N, 'dig', k, g.dig[k])).join(', ') || 'none'}. Tree: ${g.tree.map((id) => TREE[id].name).join(', ') || 'none'}.`; };
 export const have = () => play.N.rows.map((_, k) => k).filter((k) => play.g.rows[k] >= 1).map((k) => several(play.N, 'rows', k, play.g.rows[k])).join(', ') || 'nothing alive yet';
 export function restart(g: R.Game = R.newGame(play.N), played = 0, log: string[] = [], did: string[] = []) { Object.assign(play, { g, played, log, did, show: null, back: null, news: [], wall: Date.now(), fresh: { what: '', at: 9 }, sounds: [], pops: [], taps: { stoke: 0, dig: 0 } }); }
 
@@ -78,15 +78,15 @@ export function buy(l: Line, k: number): boolean {
 export function stoke(): boolean { const { g, N } = play; if (play.show || R.isOver(g, N)) return false; const n = R.stoke(g, N); play.taps.stoke++; did('stoke'); play.sounds.push('stoke'); play.pops.push({ at: 'volcano', words: `+${few(n)}` }); return true; }
 export function dig(m: number): boolean { const { g, N } = play; if (R.isOver(g, N)) return false; const n = R.digUp(g, N, m); if (!n) return false; play.taps.dig++; did('dig'); hop(`seam.${m}`); play.sounds.push('dig'); play.pops.push({ at: `seam.${m}`, words: `+${few(n)}` }); return true; }
 export function pick(i: number): boolean { const n = R.pick(play.g, i); if (!n) return false; did('pick'); play.sounds.push('pick'); play.pops.push({ at: 'rock', words: `+${count(n)} Ash` }); write(`picked up a hot rock, +${count(n)} ash`); return true; }
-export function build(shape: R.Shape): boolean {
-  const { g, N } = play, m = R.nextMaterial(g, N); if (!R.build(g, N, shape)) return false;
-  did('build', shape); hop('body'); play.sounds.push('build'); write(`built course ${R.courses(g)} ${shape}, of ${MATERIAL[N.materials[m].id].name.toLowerCase()}. Fits ${count(R.sizeOf(g, N))}, holds ${count(R.strength(g, N))}`); save(); return true;
+export function build(): boolean {
+  const { g, N } = play, m = R.nextMaterial(g, N); if (!R.build(g, N)) return false;
+  did('build'); hop('body'); play.sounds.push('build'); write(`built course ${R.courses(g)}, of ${MATERIAL[N.materials[m].id].name.toLowerCase()}. Fits ${count(R.sizeOf(g, N))}, holds ${count(R.strength(g, N))}`); save(); return true;
 }
 export function forge(m: number): boolean { const { g, N } = play, n = R.forge(g, N, m); if (!n) return false; did('forge'); hop('forge'); play.sounds.push('forge'); write(`forged ${count(n)} ${MATERIAL[N.materials[m].id].name.toLowerCase()}, ${count(g.heat)} heat left`); save(); return true; }
 export function grow(id: string): boolean { const { g, N } = play; if (!R.growTree(g, N, id)) return false; did('tree'); play.sounds.push('tree'); write(`grew ${TREE[id].name} on the tree, ${g.magma} magma left`); save(); return true; }
 function shown(r: R.Report, was: { broken: number; wide: number; tall: number; age: number; rows: number[] }, seconds: number) {
   const { N } = play; play.show = { at: 0, seconds, report: r, broken: was.broken, wide: was.wide, tall: was.tall, rows: was.rows }; play.news = []; play.back = null; play.sounds.push(r.big ? 'big' : 'erupt');
-  write(`${r.big ? 'THE BIG ONE' : 'ERUPTED'} ${F.height(r.height)} after ${F.clock(was.age)}: ${count(r.load)} ${r.big ? 'of everything' : 'chickens'} and ${count(r.pressure)} heat went in. ${r.big ? `+${r.magma} magma` : `+${count(r.ash)} ash`}`);
+  write(`${r.big ? 'THE BIG ONE' : 'ERUPTED'} ${F.height(r.height)}${was.age < 9e5 ? ` after ${F.clock(was.age)}` : ''}: ${count(r.load)} ${r.big ? 'of everything' : 'chickens'} and ${count(r.pressure)} heat went in. ${r.big ? `+${r.magma} magma` : `+${count(r.ash)} ash`}`);
   if (r.broke !== null) write(`BROKE ${SKY[N.sky[r.broke].id].the}`); save();
 }
 export function erupt(): boolean {

@@ -35,7 +35,7 @@ describe('grow the volcano: saves', () => {
     G.restart(MOMENTS['Big One ready'](N)); expect(G.bigOne()).toBe(true); G.step(1.5); G.hurry(); expect(play.show!.at).toBe(1.5); rest(); rest(); expect(play.show).toBeNull(); expect(play.g.magma).toBeGreaterThan(0);
   });
   it('the log to copy says how things stand, then every choice in order', () => {
-    G.restart(MOMENTS['Rock pile'](N)); G.dig(0); G.build('tall'); G.buy('rows', 0); G.buy('dig', 0); const lines = G.logText().split('\n');
+    G.restart(MOMENTS['Rock pile'](N)); G.dig(0); G.build(); G.buy('rows', 0); G.buy('dig', 0); const lines = G.logText().split('\n');
     expect(lines[1]).toMatch(/^Now: .* heat.*, .* ash/); expect(lines.slice(2)).toEqual(play.log); expect(lines.slice(2).join()).toMatch(/built course.*bought.*bought/);
   });
   it('an eruption cut short is already paid for', () => { G.restart(MOMENTS['Ready to erupt'](N)); expect(G.erupt()).toBe(true); expect(G.erupt()).toBe(false); const now = structuredClone(play.g), at = play.wall; G.restart(); G.load(at); expect(play.g).toEqual(now); expect(play.g.broken).toBe(1); });
@@ -47,6 +47,10 @@ describe('grow the volcano: time away', () => {
     expect(play.g.heat).toBeCloseTo(open.heat, -3); expect(play.g.rows).toEqual(open.rows); expect(play.g.ore).toEqual(open.ore); expect(play.back!.seconds).toBeCloseTo(8 * 3600); expect(play.back!.ore.length).toBeGreaterThan(0); const heat = play.g.heat; G.load(at + 8 * 3.6e6); expect(play.g.heat).toBe(heat);
   });
   it('a clock set back costs nothing and gives nothing, and a short look away says nothing', () => { G.restart(MOMENTS['Rock pile'](N)); const g = structuredClone(play.g), at = play.wall; G.catchUp(at - 1e9); expect(play.g).toEqual(g); G.catchUp(at - 1e9 + 20000); expect(play.back).toBeNull(); expect(play.g.heat).toBeGreaterThan(g.heat); });
+  it('writes the first eruption with no time before it, and a course with no wide or tall', () => {
+    G.restart(); play.g.rows[0] = 2; play.g.heat = 60; G.erupt(); play.g.broken = 2; play.g.ore[0] = 1e3; G.build(); const log = G.logText();
+    expect(log).toMatch(/ERUPTED [^\n]*: 2 chickens/); expect(log).not.toMatch(/ERUPTED [^\n]* after /); expect(log).toMatch(/built course 1, of sand/); expect(log).toMatch(/Volcano: 1 courses/);
+  });
   it('never erupts, builds or spends for you', () => { G.restart(MOMENTS['Big One ready'](N)); const g = structuredClone(play.g); G.catchUp(play.wall + 30 * 86400e3); expect([play.g.eruptions, play.g.bigs, play.g.wide, play.g.tall, play.g.ash, play.g.broken]).toEqual([g.eruptions, g.bigs, g.wide, g.tall, g.ash, g.broken]); });
   it('stops when everything is broken', () => { G.restart(MOMENTS['The end'](N)); const g = structuredClone(play.g); G.catchUp(play.wall + 1e8); rest(); expect(play.g).toEqual(g); });
 });
@@ -54,7 +58,7 @@ describe('grow the volcano: time away', () => {
 describe('grow the volcano: first steps', () => {
   const finish: Record<string, () => void> = {
     stoke: () => { G.stoke(); }, chicken: () => { play.g.heat = 50; G.buy('rows', 0); }, erupt: () => { play.g.rows[0] = 12; play.g.heat = 40; G.erupt(); }, row: () => { play.g.rows[0] = 1e4; play.g.heat = 1e5; G.buy('rows', 1); },
-    dig: () => { play.g.broken = 2; G.dig(0); }, build: () => { play.g.ore[0] = 1e3; G.build('wide'); }, pick: () => { play.g.bombs = [4]; G.pick(0); }, digger: () => { play.g.ash = 1e3; G.buy('dig', 0); },
+    dig: () => { play.g.broken = 2; G.dig(0); }, build: () => { play.g.ore[0] = 1e3; G.build(); }, pick: () => { play.g.bombs = [4]; G.pick(0); }, digger: () => { play.g.ash = 1e3; G.buy('dig', 0); },
     forge: () => { const m = N.materials.findIndex((_, i) => R.forged(N, i)); play.g.broken = N.sky.length - 1; play.g.heat = 1e30; play.g.ash = 1e9; play.g.ore = play.g.ore.map(() => 1e9); G.forge(m); },
     big: () => { G.restart(MOMENTS['Big One ready'](N), 0, [], play.did); G.bigOne(); }, tree: () => { play.g.magma = 99; G.grow(N.tree.find((t) => !t.needs)!.id); }, leave: () => { G.did('leave'); },
   };

@@ -35,7 +35,7 @@ if (part === 'start') {
   await tap('#erupt'); await wait(900); await shot('5-pouring'); if (phone) check((await share()) === 1 && !(await page.locator('#top').isVisible()), 'the eruption has the whole page'); await wait(1600); await shot('6-up'); await done(); await wait(500); await shot('7-news');
   const b = await g(); check(b.broken === 1 && b.eruptions === 1, 'it breaks the dragonfly'); check((await page.locator('#news').innerText()).includes('Coops'), 'and says coops are new');
   await jump('Sand to dig'); await page.evaluate(() => { (window as any).__grow.play.did = ['stoke', 'chicken', 'erupt', 'row']; }); await wait(900); check(/dig/.test(await hint()) && await page.locator('[data-seam=sand].here').isVisible(), 'the sand is marked to dig'); await shot('8-sand');
-  const ore = (await g()).ore[0]; await tap('[data-seam=sand]'); check((await g()).ore[0] > ore, 'a press digs sand'); await wait(300); check(/course/.test(await hint()), 'then building is explained'); await bring('body'); await wait(200); await shot('9-build'); await tap('[data-build=tall]'); check((await g()).tall === 1, 'and a course can be built'); await wait(1200); await shot('10-built');
+  const ore = (await g()).ore[0]; await tap('[data-seam=sand]'); check((await g()).ore[0] > ore, 'a press digs sand'); await wait(300); check(/course/.test(await hint()), 'then building is explained'); await bring('body'); await wait(200); await shot('9-build'); await tap('[data-build]'); { const b = await g(); check(b.wide + b.tall === 1, 'and a course can be built'); } await wait(1200); await shot('10-built');
   const ash = (await g()).ash; await tap('[data-rock="0"]'); check((await g()).ash > ash, 'a hot rock gives its Ash'); await bring('dig'); await wait(200); await tap('[data-dig=digger] .buy'); check((await g()).dig[0] >= 1, 'Ash hires a digger'); const o = (await g()).ore[0]; await wait(2500); check((await g()).ore[0] > o, 'who digs by themselves'); await shot('11-digger');
   const before = await g(); await page.reload(); await ready(); await wait(300); const after = await g(); check(after.tall === before.tall && after.broken === before.broken && after.dig[0] === before.dig[0], 'a reload keeps the game'); await shot('12-carry-on'); await page.keyboard.press('Enter'); await wait(300);
   await tap('#settings-key'); await wait(300); await tap('#settings .howto'); await wait(300); check(await page.locator('#howto').isVisible(), 'How to play opens from Settings'); await shot('13-howto'); await tap('#howto .close');
@@ -76,8 +76,9 @@ if (part === 'whole') {
   // If the page ever stops answering, say where it was.
   const cdp = await page.context().newCDPSession(page); await cdp.send('Debugger.enable'); let hung = false;
   while (Date.now() < until && !hung && !(await page.locator('#ending').isVisible({ timeout: 5000 }).catch(() => false))) {
-    const turn = page.evaluate(() => {
-      const c = (window as any).__grow, { play, R } = c, press = (s: string) => { const b = document.querySelector<HTMLButtonElement>(s); if (b && !b.disabled && !b.hidden) { b.click(); return true; } return false; };
+    // The page redraws its buttons between these bursts, not inside them, so a button greyed out at the start of a burst stays greyed out for all 40 rounds. GROW_EYES=live presses it anyway and lets the game's own rules refuse: what a person sees, since their screen redraws every frame.
+    const turn = page.evaluate((live) => {
+      const c = (window as any).__grow, { play, R } = c, press = (s: string) => { const b = document.querySelector<HTMLButtonElement>(s); if (b && (live || (!b.disabled && !b.hidden))) { b.click(); return true; } return false; };
       for (let round = 0; round < 40; round++) {
         if (play.show) { c.step(6); continue; } const { g, N } = play; if (R.isOver(g, N)) return;
         for (const t of N.tree) if (R.canGrow(g, N, t.id)) { document.querySelector<HTMLButtonElement>(`#tree [data-tree=${t.id}]`)!.click(); }
@@ -87,7 +88,7 @@ if (part === 'whole') {
         const m = R.nextMaterial(g, N), stuck = m < 0 || !R.opened(g, N, N.materials[m].opens); if (R.canBig(g, N) && (stuck || R.courses(g) >= 20 + 4 * g.bigs) && g.run > 600) { c.bigOne(); continue; }
         for (const s of R.seams(g, N)) for (let i = 0; i < 3; i++) press(`[data-seam=${N.materials[s].id}]`);
         N.materials.forEach((x: { id: string }, i: number) => { if (i === m && R.forged(N, i)) press(`[data-forge=${x.id}]`); });
-        if (R.canBuild(g, N)) { const why = R.held(g, N); press(`[data-build=${why === 'crater' || (why !== 'walls' && g.wide <= g.tall) ? 'wide' : 'tall'}]`); continue; }
+        if (R.canBuild(g, N)) { press('[data-build]'); continue; }
         for (let k = N.diggers.length - 1; k >= 0; k--) press(`[data-dig=${N.diggers[k].id}] .buy`);
         // Heat is held back for the forge once the volcano is hot enough to forge the next course.
         const saving = m >= 0 && R.forged(N, m) && R.opened(g, N, N.materials[m].opens) && g.ore[R.seamOf(N, m)] >= R.recipe(g, N, m).ore; let did = false;
@@ -95,7 +96,7 @@ if (part === 'whole') {
         if (R.canErupt(g, N) && g.age > R.settle(g, N) && R.ashFor(g, N) >= 1 && R.held(g, N) !== 'heat') { press('#erupt'); continue; }
         for (let i = 0; i < 5; i++) c.stoke(); c.step(did ? 8 : 40);
       }
-    }).then(() => true);
+    }, process.env.GROW_EYES === 'live').then(() => true);
     if (!(await Promise.race([turn, new Promise<boolean>((r) => setTimeout(() => r(false), 20000))]))) { hung = true; cdp.once('Debugger.paused', (p) => console.log(`The page stopped answering in:\n${p.callFrames.slice(0, 8).map((x) => `  ${x.functionName || '(top)'} at ${x.location.lineNumber}:${x.location.columnNumber}`).join('\n')}`)); await cdp.send('Debugger.pause'); await new Promise((r) => setTimeout(r, 3000)); check(false, 'the page keeps answering'); await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 4000))]); process.exit(1); }
     await wait(15);
     const now = await g(); if (now.broken + now.bigs * 100 !== seen) { seen = now.broken + now.bigs * 100; console.log(`  ${(now.played / 60).toFixed(0)} min: ${now.broken} broken, ${now.bigs} Big Ones, ${now.wide} wide ${now.tall} tall, ${now.eruptions} eruptions`); }

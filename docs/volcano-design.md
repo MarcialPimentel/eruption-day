@@ -31,7 +31,7 @@ From the reference library: the **Architecture Effects** entry (a building that 
 | **Your hands** | Presses | Heat from the volcano, sand and ore from a seam, Ash from hot rocks | Nothing. Always there |
 | **Digging chain:** Digger ← Crew ← Mine ← Quarry | Ash | Every open seam at once, harder ones slower | Ash, so eruptions |
 | **Forge** | Ore, Heat, sometimes Ash | Blocks | The mountain must be holding enough Heat to melt that material |
-| **The volcano's body** | Sand, rock, blocks | A **wide** course doubles what the crater fits. A **tall** course doubles what the walls hold | Ten courses of each material, in order. The next material opens by breaking something |
+| **The volcano's body** | Sand, rock, blocks | Every course makes the crater fit more and the walls hold more; two courses double both. (Until 2026-12-27 each course was wide or tall: Marz dropped the choice, Decision Log) | Ten courses of each material, in order. The next material opens by breaking something |
 | **Pressure** | Heat you hold | Height | What the walls hold |
 | **Eruption** | The chickens that fit, and the Heat the walls hold | Ash, hot rocks, and the next thing broken | The crater and the walls |
 | **Big One** | Everything alive, and the mountain | Magma | How big you built it |
@@ -64,7 +64,7 @@ No glove. Seagull, plane, space station and the sky's edge are all in.
 ## The player's decisions
 
 - **Every eruption:** now, or hold for more Heat behind it? The mountain needs time to gather itself after each one (45 seconds for sand, longer for bigger ones), and an eruption before that pays almost no Ash.
-- **Every course:** wide or tall? A flock too big for the crater wants wide. Heat you can't fit behind the walls wants tall.
+- ~~**Every course:** wide or tall?~~ Dropped on 2026-12-27. In Marz's run the crater and the walls were both full in 29 of 32 eruptions, so the choice changed nothing.
 - **Every pile of Heat:** living things, the forge, or pressure.
 - **Every pile of Ash:** more diggers, or keep it for steel.
 - **The Big One:** now, for the Magma this mountain is worth, or after a few more courses? Each course is worth more than the last.
@@ -81,7 +81,7 @@ A press during an eruption hurries it, but never one that breaks something.
 
 ## The volcano's growth, and the zoom
 
-- Every course is drawn on the mountain in its material, wide ones as a broader step and tall ones as a higher one. Your choices are its shape.
+- Every course is drawn on the mountain in its material. Its foot and its height grow by turns.
 - The camera pulls back as it grows. Each material is a size of its own: sandcastle, rock pile, basalt cone, iron peak, steel mountain, comet-iron giant.
 - **Zoom in and out** with the wheel, a pinch, or the two buttons. Zoomed in, the first sandcastle and its chickens are still there at the foot.
 
@@ -118,7 +118,7 @@ Jupiter is the last thing in the sky. Breaking it takes a mountain of comet iron
 | "the lack of a talent tree from magma or otherwise was a miss" | The Magma tree, 14 branches |
 | "the volcano scaling in size ... to then zoom in an out of the previous tiers" | Six sizes, a camera that pulls back, and a zoom |
 | "there's just notihng for me to do right now" | Stoking, digging and hot rocks. The simulator's longest stretch with nothing to buy is about 5 minutes |
-| "I like that players are presented somewhat of a choice between keep or breed" | Wide or tall, every course |
+| "I like that players are presented somewhat of a choice between keep or breed" | Wide or tall, every course. Dropped on 2026-12-27: it wasn't a real choice. A real one is still owed |
 | "vent heat to forge which means not erupting" | Forging spends the same Heat that would be pressure, and only works while the mountain is hot enough |
 | "erupt a lot to get a lot of ash to build up the inferastructure" | Ash hires diggers, and nothing else does |
 | "avoid having NGUidles's 10 different systems. especially to begin with" | Three things on screen at the start. The rest open one at a time |
