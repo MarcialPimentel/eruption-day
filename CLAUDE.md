@@ -41,6 +41,7 @@ Stack: TypeScript + Vite + three.js.
 - `npm run walk:chain -- pc|phone start|look|skip|steady|away|calm|whole`: plays the packed one-chain version in a hidden browser. `npm run budget:chain`: its drawing budget
 - `npm run sim:grow`: growing the volcano in the simulator, writes `docs/balance/grow.md`. `npm run balance:grow -- --check` scores it against `docs/balance/grow-targets.json`; without `--check` it also searches and writes `docs/balance/grow-loop.md`. `npx tsx sim/grow/tune.ts <changes.json> --write` puts a set of changes into the game's numbers, with everything that has to follow
 - `npm run walk:grow -- pc|phone start|look|skip|away|calm|whole|progress`: plays the packed grow-the-volcano version in a hidden browser. `npm run budget:grow`: its drawing budget
+- `npm run soak:grow -- minutes=20 [twin] [log=2000] [big]`: leaves the packed grow-the-volcano version playing in a hidden browser and writes down every 30 seconds what could grow or slow (memory, what the graphics card holds and is sent, lists, frame times), into `walk-pictures/grow/soak-<name>.json`. One at a time: it is a heavy job
 - `npm run walk:new`: plays the village version's file in a hidden browser with real mouse and touch input. Add `-- whole` to play all of it (several minutes)
 - `npm run walk:sound`: after `npm run new`, tries the new game's sound, settings and tap-to-explain, and measures how loud each moment is ([sound.md](docs/sound.md))
 - `npm run look:new`: takes pictures of the new game's look at PC and phone size, into `walk-pictures/look`. For judging art

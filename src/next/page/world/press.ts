@@ -55,6 +55,7 @@ export class PressPass extends Pass {
         gl_FragColor = vec4(mix(lin, ${glsl(W.ink)}, ink), 1.0);
       }`,
   }));
+  dispose() { (this.quad.material as THREE.Material).dispose(); this.quad.dispose(); }
   render(renderer: THREE.WebGLRenderer, writeBuffer: THREE.WebGLRenderTarget, readBuffer: THREE.WebGLRenderTarget) {
     this.uniforms.tColor.value = readBuffer.texture; this.uniforms.tDepth.value = readBuffer.depthTexture; this.uniforms.uRes.value.set(readBuffer.width, readBuffer.height);
     renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer); this.quad.render(renderer);

@@ -43,5 +43,5 @@ export function makeLight(scene: THREE.Scene, shadowMap = 2048) {
     fire.position.set(g.x, g.height + 3 + h.heat * 6, g.z + g.crater + 1); // The fire's light falls off with distance, so the mountain and the nearest trees take it and the beach barely does.
     fire.intensity = h.charge * 90 + h.heat * 380;
   }
-  return { update, seaLight: () => light };
+  return { update, seaLight: () => light, /** A smaller or bigger shadow map, when the drawing eases off (pace.ts). The old one is given back. */ shadows(size: number) { if (!sun.castShadow || sun.shadow.mapSize.x === size) return; sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null; } };
 }
