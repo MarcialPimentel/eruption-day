@@ -42,22 +42,30 @@ export function back(N: Numbers, plan: Plan, at: number, minutes = 30) {
   return { first5, stayed, worth: there === undefined ? NaN : (stays.run.broke[k] - there) / minutes, thing: k };
 }
 
-export interface Seen { flat: Record<string, number>; runs: Record<string, Run>; back: ReturnType<typeof back>; backMarz: ReturnType<typeof back> }
+/** Coming back, from five moments two minutes apart around `at`: the most broken in the first five minutes, and the averages of the rest. One moment alone turns on whether a Big One happens to fall just after it. */
+export function backs(N: Numbers, plan: Plan, at: number, minutes = 30) {
+  const all = [-4, -2, 0, 2, 4].map((d) => back(N, plan, at + d, minutes)), worth = all.map((x) => x.worth).filter(Number.isFinite);
+  const share = all.filter((x) => x.stayed > 0).map((x) => x.first5 / x.stayed);
+  return { first5: Math.max(...all.map((x) => x.first5)), stayed: all[2].stayed, /** Things broken five minutes after coming back, over things broken by staying all that time. */ share: share.length ? share.reduce((a, b) => a + b, 0) / share.length : NaN, worth: worth.length ? worth.reduce((a, b) => a + b, 0) / worth.length : NaN, each: all };
+}
+/** For the player like Marz: things broken within five minutes of coming back from their own long break, the one after the plane. */
+export function own5(N: Numbers, r: Run) { const off = PLANS.marz.leave!.find((x) => x.after === 'plane')!, left = r.broke[N.sky.findIndex((x) => x.id === 'plane')]; if (left === undefined) return NaN; const back = left + off.wait + (off.idle ?? 0); return r.broke.filter((m) => m > left && m <= back + 5).length; }
+export interface Seen { flat: Record<string, number>; runs: Record<string, Run>; back: ReturnType<typeof backs>; backMarz: ReturnType<typeof backs> }
 const WAYS = ['builder', 'grower', 'forger', 'holder'] as const;
 /** Every measure, by name, as the balance loop wants them. Pace and the old findings are measured on the plans as they are; the rest on this set of timings. */
 export function measures(N: Numbers, t: Timing = TIMINGS.tuned, most = 12 * 60): Seen {
   const timed = (id: string): Plan => ({ ...PLANS[id], taps: PLANS[id].taps === 2 ? t.taps : PLANS[id].taps, ...(id === 'builder' ? { hold: t.hold } : {}), ...(id === 'marz' ? { every: t.every } : {}) });
   const runs: Record<string, Run> = {}; for (const id of [...WAYS, 'spammer', 'noBig']) runs[id] = game(N, PLANS[id], most);
   runs.timed = game(N, timed('builder'), most); runs.marz = game(N, timed('marz'), most);
-  const w = walls(runs.timed), f = forgeShare(runs.timed), wm = walls(runs.marz), fm = forgeShare(runs.marz), b = back(N, timed('builder'), t.leaveAt), { leave: _once, ...stays } = timed('marz'), bm = back(N, stays, t.leaveAt);
+  const w = walls(runs.timed), f = forgeShare(runs.timed), wm = walls(runs.marz), fm = forgeShare(runs.marz), b = backs(N, timed('builder'), t.leaveAt), { leave: _once, ...stays } = timed('marz'), bm = backs(N, stays, t.leaveAt);
   const won = WAYS.filter((x) => runs[x].won), quickest = Math.min(...won.map((x) => runs[x].minutes)), waits = runs.builder.broke.map((m, i) => m - (runs.builder.broke[i - 1] ?? 0));
   const flat: Record<string, number> = {
     'builder.wallsFull': w.full, 'builder.spare': w.spare, 'builder.forgeShare': f.share, 'builder.forgeStages': f.stages, 'builder.pressureShare': f.pressure,
     'holder.behind': runs.holder.won && won.length ? runs.holder.minutes / quickest - 1 : NaN,
-    'back.first5': b.first5, 'back.stayed': b.stayed, 'back.worth': b.worth,
+    'back.first5': b.first5, 'back.stayed': b.stayed, 'back.share': b.share, 'back.worth': b.worth,
     'builder.hours': runs.builder.won ? runs.builder.minutes / 60 : NaN, 'builder.gap': runs.builder.gap, 'builder.shorter': waits.filter((x, i) => i > 1 && x < waits[i - 1]).length,
     'spammer.slower': runs.builder.won ? (runs.spammer.won ? runs.spammer.minutes : most) / runs.builder.minutes : NaN, 'noBig.won': runs.noBig.won ? 1 : 0,
-    'marz.wallsFull': wm.full, 'marz.spare': wm.spare, 'marz.forgeShare': fm.share, 'marz.forgeStages': fm.stages, 'marz.first5': bm.first5, 'marz.stayed': bm.stayed, 'marz.worth': bm.worth, 'marz.minutes': runs.marz.won ? runs.marz.minutes : NaN, 'marz.eruptions': runs.marz.eruptions, 'marz.bigs': runs.marz.bigs,
+    'marz.wallsFull': wm.full, 'marz.spare': wm.spare, 'marz.forgeShare': fm.share, 'marz.forgeStages': fm.stages, 'marz.first5': bm.first5, 'marz.stayed': bm.stayed, 'marz.share': bm.share, 'marz.worth': bm.worth, 'marz.own5': own5(N, runs.marz), 'marz.minutes': runs.marz.won ? runs.marz.minutes : NaN, 'marz.eruptions': runs.marz.eruptions, 'marz.bigs': runs.marz.bigs,
   };
   return { flat, runs, back: b, backMarz: bm };
 }

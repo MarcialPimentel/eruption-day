@@ -22,8 +22,8 @@ export interface Plan {
   seed?: number;
   /** Erupts to break the next thing, and otherwise only this many seconds after the last one. For `erupt: 'break'`. */ every?: number;
   /** Presses Forge whenever it is lit and the next course is short of blocks, and forges all it can, as the page's button does. */ forgeAll?: boolean;
-  /** Leaves once, this many minutes after breaking this thing in the sky, for this long. */ leave?: { after: string; wait: number; minutes: number };
-  /** Minutes at the game when the first Big Ones are set off, whatever they pay. After them, only one that would break the next thing, or when stuck. */ bigs?: number[];
+  /** Breaks taken once each: `wait` minutes after breaking a thing in the sky, the page is left open and untouched for `idle` minutes (it grows at full speed), then shut for `minutes`. */ leave?: { after: string; wait: number; idle?: number; minutes: number }[];
+  /** Minutes at the game when the first Big Ones are set off, whatever they pay. After them, only one that would break the next thing. */ bigs?: number[];
 }
 export interface Run {
   won: boolean; minutes: number; hours: number; eruptions: number; bigs: number;
@@ -36,11 +36,11 @@ export interface Run {
   /** Heat spent once the forge is open (the plane is broken): on living things, in the forge, and as pressure behind eruptions. By how many things were broken then. */ spent: { living: number; forge: number; pressure: number }[];
   g: R.Game;
 }
-export interface Player { g: R.Game; run: Run; day: number; slot: number; left: number; since: number; bought: number; dice(): number; whim: number; peak: number; chasing: number | null; taps: number; hand: number; /** Minutes when a course was last built. */ built: number; /** The plan's one time away has been taken. */ left1?: boolean }
+export interface Player { g: R.Game; run: Run; day: number; slot: number; left: number; since: number; bought: number; dice(): number; whim: number; peak: number; chasing: number | null; taps: number; hand: number; /** Minutes when a course was last built. */ built: number; /** How many of the plan's breaks have been taken. */ gone: number }
 
 export const start = (N: Numbers, plan: Plan): Player => {
   const g = R.newGame(N); let seed = 1 + (plan.seed ?? 0) * 7919; const dice = () => (seed = (seed * 48271) % 2147483647) / 2147483647; dice();
-  return { g, dice, whim: 120, day: 0, slot: 0, left: DAYS[plan.day].first[0][0] * 60, since: 99, bought: 0, peak: 0, chasing: null, taps: 0, hand: 0, built: 0, run: { won: false, minutes: 0, hours: 0, eruptions: 0, bigs: 0, broke: [], clock: [], quickAsh: 0, ash: 0, quick: 0, gap: 0, gapAt: 0, bigAt: [], back: [], wide: 0, tall: 0, said: { wide: 0, tall: 0, other: 0 }, shapes: [], erupts: [], spent: N.sky.map(() => ({ living: 0, forge: 0, pressure: 0 })), g } };
+  return { g, dice, whim: 120, day: 0, slot: 0, left: DAYS[plan.day].first[0][0] * 60, since: 99, bought: 0, gone: 0, peak: 0, chasing: null, taps: 0, hand: 0, built: 0, run: { won: false, minutes: 0, hours: 0, eruptions: 0, bigs: 0, broke: [], clock: [], quickAsh: 0, ash: 0, quick: 0, gap: 0, gapAt: 0, bigAt: [], back: [], wide: 0, tall: 0, said: { wide: 0, tall: 0, other: 0 }, shapes: [], erupts: [], spent: N.sky.map(() => ({ living: 0, forge: 0, pressure: 0 })), g } };
 };
 /** Counts Heat that was spent, from the plane onward. */
 const FORGE_OPENS = 'plane';
@@ -95,7 +95,7 @@ function wants(p: Player, N: Numbers, plan: Plan): boolean {
   if (plan.erupt === 'spam') return p.since >= 12 && (R.ashFor(g, N) >= 1 || R.reaches(g, N) || g.eruptions < 3);
   if (plan.erupt === 'whim') return p.since >= p.whim;
   if (R.reaches(g, N)) return true;
-  if (plan.erupt === 'break') return !!plan.every && p.since >= plan.every && R.ready(g, N) >= 1 && R.ashFor(g, N) >= 1 && toBreak(p, N) === 0;
+  if (plan.erupt === 'break') return !!plan.every && p.since >= plan.every * (R.opened(g, N, FORGE_OPENS) ? 1 : 0.3) && R.ready(g, N) >= 1 && R.ashFor(g, N) >= 1 && toBreak(p, N) === 0;
   if (R.ready(g, N) < 1 || R.ashFor(g, N) < 1 || toBreak(p, N) > 0) return false;
   const S = R.sizeOf(g, N), P = R.strength(g, N);
   if (plan.erupt === 'beat') return (g.rows[0] >= 0.5 * S && g.heat >= want(p, N, plan) * 0.98) || (p.since > R.settle(g, N) * 3 && g.rows[1] >= 1);
@@ -107,8 +107,9 @@ function tree(p: Player, N: Numbers, plan: Plan) {
 /** A Big One once the mountain is as full as it gets and the Magma is clearly more than last time, or when nothing has been built for a while. Never when the next thing is nearly there by the ordinary way. */
 function wantsBig(p: Player, N: Numbers, plan: Plan): boolean {
   const { g } = p; if (!plan.big || !R.canBig(g, N) || g.run < 240) return false;
+  if (plan.bigs && plan.bigs[p.run.bigs] !== undefined) return p.run.minutes >= plan.bigs[p.run.bigs];
   if (R.bigReach(g, N) >= (R.next(g, N)?.need ?? Infinity)) return true;
-  if (plan.bigs) { const due = plan.bigs[p.run.bigs]; return due !== undefined ? p.run.minutes >= due : p.run.minutes - p.built > 10 && R.magmaFor(g, N) >= Math.max(4, p.peak); }
+  if (plan.bigs) return false;
   if (R.along(g, N) > 0.97 || !N.tree.some((t) => !g.tree.includes(t.id))) return false;
   const m = R.magmaFor(g, N), stuck = p.run.minutes - p.built > 4, open = N.tree.filter((t) => !g.tree.includes(t.id) && (!t.needs || g.tree.includes(t.needs)));
   if (!open.length || g.magma + m < Math.min(...open.map((t) => t.magma))) return false;
@@ -134,7 +135,7 @@ export function play(p: Player, N: Numbers, plan: Plan, done: (p: Player) => boo
     if (wantsBig(p, N, plan)) { erupt(p, N, true); continue; }
     if (wants(p, N, plan)) erupt(p, N, false);
     if (p.chasing !== null && R.heightOf(N, R.reach(g, N)) >= p.chasing) { run.back.push(run.minutes - run.bigAt.at(-1)!); p.chasing = null; }
-    if (plan.leave && !p.left1) { const at = run.broke[N.sky.findIndex((x) => x.id === plan.leave!.after)]; if (at !== undefined && run.minutes >= at + plan.leave.wait) { p.left1 = true; leave(p, N, plan.leave.minutes); continue; } }
+    const off = plan.leave?.[p.gone]; if (off) { const at = run.broke[N.sky.findIndex((x) => x.id === off.after)]; if (at !== undefined && run.minutes >= at + off.wait) { p.gone++; if (off.idle) tick(p, N, off.idle * 60); leave(p, N, off.minutes); continue; } }
     if (p.left <= 0) {
       const slots = DAYS[plan.day][p.day ? 'then' : 'first'], h = slots[p.slot][1];
       leave(p, N, h * 60);
@@ -147,6 +148,8 @@ export function play(p: Player, N: Numbers, plan: Plan, done: (p: Player) => boo
 export const game = (N: Numbers, plan: Plan, most?: number): Run => play(start(N, plan), N, plan, undefined, most).run;
 export const clone = (p: Player): Player => { const { dice, ...rest } = p; return { ...structuredClone(rest), dice }; };
 
+/** Marz's breaks on 2026-12-26, from their game log: about 11 minutes with the page hidden after the kite, then just after the plane (they forged a little basalt first, and built none of it) 21 minutes with the page open and untouched and 33 minutes with it shut, and two short ones late. */
+const MARZ_AWAY = [{ after: 'kite', wait: 3.2, minutes: 11.1 }, { after: 'plane', wait: 0, idle: 21.2, minutes: 33.27 }, { after: 'station', wait: 12.5, minutes: 2.8 }, { after: 'moon', wait: 36, minutes: 2.1 }];
 const base = { day: 'straight' as Day, taps: 2, bigAt: 3, wide: -1, hold: 0.5, forge: false, big: true, tree: [] as string[] };
 /** The ways of playing the report compares. */
 export const PLANS: Record<string, Plan> = {
@@ -158,6 +161,6 @@ export const PLANS: Record<string, Plan> = {
   patient: { ...base, name: 'Waits: only erupts to break something', erupt: 'break' },
   idle: { ...base, name: 'Hands off: never presses the volcano or a seam', erupt: 'beat', taps: 0.1 },
   noBig: { ...base, name: 'Never sets off a Big One', erupt: 'beat', big: false },
-  marz: { ...base, name: 'Like Marz: buys and forges all it can, erupts to break things, one 33-minute break', erupt: 'break', every: 300, taps: 1, hold: 0, forgeAll: true, leave: { after: 'plane', wait: 1.7, minutes: 33.27 }, bigs: [47.5, 65, 84.3], tree: ['hens', 'hatch', 'ashfall', 'walls', 'crater', 'bellows', 'mason', 'picks', 'seams'] },
+  marz: { ...base, name: 'Like Marz: buys and forges all it can, erupts to break things, one 33-minute break', erupt: 'break', every: 300, taps: 1, hold: 0, forgeAll: true, leave: MARZ_AWAY, bigs: [47.5, 65, 84.3], tree: ['hens', 'hatch', 'ashfall', 'walls', 'crater', 'bellows', 'mason', 'picks', 'seams'] },
   careless: { ...base, name: 'Careless: erupts at random', erupt: 'whim', wide: 0.5, hold: 0 },
 };

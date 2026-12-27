@@ -12,6 +12,36 @@ Written by `npm run sim:grow`. The players are pretend, and how they press and c
 - **Hands help but aren't required.** Two presses a second: 1.8 h. One press every ten seconds: 2.1 h.
 - **Do prices rise the more you buy?** They have to. With prices that never rise the builder holds 1e+7 Heat after 40 minutes, and nothing else in the game can keep up. Here a price rises by 12% for each one bought and still owned.
 
+## Where Heat goes, and coming back from a break
+
+Marz played the whole game on 2026-12-26 (124:46, 32 eruptions, 4 Big Ones). In 29 of 32 eruptions the walls were full with Heat to spare, often thousands of times over, and 33 minutes away broke two things within 5 minutes of coming back. These measures count that. The bands are proposals until Marz agrees (`docs/balance/grow-targets.json`), so a miss is reported here and fails no test.
+
+**5 of 11 bands met.** Missed: walls full: eruptions where the heat held was at or over what the walls took (the builder) (96.4%, wanted 30% to 70%); spare heat: the middle value of heat held over what the walls took (the builder) (30.2, wanted 0.5 to 5); forge share: of all heat spent once the plane is broken, what the forge took (the builder) (3.5%, wanted 15% to 40%); how far the holds plan finishes behind the quickest plan (15.9%, wanted at most 15%); coming back from 30 minutes away: things broken in the first 5 minutes (2, wanted at most 1); waits that are shorter than the one before, for the builder (2, wanted at most 1).
+
+| | Band | Now | Other timings: second | Other timings: checked | Why |
+|---|---|---|---|---|---|
+| **Missed:** Walls full: eruptions where the Heat held was at or over what the walls took (the builder) | 30% to 70% | 96.4% | **missed** 93.4% | **missed** 92.7% | Marz: the three uses of Heat should compete. Their run: 29 of 32. Claude's pick: Heat is the short thing about half the time |
+| **Missed:** Spare Heat: the middle value of Heat held over what the walls took (the builder) | 0.5 to 5 | 30.2 | **missed** 21.1 | **missed** 46.1 | Marz's run held thousands of times what the walls took. Claude's pick |
+| **Missed:** Forge share: of all Heat spent once the plane is broken, what the forge took (the builder) | 15% to 40% | 3.5% | **missed** 3.3% | **missed** 5.5% | Marz's run: forging cost almost nothing beside the rest. Claude's pick |
+| **Missed:** How far the Holds plan finishes behind the quickest plan | at most 15% | 15.9% | **missed** 15.9% | **missed** 15.9% | Holding pressure has to be a real way to play. Claude's pick |
+| **Missed:** Coming back from 30 minutes away: things broken in the first 5 minutes | at most 1 | 2 | **missed** 3 | **missed** 2 | Marz's run: two things and the first Big One within 5 minutes of coming back. Claude's pick |
+| What 30 minutes away is worth: things broken 5 minutes after coming back, over things broken by staying and playing | 25% to 60% | 56.7% | 60% | 50% | Marz: slow growth while away, lightly. Claude's pick |
+| The whole game for a builder who never leaves | 1.6 h to 2.2 h | 1.83 h | 1.83 h | 1.83 h | Marz, 2026-12-25: about two hours to Jupiter |
+| **Missed:** Waits that are shorter than the one before, for the builder | at most 1 | 2 | **missed** 2 | **missed** 2 | Each new thing should take longer than the last. One is short today (sky's edge to space station); no more than that |
+| How many times longer a spammer takes than a builder | at least 1.3 | 6.55 | 6.55 | 6.55 | A test already holds this |
+| The builder's longest stretch with nothing to buy, build or forge | at most 8 min | 2.8 min | 2.8 min | 2.8 min | A test already holds this |
+| Finishes without ever setting off a Big One (0 = no) | at most 0 | 0 | 0 | 0 | A test already holds this |
+
+Counted after minute 10. "Walls full": the Heat held was at or over what the walls took. "Spare Heat": the middle value of Heat held over what the walls took. "Forge share": of all Heat spent once the plane is broken (living things, the forge, pressure behind eruptions), what the forge took; "by stage" works it out between each two things broken and averages, so the end of the game doesn't decide it alone. "Coming back": the same player from minute 20, once staying and once away for 30 minutes, tried from five moments two minutes apart. "Away against staying": things broken five minutes after coming back, over things broken by staying all 35 minutes. "Play time the break saved later": how much sooner, in minutes of play, the one who left reaches the first thing the one who stayed breaks after that, as a share of the 30 minutes. It is small because a Big One soon after wipes most of what the break grew.
+
+| Player | Walls full | Spare Heat | Forge share | Forge share, by stage | Broken in the first 5 minutes back (most of five tries) | Broken in 35 minutes of staying | Away against staying, in things broken | Play time the break saved later | Finished |
+|---|---|---|---|---|---|---|---|---|---|
+| The builder | 53 of 55 (96.4%) | 30.2 | 3.5% | 41.5% | 2 | 3 | 56.7% | 19.5% | 1.8 h |
+| Like Marz | 29 of 32 (90.6%) | 127 | 1.2% | 17% | 4 | 3 | 100% | 3.2% | 2.2 h |
+| Marz, for real (2026-12-26, before any of this) | 29 of 32 | thousands of times over | not counted | not counted | 2, after 33 minutes away | | | | 124:46 at the page |
+
+The player like Marz takes Marz's own breaks, and broke 2 things within 5 minutes of coming back from the long one (Marz: 2). It finished in 2.2 h, 40 eruptions, 5 Big Ones, breaking things at 0.4 min, 1.0 min, 7.6 min, 12 min, 17 min, 39 min, 39 min, 76 min, 1.6 h, 2.2 h (Marz: 0:30, 1:10, 8:43, 12:26, 20:04, 43:22, 45:26, 76:36, 113:59 and 124:46, with the time away counted in).
+
 ## Every way of playing
 
 | Player | Way | Finished, at the game | Eruptions | Big Ones | Longest with nothing bought |
@@ -24,6 +54,7 @@ Written by `npm run sim:grow`. The players are pretend, and how they press and c
 | Never leaves | Waits: only erupts to break something | not in 24.0 h (9 of 10) | 15 | 9 | 15.2 h |
 | Never leaves | Hands off: never presses the volcano or a seam | 2.1 h | 84 | 8 | 3.9 min |
 | Never leaves | Never sets off a Big One | not in 24.0 h (9 of 10) | 552 | 0 | 7.9 h |
+| Never leaves | Like Marz: buys and forges all it can, erupts to break things, one 33-minute break | 2.2 h | 40 | 5 | 4.9 min |
 | Never leaves | Careless: erupts at random | 2.0 h | 38 | 7 | 3.2 min |
 | Sits about an hour a day | Builds: erupts on the beat, builds evenly | 1.7 h | 67 | 6 | 2.7 min |
 | Sits about an hour a day | Spams: erupts the moment it can | 3.3 h | 753 | 8 | 3.7 min |
@@ -33,6 +64,7 @@ Written by `npm run sim:grow`. The players are pretend, and how they press and c
 | Sits about an hour a day | Waits: only erupts to break something | not in 22.8 h (9 of 10) | 13 | 7 | 8.7 min |
 | Sits about an hour a day | Hands off: never presses the volcano or a seam | 1.8 h | 74 | 8 | 2.4 min |
 | Sits about an hour a day | Never sets off a Big One | not in 22.8 h (9 of 10) | 550 | 0 | 39 min |
+| Sits about an hour a day | Like Marz: buys and forges all it can, erupts to break things, one 33-minute break | 1.8 h | 33 | 4 | 4.7 min |
 | Sits about an hour a day | Careless: erupts at random | 1.8 h | 36 | 8 | 3.2 min |
 | Drops in three times a day | Builds: erupts on the beat, builds evenly | 78 min | 61 | 6 | 2.7 min |
 | Drops in three times a day | Spams: erupts the moment it can | 1.8 h | 457 | 5 | 3.9 min |
@@ -42,6 +74,7 @@ Written by `npm run sim:grow`. The players are pretend, and how they press and c
 | Drops in three times a day | Waits: only erupts to break something | not in 17.6 h (9 of 10) | 13 | 7 | 5.9 min |
 | Drops in three times a day | Hands off: never presses the volcano or a seam | 87 min | 70 | 8 | 2.1 min |
 | Drops in three times a day | Never sets off a Big One | not in 17.6 h (9 of 10) | 450 | 0 | 11 min |
+| Drops in three times a day | Like Marz: buys and forges all it can, erupts to break things, one 33-minute break | 84 min | 33 | 3 | 5.0 min |
 | Drops in three times a day | Careless: erupts at random | 66 min | 28 | 6 | 3.2 min |
 
 ## When each thing breaks, for someone who never leaves
