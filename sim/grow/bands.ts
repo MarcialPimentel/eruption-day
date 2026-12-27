@@ -52,8 +52,8 @@ export function backs(N: Numbers, plan: Plan, at: number, minutes = 30) {
 export function own5(N: Numbers, r: Run) { const off = PLANS.marz.leave!.find((x) => x.after === 'plane')!, left = r.broke[N.sky.findIndex((x) => x.id === 'plane')]; if (left === undefined) return NaN; const back = left + off.wait + (off.idle ?? 0); return r.broke.filter((m) => m > left && m <= back + 5).length; }
 export interface Seen { flat: Record<string, number>; runs: Record<string, Run>; back: ReturnType<typeof backs>; backMarz: ReturnType<typeof backs> }
 const WAYS = ['builder', 'grower', 'forger', 'holder'] as const;
-/** Every plan that plays on purpose and never leaves for long: none of them may be left long with nothing to buy, build or forge. The spammer and the one who never sets off a Big One are stuck by their own choice, and the Marz-like player's own breaks are not counted. */
-export const BUSY = ['builder', 'grower', 'forger', 'holder', 'patient', 'idle', 'careless', 'marz'];
+/** Every plan that plays on purpose and never leaves for long: none of them may be left long with nothing to buy, build or forge. Three are left out because they are stuck by their own choice, and already were before any tuning: the spammer, the one who never sets off a Big One, and the one who only erupts to break something (no Ash, so no diggers: 246 minutes with nothing to do, and never finishes). The Marz-like player's own breaks are not counted. */
+export const BUSY = ['builder', 'grower', 'forger', 'holder', 'idle', 'careless', 'marz'];
 /** Every measure, by name, as the balance loop wants them. Pace and the old findings are measured on the plans as they are; the rest on this set of timings. */
 export function measures(N: Numbers, t: Timing = TIMINGS.tuned, most = 12 * 60): Seen {
   const timed = (id: string): Plan => ({ ...PLANS[id], taps: PLANS[id].taps === 2 ? t.taps : PLANS[id].taps, ...(id === 'builder' ? { hold: t.hold } : {}), ...(id === 'marz' ? { every: t.every } : {}) });
