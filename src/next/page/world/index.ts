@@ -34,15 +34,32 @@ export function makeWorld(canvas: HTMLCanvasElement, cast?: (scene: THREE.Scene,
   const phone = canvas.clientWidth < 760;
   renderer.shadowMap.enabled = !phone; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   // Only what is brighter than white glows, so only the fire does.
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) }));
-  composer.addPass(new RenderPass(scene, camera)); const press = new PressPass(); composer.addPass(press); let clean = false; const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.6, 1.0); composer.addPass(bloom); composer.addPass(new OutputPass());
-  let glowing = !phone; bloom.enabled = glowing;
-  const size = new THREE.Vector2(), sized = new THREE.Vector2(), eye = new THREE.Vector3();
+  let clean = false, glowing = !phone, glow = 0.6;
+  /**
+   * The picture is drawn into its own buffers, then printed, then given its glow. Those buffers are big, and the picture changes size at every eruption on a computer (the panel at the bottom goes away and comes back).
+   * Making them all again each time was a late frame, twice an eruption, and a lot of graphics memory handed back and asked for again for hours. So the last few sizes are kept, and going back to one costs nothing.
+   * Only the buffer the island is drawn into needs smooth edges and depth. The one the print writes into is a plain picture, which is about half the memory of the two together.
+   */
+  type Chain = { composer: EffectComposer; drawnInto: THREE.WebGLRenderTarget; press: PressPass; bloom: UnrealBloomPass; passes: { dispose(): void }[]; used: number };
+  const chains = new Map<string, Chain>(), KEPT = 2; let turns = 0, made = 0;
+  function chainFor(w: number, h: number, by: number): Chain {
+    const key = `${w}x${h}@${by}`; let c = chains.get(key);
+    if (!c) {
+      const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType })), drawnInto = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) });
+      composer.renderTarget2.dispose(); composer.renderTarget2 = composer.readBuffer = drawnInto;
+      const first = new RenderPass(scene, camera), press = new PressPass(), bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), glow, 0.6, 1.0), last = new OutputPass(); for (const p of [first, press, bloom, last]) composer.addPass(p);
+      composer.setPixelRatio(by); composer.setSize(w, h); chains.set(key, (c = { composer, drawnInto, press, bloom, passes: [first, press, bloom, last], used: ++turns })); made++;
+      // The one used longest ago is given back: never the one just made.
+      if (chains.size > KEPT) { const [old, gone] = [...chains].sort((a, b) => a[1].used - b[1].used)[0]; chains.delete(old); gone.composer.dispose(); gone.drawnInto.dispose(); for (const p of gone.passes) p.dispose(); }
+    }
+    c.used = ++turns; c.bloom.enabled = glowing; c.bloom.strength = glow; return c;
+  }
+  const size = new THREE.Vector2(), eye = new THREE.Vector3();
   scene.background = C(look.sky[0]);
   scene.add(camera);
   const light = makeLight(scene, phone ? 0 : 2048), fire = makeFire(scene, phone ? 1200 : 3000);
   const island = makeIsland(scene, phone ? 140 : 220), models = makeModels(scene), tiles = cast ? null : makePlots(scene), acting = cast?.(scene, camera), eruption = makeEruption(models), crowd = makeCrowd(scene, models, canvas), sky = makeSky(scene, camera), view = makeCamera(canvas, renderer, camera);
-  let M: Mountain = mountain(0), sizes = 0, before = 0, ratio = 0;
+  let M: Mountain = mountain(0), sizes = 0, before = 0;
   // When frames keep arriving late the picture is drawn less sharp, then with smaller shadows, and comes back by itself (pace.ts).
   const pace = makePace(limits[phone ? 'phone' : 'laptop'].fps, (step) => { renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * step.sharp); light.shadows(step.shadow); });
 
@@ -75,10 +92,10 @@ export function makeWorld(canvas: HTMLCanvasElement, cast?: (scene: THREE.Scene,
     models.start(); if (acting) acting.draw(models, frame); else { tiles!.color(frame); drawVillage(models, frame); } eruption(frame); if (titled && !stage) toss(frame); tiles?.move(frame); models.end(); crowd.draw(frame);
     const G = island.ground(), heat = fire.update(t, stage, frame.tipY, G), seen = view.follow(frame), high = sky.draw(frame, seen, view.tall());
     light.update(t, heat, frame.night, seen.follow * high, G, eye.set(M.x, 0, 2)); island.heat(t, heat, light.seaLight());
-    renderer.getSize(size); if (!size.equals(sized) || ratio !== renderer.getPixelRatio()) { sized.copy(size); ratio = renderer.getPixelRatio(); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(size.x, size.y); }
+    renderer.getSize(size); const { composer, press, drawnInto } = chainFor(size.x, size.y, renderer.getPixelRatio());
     // The numbers file says how strong the print is; a player can ask for a clean one in Settings.
     press.uniforms.uTime.value = t; press.uniforms.uRough.value = clean ? 0 : app.N.print.strength; press.uniforms.uDark.value = Math.max(frame.night, heat.storm); press.uniforms.uBoil.value = show && comfort.shake ? 1 : 0;
-    composer.render(); cost.draws = renderer.info.render.calls; cost.triangles = renderer.info.render.triangles;
+    composer.render(); if (composer.readBuffer !== drawnInto) composer.swapBuffers(); /* the island is always drawn into the same one */ cost.draws = renderer.info.render.calls; cost.triangles = renderer.info.render.triangles;
   }
-  return { draw, ground: view.ground, screen: view.screen, unit: view.unit, zoom: view.zoom, zoomed: view.zoomed, pan: view.pan, whole: view.whole, /** Keeps the island clear of panels that lie over the picture. */ cover: view.cover, /** Turns the fire's glow on or off. */ glow(on = !glowing) { bloom.enabled = glowing = on; return on; }, /** A clean print: flat colors and black lines, with nothing off its mark. */ clean(on: boolean) { clean = on; }, /** Less shaking and flashing: no camera shake or tremble, softer rings, and the glow's strength halved. */ calm(on: boolean) { comfort.shake = on ? 0 : 1; comfort.flash = on ? 0.35 : 1; bloom.strength = on ? 0.3 : 0.6; }, /** The title screen: dusk, and a mountain that grumbles. */ title(on: boolean) { titled = on; }, /** Holds the time of day for a picture or a test: 0 day, 1 night, null lets it run. */ night(v: number | null) { forced = v; }, /** How many of each thing are flying right now. */ flying: () => crowd.counts(), /** What the last frame cost and how far the crowd has lowered itself, for the budget check. */ cost: () => ({ ...cost, level: crowd.level() }), /** How far the drawing has eased itself off, and holding it at one step for the test scene. */ quality: () => pace.state(), hold: (at: number | null) => pace.hold(at), /** What the graphics card is holding, for the soak test: these should stay flat however long the page is open. */ held: () => ({ geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0 }) };
+  return { draw, ground: view.ground, screen: view.screen, unit: view.unit, zoom: view.zoom, zoomed: view.zoomed, pan: view.pan, whole: view.whole, /** Keeps the island clear of panels that lie over the picture. */ cover: view.cover, /** Turns the fire's glow on or off. */ glow(on = !glowing) { glowing = on; return on; }, /** A clean print: flat colors and black lines, with nothing off its mark. */ clean(on: boolean) { clean = on; }, /** Less shaking and flashing: no camera shake or tremble, softer rings, and the glow's strength halved. */ calm(on: boolean) { comfort.shake = on ? 0 : 1; comfort.flash = on ? 0.35 : 1; glow = on ? 0.3 : 0.6; }, /** The title screen: dusk, and a mountain that grumbles. */ title(on: boolean) { titled = on; }, /** Holds the time of day for a picture or a test: 0 day, 1 night, null lets it run. */ night(v: number | null) { forced = v; }, /** How many of each thing are flying right now. */ flying: () => crowd.counts(), /** What the last frame cost and how far the crowd has lowered itself, for the budget check. */ cost: () => ({ ...cost, level: crowd.level() }), /** How far the drawing has eased itself off, and holding it at one step for the test scene. */ quality: () => pace.state(), hold: (at: number | null) => pace.hold(at), /** What the graphics card is holding, for the soak test: these should stay flat however long the page is open. */ held: () => ({ geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, /** How many times the picture's buffers have been made: twice is all a session should need, unless the window changes size. */ buffers: made }) };
 }

@@ -1,5 +1,5 @@
 /**
- * npm run soak:grow -- [minutes=20] [moment="Steel mountain"] [size=1920x1080] [ratio=1] [speed=1] [every=30] [log=0] [twin] [big] [soft] [name=run]
+ * npm run soak:grow -- [minutes=20] [moment="Steel mountain"] [size=1920x1080] [ratio=1] [speed=1] [every=30] [log=0] [twin] [big] [soft] [name=run] [file=play/eruption-day-grow.html]
  * Leaves the packed grow-the-volcano version playing in a hidden, muted Chrome and writes down, every `every` seconds, everything that could grow or slow:
  * memory (the page's own, and the browser's page and graphics processes as Task Manager counts them), parts of the page, what the graphics card holds,
  * how much is sent to the graphics card each frame, every list in the page's state, the size of the save, and how long frames take.
@@ -14,17 +14,18 @@ import { chromium, type Page } from 'playwright-core';
 const args = process.argv.slice(2), opt = (k: string, d: string) => args.find((a) => a.startsWith(`${k}=`))?.slice(k.length + 1) ?? d, has = (k: string) => args.includes(k);
 const minutes = Number(opt('minutes', '20')), moment = opt('moment', 'Steel mountain'), [w, h] = opt('size', '1920x1080').split('x').map(Number), ratio = Number(opt('ratio', '1')), speed = Number(opt('speed', '1')), every = Number(opt('every', '30')), name = opt('name', 'run'), logLines = Number(opt('log', '0'));
 const soft = has('soft'), out = 'walk-pictures/grow/'; mkdirSync(out, { recursive: true });
-const file = `file:///${resolve('play/eruption-day-grow.html').replaceAll('\\', '/')}`, failures: string[] = [];
+const file = `file:///${resolve(opt('file', 'play/eruption-day-grow.html')).replaceAll('\\', '/')}`, failures: string[] = [];
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--enable-precise-memory-info', ...(soft ? ['--disable-gpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=d3d11', '--ignore-gpu-blocklist'])] });
 
 /** Counts what is sent to the graphics card, before the page's own script runs. */
 const COUNT = `window.__name = (f) => f; Element.prototype.requestPointerLock = () => Promise.resolve();
-  window.__sent = { bytes: 0, calls: 0, textures: 0 };
+  window.__sent = { bytes: 0, calls: 0, textures: 0, targets: 0 };
   { const P = WebGL2RenderingContext.prototype, sub = P.bufferSubData, data = P.bufferData, tex = P.texImage2D, texSub = P.texSubImage2D, S = window.__sent;
     const size = (d, from, n) => (typeof d === 'number' ? d : !d ? 0 : n ? n * (d.BYTES_PER_ELEMENT || 1) : d.byteLength - (from || 0) * (d.BYTES_PER_ELEMENT || 1));
     P.bufferSubData = function (t, at, d, from, n) { S.calls++; S.bytes += size(d, from, n); return sub.apply(this, arguments); };
     P.bufferData = function (t, d, u, from, n) { S.calls++; S.bytes += size(d, from, n); return data.apply(this, arguments); };
-    P.texImage2D = function () { S.textures++; return tex.apply(this, arguments); }; P.texSubImage2D = function () { S.textures++; return texSub.apply(this, arguments); }; }`;
+    P.texImage2D = function () { S.textures++; return tex.apply(this, arguments); }; P.texSubImage2D = function () { S.textures++; return texSub.apply(this, arguments); };
+    const ms = P.renderbufferStorageMultisample; P.renderbufferStorageMultisample = function () { S.targets++; return ms.apply(this, arguments); }; }`;
 
 async function open(label: string): Promise<Page> {
   const page = await (await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: ratio })).newPage(); page.setDefaultTimeout(20000);
@@ -72,7 +73,7 @@ async function sample(at: number): Promise<Row> {
   await cdp.send('HeapProfiler.collectGarbage');
   const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value])), p = await processes();
   const inPage = await page.evaluate(() => {
-    const c = (window as any).__grow, F = (window as any).__frames, S = (window as any).__sent, ms: number[] = F.ms.splice(0).sort((a: number, b: number) => a - b), sent = { ...S }; S.bytes = S.calls = S.textures = 0;
+    const c = (window as any).__grow, F = (window as any).__frames, S = (window as any).__sent, ms: number[] = F.ms.splice(0).sort((a: number, b: number) => a - b), sent = { ...S }; S.bytes = S.calls = S.textures = S.targets = 0;
     // Every list in the page's state, however deep, by where it is.
     const lists: Record<string, number> = {}, seen = new Set<unknown>(), walk = (o: any, path: string, deep: number) => { if (!o || typeof o !== 'object' || seen.has(o) || deep > 4 || o instanceof Node) return; seen.add(o); if (Array.isArray(o) || o instanceof Set || o instanceof Map) { lists[path] = Array.isArray(o) ? o.length : o.size; if (!Array.isArray(o) || o.length > 50) return; } for (const k of Object.keys(o)) if (k !== 'N') walk(o[k], `${path}.${k}`, deep + 1); };
     walk(c.play, 'play', 0); walk(c.app, 'app', 0);
@@ -81,9 +82,9 @@ async function sample(at: number): Promise<Row> {
       cost: c.world.cost(), held: c.world.held?.() ?? {}, quality: c.world.quality?.() ?? null, eruptions: g.eruptions, courses: g.wide + g.tall, bigs: g.bigs, broken: g.broken, played: c.play.played };
   });
   const row: Row = { at, heapMB: m.JSHeapUsedSize / 1048576, pagesMB: p.pages, gpuMB: p.gpu, nodes: m.Nodes, dom: inPage.dom, listeners: m.JSEventListeners, geometries: inPage.held.geometries ?? -1, textures: inPage.held.textures ?? -1, programs: inPage.held.programs ?? -1, draws: inPage.cost.draws, triangles: inPage.cost.triangles,
-    frames: inPage.frames, avgMs: inPage.avg, p95Ms: inPage.p95, worstMs: inPage.worst, late: inPage.late, slow: inPage.slow, sentKBPerFrame: inPage.sent.bytes / 1024 / Math.max(1, inPage.frames), sendsPerFrame: inPage.sent.calls / Math.max(1, inPage.frames), textureSends: inPage.sent.textures,
+    frames: inPage.frames, avgMs: inPage.avg, p95Ms: inPage.p95, worstMs: inPage.worst, late: inPage.late, slow: inPage.slow, sentKBPerFrame: inPage.sent.bytes / 1024 / Math.max(1, inPage.frames), sendsPerFrame: inPage.sent.calls / Math.max(1, inPage.frames), textureSends: inPage.sent.textures, bigBuffersMade: inPage.sent.targets,
     scriptMsPerFrame: was ? ((m.ScriptDuration - was.script) * 1000) / Math.max(1, inPage.frames) : 0, taskMsPerFrame: was ? ((m.TaskDuration - was.task) * 1000) / Math.max(1, inPage.frames) : 0, script: m.ScriptDuration, task: m.TaskDuration,
-    saveKB: inPage.save / 1024, saveMs: inPage.saveMs, eruptions: inPage.eruptions, courses: inPage.courses, bigs: inPage.bigs, broken: inPage.broken, level: inPage.quality?.level ?? 0, ...Object.fromEntries(Object.entries(inPage.lists).map(([k, n]) => [`list ${k}`, n])) };
+    saveKB: inPage.save / 1024, saveMs: inPage.saveMs, eruptions: inPage.eruptions, courses: inPage.courses, bigs: inPage.bigs, broken: inPage.broken, level: inPage.quality?.level ?? 0, levelChanges: inPage.quality?.changes ?? 0, buffersMade: inPage.held.buffers ?? -1, ...Object.fromEntries(Object.entries(inPage.lists).map(([k, n]) => [`list ${k}`, n])) };
   was = row; return row;
 }
 const rows: Row[] = [], began = Date.now(), f = (n: number, d = 1) => n.toFixed(d).padStart(7);

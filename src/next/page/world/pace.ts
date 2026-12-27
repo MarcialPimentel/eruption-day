@@ -8,19 +8,19 @@ import limits from '../../../art/limits.json';
 
 /** One step down: how sharp the picture is against full, and how big the shadow map is. */
 export interface Step { sharp: number; shadow: number }
-export interface Ease { /** A frame this many times longer than the screen's own is late. */ late: number; /** This many thousandths of a second of late frames, close together, and it steps down. */ dropAfterMs: number; /** Seconds of frames on time before it tries a step up. */ climbAfterSeconds: number; /** A step up that lasts this many seconds has worked. */ settleSeconds: number; /** The longest it ever waits to try again. */ longestWaitSeconds: number; steps: Step[] }
+export interface Ease { /** A frame this many times longer than the screen's own is late. */ late: number; /** This many thousandths of a second of late frames, close together, and it steps down. */ dropAfterMs: number; /** Seconds of frames on time before it tries a step up. */ climbAfterSeconds: number; /** A step up that lasts this many seconds has worked. */ settleSeconds: number; /** The longest it ever waits to try again. */ longestWaitSeconds: number; /** Seconds after the page opens, or comes back from being hidden, when late frames don't count: the browser is still getting ready. */ graceSeconds: number; steps: Step[] }
 export const EASE: Ease = limits.easeOff;
 /** How sharp the picture is drawn right now, against full. The camera reads it when the page changes size. */
 export const drawn = { sharp: 1 };
 
 export function makePace(fps: number, use: (step: Step, level: number) => void, E: Ease = EASE) {
-  let level = 0, bad = 0, good = 0, wait = E.climbAfterSeconds, up = 0, trying = false, held: number | null = null, last = 0, ms = 1000 / fps, changes = 0;
+  let level = 0, bad = 0, good = 0, wait = E.climbAfterSeconds, up = 0, trying = false, held: number | null = null, last = 0, grace = E.graceSeconds, ms = 1000 / fps, changes = 0;
   const go = (to: number) => { to = Math.max(0, Math.min(E.steps.length - 1, Math.round(to))); if (to === level) return; level = to; changes++; drawn.sharp = E.steps[to].sharp; use(E.steps[to], to); };
   return {
     /** Once a frame, with the clock in thousandths of a second. */
     frame(now: number) {
-      const dt = now - last; last = now; if (!(dt > 0) || dt > 250) return; // a hidden tab is not a slow one
-      ms += (dt - ms) * 0.05; if (held !== null) return;
+      const dt = now - last; last = now; if (!(dt > 0) || dt > 250) { bad = 0; grace = E.graceSeconds; return; } // a hidden tab is not a slow one, and neither is one that has just come back
+      ms += (dt - ms) * 0.05; if (held !== null) return; if (grace > 0) { grace -= dt / 1000; return; }
       const late = dt > (1000 / fps) * E.late; up += dt / 1000;
       if (late) { bad += dt; good = Math.max(0, good - 1); } else { bad = Math.max(0, bad - dt * 0.5); good += dt / 1000; }
       // The last step up didn't hold: wait twice as long before the next. One that held puts the wait back.

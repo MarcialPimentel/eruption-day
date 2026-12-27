@@ -5,7 +5,7 @@ import { EASE, makePace } from '../src/next/page/world/pace';
 
 /** Plays frames for some seconds. `ms` says how long a frame takes at the step it is on. */
 function run() {
-  const used: number[] = [], pace = makePace(60, (_, level) => used.push(level)); let now = 1000;
+  const used: number[] = [], pace = makePace(60, (_, level) => used.push(level)); let now = 1000; for (let i = 0; i <= EASE.graceSeconds * 60; i++) pace.frame((now += 16.7)); // past the first seconds, when nothing counts
   return { pace, used, play(seconds: number, ms: (level: number) => number) { for (const end = now + seconds * 1000; now < end;) { now += ms(pace.state().level); pace.frame(now); } } };
 }
 describe('easing the drawing off', () => {
@@ -18,5 +18,6 @@ describe('easing the drawing off', () => {
     expect(r.pace.state().wait).toBe(EASE.longestWaitSeconds); expect(changes).toBeLessThanOrEqual(14); expect(Math.min(...r.used.slice(2))).toBe(1); // it only ever tries one step up
     r.used.length = 0; r.play(600, ms); expect(r.used.length).toBeLessThanOrEqual(4);
   });
+  it('late frames while the page is still opening do not count', () => { const used: number[] = [], pace = makePace(60, (_, l) => used.push(l)); let now = 0; while (now < (EASE.graceSeconds - 1) * 1000) pace.frame((now += 60)); while (now < 60000) pace.frame((now += 16.7)); expect(used).toEqual([]); });
   it('a hidden tab is not a slow one, and the test scene can hold a step', () => { const r = run(); r.play(30, () => 900); expect(r.used).toEqual([]); r.pace.hold(3); r.play(60, () => 16.7); expect(r.pace.state()).toMatchObject({ level: 3, held: true }); r.pace.hold(null); r.play(EASE.climbAfterSeconds * 4, () => 16.7); expect(r.pace.state().level).toBe(0); });
 });
