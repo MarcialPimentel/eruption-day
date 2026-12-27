@@ -10,7 +10,7 @@ export const SAVE = 'eruption-day-new-grow-1', ASIDE = 'eruption-day-new-grow-as
 export const VERSION = 1;
 /** The eruption being watched: how the mountain stood before it, so the picture can show what went in. */
 export interface Show { at: number; seconds: number; report: R.Report; broken: number; wide: number; tall: number; /** The living rows as they stood. */ rows: number[] }
-export interface Away { seconds: number; heat: number; /** Rows that grew, highest first, and what was dug. */ rows: { k: number; n: number }[]; ore: { m: number; n: number }[] }
+export interface Away { seconds: number; /** The share of that time that counted for growing and digging. */ share: number; heat: number; /** Rows that grew, highest first, and what was dug. */ rows: { k: number; n: number }[]; ore: { m: number; n: number }[] }
 export type Sound = 'buy' | 'new' | 'dig' | 'stoke' | 'pick' | 'build' | 'forge' | 'erupt' | 'big' | 'tree';
 export const play = {
   g: null as never as R.Game, N: numbers(), show: null as Show | null, /** What it grew by while the page was shut or hidden. */ back: null as Away | null, /** Things broken just now, by place in the sky. */ news: [] as number[],
@@ -57,16 +57,16 @@ export function load(now = Date.now()) {
   let s = null; try { const text = localStorage.getItem(SAVE); s = read(text); if (text && !s) localStorage.setItem(ASIDE, text); /* kept, never thrown away */ } catch { /* start fresh */ }
   if (!s) return restart(); restart(s.g, s.played, s.log, s.did); play.wall = s.at || now; catchUp(now);
 }
-/** Lets the time since the last look at the clock pass, all at once and exactly. A clock set back counts as no time. */
+/** Lets the time since the last look at the clock pass, all at once. A minute or more away grows and digs at the away rate (rules.away). A clock set back counts as no time. */
 export function catchUp(now = Date.now()) {
   const { g, N } = play, s = (now - play.wall) / 1000; play.wall = now; if (!(s > 0) || R.isOver(g, N)) return;
-  const rows = [...g.rows], ore = [...g.ore], heat = g.heat; R.pass(g, N, s);
+  const rows = [...g.rows], ore = [...g.ore], heat = g.heat, share = R.awayShare(N, s); R.away(g, N, s);
   if (s < 60 || g.heat - heat < 1) return;
   const grew = N.rows.map((_, k) => ({ k, n: Math.floor(g.rows[k]) - Math.floor(rows[k]) })).filter((x) => x.n > 0).reverse(), dug = N.materials.map((_, m) => ({ m, n: Math.floor(g.ore[m] - ore[m]) })).filter((x) => x.n > 0).reverse();
   // Two looks away in a row are told as one.
   const was = play.back, add = <T extends { n: number }>(list: T[], old: T[] | undefined, same: (a: T, b: T) => boolean) => list.map((x) => ({ ...x, n: x.n + (old?.find((y) => same(x, y))?.n ?? 0) }));
-  play.back = { seconds: s + (was?.seconds ?? 0), heat: g.heat - heat + (was?.heat ?? 0), rows: add(grew, was?.rows, (a, b) => a.k === b.k), ore: add(dug, was?.ore, (a, b) => a.m === b.m) };
-  write(`AWAY ${F.clock(s)}: +${count(g.heat - heat)} heat${grew.length ? `, +${grew.map((x) => several(N, 'rows', x.k, x.n)).join(', +')}` : ''}${dug.length ? `, dug ${dug.map((x) => `${count(x.n)} ${MATERIAL[N.materials[x.m].id].ore.toLowerCase()}`).join(', ')}` : ''}`); save();
+  play.back = { seconds: s + (was?.seconds ?? 0), share: (s * share + (was ? was.seconds * was.share : 0)) / (s + (was?.seconds ?? 0)), heat: g.heat - heat + (was?.heat ?? 0), rows: add(grew, was?.rows, (a, b) => a.k === b.k), ore: add(dug, was?.ore, (a, b) => a.m === b.m) };
+  write(`AWAY ${F.clock(s)}${share < 1 ? ` at ${Math.round(share * 100)}% speed` : ''}: +${count(g.heat - heat)} heat${grew.length ? `, +${grew.map((x) => several(N, 'rows', x.k, x.n)).join(', +')}` : ''}${dug.length ? `, dug ${dug.map((x) => `${count(x.n)} ${MATERIAL[N.materials[x.m].id].ore.toLowerCase()}`).join(', ')}` : ''}`); save();
 }
 const hop = (what: string) => { play.fresh = { what, at: 0 }; };
 

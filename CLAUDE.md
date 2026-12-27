@@ -39,7 +39,7 @@ Stack: TypeScript + Vite + three.js.
 - `npm run budget:front`: the front page's drawing budget. `npm run budget:people`: the people version's
 - `npm run sim:chain`: the one-chain version in the simulator, writes `docs/balance/chain.md`. `npm run balance -- --targets docs/balance/chain-targets.json --check` scores it. `npx tsx sim/chain/tune.ts <seconds> <seed> [file]` looks for better numbers and prints them
 - `npm run walk:chain -- pc|phone start|look|skip|steady|away|calm|whole`: plays the packed one-chain version in a hidden browser. `npm run budget:chain`: its drawing budget
-- `npm run sim:grow`: growing the volcano in the simulator, writes `docs/balance/grow.md`
+- `npm run sim:grow`: growing the volcano in the simulator, writes `docs/balance/grow.md`. `npm run balance:grow -- --check` scores it against `docs/balance/grow-targets.json`; without `--check` it also searches and writes `docs/balance/grow-loop.md`. `npx tsx sim/grow/tune.ts <changes.json> --write` puts a set of changes into the game's numbers, with everything that has to follow
 - `npm run walk:grow -- pc|phone start|look|skip|away|calm|whole|progress`: plays the packed grow-the-volcano version in a hidden browser. `npm run budget:grow`: its drawing budget
 - `npm run walk:new`: plays the village version's file in a hidden browser with real mouse and touch input. Add `-- whole` to play all of it (several minutes)
 - `npm run walk:sound`: after `npm run new`, tries the new game's sound, settings and tap-to-explain, and measures how loud each moment is ([sound.md](docs/sound.md))

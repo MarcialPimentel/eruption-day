@@ -170,7 +170,7 @@ const NEWS = 7000; let newsAt = 0;
 function drawNews() {
   const { news, back, N } = play, el = $('news'), on = (!!back || news.length > 0) && !play.show && !R.isOver(play.g, N), key = back ? `back ${Math.round(back.seconds)}` : news.join(); el.hidden = !on; if (!on) { el.dataset.now = ''; return; }
   if (el.dataset.now === key) { if (!back && performance.now() - newsAt > NEWS) play.news = []; return; } el.dataset.now = key; newsAt = performance.now();
-  if (back) el.innerHTML = `<b>It kept growing for ${time(back.seconds)}.</b><span class="grew">${[`<em>${icon('heat')}+${count(back.heat)}</em>`, ...back.rows.slice(0, 3).map((x) => `<em>${icon(ICON[N.rows[x.k].id])}+${count(x.n)}</em>`), ...back.ore.slice(0, 2).map((x) => `<em>${block(N, x.m)}+${count(x.n)}</em>`)].join('')}</span>`;
+  if (back) el.innerHTML = `<b>It kept growing for ${time(back.seconds)}${back.share < 0.995 ? `, at ${Math.round(back.share * 100)}% speed` : ''}.</b><span class="grew">${[`<em>${icon('heat')}+${count(back.heat)}</em>`, ...back.rows.slice(0, 3).map((x) => `<em>${icon(ICON[N.rows[x.k].id])}+${count(x.n)}</em>`), ...back.ore.slice(0, 2).map((x) => `<em>${block(N, x.m)}+${count(x.n)}</em>`)].join('')}</span>`;
   else el.innerHTML = news.map((i) => `<b>${SKY[N.sky[i].id].broke}</b><span>${opens(N, i)}</span>`).join('');
 }
 function drawEnding() {

@@ -59,14 +59,19 @@ function grow(counts: number[], r: number[], seconds: number): number {
   }
   return made;
 }
-/** Lets any stretch of time pass. */
-export function pass(g: Game, N: Numbers, seconds: number) {
+/** Lets any stretch of time pass. `share` is how much of it the living chain and the diggers get; the mountain's rest between eruptions always passes in full. */
+export function pass(g: Game, N: Numbers, seconds: number, share = 1) {
   if (!(seconds > 0)) return;
-  g.heat += grow(g.rows, g.rows.map((_, k) => rate(g, N, k)), seconds) + warm(g, N) * seconds;
-  const open = seams(g, N), dug = grow(g.dig, g.dig.map((_, k) => digRate(g, N, k)), seconds) + (open.length ? leaf(g, N, 'sapper', 0) * N.hand.dig * leaf(g, N, 'picks') * seconds : 0);
+  const s = seconds * share;
+  g.heat += grow(g.rows, g.rows.map((_, k) => rate(g, N, k)), s) + warm(g, N) * s;
+  const open = seams(g, N), dug = grow(g.dig, g.dig.map((_, k) => digRate(g, N, k)), s) + (open.length ? leaf(g, N, 'sapper', 0) * N.hand.dig * leaf(g, N, 'picks') * s : 0);
   for (const m of open) g.ore[m] += dug / N.materials[m].hard;
   g.age += seconds; g.run += seconds;
 }
+/** The share of a stretch with the page shut or hidden that counts for growing and digging. A short look away counts in full (Marz, 2026-12-27: "slow growth while away, lightly"). */
+export const awayShare = (N: Numbers, seconds: number) => (seconds >= N.away.after ? N.away.rate : 1);
+/** Time with nobody there. */
+export function away(g: Game, N: Numbers, seconds: number) { pass(g, N, seconds, awayShare(N, seconds)); }
 
 /** A press on the volcano: a little Heat, and more the more the chickens make. */
 export const stokeFor = (g: Game, N: Numbers) => (N.hand.stoke + N.hand.stokeShare * g.rows[0] * rate(g, N, 0)) * leaf(g, N, 'picks');

@@ -43,8 +43,14 @@ describe('grow the volcano: saves', () => {
 
 describe('grow the volcano: time away', () => {
   it('grows and digs while it is closed exactly as it would have open, once', () => {
-    G.restart(MOMENTS['Rock pile'](N)); const at = play.wall, open = structuredClone(play.g); G.save(); R.pass(open, N, 8 * 3600); G.restart(); G.load(at + 8 * 3.6e6);
+    G.restart(MOMENTS['Rock pile'](N)); const at = play.wall, open = structuredClone(play.g); G.save(); R.away(open, N, 8 * 3600); G.restart(); G.load(at + 8 * 3.6e6);
     expect(play.g.heat).toBeCloseTo(open.heat, -3); expect(play.g.rows).toEqual(open.rows); expect(play.g.ore).toEqual(open.ore); expect(play.back!.seconds).toBeCloseTo(8 * 3600); expect(play.back!.ore.length).toBeGreaterThan(0); const heat = play.g.heat; G.load(at + 8 * 3.6e6); expect(play.g.heat).toBe(heat);
+  });
+  it('counts a minute or more away at the away rate, the mountain\'s rest in full, and says so', () => {
+    const slow = { ...N, away: { rate: 0.5, after: 60 } }, a = MOMENTS['Rock pile'](N), b = structuredClone(a), c = structuredClone(a); a.age = b.age = c.age = 0;
+    R.away(a, slow, 600); R.pass(b, slow, 300); expect(a.heat).toBeCloseTo(b.heat, 6); expect(a.rows).toEqual(b.rows); expect(a.ore).toEqual(b.ore); expect(a.age).toBe(600); expect(b.age).toBe(300);
+    R.away(c, slow, 59); const d = MOMENTS['Rock pile'](N); d.age = 0; R.pass(d, slow, 59); expect(c).toEqual(d); expect(R.awayShare(slow, 59)).toBe(1); expect(R.awayShare(slow, 60)).toBe(0.5);
+    const was = play.N; play.N = slow; try { G.restart(MOMENTS['Rock pile'](slow)); G.catchUp(play.wall + 600e3); expect(play.back!.share).toBeCloseTo(0.5); expect(G.logText()).toMatch(/AWAY 10:00 at 50% speed/); } finally { play.N = was; G.restart(); }
   });
   it('a clock set back costs nothing and gives nothing, and a short look away says nothing', () => { G.restart(MOMENTS['Rock pile'](N)); const g = structuredClone(play.g), at = play.wall; G.catchUp(at - 1e9); expect(play.g).toEqual(g); G.catchUp(at - 1e9 + 20000); expect(play.back).toBeNull(); expect(play.g.heat).toBeGreaterThan(g.heat); });
   it('writes the first eruption with no time before it, and a course with no wide or tall', () => {
