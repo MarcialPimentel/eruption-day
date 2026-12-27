@@ -185,7 +185,7 @@ if (V === 'b') {
     o += card(400, 966, 320, 90, T.bone, txt(418, 1000, 'Chickens · full', 23) + txt(418, 1026, 'the extra walks up by itself', 17, T.teal, 'start', 700) + bar(418, 1036, 284, 10, 1, T.jade));
     o += card(1130, 966, 330, 90, T.ripe, cut('SEND', 1210, 982, 34, T.ink) + txt(1290, 1000, '120 barns', 22) + txt(1290, 1024, 'full again', 16, T.ink, 'start', 700) + txt(1290, 1042, 'in 1:20', 16, T.ink, 'start', 700));
     o += card(1500, 966, 340, 90, T.bone, txt(1518, 1000, 'Villages · 9 of 40', 23) + txt(1518, 1026, 'still growing', 17, T.teal, 'start', 700) + bar(1518, 1036, 304, 10, 0.22, T.jade));
-    o += erupt(22, 906, 350, 150, 'Throws what hasn’t burned yet:', '900 cows');
+    o += erupt(22, 906, 350, 150, 'Throws what hasn’t burned yet:', '298 cows');
   } else {
     const y = 1236, h = 84;
     o += pen(18, y, 236, h, herd(chicken, 18, y, 236, h, 9, 1.0)) + pen(272, y, 236, h, at(330, y - 30, 0.95, -1, cow(0)) + at(450, y - 10, 0.95, 1, cow(1))) + pen(526, y, 236, h, [0, 1, 2, 3].map((j) => at(566 + j * 52, y - 12 - (j % 2) * 28, 0.9, j % 2 ? -1 : 1, barn(j))).join(''));
@@ -194,7 +194,7 @@ if (V === 'b') {
     o += card(18, 1280, 236, 132, T.bone, txt(136, 1316, 'Chickens', 26, T.ink, 'middle') + txt(136, 1346, 'full', 22, T.teal, 'middle', 700) + bar(34, 1362, 204, 12, 1, T.jade) + txt(136, 1398, 'extra walks up', 18, T.teal, 'middle', 700));
     o += card(272, 1280, 236, 132, T.bone, txt(390, 1316, 'Cows', 26, T.ink, 'middle') + txt(390, 1346, '2 of 300', 22, T.teal, 'middle', 700) + bar(288, 1362, 204, 12, 0.02, T.jade) + txt(390, 1398, 'full in 52 s', 18, T.teal, 'middle', 700));
     o += card(526, 1280, 236, 132, T.ripe, cut('SEND', 644, 1292, 40, T.ink) + txt(644, 1372, '120 barns', 24, T.ink, 'middle') + txt(644, 1398, 'double in 1:20', 18, T.ink, 'middle', 700));
-    o += erupt(18, 1440, 744, 104, 'Throws the 900 cows that haven’t burned yet');
+    o += erupt(18, 1440, 744, 104, 'Throws the 298 cows that haven’t burned yet');
   }
 }
 if (V === 'c') {
