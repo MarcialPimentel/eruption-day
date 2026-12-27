@@ -63,6 +63,10 @@ Build 06a3524, on a PC, 2026-12-26: 124:46 at the page (about 3 hours on the clo
 - Things thrown in to make Heat, and seen going in.
 - Going on past Jupiter, as the one chain did.
 
+**The next day, on where Heat comes from** (note 10, 2026-12-27; nothing is decided from it yet: [three ways to answer it](fuel-rework.md))
+
+> for eruption day: im interested in the design and how we can rework the heat thematically. I hate that it's chickens that make heat. We can be more creative. Maybe it's someting like seeing the chickensna things going into the volcano to create the heat. Like walking up the mountian for example. This kinda breaks down when it's whole villages but we cant just be putting chickens in so maybe we suspend disbeleif a little bit. The idea should be the wacky "we are putting a mountain into the volcano to make it blow up more" which is better than "we are making galxies to make villages to make coops to burn more chickens.
+
 **What the run log showed**
 
 - The crater and the walls were both full in 29 of 32 eruptions, with far more to spare, so wide or tall changed nothing.

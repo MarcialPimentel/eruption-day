@@ -1,0 +1,220 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Fuel rework: mock-ups</title>
+<!--
+  Mock-ups for docs/fuel-rework.md. Drawings, not the game: no rules, no save, every number made up.
+  Open with ?v=a|b|c and &size=pc|phone. Colours are the woodcut theme's (src/art/woodcut/theme.ts);
+  the capitals are the game's own cut letters (src/art/woodcut/letters.ts).
+-->
+<style>html,body{margin:0;background:#101E20}svg{display:block}text{font-family:"Nunito","Segoe UI",system-ui,sans-serif;font-weight:800}</style>
+<body>
+<script>
+const T = { ink: '#101E20', deep: '#153B30', leaf: '#1F5A45', teal: '#205D59', jade: '#39877A', mint: '#83B5A0', stone: '#5E7F76', stoneLit: '#94AC9F', bone: '#EADFC0', wood: '#8C7450', ripe: '#D6D154', crimson: '#701E24', magma: '#C82D28', orange: '#F05A24', ember: '#FF9C39', core: '#FFD27A' };
+const q = new URLSearchParams(location.search), V = q.get('v') || 'a', PH = q.get('size') === 'phone';
+const W = PH ? 780 : 1920, H = PH ? 1560 : 1080;
+let seed = 11; const R = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), rr = (a, b) => a + R() * (b - a);
+const n1 = (v) => (+v).toFixed(1);
+const pts = (p) => p.map((a) => n1(a[0]) + ',' + n1(a[1])).join(' ');
+/** A cut shape: the colour plate sits a little off the black key line. */
+const P = (p, fill, o = {}) => { const d = o.off ?? 2.5; return (fill === 'none' ? '' : `<polygon points="${pts(p.map((a) => [a[0] + d, a[1] + d]))}" fill="${fill}"/>`) + `<polygon points="${pts(p)}" fill="none" stroke="${o.s ?? T.ink}" stroke-width="${o.w ?? 4}" stroke-linejoin="miter" stroke-miterlimit="3"/>`; };
+const F = (p, fill) => `<polygon points="${pts(p)}" fill="${fill}"/>`;
+/** A knife stroke: a thin wedge. */
+const wedge = (x, y, len, ang, t, fill) => { const c = Math.cos(ang), s = Math.sin(ang); return F([[x, y], [x + c * len, y + s * len], [x + c * len * 0.25 - s * t, y + s * len * 0.25 + c * t]], fill); };
+const at = (x, y, s, f, body, rot = 0) => `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${rot}) scale(${n1(s * f)} ${n1(s)})">${body}</g>`;
+const L = (x1, y1, x2, y2, w = 4, c = T.ink) => `<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="square"/>`;
+
+// ---- Things that go in. Each stands on its own feet at 0,0 and faces right. ----
+const legs = (xs, len, step = 0, w = 3) => xs.map((x, i) => { const k = (i + step) % 2 ? 1 : -1; return L(x, -len, x + k * len * 0.35, 0, w) + L(x + k * len * 0.35, 0, x + k * len * 0.35 + 5, 0, w); }).join('');
+const chicken = (step = 0, hot = false) => legs([-2, 4], 7, step, 2.4) + P([[-10, -12], [-5, -22], [5, -23], [10, -16], [8, -9], [-5, -8]], hot ? T.ember : T.bone, { w: 2.6, off: 1.5 }) + P([[-10, -12], [-17, -22], [-6, -19]], hot ? T.orange : T.bone, { w: 2.6, off: 1.5 }) + P([[4, -22], [6, -31], [13, -29], [11, -20]], hot ? T.ember : T.bone, { w: 2.6, off: 1.5 }) + F([[13, -28], [19, -25], [12, -23]], T.wood) + F([[6, -31], [9, -36], [12, -31]], T.wood) + F([[8, -27], [10.5, -27], [10.5, -24.5], [8, -24.5]], T.ink);
+const cow = (step = 0) => legs([-14, -8, 9, 15], 12, step, 3.2) + L(-19, -30, -25, -16, 3) + P([[-19, -12], [-18, -33], [14, -34], [18, -14]], T.bone, { w: 3.2, off: 2 }) + F([[-12, -33], [-2, -33], [-5, -22], [-13, -24]], T.ink) + F([[4, -14], [12, -26], [16, -14]], T.ink) + P([[13, -35], [25, -39], [29, -25], [18, -20]], T.bone, { w: 3.2, off: 2 }) + F([[23, -27], [29, -25], [26, -21], [21, -22]], T.wood) + L(15, -37, 12, -44, 3) + L(23, -39, 26, -45, 3) + F([[20, -33], [22.5, -33], [22.5, -30.5], [20, -30.5]], T.ink);
+const barn = (step = 0) => legs([-10, 10], 20, step, 4.5) + P([[-22, -20], [-22, -48], [22, -48], [22, -20]], T.wood, { w: 3.6 }) + P([[-27, -47], [0, -68], [27, -47]], T.deep, { w: 3.6 }) + F([[-7, -20], [-7, -38], [7, -38], [7, -20]], T.ink) + L(-7, -38, 7, -20, 2, T.wood) + L(7, -38, -7, -20, 2, T.wood) + L(-16, -44, -16, -24, 1.6) + L(14, -44, 14, -24, 1.6) + F([[-4, -58], [4, -58], [4, -51], [-4, -51]], T.bone);
+const hut = (x, s, roof) => `<g transform="translate(${x} 0) scale(${s})">` + P([[-9, -14], [-9, -28], [9, -28], [9, -14]], T.wood, { w: 2.6, off: 1.5 }) + P([[-13, -27], [0, -42], [13, -27]], roof, { w: 2.6, off: 1.5 }) + F([[-3, -14], [-3, -23], [3, -23], [3, -14]], T.ink) + '</g>';
+const palm = (x, s) => `<g transform="translate(${x} -14) scale(${s})">` + L(0, 0, 3, -30, 4, T.ink) + [[-18, -34], [-12, -46], [2, -50], [16, -44], [20, -32]].map((a) => F([[3, -30], [a[0], a[1]], [a[0] * 0.5 + 3, a[1] * 0.7 - 8]], T.leaf) + L(3, -30, a[0], a[1], 2)).join('') + '</g>';
+const village = (step = 0) => legs([-52, -40, -28, -16, -4, 8, 20, 32, 44, 54], 12, step, 3) + P([[-64, -12], [-58, -26], [60, -26], [66, -12]], T.jade, { w: 3.6 }) + [-46, -30, -14, 2].map((x) => L(x, -22, x + 8, -16, 1.6)).join('') + `<g transform="translate(0 -12)">` + hut(-40, 1.1, T.ripe) + palm(-17, 0.9) + hut(4, 1.5, T.bone) + hut(36, 1.2, T.ripe) + palm(54, 0.7) + '</g>';
+const mountain = (step = 0) => legs([-70, -44, -18, 10, 38, 64], 20, step, 6) + P([[-92, -18], [-58, -74], [-38, -58], [-6, -128], [26, -76], [44, -90], [94, -18]], T.stone, { w: 5, off: 3 }) + F([[-6, -128], [10, -102], [0, -94], [-8, -104], [-18, -98]], T.bone) + L(-6, -128, 10, -102, 3) + [[-50, -50, 16], [-20, -70, 26], [20, -56, 22], [50, -60, 18], [-64, -32, 12], [0, -40, 18], [64, -34, 12]].map((a) => wedge(a[0], a[1], a[2], 1.1, 4, T.ink)).join('') + [[-30, -30, 14], [34, -36, 16]].map((a) => wedge(a[0], a[1], a[2], 2.2, 3, T.stoneLit)).join('') + F([[-22, -52], [-17, -52], [-17, -47], [-22, -47]], T.ink) + F([[6, -52], [11, -52], [11, -47], [6, -47]], T.ink);
+const moonThing = (step = 0, on = true) => (on ? legs([-18, 18], 34, step, 5) : '') + `<g transform="translate(0 ${on ? -34 : 0})">` + P([[-34, -14], [-26, -44], [-4, -58], [22, -52], [38, -28], [30, -2], [6, 8], [-20, 2]], T.stoneLit, { w: 4.5, off: 3 }) + P([[-14, -36], [-4, -42], [4, -34], [-6, -27]], T.stone, { w: 2.4, off: 0 }) + P([[12, -22], [22, -24], [24, -14], [14, -11]], T.stone, { w: 2.4, off: 0 }) + P([[-18, -14], [-11, -16], [-9, -9], [-16, -7]], T.stone, { w: 2.4, off: 0 }) + wedge(18, -44, 14, 0.9, 3, T.ink) + wedge(-26, -26, 12, 1.2, 3, T.ink) + '</g>';
+const plane = () => P([[-34, 0], [-26, -8], [22, -8], [36, -2], [24, 5], [-26, 5]], T.bone, { w: 3, off: 2 }) + P([[-6, 0], [8, 0], [-8, 22], [-17, 22]], T.stoneLit, { w: 3, off: 2 }) + P([[-34, 0], [-40, -18], [-30, -18], [-22, -8]], T.stoneLit, { w: 3, off: 2 }) + F([[20, -5], [28, -4], [26, -1], [20, -1]], T.ink) + [-12, -2, 8].map((x) => F([[x, -5], [x + 4, -5], [x + 4, -2], [x, -2]], T.ink)).join('');
+const gull = (step = 0, walk = true) => (walk ? legs([-2, 3], 6, step, 2) : '') + `<g transform="translate(0 ${walk ? -6 : 0})">` + P([[-9, -2], [-4, -9], [6, -9], [12, -5], [5, -1]], T.bone, { w: 2.4, off: 1.5 }) + F([[12, -6], [18, -4], [12, -3]], T.wood) + (walk ? F([[-6, -8], [2, -8], [-8, -1]], T.stoneLit) : P([[-2, -8], [-16, -20], [-8, -8]], T.stoneLit, { w: 2.2, off: 1 }) + P([[2, -8], [14, -22], [7, -8]], T.stoneLit, { w: 2.2, off: 1 })) + '</g>';
+const kite = (step = 0, walk = true) => (walk ? legs([-2, 3], 8, step, 2.2) : '') + `<g transform="translate(0 ${walk ? -8 : 0})">` + P([[0, -34], [13, -19], [0, 0], [-13, -19]], T.ripe, { w: 2.6, off: 1.5 }) + L(0, -34, 0, 0, 1.8) + L(-13, -19, 13, -19, 1.8) + `<polyline points="0,0 -6,7 -1,12 -8,19 -3,24" fill="none" stroke="${T.ink}" stroke-width="2"/>` + '</g>';
+const cloudThing = (step = 0, walk = true) => (walk ? legs([-16, -4, 8, 18], 10, step, 2.6) : '') + `<g transform="translate(0 ${walk ? -10 : 0})">` + P([[-30, 0], [-34, -12], [-22, -22], [-10, -18], [-2, -30], [14, -30], [20, -20], [32, -16], [34, -4], [26, 0]], T.bone, { w: 3, off: 2 }) + wedge(-20, -8, 16, 0, 2.4, T.mint) + wedge(2, -14, 18, 0, 2.4, T.mint) + wedge(-6, -5, 14, 0, 2, T.mint) + '</g>';
+const fly = () => L(-8, 0, 8, 0, 2.4) + P([[-2, 0], [-10, -9], [2, -3]], T.mint, { w: 1.6, off: 1 }) + P([[1, 0], [10, -9], [5, 0]], T.mint, { w: 1.6, off: 1 });
+const station = () => P([[-10, -8], [10, -8], [10, 8], [-10, 8]], T.stoneLit, { w: 3, off: 2 }) + P([[-40, -6], [-14, -6], [-14, 6], [-40, 6]], T.teal, { w: 3, off: 2 }) + P([[14, -6], [40, -6], [40, 6], [14, 6]], T.teal, { w: 3, off: 2 }) + L(-27, -6, -27, 6, 1.6, T.mint) + L(27, -6, 27, 6, 1.6, T.mint);
+const flame = (s = 1) => `<g transform="scale(${s})">` + F([[-9, 0], [-12, -12], [-6, -8], [-3, -24], [4, -12], [8, -18], [10, -6], [7, 0]], T.orange) + F([[-4, 0], [-5, -8], [0, -14], [4, -6], [3, 0]], T.core) + '</g>';
+const ashIcon = (s = 1) => `<g transform="scale(${s})">` + P([[-12, 0], [-5, -11], [1, -6], [6, -13], [13, 0]], T.stone, { w: 2.4, off: 1 }) + '</g>';
+
+// ---- The print ----
+const cx = PH ? 390 : 880, G = PH ? 1000 : 820, bw = PH ? 330 : 500, vh = PH ? 660 : 590, front = PH ? 200 : 120, topY = G - vh;
+const hw = (h) => bw * (1 - 0.7 * h);
+let o = '';
+// Sky: a cool plate with long knife strokes, and cut clouds.
+o += `<rect width="${W}" height="${H}" fill="${T.mint}"/>`;
+for (let i = 0; i < (PH ? 90 : 150); i++) { const y = rr(0, G - 40); o += wedge(rr(-40, W), y, rr(40, 150), 0, rr(1.5, 3.5), R() < 0.3 ? T.bone : T.stoneLit); }
+const cloud = (x, y, s) => { o += `<g transform="translate(${x} ${y}) scale(${s})">` + P([[-70, 0], [-80, -18], [-52, -34], [-30, -28], [-14, -48], [22, -50], [34, -34], [62, -30], [80, -12], [68, 0]], T.bone, { w: 4, off: 3 }) + wedge(-50, -12, 40, 0, 3, T.mint) + wedge(-4, -24, 44, 0, 3, T.mint) + wedge(10, -8, 36, 0, 3, T.mint) + '</g>'; };
+if (V !== 'c') { cloud(PH ? 120 : 250, PH ? 420 : 330, PH ? 0.9 : 1.2); cloud(PH ? 660 : 1560, PH ? 520 : 250, PH ? 0.8 : 1.4); if (!PH) cloud(1320, 470, 0.8); }
+// Sea
+const seaY = G + front - 30;
+o += `<rect x="0" y="${seaY}" width="${W}" height="${H - seaY}" fill="${T.teal}"/>` + L(0, seaY, W, seaY, 5);
+for (let i = 0; i < (PH ? 120 : 220); i++) { const y = rr(seaY + 10, H); o += wedge(rr(-30, W), y, rr(30, 120), 0, rr(2, 5), R() < 0.22 ? T.mint : T.deep); }
+// Island: one slab of sand with jungle at its ends.
+const ix0 = PH ? -40 : cx - bw - 520, ix1 = PH ? W + 40 : cx + bw + 480;
+const island = [[ix0, G + front - 6], [ix0 + 40, G + 8], [ix0 + 150, G - 6], [cx - bw - 40, G], [cx + bw + 40, G], [ix1 - 160, G - 4], [ix1 - 40, G + 10], [ix1, G + front - 6], [ix1 - 90, G + front + 16], [cx, G + front + 26], [ix0 + 90, G + front + 16]];
+o += P(island, T.bone, { w: 5, off: 4 });
+for (let i = 0; i < (PH ? 40 : 70); i++) o += wedge(rr(ix0 + 60, ix1 - 60), rr(G + 14, G + front), rr(14, 46), rr(-0.3, 0.1), rr(2, 4), R() < 0.5 ? T.wood : T.stoneLit);
+const fan = (x, y, s, c = T.leaf) => { let g = `<g transform="translate(${x} ${y}) scale(${s})">`; for (let i = 0; i < 9; i++) { const a = -Math.PI + (i / 8) * Math.PI, l = 60 + (i % 3) * 18; g += P([[0, 0], [Math.cos(a) * l, Math.sin(a) * l], [Math.cos(a + 0.22) * l * 0.55, Math.sin(a + 0.22) * l * 0.55]], i % 2 ? c : T.deep, { w: 2.6, off: 1.5 }); } return g + '</g>'; };
+if (!PH) { for (const [x, s] of [[ix0 + 110, 1.5], [ix0 + 210, 1.1], [ix1 - 120, 1.5], [ix1 - 230, 1.2], [ix1 - 330, 0.9]]) o += fan(x, G + 6, s); }
+else { o += fan(26, G + 4, 1.1) + fan(W - 20, G + 4, 1.2); }
+
+// The volcano: stepped courses, each in its material's ink, the way the game draws it.
+const mats = PH ? [T.bone, T.bone, T.stoneLit, T.stoneLit, T.stone, T.deep] : [T.bone, T.bone, T.stoneLit, T.stoneLit, T.stone, T.deep], nB = mats.length;
+for (let i = 0; i < nB; i++) {
+  const h0 = i / nB, h1 = (i + 1) / nB, a = hw(h0) - (i ? 10 : 0), b = hw(h1) + 6, y0 = G - vh * h0, y1 = G - vh * h1, j = () => rr(-5, 5);
+  const band = [[cx - a, y0], [cx - (a + b) / 2 + j(), (y0 + y1) / 2], [cx - b, y1], [cx + b, y1], [cx + (a + b) / 2 + j(), (y0 + y1) / 2], [cx + a, y0]];
+  o += P(band, mats[i], { w: 5, off: 4 });
+  const dark = mats[i] === T.deep, cutC = dark ? T.jade : mats[i] === T.bone ? T.wood : T.deep;
+  for (let k = 0; k < (PH ? 16 : 26); k++) { const y = rr(y1 + 10, y0 - 8), half = hw((G - y) / vh) - 20, x = cx + rr(0.15, 0.95) * half; o += wedge(x, y, rr(18, 50), Math.PI - 0.25, rr(3, 6), cutC); }
+  for (let k = 0; k < (PH ? 6 : 10); k++) { const y = rr(y1 + 10, y0 - 8), half = hw((G - y) / vh) - 20, x = cx - rr(0.1, 0.9) * half; o += wedge(x, y, rr(14, 34), 0.2, rr(2, 3.5), dark ? T.stone : T.bone === mats[i] ? T.stoneLit : T.bone); }
+}
+// The crater's mouth
+const mw = hw(1) + 6;
+o += P([[cx - mw, topY], [cx - mw * 0.6, topY - 16], [cx + mw * 0.6, topY - 16], [cx + mw, topY], [cx + mw * 0.6, topY + 16], [cx - mw * 0.6, topY + 16]], T.orange, { w: 5, off: 3 });
+o += F([[cx - mw * 0.55, topY + 2], [cx - mw * 0.3, topY - 8], [cx + mw * 0.35, topY - 8], [cx + mw * 0.55, topY + 2], [cx + mw * 0.2, topY + 9], [cx - mw * 0.3, topY + 9]], T.ember) + F([[cx - mw * 0.2, topY + 1], [cx, topY - 5], [cx + mw * 0.22, topY + 1], [cx, topY + 6]], T.core);
+
+// The road: switchbacks up the face, from the front of the island to the rim.
+const ry = V === 'b' ? 0.26 : 0.55; const road = [[PH ? 60 : V === 'b' ? cx - bw * 0.95 : 110, G + front * ry], [cx - bw * 0.35, G + front * (ry - 0.05)], [cx + hw(0.02) * 0.78, G - vh * 0.06]];
+[[0.2, -1], [0.38, 1], [0.55, -1], [0.71, 1], [0.86, -1]].forEach(([h, s]) => road.push([cx + s * hw(h) * 0.74, G - vh * h]));
+road.push([cx - mw * 0.2, topY + 2]);
+const lens = road.slice(1).map((p, i) => Math.hypot(p[0] - road[i][0], p[1] - road[i][1])), total = lens.reduce((a, b) => a + b, 0);
+/** A place on the road, 0 at the foot and 1 at the rim, and which way a walker there faces. */
+const on = (u) => { let d = u * total; for (let i = 0; i < lens.length; i++) { if (d <= lens[i] || i === lens.length - 1) { const k = Math.min(1, d / lens[i]); return { x: road[i][0] + (road[i + 1][0] - road[i][0]) * k, y: road[i][1] + (road[i + 1][1] - road[i][1]) * k, f: road[i + 1][0] >= road[i][0] ? 1 : -1 }; } d -= lens[i]; } };
+const rw = PH ? 26 : 30;
+o += `<polyline points="${pts(road)}" fill="none" stroke="${T.ink}" stroke-width="${rw + 9}" stroke-linejoin="miter" stroke-linecap="butt"/><polyline points="${pts(road)}" fill="none" stroke="${T.wood}" stroke-width="${rw}" stroke-linejoin="miter" stroke-linecap="butt"/>`;
+for (let u = 0.01; u < 0.99; u += 0.012) { const p = on(u); o += wedge(p.x + rr(-8, 8), p.y + rr(-rw * 0.3, rw * 0.3), rr(8, 18), rr(-0.2, 0.2), 2.4, R() < 0.5 ? T.bone : T.ink); }
+const k = PH ? 0.92 : 1;
+const put = (fig, u, s, step = 0, dy = 0) => { const p = on(u); return at(p.x, p.y + rw * 0.2 + dy, s * k, p.f, fig(step)); };
+const smoke = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">` + P([[-40, 0], [-52, -26], [-30, -50], [-6, -44], [8, -66], [38, -58], [48, -30], [36, -6], [10, 6]], T.stone, { w: 4, off: 3 }) + wedge(-30, -22, 30, -0.5, 4, T.ink) + wedge(4, -40, 30, -0.4, 4, T.ink) + wedge(-6, -12, 26, -0.4, 3, T.stoneLit) + '</g>';
+const fire = (s = 1) => { let g = `<g transform="translate(${cx} ${topY - 6}) scale(${s})">`; g += P([[-60, 0], [-74, -40], [-48, -28], [-40, -84], [-16, -46], [-2, -118], [18, -52], [40, -92], [44, -36], [70, -50], [58, 0]], T.orange, { w: 4.5, off: 3 }); g += F([[-34, 0], [-38, -30], [-20, -22], [-6, -70], [10, -26], [26, -44], [30, 0]], T.ember) + F([[-12, 0], [-10, -22], [0, -40], [10, -16], [12, 0]], T.core); return g + '</g>'; };
+
+// ---- What each version shows on the mountain ----
+if (V === 'a') {
+  // Kindling: every kind walks in by itself. Small ones are alight; the big ones wait their turn.
+  o += smoke(cx + (PH ? 120 : 170), topY - 30, PH ? 0.7 : 0.9) + smoke(cx + (PH ? 190 : 290), topY - 96, PH ? 0.45 : 0.6) + fire(PH ? 0.8 : 1);
+  let i = 0;
+  for (let u = 0.985; u > 0.69; u -= PH ? 0.0125 : 0.0105) o += put(chicken, u, 1.05, i++);
+  for (let u = 0.672; u > 0.43; u -= PH ? 0.034 : 0.027) o += put(cow, u, 1.0, i++);
+  for (const u of PH ? [0.395, 0.35, 0.305, 0.26] : [0.405, 0.368, 0.33, 0.268, 0.232]) o += put(barn, u, 1.05, i++);
+  o += put(village, PH ? 0.15 : 0.17, PH ? 0.95 : 1.15, 0, 6) + put(mountain, PH ? 0.045 : 0.065, PH ? 0.9 : 1.3, 1, 10);
+  // Three chickens going over the lip.
+  [[-58, -34, -30], [-36, -60, 20], [-10, -44, 60]].forEach(([dx, dy, r], j) => { o += at(cx + dx * k, topY + dy * k, 1.05 * k, 1, chicken(j, j > 0), r); });
+} else if (V === 'b') {
+  // Herds: pens at the foot. One herd has just been sent, and goes up as a wave.
+  o += smoke(cx + (PH ? 110 : 150), topY - 26, PH ? 0.6 : 0.8) + fire(PH ? 0.55 : 0.7);
+  let i = 0;
+  for (let u = 0.97; u > 0.72; u -= 0.05) o += put(chicken, u, 1.05, i++);
+  // The stampede: cows three deep, with dust behind them.
+  for (let u = 0.66; u > 0.25; u -= PH ? 0.016 : 0.0125) { const p = on(u), dy = (i % 3 - 1) * 7; if (i % 4 === 0) o += wedge(p.x - p.f * 26, p.y + 8, rr(26, 50), p.f > 0 ? Math.PI + 0.15 : -0.15, 5, T.bone); o += at(p.x, p.y + rw * 0.2 + dy, k, p.f, cow(i++)); }
+  for (let j = 0; j < 9; j++) { const p = on(0.235 - j * 0.006); o += wedge(p.x - 20 - j * 9, p.y - rr(0, 26), rr(30, 64), Math.PI + rr(-0.2, 0.2), 6, j % 2 ? T.bone : T.stoneLit); }
+} else {
+  // What you break falls down: the plane has just been broken, and planes rain in. Earlier breaks walk the road.
+  o += fire(PH ? 0.7 : 0.9);
+  let i = 0;
+  for (let u = 0.975; u > 0.70; u -= PH ? 0.02 : 0.016) o += put(gull, u, 1.25, i++);
+  for (let u = 0.685; u > 0.42; u -= PH ? 0.026 : 0.02) o += put(kite, u, 1.15, i++);
+  for (const u of PH ? [0.39, 0.33, 0.27, 0.21, 0.14] : [0.395, 0.345, 0.295, 0.245, 0.195, 0.14, 0.085]) o += put(cloudThing, u, 1.15, i++);
+  // The break, high up, and its rain.
+  const bx = PH ? 560 : 1330, by = PH ? 330 : 205;
+  for (let j = 0; j < 14; j++) { const a = (j / 14) * Math.PI * 2; o += wedge(bx + Math.cos(a) * 34, by + Math.sin(a) * 34, 60 + (j % 3) * 26, a, 7, j % 2 ? T.bone : T.ink); }
+  o += at(bx - 20, by - 6, 1.5 * k, 1, P([[-34, 0], [-26, -8], [-2, -8], [-8, 5], [-26, 5]], T.bone, { w: 3, off: 2 }) + P([[-34, 0], [-40, -18], [-30, -18], [-22, -8]], T.stoneLit, { w: 3, off: 2 }), -18) + at(bx + 26, by + 12, 1.5 * k, 1, P([[4, -8], [22, -8], [36, -2], [24, 5], [-2, 5]], T.bone, { w: 3, off: 2 }) + F([[20, -5], [28, -4], [26, -1], [20, -1]], T.ink), 24);
+  const fall = PH ? [[500, 470, 0.9], [430, 380, 0.7], [340, 300, 0.8], [600, 560, 1.0], [300, 210, 0.6], [520, 250, 0.6], [650, 430, 0.8]] : [[1210, 330, 1.1], [1090, 250, 0.9], [980, 190, 1.0], [1420, 420, 1.2], [1500, 300, 0.8], [1280, 500, 1.1], [1140, 420, 0.8], [1380, 610, 1.2], [1000, 300, 0.7]];
+  for (const [x, y, s] of fall) { const ang = Math.atan2(topY - 20 - y, cx - x) * 180 / Math.PI; o += wedge(x + 40 * s, y - 34 * s, 90 * s, Math.atan2(y - topY, x - cx) + rr(-0.1, 0.1), 5, T.bone) + at(x, y, s, 1, plane(), ang); }
+  o += at(cx + 16, topY - 40, 0.8, 1, plane(), 115);
+}
+// A gate at the rim (version A): two posts and a bar, standing open.
+if (V === 'a') { const p = on(PH ? 0.975 : 0.955); o += at(p.x, p.y + 4, k * (PH ? 1 : 1.25), 1, L(-22, 4, -22, -46, 6) + L(22, 4, 22, -46, 6) + P([[-28, -52], [-16, -52], [-16, -40], [-28, -40]], T.ripe, { w: 3, off: 1.5 }) + P([[16, -52], [28, -52], [28, -40], [16, -40]], T.ripe, { w: 3, off: 1.5 }) + `<g transform="rotate(-74 22 -40)">` + P([[22, -44], [70, -44], [70, -36], [22, -36]], T.ripe, { w: 3, off: 1.5 }) + '</g>'); }
+
+// ---- The few pieces of interface that carry the choice ----
+const card = (x, y, w, h, fill = T.bone, body = '') => `<rect x="${x + 6}" y="${y + 6}" width="${w}" height="${h}" fill="${T.ink}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${T.ink}" stroke-width="4"/>` + body;
+const txt = (x, y, s, size, c = T.ink, anchor = 'start', wgt = 800) => `<text x="${x}" y="${y}" font-size="${size}" fill="${c}" text-anchor="${anchor}" font-weight="${wgt}">${s}</text>`;
+const GL = { A: 'M0 6.6V1.6L2 0 4 1.6V6.6M0 4H4', B: 'M0 0V6H3.2L4 5V3.9L3 2.9 3.8 2V.9L3 0H-.6M0 2.9H3', C: 'M4.2 .9L3.3 0H.8L0 1V5L.8 6H3.3L4.2 5.1', D: 'M-.6 0H2.6L4 1.6V4.4L2.6 6H0V0', E: 'M4.2 0H0V6H4.2M0 2.9H3.3', F: 'M4.2 0H0V6.6M0 3H3.3', G: 'M4.2 .8L3.3 0H.8L0 1V5L.8 6H4V3.3H2.2', H: 'M0-.6V6.6M4-.6V6.6M0 3H4', I: 'M0-.6V6.6', K: 'M0-.6V6.6M4-.4L.6 3 4.1 6.4', L: 'M0-.6V6H4', M: 'M0 6.6V0L2.5 3 5 0V6.6', N: 'M0 6.6V.4L4 5.6V-.6', O: 'M.9 0H3.1L4 1V5L3.1 6H.9L0 5V1Z', P: 'M0 6.6V0H3.2L4 .9V2.8L3.2 3.7H0', R: 'M0 6.6V0H3.2L4 .9V2.6L3.2 3.5H0M1.8 3.5L4.2 6.5', S: 'M4.1 .8L3.3 0H.8L0 .8V2.1L.8 2.9H3.2L4 3.7V5.2L3.2 6H.8L-.1 5.2', T: 'M-.4 0H4.4M2 0V6.6', U: 'M0-.6V5L.9 6H3.1L4 5V-.6', W: 'M0-.6V6L2.5 3.4 5 6V-.6', Y: 'M0-.6V1.8L2 3.4 4 1.8V-.6M2 3.4V6.6', '!': 'M0-.6V3.9M0 5.3V6.7' };
+const wide = (c) => (c === ' ' ? 2.4 : 'MW'.includes(c) ? 5 : 'I!'.includes(c) ? 0 : 4);
+/** The game's cut capitals, centred on x. */
+const cut = (text, x, y, size, fill = T.ink, back = '') => { const w = 1.55, gap = w + 0.8; let px = 0, body = ''; for (const c of text) { const d = GL[c]; if (d) body += `<path d="${d}" transform="translate(${px.toFixed(2)} ${(R() * 0.24 - 0.12).toFixed(2)}) rotate(${(R() * 3 - 1.5).toFixed(1)} 2 3)"/>`; px += c === ' ' ? wide(c) : wide(c) + gap; } const wd = px - gap, sc = size / 6.6, S = `fill="none" stroke-width="${w}" stroke-linejoin="miter" stroke-miterlimit="6"`; return `<g transform="translate(${n1(x - (wd * sc) / 2)} ${y}) scale(${sc})">${back ? `<g ${S} stroke="${back}" transform="translate(.28 .3)">${body}</g>` : ''}<g ${S} stroke="${fill}">${body}</g></g>`; };
+const icon = (fig, x, y, s) => at(x, y, s, 1, fig);
+const bar = (x, y, w, h, part, c = T.orange) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${T.stoneLit}"/><rect x="${x}" y="${y}" width="${w * part}" height="${h}" fill="${c}"/>`;
+
+const B = PH ? 30 : 26; // body text size
+// Top: Heat, Ash, and what is next in the sky (no words about being ready).
+if (!PH) {
+  o += card(22, 22, 300, 64, T.bone, icon(flame(1.5), 58, 72, 1) + txt(88, 66, V === 'c' ? '2.10M' : '4.29M', 34) + txt(304, 64, V === 'c' ? 'in bursts' : '+38K/s', 20, T.teal, 'end'));
+  o += card(340, 22, 190, 64, T.bone, icon(ashIcon(1.5), 376, 68, 1) + txt(406, 66, '620', 34) + txt(514, 64, 'Ash', 20, T.teal, 'end'));
+  o += card(560, 22, 640, 64, T.bone, txt(578, 50, V === 'c' ? 'Break · the space station' : 'Break · the plane', 22) + txt(1182, 50, V === 'c' ? '420 km' : '11 km', 22, T.ink, 'end') + bar(578, 62, 604, 12, V === 'c' ? 0.22 : 0.71));
+} else {
+  o += card(18, 18, 250, 74, T.bone, icon(flame(1.6), 56, 76, 1) + txt(88, 68, V === 'c' ? '2.10M' : '4.29M', 38));
+  o += card(280, 18, 190, 74, T.bone, icon(ashIcon(1.6), 318, 72, 1) + txt(350, 68, '620', 38));
+  o += card(18, 106, 744, 76, T.bone, txt(36, 140, V === 'c' ? 'Break · the space station' : 'Break · the plane', 26) + txt(744, 140, V === 'c' ? '420 km' : '11 km', 26, T.ink, 'end') + bar(36, 154, 708, 14, V === 'c' ? 0.22 : 0.71));
+}
+// The Erupt button, as in the game: it says what goes in.
+const erupt = (x, y, w, h, l1, l2) => card(x, y, w, h, T.ember, cut('ERUPT!', x + w / 2, y + (PH ? 14 : 16), PH ? 44 : 46, T.ink, T.core) + txt(x + w / 2, y + h - (l2 ? 44 : 18), l1, PH ? 22 : 19, T.ink, 'middle') + (l2 ? txt(x + w / 2, y + h - 18, l2, PH ? 22 : 19, T.ink, 'middle') : ''));
+const row = (x, y, w, fig, fs, name, state, part, lit) => card(x, y, w, PH ? 70 : 58, lit ? T.bone : T.stoneLit, icon(fig, x + (PH ? 40 : 36), y + (PH ? 56 : 46), fs) + txt(x + (PH ? 84 : 76), y + (PH ? 31 : 27), name, B - 4) + txt(x + (PH ? 84 : 76), y + (PH ? 58 : 49), state, PH ? 21 : 18, lit ? T.teal : T.deep, 'start', 700) + (lit === 2 ? icon(flame(PH ? 1.4 : 1.1), x + w - 28, y + (PH ? 56 : 46), 1) : lit === 1 ? bar(x + w - (PH ? 104 : 110), y + (PH ? 16 : 25), PH ? 88 : 92, 12, part, T.ember) : ''));
+
+if (V === 'a') {
+  if (!PH) {
+    const x = 1470, y = 300, w = 420;
+    o += card(x - 14, y - 58, w + 28, 340, T.deep, cut('THE FIRE', x + w / 2, y - 44, 30, T.bone));
+    o += row(x, y, w, chicken(), 1.25, 'Chickens · 1.2K a second', 'burning', 1, 2) + row(x, y + 70, w, cow(), 0.95, 'Cows · 210 a second', 'burning', 1, 2) + row(x, y + 140, w, barn(), 0.62, 'Barns · 9 a second', 'catching from the cows', 0.62, 1) + row(x, y + 210, w, mountain(), 0.26, 'Villages, a mountain', 'not alight yet', 0, 0);
+    o += erupt(1456, 900, 448, 150, 'Throws what hasn’t burned yet:', '1 mountain · 3 villages · 40 barns');
+    o += card(1456, 646, 448, 74, T.bone, txt(1680, 678, 'Shut the gate', 26, T.ink, 'middle') + txt(1680, 704, 'the road backs up behind it', 17, T.teal, 'middle', 700));
+    o += card(1456, 734, 448, 74, T.teal, txt(1680, 766, 'More barns · 4.1M Heat', 24, T.bone, 'middle') + txt(1680, 792, 'one more barn every 4 seconds', 17, T.core, 'middle', 700));
+  } else {
+    o += `<rect x="0" y="1262" width="${W}" height="298" fill="${T.deep}"/>` + L(0, 1262, W, 1262, 6);
+    o += row(18, 1278, 366, chicken(), 1.3, 'Chickens', 'burning', 1, 2) + row(396, 1278, 366, cow(), 1.0, 'Cows', 'burning', 1, 2) + row(18, 1358, 366, barn(), 0.66, 'Barns', 'catching', 0.62, 1) + row(396, 1358, 366, mountain(), 0.27, 'Villages', 'not alight yet', 0, 0);
+    o += erupt(18, 1440, 420, 104, '1 mountain · 3 villages · 40 barns');
+    o += card(452, 1440, 310, 104, T.bone, txt(607, 1486, 'Shut the gate', 32, T.ink, 'middle') + txt(607, 1518, 'the road backs up', 22, T.teal, 'middle', 700));
+  }
+}
+
+// Pens (version B), drawn in front of the mountain.
+if (V === 'b') {
+  const pen = (x, y, w, h, body) => { let g = P([[x, y], [x + w, y], [x + w, y - h], [x, y - h]], 'none', { w: 0 }); g = F([[x, y], [x + w, y], [x + w - 8, y - h], [x + 8, y - h]], T.mint); for (let i = 0; i < 6; i++) g += wedge(x + rr(14, w - 40), y - rr(6, h - 6), rr(12, 30), 0, 2.4, T.jade); g += body; for (let px = x; px <= x + w + 1; px += w / Math.round(w / 46)) g += L(px, y + 4, px, y - 30, 6, T.ink) + L(px, y + 2, px, y - 28, 2.4, T.wood); g += L(x, y - 12, x + w, y - 12, 5, T.ink) + L(x, y - 24, x + w, y - 24, 5, T.ink) + L(x, y - 12, x + w, y - 12, 1.6, T.wood) + L(x, y - 24, x + w, y - 24, 1.6, T.wood); return g; };
+  const herd = (fig, x, y, w, h, n, s) => { let g = ''; const rows = 3; for (let r0 = 0; r0 < rows; r0++) for (let c = 0; c < n; c++) g += at(x + 16 + ((c + (r0 % 2) * 0.5) / n) * (w - 30), y - h + 14 + (r0 / (rows - 1)) * (h - 22), s, (c + r0) % 3 ? 1 : -1, fig(c + r0)); return g; };
+  if (!PH) {
+    const y = G + front + 2, h = 78;
+    o += pen(400, y, 320, h, herd(chicken, 400, y, 320, h, 15, 1.0)) + pen(760, y, 330, h, at(800, y - 30, 1, -1, cow(0)) + at(1040, y - 10, 1, 1, cow(1))) + pen(1130, y, 330, h, [0, 1, 2, 3, 4, 5].map((j) => at(1168 + j * 52, y - 14 - (j % 2) * 26, 0.95, j % 2 ? -1 : 1, barn(j))).join('')) + pen(1500, y, 340, h, at(1590, y - 8, 0.8, 1, village(0)) + at(1750, y - 30, 0.7, -1, village(1)));
+    // The full pen spills: a thin line of chickens crosses to the road by itself.
+    for (let j = 0; j < 5; j++) o += at(430 + j * 24, y - h - 6 - j * 5, 1.0, 1, chicken(j));
+    o += card(760, 966, 330, 90, T.bone, txt(778, 1000, 'Cows · 2 of 300', 23) + txt(778, 1026, 'sent · full again in 52 s', 17, T.teal, 'start', 700) + bar(778, 1036, 294, 10, 0.02, T.jade));
+    o += card(400, 966, 320, 90, T.bone, txt(418, 1000, 'Chickens · full', 23) + txt(418, 1026, 'the extra walks up by itself', 17, T.teal, 'start', 700) + bar(418, 1036, 284, 10, 1, T.jade));
+    o += card(1130, 966, 330, 90, T.ripe, cut('SEND', 1210, 982, 34, T.ink) + txt(1290, 1000, '120 barns', 22) + txt(1290, 1024, 'full again', 16, T.ink, 'start', 700) + txt(1290, 1042, 'in 1:20', 16, T.ink, 'start', 700));
+    o += card(1500, 966, 340, 90, T.bone, txt(1518, 1000, 'Villages · 9 of 40', 23) + txt(1518, 1026, 'still growing', 17, T.teal, 'start', 700) + bar(1518, 1036, 304, 10, 0.22, T.jade));
+    o += erupt(22, 906, 350, 150, 'Throws what hasn’t burned yet:', '900 cows');
+  } else {
+    const y = 1236, h = 84;
+    o += pen(18, y, 236, h, herd(chicken, 18, y, 236, h, 9, 1.0)) + pen(272, y, 236, h, at(330, y - 30, 0.95, -1, cow(0)) + at(450, y - 10, 0.95, 1, cow(1))) + pen(526, y, 236, h, [0, 1, 2, 3].map((j) => at(566 + j * 52, y - 12 - (j % 2) * 28, 0.9, j % 2 ? -1 : 1, barn(j))).join(''));
+    for (let j = 0; j < 7; j++) o += at(44 + j * 7, y - h - 8 - j * 15, 0.95, 1, chicken(j));
+    o += `<rect x="0" y="1262" width="${W}" height="298" fill="${T.deep}"/>` + L(0, 1262, W, 1262, 6);
+    o += card(18, 1280, 236, 132, T.bone, txt(136, 1316, 'Chickens', 26, T.ink, 'middle') + txt(136, 1346, 'full', 22, T.teal, 'middle', 700) + bar(34, 1362, 204, 12, 1, T.jade) + txt(136, 1398, 'extra walks up', 18, T.teal, 'middle', 700));
+    o += card(272, 1280, 236, 132, T.bone, txt(390, 1316, 'Cows', 26, T.ink, 'middle') + txt(390, 1346, '2 of 300', 22, T.teal, 'middle', 700) + bar(288, 1362, 204, 12, 0.02, T.jade) + txt(390, 1398, 'full in 52 s', 18, T.teal, 'middle', 700));
+    o += card(526, 1280, 236, 132, T.ripe, cut('SEND', 644, 1292, 40, T.ink) + txt(644, 1372, '120 barns', 24, T.ink, 'middle') + txt(644, 1398, 'double in 1:20', 18, T.ink, 'middle', 700));
+    o += erupt(18, 1440, 744, 104, 'Throws the 900 cows that haven’t burned yet');
+  }
+}
+if (V === 'c') {
+  // The sky list is the fuel list: what is broken has a line; what isn't hangs there still.
+  const item = (x, y, w, fig, fs, name, sub, done) => card(x, y, w, PH ? 70 : 62, done ? T.bone : T.stoneLit, icon(fig, x + 36, y + (PH ? 50 : 42), fs) + txt(x + 76, y + (PH ? 31 : 27), name, B - 4) + txt(x + 76, y + (PH ? 58 : 50), sub, PH ? 21 : 18, done ? T.teal : T.deep, 'start', 700));
+  if (!PH) {
+    const x = 22, y = 300, w = 330;
+    o += card(x - 6, y - 58, w + 26, 480, T.deep, cut('WHAT FELL', x + w / 2 + 6, y - 44, 30, T.bone));
+    o += item(x + 6, y, w, gull(0), 1.4, 'Seagulls', '310 a second, walking in', 1) + item(x + 6, y + 72, w, kite(0), 0.95, 'Kites', '64 a second', 1) + item(x + 6, y + 144, w, cloudThing(0), 0.7, 'Clouds', '9 a second', 1) + item(x + 6, y + 216, w, plane(), 0.62, 'Planes', 'just broken: 40 on the way', 1) + item(x + 6, y + 288, w, station(), 0.6, 'The space station', 'still up there', 0) + item(x + 6, y + 360, w, moonThing(0, false), 0.5, 'The Moon', 'still up there', 0);
+    o += erupt(22, 912, 350, 144, 'Knocks down about 55 planes,', 'throws the 7 clouds in the crater');
+    o += at(1700, 150, 1.5, 1, moonThing(0, false)) + at(1560, 110, 1.3, 1, station(), -12);
+  } else {
+    o += at(680, 262, 1.2, 1, moonThing(0, false)) + at(120, 250, 1.0, 1, station(), -12);
+    o += `<rect x="0" y="1262" width="${W}" height="298" fill="${T.deep}"/>` + L(0, 1262, W, 1262, 6);
+    o += item(18, 1278, 366, gull(0), 1.4, 'Seagulls', '310 a second', 1) + item(396, 1278, 366, kite(0), 0.95, 'Kites', '64 a second', 1) + item(18, 1358, 366, cloudThing(0), 0.7, 'Clouds', '9 a second', 1) + item(396, 1358, 366, plane(), 0.62, 'Planes', '40 on the way', 1);
+    o += erupt(18, 1440, 744, 104, 'Knocks down about 55 planes');
+  }
+}
+// The print's grain, and the paper it sits on.
+for (let i = 0; i < (PH ? 900 : 1500); i++) o += `<rect x="${n1(rr(0, W))}" y="${n1(rr(0, H))}" width="${n1(rr(1, 3))}" height="${n1(rr(1, 3))}" fill="${T.bone}" opacity="${n1(rr(0.15, 0.4))}"/>`;
+o += `<rect x="5" y="5" width="${W - 10}" height="${H - 10}" fill="none" stroke="${T.bone}" stroke-width="10"/><rect x="11" y="11" width="${W - 22}" height="${H - 22}" fill="none" stroke="${T.ink}" stroke-width="3"/>`;
+document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${o}</svg>`;
+</script>
