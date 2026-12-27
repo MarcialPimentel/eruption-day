@@ -130,6 +130,8 @@ Time away is one exact sum however long it is, so the simulator caps and cuts no
 ## Heat and time away (2026-12-27)
 
 - **Time away is slowed, and that is all that changed in the game.** With the page shut or hidden, the first minute counts in full and the rest at half speed. The tables above ("Slowing time away, before and after") show what it does: very little to what breaks on coming back.
+- **One full-speed minute for each absence, not for each wake-up.** In Marz's run Firefox woke the hidden page about every 64 seconds. Each wake-up was caught up on its own, so each got its own full-speed minute, and 33 minutes away would have been slowed about 3%, not half. Now the pieces of one absence add up, the running total is kept in the save (shutting a hidden page halfway starts no new minute), and the absence ends only when the page has been open and in view for 2 seconds. Tests: 33 minutes in 64-second pieces earns the same as one 33-minute gap; a page open and in view is never slowed.
+- **Not checked:** a real hidden tab in Firefox or Chrome has not been run. The tests feed the page the wake-ups Marz's log shows. The simulator models every absence as one gap, which is what the page now does with the pieces.
 - **The Heat numbers are not in the game.** One pass of `npm run balance:grow` found a set that makes Heat short about half the time. They are held for Marz on the branch `claude/grow-heat-numbers`. What was tried and how it scored: [grow-loop.md](grow-loop.md). So the Heat bands above are missed, as before.
 
 ## Why the page's walker took 6 hours (2026-12-26)
