@@ -14,10 +14,11 @@ export interface Plan {
   /** Presses a second on the volcano, the seams and the hot rocks, while at the screen. */ taps: number;
   /** spam: the moment it can, again and again. beat: every time the mountain has gathered itself. full: only once the crater and the walls are full. break: only to break the next thing. whim: at random. */
   erupt: 'spam' | 'beat' | 'full' | 'break' | 'whim';
-  /** The share of the volcano built wide, 0 to 1. Below 0: whichever there is more to fill. */ wide: number;
+  /** The share of the volcano built wide, 0 to 1. -1: whichever there is more to fill, never more than three apart. -2: whatever the bar's line says (rules.held), and by turns when it says neither. */ wide: number;
   /** How much of what the walls hold this player wants as Heat behind an eruption, 0 to 1. They stop buying living things to get it. */ hold: number;
   /** Saves Heat for the forge before buying anything alive. */ forge: boolean;
   /** Whether Big Ones are set off, and which branches of the tree come first. */ big: boolean; tree: string[]; /** How many times the last Big One's Magma the next has to pay. */ bigAt?: number;
+  /** Stops buying chickens once there are this many times what the crater fits. The page's whole-game walker did this, at 1.5. */ flock?: number;
   seed?: number;
 }
 export interface Run {
@@ -26,14 +27,14 @@ export interface Run {
   /** Ash from eruptions that came less than 30 seconds after the last, and all Ash. */ quickAsh: number; ash: number; quick: number;
   /** The longest stretch with nothing bought, built or forged, in minutes, and when. */ gap: number; gapAt: number;
   /** Minutes at each Big One, and how long the run after it took to get back to the height before it. */ bigAt: number[]; back: number[];
-  /** What it was built of at the end: courses wide and tall. */ wide: number; tall: number;
+  /** What it was built of at the end: courses wide and tall. */ wide: number; tall: number; /** What the bar's line said each time a course was built. */ said: { wide: number; tall: number; other: number }; /** The shape at each Big One. */ shapes: string[];
   g: R.Game;
 }
 export interface Player { g: R.Game; run: Run; day: number; slot: number; left: number; since: number; bought: number; dice(): number; whim: number; peak: number; chasing: number | null; taps: number; hand: number; /** Minutes when a course was last built. */ built: number }
 
 export const start = (N: Numbers, plan: Plan): Player => {
   const g = R.newGame(N); let seed = 1 + (plan.seed ?? 0) * 7919; const dice = () => (seed = (seed * 48271) % 2147483647) / 2147483647; dice();
-  return { g, dice, whim: 120, day: 0, slot: 0, left: DAYS[plan.day].first[0][0] * 60, since: 99, bought: 0, peak: 0, chasing: null, taps: 0, hand: 0, built: 0, run: { won: false, minutes: 0, hours: 0, eruptions: 0, bigs: 0, broke: [], clock: [], quickAsh: 0, ash: 0, quick: 0, gap: 0, gapAt: 0, bigAt: [], back: [], wide: 0, tall: 0, g } };
+  return { g, dice, whim: 120, day: 0, slot: 0, left: DAYS[plan.day].first[0][0] * 60, since: 99, bought: 0, peak: 0, chasing: null, taps: 0, hand: 0, built: 0, run: { won: false, minutes: 0, hours: 0, eruptions: 0, bigs: 0, broke: [], clock: [], quickAsh: 0, ash: 0, quick: 0, gap: 0, gapAt: 0, bigAt: [], back: [], wide: 0, tall: 0, said: { wide: 0, tall: 0, other: 0 }, shapes: [], g } };
 };
 const did = (p: Player) => { const m = p.run.minutes - p.bought; if (m > p.run.gap) { p.run.gap = m; p.run.gapAt = p.bought; } p.bought = p.run.minutes; };
 
@@ -53,13 +54,13 @@ function shop(p: Player, N: Numbers, plan: Plan) {
     }
   }
   // The body: every course that can be paid for. Someone with no plan builds wide while the flock overflows the crater, and tall while it doesn't.
-  for (let i = 0; i < 40 && R.canBuild(g, N); i++) { R.build(g, N, plan.wide < 0 ? (g.wide - g.tall >= 3 ? 'tall' : g.tall - g.wide >= 3 ? 'wide' : g.rows[0] / R.sizeOf(g, N) >= g.heat / R.strength(g, N) ? 'wide' : 'tall') : g.wide <= (g.wide + g.tall) * plan.wide ? 'wide' : 'tall'); did(p); p.built = p.run.minutes; }
+  for (let i = 0; i < 40 && R.canBuild(g, N); i++) { R.build(g, N); did(p); p.built = p.run.minutes; }
   // The living chain, with whatever Heat isn't being held back or saved.
   const keep = Math.max(saving, toBreak(p, N), R.ready(g, N) >= 0.4 ? want(p, N, plan) : 0);
   if (g.heat > keep) for (let again = true, i = 0; again && i < 6; i++) {
     again = false;
     for (let k = N.rows.length - 1; k >= 0; k--) {
-      const spare = g.heat - keep; if (spare <= 0) break; const all = R.most(g, N, 'rows', k); if (all < 1) continue;
+      const spare = g.heat - keep; if (spare <= 0) break; if (!k && plan.flock && g.rows[0] >= R.sizeOf(g, N) * plan.flock) continue; const all = R.most(g, N, 'rows', k); if (all < 1) continue;
       const p1 = R.price(g, N, 'rows', k), n = Math.min(all, N.rise > 1 ? all : Math.floor(spare / p1.coin)); if (n < 1) continue;
       if (n >= 0.25 * g.rows[k] || g.rows[k] < 1) { if (R.buy(g, N, 'rows', k, n)) { again = true; did(p); } }
     }
@@ -104,7 +105,7 @@ function wantsBig(p: Player, N: Numbers, plan: Plan): boolean {
   return m >= Math.max(8, (plan.bigAt ?? 1.4) * p.peak) || (stuck && m >= Math.max(4, p.peak));
 }
 function erupt(p: Player, N: Numbers, big: boolean) {
-  const { g, run } = p, quick = p.since < 30, peak = g.best, m = R.magmaFor(g, N), r = big ? R.bigOne(g, N)! : R.erupt(g, N)!;
+  const { g, run } = p; if (big) run.shapes.push(`${g.wide}w ${g.tall}t`); const quick = p.since < 30, peak = g.best, m = R.magmaFor(g, N), r = big ? R.bigOne(g, N)! : R.erupt(g, N)!;
   run.eruptions++; run.ash += r.ash; if (quick && !big) { run.quickAsh += r.ash; run.quick++; }
   if (r.broke !== null) { run.broke.push(run.minutes); run.clock.push(run.hours); }
   if (big) { run.bigs++; run.bigAt.push(run.minutes); p.peak = m; p.chasing = peak; p.built = run.minutes; did(p); }
@@ -137,8 +138,8 @@ const base = { day: 'straight' as Day, taps: 2, bigAt: 3, wide: -1, hold: 0.5, f
 export const PLANS: Record<string, Plan> = {
   builder: { ...base, name: 'Builds: erupts on the beat, builds evenly', erupt: 'beat' },
   spammer: { ...base, name: 'Spams: erupts the moment it can', erupt: 'spam' },
-  grower: { ...base, name: 'Grows: Heat into living things, a wide crater', erupt: 'beat', wide: 0.75, hold: 0, tree: ['hens', 'hatch', 'ashfall', 'crater', 'nest'] },
-  forger: { ...base, name: 'Forges: saves Heat for the forge, tall walls', erupt: 'beat', wide: 0.35, hold: 0.3, forge: true, tree: ['bellows', 'mason', 'picks', 'seams', 'bedrock'] },
+  grower: { ...base, name: 'Grows: Heat into living things', erupt: 'beat', wide: 0.75, hold: 0, tree: ['hens', 'hatch', 'ashfall', 'crater', 'nest'] },
+  forger: { ...base, name: 'Forges: saves Heat for the forge', erupt: 'beat', wide: 0.35, hold: 0.3, forge: true, tree: ['bellows', 'mason', 'picks', 'seams', 'bedrock'] },
   holder: { ...base, name: 'Holds: keeps the pressure up, erupts when full', erupt: 'full', wide: 0.3, hold: 1, tree: ['ashfall', 'walls', 'stoker', 'hens'] },
   patient: { ...base, name: 'Waits: only erupts to break something', erupt: 'break' },
   idle: { ...base, name: 'Hands off: never presses the volcano or a seam', erupt: 'beat', taps: 0.1 },

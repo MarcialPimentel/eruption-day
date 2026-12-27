@@ -32,8 +32,8 @@ export function setup(eye: Eye, world: World) {
   const line = (l: Line) => lineOf(l).map((_, k) => k).reverse().map((k) => { const id = lineOf(l)[k].id; return `<div ${l === 'rows' ? 'data-row' : 'data-dig'}="${id}" hidden>${icon(ICON[id])}<span class="about"><b>${(l === 'rows' ? ROW : DIGGER)[id].one}</b> <em></em><small></small></span><button type="button" class="buy"><b></b><small></small></button></div>`; }).join('');
   $('rows').innerHTML = line('rows'); $('dig').innerHTML = `<p class="ore"></p>${line('dig')}`;
   for (const l of ['rows', 'dig'] as const) lineOf(l).forEach((_, k) => { rowEl(l, k).querySelector<HTMLButtonElement>('.buy')!.onclick = () => buy(l, k); });
-  $('body').innerHTML = `<p class="is"><b></b><span></span></p><div class="build">${(['wide', 'tall'] as const).map((s) => `<button type="button" data-build="${s}"><b>${s === 'wide' ? 'Build wider' : 'Build taller'}</b><small></small><span></span></button>`).join('')}</div><p class="next"></p><div class="forge">${N.materials.map((m, i) => (R.forged(N, i) ? `<button type="button" data-forge="${m.id}" hidden><b></b><small></small></button>` : '')).join('')}</div>`;
-  for (const s of ['wide', 'tall'] as const) $('body').querySelector<HTMLButtonElement>(`[data-build=${s}]`)!.onclick = () => build(s);
+  $('body').innerHTML = `<p class="is"><b></b><span></span></p><div class="build"><button type="button" data-build><b>Build a course</b><small></small><span></span></button></div><p class="next"></p><div class="forge">${N.materials.map((m, i) => (R.forged(N, i) ? `<button type="button" data-forge="${m.id}" hidden><b></b><small></small></button>` : '')).join('')}</div>`;
+  $('body').querySelector<HTMLButtonElement>('[data-build]')!.onclick = () => build();
   N.materials.forEach((m, i) => { const b = $('body').querySelector<HTMLButtonElement>(`[data-forge=${m.id}]`); if (b) b.onclick = () => forge(i); });
   $('tabs').innerHTML = SHEETS.map(([s, i, words]) => `<button type="button" role="tab" data-tab="${s}">${icon(i)}<span>${words}</span><i></i></button>`).join('');
   for (const [s] of SHEETS) tabOf(s).onclick = () => { sheet = sheet === s ? null : s; };
@@ -102,12 +102,13 @@ function drawBody(over: boolean): { any: boolean; can: boolean } {
   const { g, N } = play, el = $('body'), any = N.materials.some((m) => R.opened(g, N, m.opens)) && !over; if (!any) return { any, can: false };
   const m = R.nextMaterial(g, N), open = m >= 0 && R.opened(g, N, N.materials[m].opens), can = R.canBuild(g, N), price = R.coursePrice(g, N), S = R.sizeOf(g, N), P = R.strength(g, N), done = R.courses(g) % N.body.each;
   text(el.querySelector('.is b')!, volcanoName(g, N)); set(el.querySelector('.is span')!, `Fits ${count(S)}${icon('chickens')} · Holds ${count(P)}${icon('heat')}`);
-  for (const s of ['wide', 'tall'] as const) {
-    const b = el.querySelector<HTMLButtonElement>(`[data-build=${s}]`)!; b.disabled = !can; b.hidden = !open;
-    if (open) { text(b.querySelector('small')!, s === 'wide' ? `Fits ${count(S * N.body.wide)} chickens` : `Holds ${count(P * N.body.tall)} Heat`); set(b.querySelector('span')!, `<u class="${can ? '' : 'short'}">${count(Math.ceil(price))}${block(N, m)}</u>`); }
+  {
+    // One button: a course does both. It says what the next eruption would reach with it on, from what there is to put in now.
+    const b = el.querySelector<HTMLButtonElement>('[data-build]')!; b.disabled = !can; b.hidden = !open;
+    if (open) { text(b.querySelector('small')!, `Fits ${count(S * N.body.wide ** 0.5)} · holds ${count(P * N.body.tall ** 0.5)} · would reach ${F.height(R.heightOf(N, R.reachAfter(g, N)))}`); set(b.querySelector('span')!, `<u class="${can ? '' : 'short'}">${count(Math.ceil(price))}${block(N, m)}</u>`); }
   }
   const have = open ? R.stock(g, N, m) : 0;
-  text(el.querySelector('.next')!, m < 0 ? 'Every course is built. There is nothing harder to build with.' : !open ? 'The next course needs something harder than you can reach yet. Break more of the sky.' : `${MATERIAL[N.materials[m].id].name}: course ${done + 1} of ${N.body.each} · you have ${count(have)} ${R.forged(N, m) ? 'blocks' : MATERIAL[N.materials[m].id].ore.toLowerCase()}`);
+  text(el.querySelector('.next')!, m < 0 ? 'Every course is built. There is nothing harder to build with.' : !open ? 'The next course needs something harder than you can reach yet. Break more of the sky.' : `Course ${R.courses(g) + 1} of ${N.body.each * N.materials.length} · ${MATERIAL[N.materials[m].id].name.toLowerCase()} ${done + 1} of ${N.body.each} · you have ${count(have)} ${R.forged(N, m) ? `${MATERIAL[N.materials[m].id].name.toLowerCase()} blocks` : MATERIAL[N.materials[m].id].ore.toLowerCase()}`);
   // The forge: only for what is still to be built with, and only while the mountain is hot enough.
   N.materials.forEach((x, i) => {
     const b = el.querySelector<HTMLButtonElement>(`[data-forge=${x.id}]`); if (!b) return; const on = R.opened(g, N, x.opens) && m >= 0 && i >= m; b.hidden = !on; if (!on) return;
@@ -120,11 +121,11 @@ function drawBody(over: boolean): { any: boolean; can: boolean } {
 function drawTray() {
   const { g, N, show } = play, over = R.isOver(g, N), e = $<HTMLButtonElement>('erupt'), can = !show && R.canErupt(g, N), t = R.next(g, N), hits = R.reaches(g, N), small = phone.matches;
   e.disabled = !can; e.classList.toggle('now', can && hits);
-  set($('erupt-note'), !can || !t ? '' : `<u>${count(R.load(g, N))}${icon('chickens')} ${count(R.pressure(g, N))}${icon('heat')}</u> <u>${F.height(hits ? t.height : R.heightOf(N, R.reach(g, N)))}</u> <u>+${count(R.ashFor(g, N))}${icon('ash')}</u>`);
+  set($('erupt-note'), !can || !t ? '' : `<u>${count(R.load(g, N))}${icon('chickens')} ${count(R.pressure(g, N))}${icon('heat')}</u> <u>${F.height(hits ? t.height : R.heightOf(N, R.reach(g, N)))}</u> <u>+${count(R.ashFor(g, N))}${icon('ash')}${!hits && !small && g.dig.some((n) => n >= 1) ? ' for diggers' : ''}</u>`);
   if (over) sheet = null; if (!small && sheet !== 'big') sheet = 'rows';
   const rows = drawLine('rows', over), body = drawBody(over), digs = drawLine('dig', over), big = R.opened(g, N, N.big.opens) && !over, canBig = big && !show && R.canBig(g, N);
   $('body').hidden = !body.any; $('dig').hidden = !digs.any; $('stoke-key').hidden = over;
-  if (digs.any) set($('dig').querySelector('.ore')!, R.seams(g, N).map((m) => `<em>${block(N, m)}${count(g.ore[m])} <small>+${few(R.oreRate(g, N) / N.materials[m].hard)}/s</small></em>`).join(''));
+  if (digs.any) set($('dig').querySelector('.ore')!, [...R.seams(g, N).map((m) => `<em>${block(N, m)}${MATERIAL[N.materials[m].id].ore} ${count(g.ore[m])} <small>+${few(R.oreRate(g, N) / N.materials[m].hard)}/s</small></em>`), ...N.materials.map((x, m) => (R.forged(N, m) && R.opened(g, N, x.opens) ? `<em>${block(N, m)}${MATERIAL[x.id].name} blocks ${count(g.blocks[m])}</em>` : ''))].join(''));
   if (small && sheet && sheet !== 'big' && !{ rows: rows.any, body: body.any, dig: digs.any }[sheet]) sheet = null;
   $('tray').dataset.sheet = small ? sheet ?? 'none' : sheet === 'big' ? 'big' : ''; $('tabs').hidden = !small || over;
   for (const [s, on, dot] of [['rows', rows.any, rows.fresh], ['body', body.any, body.can], ['dig', digs.any, digs.fresh]] as const) { const b = tabOf(s); b.hidden = !on; b.setAttribute('aria-selected', String(sheet === s)); b.classList.toggle('ready', dot && !over); }

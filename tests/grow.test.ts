@@ -54,15 +54,15 @@ describe('hands', () => {
 });
 
 describe('the body', () => {
-  it('doubles what the crater fits with a wide course and what the walls hold with a tall one', () => {
+  it('fits more and holds more with every course, and doubles both in two', () => {
     const g = rich(); g.ore[0] = 1e9; const s = R.sizeOf(g, N), p = R.strength(g, N);
-    expect(R.build(g, N, 'wide')).toBe(true); expect(R.sizeOf(g, N)).toBeCloseTo(s * N.body.wide); expect(R.strength(g, N)).toBeCloseTo(p);
-    expect(R.build(g, N, 'tall')).toBe(true); expect(R.strength(g, N)).toBeCloseTo(p * N.body.tall);
+    expect(R.build(g, N)).toBe(true); expect(R.sizeOf(g, N)).toBeCloseTo(s * N.body.wide ** 0.5); expect(R.strength(g, N)).toBeCloseTo(p * N.body.tall ** 0.5);
+    expect(R.build(g, N)).toBe(true); expect(R.sizeOf(g, N)).toBeCloseTo(s * N.body.wide); expect(R.strength(g, N)).toBeCloseTo(p * N.body.tall); expect([g.wide, g.tall]).toEqual([1, 1]);
   });
   it('takes its materials in order, so many courses of each, and a dearer course each time', () => {
-    const g = rich(); g.ore = g.ore.map(() => 1e12); g.blocks = g.blocks.map(() => 1e12); const a = R.coursePrice(g, N); R.build(g, N, 'wide'); expect(R.coursePrice(g, N)).toBeCloseTo(a * N.body.grow);
-    for (let i = 1; i < N.body.each; i++) R.build(g, N, 'tall'); expect(R.nextMaterial(g, N)).toBe(1); expect(R.tier(g, N)).toBe(0); expect(R.coursePrice(g, N)).toBeCloseTo(a);
-    for (let i = 0; i < 200; i++) R.build(g, N, 'wide'); expect(R.courses(g)).toBe(N.body.each * N.materials.length); expect(R.nextMaterial(g, N)).toBe(-1); expect(R.canBuild(g, N)).toBe(false);
+    const g = rich(); g.ore = g.ore.map(() => 1e12); g.blocks = g.blocks.map(() => 1e12); const a = R.coursePrice(g, N); R.build(g, N); expect(R.coursePrice(g, N)).toBeCloseTo(a * N.body.grow);
+    for (let i = 1; i < N.body.each; i++) R.build(g, N); expect(R.nextMaterial(g, N)).toBe(1); expect(R.tier(g, N)).toBe(0); expect(R.coursePrice(g, N)).toBeCloseTo(a);
+    for (let i = 0; i < 200; i++) R.build(g, N); expect(R.courses(g)).toBe(N.body.each * N.materials.length); expect(R.nextMaterial(g, N)).toBe(-1); expect(R.canBuild(g, N)).toBe(false);
   });
   it("can't use a material before the thing that opens it is broken", () => { const g = fresh(); g.ore[0] = 1e9; expect(R.canBuild(g, N)).toBe(false); g.broken = 2; expect(R.canBuild(g, N)).toBe(true); });
 });
@@ -90,7 +90,7 @@ describe('an eruption', () => {
   it('breaks one thing at most, however hard it goes', () => { const g = set(); g.broken = 0; g.wide = 20; g.tall = 20; g.rows[0] = 1e30; const r = R.erupt(g, N)!; expect(r.broke).toBe(0); expect(g.broken).toBe(1); expect(r.height).toBe(N.sky[0].height); });
   it('says what is holding it back', () => {
     const g = fresh(); g.broken = 1; expect(R.held(g, N)).toBe('chickens'); g.rows[0] = 20; expect(R.held(g, N)).toBe('heat'); g.heat = 60; expect(R.held(g, N)).toBe('');
-    g.broken = 2; expect(['crater', 'walls']).toContain(R.held(g, N));
+    g.broken = 2; expect(R.held(g, N)).toBe('body'); g.rows[0] = 1; g.heat = 1; expect(R.held(g, N)).not.toBe('body'); // building wouldn't help: say what is short
   });
   it('takes longer to gather itself the bigger it is', () => { const g = rich(), a = R.settle(g, N); g.wide = N.body.each * 2 + 1; expect(R.settle(g, N)).toBeCloseTo(a * N.ash.slower ** 2); });
 });

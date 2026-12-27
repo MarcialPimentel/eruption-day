@@ -48,7 +48,7 @@ const turn = (page: Page, n: number, big: boolean) => page.evaluate(([n, big]) =
   if (n % 5 === 0) {
     for (const t of N.tree) if (R.canGrow(g, N, t.id)) document.querySelector<HTMLButtonElement>(`#tree [data-tree=${t.id}]`)?.click();
     const m = R.nextMaterial(g, N); if (m >= 0 && R.forged(N, m)) press(`[data-forge=${N.materials[m].id}]`);
-    if (R.canBuild(g, N)) press(`[data-build=${g.wide <= g.tall ? 'wide' : 'tall'}]`);
+    if (R.canBuild(g, N)) press('[data-build]');
     for (let k = N.diggers.length - 1; k >= 0; k--) press(`[data-dig=${N.diggers[k].id}] .buy`);
     for (let k = N.rows.length - 1; k >= 0; k--) if (press(`[data-row=${N.rows[k].id}] .buy`)) break;
   }
