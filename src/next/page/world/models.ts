@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import type * as R from '../../rules';
 import { look, world as W } from '../look';
+import { sender } from './sent';
 import { ball, box, cone, shape, tube, type Part } from './shapes';
 
 /** How big one of each looks in the pile, and the most drawn on one plot. The counts on screen are always the real ones. */
@@ -18,11 +19,11 @@ export function makeModels(scene: THREE.Scene) {
     const skin = bright ? new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color().setScalar(bright), transparent: see < 1, opacity: see, depthWrite: see >= 1, blending: see < 1 ? THREE.AdditiveBlending : THREE.NormalBlending }) : new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
     const mesh = new THREE.InstancedMesh(geometry, skin, max);
     mesh.castShadow = mesh.receiveShadow = shadow; mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(mesh);
-    let n = 0;
+    let n = 0; const to = sender(mesh);
     const o = {
       geometry, skin,
-      start() { n = 0; }, end() { mesh.count = n; mesh.instanceMatrix.needsUpdate = true; },
-      put(x: number, y: number, z: number, size = 1, turn = 0, tall = size, wide = size) { if (n < max) mesh.setMatrixAt(n++, m4.compose(v.set(x, y, z), q.setFromAxisAngle(up, turn), s3.set(wide, tall, size))); },
+      start() { n = 0; }, end() { mesh.count = n; to.send(); },
+      put(x: number, y: number, z: number, size = 1, turn = 0, tall = size, wide = size) { if (n < max) to.place(n++, m4.compose(v.set(x, y, z), q.setFromAxisAngle(up, turn), s3.set(wide, tall, size))); },
     };
     all.push(o); return o;
   };

@@ -20,6 +20,8 @@ import { makeSky } from './sky';
 import { PressPass } from './press';
 import { drawVillage } from './village';
 import { comfort } from './comfort';
+import limits from '../../../art/limits.json';
+import { makePace } from './pace';
 
 export type { Stage } from './frame';
 /** What stands on the island instead of the plots and the village, for the ash loop (src/next/ash). It fills the models once a frame. */
@@ -40,7 +42,9 @@ export function makeWorld(canvas: HTMLCanvasElement, cast?: (scene: THREE.Scene,
   scene.add(camera);
   const light = makeLight(scene, phone ? 0 : 2048), fire = makeFire(scene, phone ? 1200 : 3000);
   const island = makeIsland(scene, phone ? 140 : 220), models = makeModels(scene), tiles = cast ? null : makePlots(scene), acting = cast?.(scene, camera), eruption = makeEruption(models), crowd = makeCrowd(scene, models, canvas), sky = makeSky(scene, camera), view = makeCamera(canvas, renderer, camera);
-  let M: Mountain = mountain(0), sizes = 0, before = 0;
+  let M: Mountain = mountain(0), sizes = 0, before = 0, ratio = 0;
+  // When frames keep arriving late the picture is drawn less sharp, then with smaller shadows, and comes back by itself (pace.ts).
+  const pace = makePace(limits[phone ? 'phone' : 'laptop'].fps, (step) => { renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * step.sharp); light.shadows(step.shadow); });
 
   // Night comes slowly and by itself: about three minutes of day, then dusk, a minute of night, and dawn. The first minutes of a visit are always day.
   let forced: number | null = null;
@@ -59,7 +63,7 @@ export function makeWorld(canvas: HTMLCanvasElement, cast?: (scene: THREE.Scene,
   }
 
   function draw(t: number, stage: Stage | null) {
-    renderer.info.reset();
+    renderer.info.reset(); pace.frame(performance.now());
     const { g, show } = app, plots = plotsNow(), dt = clamp(t - before, 0, 0.1); before = t;
     // The mountain grows once the Big One has played out.
     const grownTo = g.bigOnes - (show?.big && !show.pretend ? 1 : 0); sizes = Math.abs(grownTo - sizes) < 0.01 || view.isFirst() ? grownTo : sizes + (grownTo - sizes) * Math.min(1, dt * 2.5); M = acting?.mountain?.(dt) ?? mountain(sizes); island.bare(!!acting?.bare);
@@ -71,10 +75,10 @@ export function makeWorld(canvas: HTMLCanvasElement, cast?: (scene: THREE.Scene,
     models.start(); if (acting) acting.draw(models, frame); else { tiles!.color(frame); drawVillage(models, frame); } eruption(frame); if (titled && !stage) toss(frame); tiles?.move(frame); models.end(); crowd.draw(frame);
     const G = island.ground(), heat = fire.update(t, stage, frame.tipY, G), seen = view.follow(frame), high = sky.draw(frame, seen, view.tall());
     light.update(t, heat, frame.night, seen.follow * high, G, eye.set(M.x, 0, 2)); island.heat(t, heat, light.seaLight());
-    renderer.getSize(size); if (!size.equals(sized)) { sized.copy(size); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(size.x, size.y); }
+    renderer.getSize(size); if (!size.equals(sized) || ratio !== renderer.getPixelRatio()) { sized.copy(size); ratio = renderer.getPixelRatio(); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(size.x, size.y); }
     // The numbers file says how strong the print is; a player can ask for a clean one in Settings.
     press.uniforms.uTime.value = t; press.uniforms.uRough.value = clean ? 0 : app.N.print.strength; press.uniforms.uDark.value = Math.max(frame.night, heat.storm); press.uniforms.uBoil.value = show && comfort.shake ? 1 : 0;
     composer.render(); cost.draws = renderer.info.render.calls; cost.triangles = renderer.info.render.triangles;
   }
-  return { draw, ground: view.ground, screen: view.screen, unit: view.unit, zoom: view.zoom, zoomed: view.zoomed, pan: view.pan, whole: view.whole, /** Keeps the island clear of panels that lie over the picture. */ cover: view.cover, /** Turns the fire's glow on or off. */ glow(on = !glowing) { bloom.enabled = glowing = on; return on; }, /** A clean print: flat colors and black lines, with nothing off its mark. */ clean(on: boolean) { clean = on; }, /** Less shaking and flashing: no camera shake or tremble, softer rings, and the glow's strength halved. */ calm(on: boolean) { comfort.shake = on ? 0 : 1; comfort.flash = on ? 0.35 : 1; bloom.strength = on ? 0.3 : 0.6; }, /** The title screen: dusk, and a mountain that grumbles. */ title(on: boolean) { titled = on; }, /** Holds the time of day for a picture or a test: 0 day, 1 night, null lets it run. */ night(v: number | null) { forced = v; }, /** How many of each thing are flying right now. */ flying: () => crowd.counts(), /** What the last frame cost and how far the crowd has lowered itself, for the budget check. */ cost: () => ({ ...cost, level: crowd.level() }) };
+  return { draw, ground: view.ground, screen: view.screen, unit: view.unit, zoom: view.zoom, zoomed: view.zoomed, pan: view.pan, whole: view.whole, /** Keeps the island clear of panels that lie over the picture. */ cover: view.cover, /** Turns the fire's glow on or off. */ glow(on = !glowing) { bloom.enabled = glowing = on; return on; }, /** A clean print: flat colors and black lines, with nothing off its mark. */ clean(on: boolean) { clean = on; }, /** Less shaking and flashing: no camera shake or tremble, softer rings, and the glow's strength halved. */ calm(on: boolean) { comfort.shake = on ? 0 : 1; comfort.flash = on ? 0.35 : 1; bloom.strength = on ? 0.3 : 0.6; }, /** The title screen: dusk, and a mountain that grumbles. */ title(on: boolean) { titled = on; }, /** Holds the time of day for a picture or a test: 0 day, 1 night, null lets it run. */ night(v: number | null) { forced = v; }, /** How many of each thing are flying right now. */ flying: () => crowd.counts(), /** What the last frame cost and how far the crowd has lowered itself, for the budget check. */ cost: () => ({ ...cost, level: crowd.level() }), /** How far the drawing has eased itself off, and holding it at one step for the test scene. */ quality: () => pace.state(), hold: (at: number | null) => pace.hold(at), /** What the graphics card is holding, for the soak test: these should stay flat however long the page is open. */ held: () => ({ geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0 }) };
 }

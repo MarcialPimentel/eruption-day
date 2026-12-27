@@ -1,5 +1,6 @@
 /** The test scene for growing the volcano: speed, time away, moments to jump to, every shape, an eruption to scrub, and every number live. */
 import '../../../test-scene/panel.css';
+import { app } from '../../page/app';
 import * as F from '../../page/format';
 import type { makeWorld } from '../../page/world';
 import { settings, withChanges, type Numbers } from '../numbers';
@@ -34,13 +35,14 @@ export function openPanel({ world, stand }: { world: ReturnType<typeof makeWorld
   const known = settings(); let changes: Record<string, number> = {}; try { changes = JSON.parse(localStorage.getItem(NUMBERS) ?? '{}'); withChanges(changes); } catch { changes = {}; }
   const jumpTo = (name: string) => { play.shapes = false; restart(MOMENTS[name](play.N), 0, [], name === 'New game' ? [] : STEPS.map((s) => s.id)); if (name !== 'New game') write(`JUMPED in the test scene to: ${name}`); save(); };
   /** As if the page had been shut this long. */ const leave = (hours: number) => { play.wall -= hours * 3.6e6; catchUp(); };
-  Object.assign(window, { __grow: { play, R, world, MOMENTS, jumpTo, step, erupt, bigOne, stoke, save, leave } });
+  Object.assign(window, { __grow: { play, app, R, world, MOMENTS, jumpTo, step, erupt, bigOne, stoke, save, leave } });
   const key = document.createElement('button'); key.id = 'test-scene-key'; key.textContent = 'Test'; key.title = 'Test scene (` key)'; if (innerWidth < 760) key.style.top = '40%'; else { key.style.top = 'auto'; key.style.bottom = '8px'; } // on a phone the menu lies over the bottom
   const panel = document.createElement('aside'); panel.id = 'test-scene'; panel.hidden = true; const toggle = () => { panel.hidden = !panel.hidden; }; key.onclick = toggle; addEventListener('keydown', (e) => { if (e.code === 'Backquote') { e.preventDefault(); toggle(); } });
   document.getElementById('view')!.append(key, panel); panel.addEventListener('keydown', (e) => { if (e.code !== 'Backquote') e.stopPropagation(); });
   panel.innerHTML = `<h2>Test scene <button data-do="close" aria-label="Close">✕</button></h2><p id="ts-read"></p><h3>Time</h3><div class="row"><button data-do="pause">Pause</button>${[1, 4, 20, 100].map((s) => `<button data-speed="${s}">×${s}</button>`).join('')}</div><div class="row"><button data-away="1">Away 1 hour</button><button data-away="8">Away 8 hours</button></div>
     <h3>Jump to</h3><div class="row">${Object.keys(MOMENTS).map((n) => `<button data-jump="${n}">${n}</button>`).join('')}</div><div class="row"><button data-do="heat">Heat ×100</button><button data-do="ash">Ash ×10 +100</button><button data-do="ore">Ore ×10 +100</button><button data-do="magma">+10 Magma</button><button data-do="sky">Break the next thing</button><button data-do="night">Day / night</button><button data-do="log">Copy the run log</button></div>
     <h3>Look at</h3><div class="row"><button data-do="wide">+1 wide</button><button data-do="tall">+1 tall</button><button data-do="flat">Sandcastle</button><button data-do="rocks">Hot rocks</button><button data-do="shapes">Every model</button></div><label><span>eruption</span><input id="ts-scrub" type="range" tabindex="-1" min="0" max="0.99" step="0.005" value="0"></label>
+    <h3>Drawing</h3><label><span>quality</span><input id="ts-quality" type="range" tabindex="-1" min="-1" max="${world.quality().levels - 1}" step="1" value="-1"></label><p id="ts-quality-read"></p>
     <h3>Numbers</h3><div class="row">${import.meta.env.DEV ? '<button data-do="save">Save to game</button>' : ''}<button data-do="copy">Copy changes</button><button data-do="reset">Reset all</button></div><p id="ts-note" role="status"></p><textarea hidden readonly aria-label="Text to copy"></textarea><input id="ts-find" type="search" placeholder="Find a number, like: farm heat" aria-label="Find a number"><div id="ts-numbers"></div>`;
   const $ = <E extends HTMLElement>(id: string) => panel.querySelector(`#${id}`) as E, note = (t: string) => { $('ts-note').textContent = t; };
   const use = () => { play.N = withChanges(changes); stand(); try { localStorage.setItem(NUMBERS, JSON.stringify(changes)); } catch { /* play on */ } };
@@ -57,6 +59,8 @@ export function openPanel({ world, stand }: { world: ReturnType<typeof makeWorld
   }
   $<HTMLInputElement>('ts-find').oninput = (e) => { const words = (e.target as HTMLInputElement).value.toLowerCase().split(/\s+/).filter(Boolean); for (const d of groups.values()) { let any = false; for (const l of d.querySelectorAll<HTMLElement>('label')) { l.hidden = !words.every((w) => l.dataset.path!.includes(w)); any ||= !l.hidden; } d.hidden = !any; d.open = any && words.length > 0; } };
   $<HTMLInputElement>('ts-scrub').oninput = (e) => { if (!play.show) { if (!R.canErupt(play.g, play.N)) jumpTo('Rock pile'); erupt(); } play.paused = true; play.show!.at = Number((e.target as HTMLInputElement).value) * play.show!.seconds; note('Paused. Press Pause to let it run.'); };
+  // Furthest left lets the drawing ease off by itself (world/pace.ts); any other place holds it at that step, 0 being the full look.
+  $<HTMLInputElement>('ts-quality').oninput = (e) => { const v = Number((e.target as HTMLInputElement).value); world.hold(v < 0 ? null : v); };
   const copy = async (t: string) => { try { await navigator.clipboard.writeText(t); note('Copied. Paste it to Claude.'); } catch { const a = panel.querySelector('textarea')!; a.hidden = false; a.value = t; a.select(); note('Copy the text below.'); } };
   let dark = false; const took = (what: string) => write(`TOOK ${what} in the test scene`), acts: Record<string, () => void | Promise<void>> = {
     close: toggle, pause: () => { play.paused = !play.paused; }, heat: () => { play.g.heat = play.g.heat * 100 + 100; took('Heat'); }, ash: () => { play.g.ash = play.g.ash * 10 + 100; took('Ash'); }, ore: () => { play.g.ore = play.g.ore.map((n) => n * 10 + 100); play.g.blocks = play.g.blocks.map((n) => n * 10 + 100); took('ore and blocks'); }, magma: () => { play.g.magma += 10; took('Magma'); },
@@ -71,6 +75,7 @@ export function openPanel({ world, stand }: { world: ReturnType<typeof makeWorld
     },
   };
   panel.addEventListener('click', (e) => { const d = (e.target as HTMLElement).dataset ?? {}; if (d.do) void acts[d.do](); if (d.speed) { play.speed = Number(d.speed); note(`Speed ×${d.speed}`); } if (d.away) leave(Number(d.away)); if (d.jump) { jumpTo(d.jump); note(`Now at: ${d.jump}`); } });
-  setInterval(() => { if (panel.hidden) return; const { g, N } = play; $('ts-read').textContent = `Played ${F.clock(play.played)} · ${g.eruptions} eruptions · ${g.bigs} Big Ones · ${g.broken} of ${N.sky.length} broken · ${g.wide} wide, ${g.tall} tall · reach ${count(R.reach(g, N))} of ${count(R.next(g, N)?.need ?? 0)}`; }, 250);
+  setInterval(() => { if (panel.hidden) return; const { g, N } = play; $('ts-read').textContent = `Played ${F.clock(play.played)} · ${g.eruptions} eruptions · ${g.bigs} Big Ones · ${g.broken} of ${N.sky.length} broken · ${g.wide} wide, ${g.tall} tall · reach ${count(R.reach(g, N))} of ${count(R.next(g, N)?.need ?? 0)}`;
+    const q = world.quality(); $('ts-quality-read').textContent = `${q.held ? 'Held at' : 'By itself, now at'} step ${q.level} of ${q.levels - 1} · ${Math.round(q.sharp * 100)}% sharp · shadows ${q.shadow} · ${q.ms.toFixed(1)} ms a frame${q.held ? '' : ` · tries a step up after ${q.wait} s on time`}`; }, 250);
 }
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);

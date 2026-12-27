@@ -6,6 +6,7 @@ import type { Frame } from './frame';
 import { beach } from './island';
 import { clamp, ease } from './shapes';
 import { comfort } from './comfort';
+import { drawn } from './pace';
 
 export function makeCamera(canvas: HTMLCanvasElement, renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) {
   const v = new THREE.Vector3();
@@ -19,7 +20,7 @@ export function makeCamera(canvas: HTMLCanvasElement, renderer: THREE.WebGLRende
   function fit(plots: number, M: Mountain) {
     const w = canvas.clientWidth, all = canvas.clientHeight, h = all - Math.min(covered, all * 0.7);
     if (!w || !all || (w === width && h === tall && all === full && !stale)) return;
-    const was = lens, same = w === width && all === full; if (!same) { renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, all, false); }
+    const was = lens, same = w === width && all === full; if (!same) { renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * drawn.sharp); renderer.setSize(w, all, false); }
     width = w; tall = h; full = all; stale = false; camera.aspect = w / h; camera.clearViewOffset(); camera.updateProjectionMatrix(); // fitted to the part in sight
     const l = land(plots), front = beach() ? beachZ(plots) + 1 : l.front + 1.6; half.x = (l.right - l.left) / 2 + 1; half.z = (front + 4.8) / 2;
     const room = 1 - (above ? above * 2 + 8 : w > 760 ? 230 : 200) / h, x = (l.left + l.right) / 2;
