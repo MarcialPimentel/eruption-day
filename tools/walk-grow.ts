@@ -76,8 +76,9 @@ if (part === 'whole') {
   // If the page ever stops answering, say where it was.
   const cdp = await page.context().newCDPSession(page); await cdp.send('Debugger.enable'); let hung = false;
   while (Date.now() < until && !hung && !(await page.locator('#ending').isVisible({ timeout: 5000 }).catch(() => false))) {
-    const turn = page.evaluate(() => {
-      const c = (window as any).__grow, { play, R } = c, press = (s: string) => { const b = document.querySelector<HTMLButtonElement>(s); if (b && !b.disabled && !b.hidden) { b.click(); return true; } return false; };
+    // The page redraws its buttons between these bursts, not inside them, so a button greyed out at the start of a burst stays greyed out for all 40 rounds. GROW_EYES=live presses it anyway and lets the game's own rules refuse: what a person sees, since their screen redraws every frame.
+    const turn = page.evaluate((live) => {
+      const c = (window as any).__grow, { play, R } = c, press = (s: string) => { const b = document.querySelector<HTMLButtonElement>(s); if (b && (live || (!b.disabled && !b.hidden))) { b.click(); return true; } return false; };
       for (let round = 0; round < 40; round++) {
         if (play.show) { c.step(6); continue; } const { g, N } = play; if (R.isOver(g, N)) return;
         for (const t of N.tree) if (R.canGrow(g, N, t.id)) { document.querySelector<HTMLButtonElement>(`#tree [data-tree=${t.id}]`)!.click(); }
@@ -95,7 +96,7 @@ if (part === 'whole') {
         if (R.canErupt(g, N) && g.age > R.settle(g, N) && R.ashFor(g, N) >= 1 && R.held(g, N) !== 'heat') { press('#erupt'); continue; }
         for (let i = 0; i < 5; i++) c.stoke(); c.step(did ? 8 : 40);
       }
-    }).then(() => true);
+    }, process.env.GROW_EYES === 'live').then(() => true);
     if (!(await Promise.race([turn, new Promise<boolean>((r) => setTimeout(() => r(false), 20000))]))) { hung = true; cdp.once('Debugger.paused', (p) => console.log(`The page stopped answering in:\n${p.callFrames.slice(0, 8).map((x) => `  ${x.functionName || '(top)'} at ${x.location.lineNumber}:${x.location.columnNumber}`).join('\n')}`)); await cdp.send('Debugger.pause'); await new Promise((r) => setTimeout(r, 3000)); check(false, 'the page keeps answering'); await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 4000))]); process.exit(1); }
     await wait(15);
     const now = await g(); if (now.broken + now.bigs * 100 !== seen) { seen = now.broken + now.bigs * 100; console.log(`  ${(now.played / 60).toFixed(0)} min: ${now.broken} broken, ${now.bigs} Big Ones, ${now.wide} wide ${now.tall} tall, ${now.eruptions} eruptions`); }
