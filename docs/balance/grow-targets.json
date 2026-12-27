@@ -1,7 +1,7 @@
 {
   "about": "PROPOSED, not agreed: nothing here may fail a check until Marz says yes. What growing the volcano (src/next/grow) should show, for `npm run balance:grow`. The first eight come from Marz's whole game of 2026-12-26 and the two directions they picked on 2026-12-27: Heat's three uses should compete, and time away should grow more slowly, lightly. The bands themselves are Claude's picks. Change one only with a reason in the Decision Log, never to make a run pass. The pretend players are in sim/grow/player.ts and the measures in sim/grow/bands.ts. There is no chance in the game, so the loop's three blocks of seeds are three sets of player timings: tuned on one, agreed by a second, checked on a third. The loop may move only the knobs listed; sim/grow/tune.ts makes the rest follow (the other half of a course, the crater against the walls, melting points, and how hard each material is, through the pace tool).",
   "sim": { "command": ["npm", "run", "--silent", "sim:grow", "--"], "seeds": 1, "firstSeed": 1, "confirmFirstSeed": 2001, "checkSeeds": 1, "checkFirstSeed": 1001 },
-  "budget": { "maxRuns": 90, "maxMinutes": 40 },
+  "budget": { "maxRuns": 40, "maxMinutes": 12 },
   "margin": 0.1,
   "report": "docs/balance/grow-loop.md",
   "changesFile": "docs/balance/grow-loop-changes.json",
