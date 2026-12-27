@@ -15,6 +15,7 @@ const whole = /^(bombs\.(n|most)|body\.each)$/, share = /^(show\.(charge|top|hit
 /** Every number by its path, with a sensible range. Nothing may shrink by growing, and what is free stays a choice. */
 export const settings = (from: Numbers = data): Record<string, Setting> => Object.fromEntries(paths(from).map(([path, value]) => {
   if (whole.test(path)) return [path, { value, min: 1, max: 20, step: 1 }];
+  if (path === 'away.rate') return [path, { value, min: 0.01, max: 1, step: 0.01 }];
   if (share.test(path)) return [path, { value, min: 0.0001, max: 0.95, step: 0.001 }];
   const step = Number((10 ** Math.floor(Math.log10(Math.abs(value) || 1) - 1)).toPrecision(1));
   if (power.test(path)) return [path, { value, min: 1, max: Math.max(1000, value * 10), step }];

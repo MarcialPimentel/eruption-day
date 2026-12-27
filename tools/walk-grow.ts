@@ -58,7 +58,7 @@ if (part === 'look') {
   await jump('The end'); await wait(700); await shot('end'); check(await page.locator('#ending').isVisible(), 'the end screen shows');
 }
 if (part === 'away') {
-  await page.keyboard.press('Enter'); await jump('Rock pile'); await wait(300); const a = await g(); const want = structuredClone(a) as R.Game; R.pass(want, numbers(), 8 * 3600);
+  await page.keyboard.press('Enter'); await jump('Rock pile'); await wait(300); const a = await g(); const want = structuredClone(a) as R.Game; R.away(want, numbers(), 8 * 3600);
   // Closed for eight hours: the save is eight hours old when it opens again.
   await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('eruption-day-new-grow-1') ?? 'null'); if (s && !sessionStorage.getItem('went')) { sessionStorage.setItem('went', '1'); s.at -= 8 * 3.6e6; localStorage.setItem('eruption-day-new-grow-1', JSON.stringify(s)); } }); await page.reload(); await ready(); const b = await g(); await page.keyboard.press('Enter'); await wait(500); await shot('away');
   check(Math.abs(b.heat / want.heat - 1) < 0.05 && Math.abs(b.ore[0] / want.ore[0] - 1) < 0.05, `it kept growing and digging while it was closed (${b.heat.toPrecision(3)} Heat, the rules say ${want.heat.toPrecision(3)})`); check(/kept growing/.test(await page.locator('#news').innerText()), `and says so: ${(await page.locator('#news').innerText()).replace(/\s+/g, ' ')}`);

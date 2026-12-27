@@ -29,6 +29,7 @@
     "sim:next": "tsx sim/next/run.ts",
     "sim:match": "tsx sim/next/match.ts",
     "balance": "node scripts/balance-loop.mjs",
+    "balance:grow": "node scripts/balance-loop.mjs --targets docs/balance/grow-targets.json",
     "habits": "tsx sim/habits.ts",
     "walk": "tsx tools/walk.ts",
     "same": "tsx tools/same-screens.ts",

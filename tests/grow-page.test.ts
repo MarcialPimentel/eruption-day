@@ -17,6 +17,16 @@ describe('grow the volcano: saves', () => {
   it('opens a real save from its first version', () => {
     kept.set(G.SAVE, readFileSync('tests/saves/grow-v1.json', 'utf8')); G.load(JSON.parse(kept.get(G.SAVE)!).at); expect(play.g).toMatchObject({ broken: 4, wide: 6, tall: 6 }); expect(play.g.dig[0]).toBe(12); expect(play.g.ore[1]).toBe(30); expect(play.did).toContain('build');
   });
+  it('opens every kept save under today\'s numbers and carries on: it can still erupt, build and forge', () => {
+    for (const file of readdirSync('tests/saves').filter((f) => f.startsWith('grow-'))) {
+      kept.clear(); kept.set(G.SAVE, readFileSync(`tests/saves/${file}`, 'utf8')); G.load(JSON.parse(kept.get(G.SAVE)!).at); const { g } = play, forge = N.materials.findIndex((m, i) => R.forged(N, i) && R.opened(g, N, m.opens) && i >= R.nextMaterial(g, N));
+      // Nobody is left waiting long: within half an hour of the game's time each of the three can be done, buying what there is Heat for on the way.
+      const within = (can: () => boolean) => { for (let s = 0; s < 1800 && !can(); s += 10) { R.pass(g, N, 10); for (let k = N.rows.length - 1; k >= 0; k--) R.buy(g, N, 'rows', k); } return can(); };
+      expect(within(() => R.canErupt(g, N)), `${file} erupts`).toBe(true); expect(G.erupt(), file).toBe(true); rest();
+      expect(within(() => R.canBuild(g, N)), `${file} builds`).toBe(true); expect(G.build(), file).toBe(true);
+      if (forge >= 0) { expect(within(() => R.mostForge(g, N, forge) >= 1), `${file} forges`).toBe(true); expect(G.forge(forge), file).toBe(true); }
+    }
+  });
   it('goes by name, so new rows, materials and things in the sky lose nothing', () => {
     G.restart(MOMENTS['Iron peak'](N)); G.save(); const was = structuredClone(play.g), s = JSON.parse(kept.get(G.SAVE)!); s.g.rows.dragon = 7; s.g.ore.glass = 3; s.g.sky.reverse(); s.g.tree.push('nothing', s.g.tree[0]); const g = G.read(JSON.stringify(s))!.g; expect(g).toEqual(was);
   });
@@ -43,8 +53,44 @@ describe('grow the volcano: saves', () => {
 
 describe('grow the volcano: time away', () => {
   it('grows and digs while it is closed exactly as it would have open, once', () => {
-    G.restart(MOMENTS['Rock pile'](N)); const at = play.wall, open = structuredClone(play.g); G.save(); R.pass(open, N, 8 * 3600); G.restart(); G.load(at + 8 * 3.6e6);
+    G.restart(MOMENTS['Rock pile'](N)); const at = play.wall, open = structuredClone(play.g); G.save(); R.away(open, N, 8 * 3600); G.restart(); G.load(at + 8 * 3.6e6);
     expect(play.g.heat).toBeCloseTo(open.heat, -3); expect(play.g.rows).toEqual(open.rows); expect(play.g.ore).toEqual(open.ore); expect(play.back!.seconds).toBeCloseTo(8 * 3600); expect(play.back!.ore.length).toBeGreaterThan(0); const heat = play.g.heat; G.load(at + 8 * 3.6e6); expect(play.g.heat).toBe(heat);
+  });
+  it('counts the first minute away in full and the rest at the away rate, the mountain\'s rest in full, and says so', () => {
+    const slow = { ...N, away: { rate: 0.5, after: 60 } }, a = MOMENTS['Rock pile'](N), b = structuredClone(a), c = structuredClone(a); a.age = b.age = c.age = 0;
+    R.away(a, slow, 600); R.pass(b, slow, 60 + 540 / 2); expect(a.heat).toBeCloseTo(b.heat, 6); a.rows.forEach((n, k) => expect(n).toBeCloseTo(b.rows[k], 6)); a.ore.forEach((n, m) => expect(n).toBeCloseTo(b.ore[m], 6)); expect(a.age).toBe(600); expect(b.age).toBe(330);
+    R.away(c, slow, 59); const d = MOMENTS['Rock pile'](N); d.age = 0; R.pass(d, slow, 59); expect(c).toEqual(d); expect(R.awayShare(slow, 60)).toBe(1); expect(R.awayShare(slow, 120)).toBeCloseTo(0.75); expect(R.awayShare(slow, 36000)).toBeCloseTo(0.5, 2);
+    const was = play.N; play.N = slow; try { G.restart(MOMENTS['Rock pile'](slow)); G.catchUp(play.wall + 600e3); expect(play.back!.share).toBeCloseTo(0.55); expect(G.logText()).toMatch(/AWAY 10:00, at 50% speed after the first 1:00/); } finally { play.N = was; G.restart(); }
+  });
+  it('gives the full-speed minute once an absence, however many pieces it comes in', () => {
+    const whole = 33 * 60, one = MOMENTS['Rock pile'](N); R.away(one, N, whole);
+    const same = (why: string, digits = 9) => { expect(play.g.heat / one.heat, why).toBeCloseTo(1, digits); play.g.rows.forEach((n, k) => expect(n / (one.rows[k] || 1), why).toBeCloseTo(one.rows[k] ? 1 : 0, digits)); play.g.ore.forEach((n, m) => expect(n / (one.ore[m] || 1), why).toBeCloseTo(one.ore[m] ? 1 : 0, digits)); expect(play.gone, why).toBeCloseTo(whole, Math.min(6, digits)); };
+    // A hidden page that wakes every 64 seconds, as Firefox did in Marz's run. First with nothing between the wake-ups: the same to the last figure.
+    G.restart(MOMENTS['Rock pile'](N)); let at = play.wall; const end = at + whole * 1000; while (at < end) { at = Math.min(end, at + 64000); G.catchUp(at); } same('64-second wake-ups');
+    // Then with a frame each time it wakes, which is half a second of ordinary time in all: the same to a part in a hundred, and nowhere near the 1.9 times that a fresh minute for every piece would give.
+    G.restart(MOMENTS['Rock pile'](N)); at = play.wall; while (at < end) { at = Math.min(end, at + 64000); G.catchUp(at); G.step(0.016); play.wall = at; } same('64-second wake-ups with a frame each', 2);
+    // One that wakes every 30 seconds: each piece is under a minute, but the page was hidden.
+    G.restart(MOMENTS['Rock pile'](N)); at = play.wall; play.hid = true; for (let i = 0; i < 66; i++) { at += 30000; G.catchUp(at); } same('30-second wake-ups');
+    // Hidden, then shut halfway and opened again: still one absence, because it is in the save.
+    G.restart(MOMENTS['Rock pile'](N)); at = play.wall; for (let i = 0; i < 15; i++) { at += 64000; G.catchUp(at); } G.save(); expect(JSON.parse(kept.get(G.SAVE)!).gone).toBeCloseTo(960); G.restart(); G.load(at + (whole - 960) * 1000); same('shut halfway');
+  });
+  it('ends an absence only when the page is really seen again, and then the next one starts afresh', () => {
+    G.restart(MOMENTS['Rock pile'](N)); G.catchUp(play.wall + 600e3); expect(play.gone).toBeCloseTo(600); G.step(0.5); expect(play.gone).toBeGreaterThan(0); for (let i = 0; i < 50; i++) G.step(0.05); expect(play.gone).toBe(0); expect(JSON.parse(kept.get(G.SAVE)!).gone).toBe(0);
+    const g = structuredClone(play.g); R.away(g, N, 120); G.catchUp(play.wall + 120e3); expect(play.g.heat).toBeCloseTo(g.heat, 6); expect(G.logText()).toMatch(/AWAY 2:00, at 50% speed after the first 1:00/);
+    G.catchUp(play.wall + 120e3); expect(G.logText()).toMatch(/AWAY 2:00, at 50% speed: /);
+  });
+  it('never slows a page that is open and in view, whatever its frames do', () => {
+    G.restart(MOMENTS['Rock pile'](N)); const g = structuredClone(play.g); let at = play.wall, t = 0;
+    for (let i = 0; i < 40; i++) { for (let k = 0; k < 20; k++) { G.step(0.05); t += 0.05; } play.wall = at; at += 30000; t += 30; G.catchUp(at); } // a second of frames, then a stall of half a minute, forty times
+    R.pass(g, N, t); expect(play.g.heat / g.heat).toBeCloseTo(1, 9); play.g.rows.forEach((n, k) => expect(n).toBeCloseTo(g.rows[k], 3)); play.g.ore.forEach((n, m) => expect(n).toBeCloseTo(g.ore[m], 6)); expect(play.gone).toBe(0); expect(play.back).toBeNull(); expect(G.logText()).not.toMatch(/AWAY/);
+  });
+  it('opens saves from before absences were kept, with none going on', () => { for (const file of readdirSync('tests/saves').filter((f) => f.startsWith('grow-'))) { const text = readFileSync(`tests/saves/${file}`, 'utf8'); expect(JSON.parse(text).gone, file).toBeUndefined(); expect(G.read(text)!.gone, file).toBe(0); } });
+  it('never earns less for a longer time away than for a shorter one', () => {
+    const gaps = [1, 30, 58, 59, 59.9, 60, 60.1, 61, 62, 90, 120, 600, 1996, 3600, 8 * 3600, 86400, 30 * 86400];
+    for (const rate of [N.away.rate, 0.01, 0.5, 1]) for (const moment of ['Rock pile', 'The Moon', 'Steel mountain']) for (const before of [0, 20, 59, 60, 5000]) {
+      const M = { ...N, away: { ...N.away, rate } }; let last: R.Game | null = null;
+      for (const s of gaps) { const g = MOMENTS[moment](M); R.away(g, M, s, before); if (last) { expect(g.heat, `${moment} ${s}s`).toBeGreaterThanOrEqual(last.heat); g.rows.forEach((n, k) => expect(n, `${moment} ${s}s row ${k}`).toBeGreaterThanOrEqual(last!.rows[k])); g.ore.forEach((n, m) => expect(n, `${moment} ${s}s ore ${m}`).toBeGreaterThanOrEqual(last!.ore[m])); expect(g.age).toBeGreaterThan(last.age); } last = g; }
+    }
   });
   it('a clock set back costs nothing and gives nothing, and a short look away says nothing', () => { G.restart(MOMENTS['Rock pile'](N)); const g = structuredClone(play.g), at = play.wall; G.catchUp(at - 1e9); expect(play.g).toEqual(g); G.catchUp(at - 1e9 + 20000); expect(play.back).toBeNull(); expect(play.g.heat).toBeGreaterThan(g.heat); });
   it('writes the first eruption with no time before it, and a course with no wide or tall', () => {
