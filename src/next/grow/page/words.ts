@@ -37,7 +37,7 @@ export function opens(N: Numbers, i: number): string {
   return got.length ? `New: ${got.join(', ')}.` : '';
 }
 /** What holds the next eruption back from the next thing, in a few words. */
-export const HELD: Record<string, string> = { chickens: 'Needs more chickens', heat: 'Needs more Heat held', crater: 'The crater is too small: build wide', walls: "The walls can't hold enough: build tall", '': '' };
+export const HELD: Record<string, string> = { chickens: 'Needs more chickens', heat: 'Needs more Heat held', body: 'The volcano is too small: build a course', '': '' };
 export const treeDoes = (N: Numbers, id: string) => TREE[id].does.replace('×', String(N.tree.find((t) => t.id === id)!.power));
 export const volcanoName = (g: R.Game, N: Numbers) => (R.tier(g, N) < 0 ? 'Sandcastle' : MATERIAL[N.materials[R.tier(g, N)].id].volcano);
 export { DIGGER, MATERIAL, ROW, SKY, TREE };

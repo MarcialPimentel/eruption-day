@@ -54,7 +54,7 @@ function shop(p: Player, N: Numbers, plan: Plan) {
     }
   }
   // The body: every course that can be paid for. Someone with no plan builds wide while the flock overflows the crater, and tall while it doesn't.
-  for (let i = 0; i < 40 && R.canBuild(g, N); i++) { const why = R.held(g, N); if (why === 'walls') p.run.said.tall++; else if (why === 'crater') p.run.said.wide++; else p.run.said.other++; R.build(g, N, plan.wide === -2 ? (why === 'crater' ? 'wide' : why === 'walls' ? 'tall' : g.wide <= g.tall ? 'wide' : 'tall') : plan.wide < 0 ? (g.wide - g.tall >= 3 ? 'tall' : g.tall - g.wide >= 3 ? 'wide' : g.rows[0] / R.sizeOf(g, N) >= g.heat / R.strength(g, N) ? 'wide' : 'tall') : g.wide <= (g.wide + g.tall) * plan.wide ? 'wide' : 'tall'); did(p); p.built = p.run.minutes; }
+  for (let i = 0; i < 40 && R.canBuild(g, N); i++) { R.build(g, N); did(p); p.built = p.run.minutes; }
   // The living chain, with whatever Heat isn't being held back or saved.
   const keep = Math.max(saving, toBreak(p, N), R.ready(g, N) >= 0.4 ? want(p, N, plan) : 0);
   if (g.heat > keep) for (let again = true, i = 0; again && i < 6; i++) {
@@ -138,8 +138,8 @@ const base = { day: 'straight' as Day, taps: 2, bigAt: 3, wide: -1, hold: 0.5, f
 export const PLANS: Record<string, Plan> = {
   builder: { ...base, name: 'Builds: erupts on the beat, builds evenly', erupt: 'beat' },
   spammer: { ...base, name: 'Spams: erupts the moment it can', erupt: 'spam' },
-  grower: { ...base, name: 'Grows: Heat into living things, a wide crater', erupt: 'beat', wide: 0.75, hold: 0, tree: ['hens', 'hatch', 'ashfall', 'crater', 'nest'] },
-  forger: { ...base, name: 'Forges: saves Heat for the forge, tall walls', erupt: 'beat', wide: 0.35, hold: 0.3, forge: true, tree: ['bellows', 'mason', 'picks', 'seams', 'bedrock'] },
+  grower: { ...base, name: 'Grows: Heat into living things', erupt: 'beat', wide: 0.75, hold: 0, tree: ['hens', 'hatch', 'ashfall', 'crater', 'nest'] },
+  forger: { ...base, name: 'Forges: saves Heat for the forge', erupt: 'beat', wide: 0.35, hold: 0.3, forge: true, tree: ['bellows', 'mason', 'picks', 'seams', 'bedrock'] },
   holder: { ...base, name: 'Holds: keeps the pressure up, erupts when full', erupt: 'full', wide: 0.3, hold: 1, tree: ['ashfall', 'walls', 'stoker', 'hens'] },
   patient: { ...base, name: 'Waits: only erupts to break something', erupt: 'break' },
   idle: { ...base, name: 'Hands off: never presses the volcano or a seam', erupt: 'beat', taps: 0.1 },

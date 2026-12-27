@@ -4,7 +4,7 @@
  *  - the living chain (every row makes the row under it, down to chickens) makes Heat, and chickens are what goes in;
  *  - the digging chain (bought with Ash) brings up sand, rock and ores, and so do your own hands;
  *  - the forge turns ore and Heat into blocks, and each kind only melts once the mountain is hot and strong enough;
- *  - the volcano's body is built in courses, each one wide (it fits more) or tall (it holds more pressure);
+ *  - the volcano's body is built in courses, and each one makes it both wider (it fits more) and taller (it holds more pressure);
  *  - an eruption burns the chickens that fit and the Heat the walls hold. The rest stays, and so does everything else;
  *  - the Big One throws in the lot, mountain included, for Magma, which buys lasting changes on the tree.
  * Heat is wanted in three places: spend it to grow, use it to forge, or hold it as pressure.
@@ -12,13 +12,12 @@
  */
 import type { Numbers } from './numbers';
 
-export type Shape = 'wide' | 'tall';
 export interface Game {
   heat: number; ash: number; magma: number;
   /** The living chain, lowest first: how many of each, and how many were bought in this run (for prices that rise). */ rows: number[]; bought: number[];
   /** The digging chain, the same way. */ dig: number[]; dug: number[];
   /** For each material: what is dug up, and what is forged and ready to build with. */ ore: number[]; blocks: number[];
-  /** The volcano's body: how many courses were built wide, and how many tall. */ wide: number; tall: number;
+  /** The volcano's body: how many courses it has, kept as two halves for the picture (its foot and its height). Only their sum counts. */ wide: number; tall: number;
   /** Things in the sky broken, lowest first. */ broken: number; /** The highest an eruption ever went, in meters. */ best: number; eruptions: number;
   /** Seconds since the last eruption, time away included: the mountain gathers itself. */ age: number;
   /** Hot rocks lying about after an eruption, each worth this much Ash to whoever picks it up. */ bombs: number[];
@@ -99,9 +98,9 @@ export function buy(g: Game, N: Numbers, line: Line, k: number, only = Infinity)
   if (k) { own[k - 1] = Math.max(0, own[k - 1] - n * p.below); used(line === 'rows' ? g.bought : g.dug, own, k - 1); } own[k] += n; return n;
 }
 
-/** How much the crater fits, in chickens, and how much Heat the walls hold as pressure. Every wide course multiplies the first, every tall one the second. */
-export const sizeOf = (g: Game, N: Numbers) => N.body.size * N.body.wide ** g.wide * leaf(g, N, 'bedrock') * leaf(g, N, 'crater');
-export const strength = (g: Game, N: Numbers) => N.body.strength * N.body.tall ** g.tall * leaf(g, N, 'bedrock') * leaf(g, N, 'walls');
+/** How much the crater fits, in chickens, and how much Heat the walls hold as pressure. Every course multiplies both, so two courses double each (Marz, 2026-12-27: one Build button, no wide or tall). */
+export const sizeOf = (g: Game, N: Numbers) => N.body.size * N.body.wide ** (courses(g) / 2) * leaf(g, N, 'bedrock') * leaf(g, N, 'crater');
+export const strength = (g: Game, N: Numbers) => N.body.strength * N.body.tall ** (courses(g) / 2) * leaf(g, N, 'bedrock') * leaf(g, N, 'walls');
 export const courses = (g: Game) => g.wide + g.tall;
 /** The volcano is built one course on another, so many of each material: sand first, then rock, and so on up. This is the material the next course takes, or -1 when it is finished. */
 export const nextMaterial = (g: Game, N: Numbers) => { const m = Math.floor(courses(g) / N.body.each); return m < N.materials.length ? m : -1; };
@@ -113,10 +112,10 @@ export const stock = (g: Game, N: Numbers, m: number) => (forged(N, m) ? g.block
 /** What the next course costs, in blocks of its material. It rises with every course of that material. */
 export const coursePrice = (g: Game, N: Numbers) => (N.body.course * N.body.grow ** (courses(g) % N.body.each)) / leaf(g, N, 'mason');
 export const canBuild = (g: Game, N: Numbers) => { const m = nextMaterial(g, N); return m >= 0 && opened(g, N, N.materials[m].opens) && !isOver(g, N) && stock(g, N, m) >= coursePrice(g, N); };
-/** Builds the next course: wide fits more in, tall holds more pressure. */
-export function build(g: Game, N: Numbers, shape: Shape): boolean {
+/** Builds the next course: it fits more in and holds more pressure. The foot and the height grow by turns. */
+export function build(g: Game, N: Numbers): boolean {
   if (!canBuild(g, N)) return false;
-  const m = nextMaterial(g, N), c = coursePrice(g, N); if (forged(N, m)) g.blocks[m] -= c; else g.ore[m] -= c; g[shape]++; return true;
+  const m = nextMaterial(g, N), c = coursePrice(g, N); if (forged(N, m)) g.blocks[m] -= c; else g.ore[m] -= c; g[g.wide <= g.tall ? 'wide' : 'tall']++; return true;
 }
 
 /** The pressure the mountain has now: the Heat held, as far as the walls can take it. */
@@ -137,6 +136,8 @@ export function forge(g: Game, N: Numbers, m: number, only = Infinity): number {
 
 /** What an eruption would take: the chickens that fit, and the Heat the walls hold. */
 export const load = (g: Game, N: Numbers) => Math.min(Math.floor(g.rows[0]), sizeOf(g, N));
+/** How hard it would go up with one more course on, from what there is now to put in. */
+export const reachAfter = (g: Game, N: Numbers) => Math.min(Math.floor(g.rows[0]), sizeOf(g, N) * N.body.wide ** 0.5) * Math.min(g.heat, strength(g, N) * N.body.tall ** 0.5);
 /** How hard it goes up: what went in, times the pressure behind it. */
 export const reach = (g: Game, N: Numbers) => load(g, N) * pressure(g, N);
 /** How high that is, in meters: read off the sky, where each thing has what it takes and the height it hangs at. */
@@ -151,12 +152,12 @@ export const reaches = (g: Game, N: Numbers) => { const t = next(g, N); return !
 /** How far along the way to the next thing, 0 to 1, counted in powers of ten. */
 export function along(g: Game, N: Numbers): number { const t = next(g, N), r = reach(g, N); return !t ? 1 : r <= 1 ? 0 : Math.min(1, log(r) / log(t.need)); }
 /** What holds the next eruption back from the next thing: too few chickens, too little Heat, or the mountain itself. '' when it would get there. */
-export function held(g: Game, N: Numbers): '' | 'chickens' | 'heat' | 'crater' | 'walls' {
+export function held(g: Game, N: Numbers): '' | 'chickens' | 'heat' | 'body' {
   const t = next(g, N); if (!t || reach(g, N) >= t.need) return '';
-  const S = sizeOf(g, N), P = strength(g, N), fill = g.rows[0] / S <= g.heat / P;
-  // The mountain itself is too small: build what there is most to put in.
-  if (S * P < t.need) return fill ? 'walls' : 'crater';
-  return fill ? 'chickens' : 'heat';
+  const S = sizeOf(g, N), P = strength(g, N), c = g.rows[0] / S, h = g.heat / P;
+  // The mountain itself is too small. Said only when a course would help: when there is already more than it takes of one or the other.
+  if (S * P < t.need && (c >= 1 || h >= 1)) return 'body';
+  return c <= h ? 'chickens' : 'heat';
 }
 /** How long the mountain takes to gather itself after an eruption, in seconds. A bigger one takes longer. */
 export const settle = (g: Game, N: Numbers) => N.ash.settle * N.ash.slower ** Math.max(0, tier(g, N));

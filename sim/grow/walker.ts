@@ -24,7 +24,7 @@ function play(N: Numbers, h: Habits, most = 24 * 3600) {
     if (R.canBig(g, N) && g.run > 600 && (h.big === 'steps' ? stuck || R.courses(g) >= 20 + 4 * g.bigs : worth >= Math.max(8, h.big * last) || (stuck && worth >= Math.max(4, last)))) { bigs.push(`${g.wide}w ${g.tall}t at ${(t / 60).toFixed(0)} min`); last = worth; R.bigOne(g, N); turn = 0; pass(10); if (g.broken > was) broke.push(t / 60); continue; }
     for (const s of seen.seams) for (let i = 0; i < 3; i++) R.digUp(g, N, s);
     if (m >= 0 && R.forged(N, m) && seen.forge) R.forge(g, N, m);
-    if (R.canBuild(g, N)) { if (!seen.build) continue; const why = R.held(g, N); said[why === 'walls' ? 'tall' : why === 'crater' ? 'wide' : 'other']++; R.build(g, N, h.build === 'turns' ? (g.wide <= g.tall ? 'wide' : 'tall') : why === 'crater' || (why !== 'walls' && g.wide <= g.tall) ? 'wide' : 'tall'); continue; }
+    if (R.canBuild(g, N)) { if (!seen.build) continue; R.build(g, N); continue; }
     for (let k = N.diggers.length - 1; k >= 0; k--) if (seen.dig[k]) R.buy(g, N, 'dig', k);
     const saving = m >= 0 && R.forged(N, m) && R.opened(g, N, N.materials[m].opens) && g.ore[R.seamOf(N, m)] >= R.recipe(g, N, m).ore; let did = false;
     if (!saving || R.cold(g, N, m) || g.heat > R.recipe(g, N, m).heat * 40) for (let k = N.rows.length - 1; k >= 0; k--) if (seen.rows[k] && R.most(g, N, 'rows', k) >= 1 && (k > 0 || !h.flock || g.rows[0] < R.sizeOf(g, N) * h.flock)) did = R.buy(g, N, 'rows', k) > 0 || did;

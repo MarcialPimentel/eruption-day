@@ -39,6 +39,37 @@ Put your people to work while the pile grows, then choose: erupt soon for Ash to
 - "Magma progression also less deep than the original 45min-1hr version."
 - "I think we should think about leaving magma behind "the big ones" that eat up all the production and makes the players start from 0. Im trying to be mindful of the eventual goal of a $7 game too"
 
+## Grow the volcano: what Marz said after finishing it
+
+Build 06a3524, on a PC, 2026-12-26: 124:46 at the page (about 3 hours on the clock), 32 eruptions, 4 Big Ones, Jupiter broken. Quoted as input for the next design session. What was decided from it is in the Decision Log, 2026-12-27.
+
+**What they liked**
+
+- "I do think this was the best with a mix of things for players to do, a magma tree, ash doing something, new currencies and resources which is cool."
+- "I like the progression for the most part, i liked our approach with the materials. I like the idea of having to make the volcano bigger as a dump to progress, and i did kind of like the digging. The digging did kind of matter because after the big ones there was a need to build up. so maybe we extend how much a volcano can grow per level of material."
+
+**What they didn't**
+
+- "I also dont like the "chickens are the main thing we are putting into the volcano for heat". I dont know how else we show things going into the volcano though. Maybe the idea could be we're throwing things into the volcano to make the heat? because right now thematically it's prtty weak. but if it was players putting things into the volcano to grow the heatand we see the stuff going in that's a littler better. So like cards of things going in."
+- "I do miss the other verison that had us go all the way to putting galaxies and things into the volcano."
+- "im not sure how much the deciiosn between building wide and taller actually makes, and the fafct i only get to pick 10 times also makes me unsure. people are oging to ask what happens if they build in way or the other."
+- "i dont know where im supposed to see my basalt, i see sand and rock"
+- "what does erupting do in this current version" (asked at the basalt cone, about 45 minutes in)
+
+**To think about** (Marz: "all these are things to think about for game design")
+
+- "An earlier version also has a simple system of "animals need hay to be grown" which is an interaction tat made sense, just didnt fit at the moment."
+- More courses for each material.
+- Things thrown in to make Heat, and seen going in.
+- Going on past Jupiter, as the one chain did.
+
+**What the run log showed**
+
+- The crater and the walls were both full in 29 of 32 eruptions, with far more to spare, so wide or tall changed nothing.
+- Heat was never short: 17.4B held when the walls took 61.4K. The forge, living things and the eruption never competed for it.
+- 33 minutes away took Heat from 549K to 145B. Two breaks and the first Big One came within 5 minutes of coming back.
+- Of the three calls built as Claude's picks on 2026-12-26: the theme (chickens and farms) and the ending (two hours, Jupiter) both lean towards being reversed. The eruption taking only what fits wasn't mentioned.
+
 ## Why redesign
 
 **What Marz said after playing** (playtest notes, 2026-12-23; quoted as input, not logged as decisions):
@@ -588,3 +619,9 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-26 | Grow the volcano: the volcano is drawn by this version itself, as stepped courses in each material's colour, and the shared island hides its own hill for it. The other versions draw as before | Claude's pick | Its base and height grow separately, which the shared hill could not show |
 | 2026-12-26 | Grow the volcano: the digger, the block icons, the dragonfly and Jupiter are plain shapes in the woodcut colours. The seagull, plane and Moon reuse the treetops, jet and Luna drawings | Claude's pick; Marz can change it | Proper art waits until the version is worth keeping |
 | 2026-12-26 | Grow the volcano: the simulator's findings are reported, not gated. Three are not met: two waits shorter than the one before, holding pressure never quickest by itself, and careless play nearly as fast as careful | Claude's pick; Marz can change it | They are in [grow.md](balance/grow.md) and may need rule changes after Marz plays |
+| 2026-12-27 | Grow the volcano: one Build button. Every course makes the crater fit more and the walls hold more, and two courses double both. Wide or tall is gone. Replaces that part of the 2026-12-26 row on Heat's three uses | Marz: "go with 1.B" (of: make it a real choice, drop it for one Build button, or only explain it), after "im not sure how much the deciiosn between building wide and taller actually makes, and the fafct i only get to pick 10 times also makes me unsure". How it's built is Claude's pick: each course multiplies both by the square root of two, old saves keep their courses, and the picture grows its foot and its height by turns | In Marz's run both were full in 29 of 32 eruptions, so the choice changed nothing. The simulator's pace is unchanged (about 1.8 hours) |
+| 2026-12-27 | Grow the volcano: the bar's line says "build a course" only when a course would help, and otherwise says what is short | Claude's pick, fixing Marz's "the tooltip says "walls can't hold enough: build tall, but it actually needed me to build wide" | It chose by what there was more of that instant, so it flipped after spending Heat, and it said build when nothing was full |
+| 2026-12-27 | Grow the volcano: what is dug and what is forged are named and counted together; the panel says "Course 30 of 60"; the Build button says how far the next eruption would reach with it; Erupt says its Ash is for diggers when it would break nothing; the log's first eruption has no time before it | Claude's picks, from Marz's "i dont know where im supposed to see my basalt, i see sand and rock", "i only get to pick 10 times" and "what does erupting do in this current version" | Words and one log fix. No number changes |
+| 2026-12-27 | Grow the volcano: Heat's three uses should compete. Raise what the forge and the walls take, tuned with the balance loop. Not built yet: its own PR | Marz: "the rest of your suggestions and recommendation" (2.A, of: raise them, or leave it) | Heat was never short in their run |
+| 2026-12-27 | Grow the volcano: growth while away is slowed, lightly. Not built yet: same tuning PR | Marz: "the rest of your suggestions and recommendation" (3.A, of: slow it, or leave it) | 33 minutes away got further than the hour of play before it |
+| 2026-12-27 | The lag Marz saw is its own issue and its own PR, measured before anything is changed ([issue 52](https://github.com/MarcialPimentel/eruption-day/issues/52)) | Marz: "it does seem like the game is lagging not sure the cause or how to diagnose it, maybe make a separate issue just for that?" | The one profile taken did not show it |
