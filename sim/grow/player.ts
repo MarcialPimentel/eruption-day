@@ -135,7 +135,7 @@ export function play(p: Player, N: Numbers, plan: Plan, done: (p: Player) => boo
     if (wantsBig(p, N, plan)) { erupt(p, N, true); continue; }
     if (wants(p, N, plan)) erupt(p, N, false);
     if (p.chasing !== null && R.heightOf(N, R.reach(g, N)) >= p.chasing) { run.back.push(run.minutes - run.bigAt.at(-1)!); p.chasing = null; }
-    const off = plan.leave?.[p.gone]; if (off) { const at = run.broke[N.sky.findIndex((x) => x.id === off.after)]; if (at !== undefined && run.minutes >= at + off.wait) { p.gone++; if (off.idle) tick(p, N, off.idle * 60); leave(p, N, off.minutes); continue; } }
+    const off = plan.leave?.[p.gone]; if (off) { const at = run.broke[N.sky.findIndex((x) => x.id === off.after)]; if (at !== undefined && run.minutes >= at + off.wait) { p.gone++; if (off.idle) { did(p); tick(p, N, off.idle * 60); p.bought = run.minutes; } leave(p, N, off.minutes); continue; } }
     if (p.left <= 0) {
       const slots = DAYS[plan.day][p.day ? 'then' : 'first'], h = slots[p.slot][1];
       leave(p, N, h * 60);

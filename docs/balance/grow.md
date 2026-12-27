@@ -16,7 +16,7 @@ Written by `npm run sim:grow`. The players are pretend, and how they press and c
 
 Marz played the whole game on 2026-12-26 (124:46, 32 eruptions, 4 Big Ones). In 29 of 32 eruptions the walls were full with Heat to spare, often thousands of times over, and 33 minutes away broke two things within 5 minutes of coming back. These measures count that. The bands are proposals until Marz agrees (`docs/balance/grow-targets.json`), so a miss is reported here and fails no test.
 
-**5 of 11 bands met.** Missed: walls full: eruptions where the heat held was at or over what the walls took (the builder) (96.4%, wanted 30% to 70%); spare heat: the middle value of heat held over what the walls took (the builder) (30.2, wanted 0.5 to 5); forge share: of all heat spent once the plane is broken, what the forge took (the builder) (3.5%, wanted 15% to 40%); how far the holds plan finishes behind the quickest plan (15.9%, wanted at most 15%); coming back from 30 minutes away: things broken in the first 5 minutes (2, wanted at most 1); waits that are shorter than the one before, for the builder (2, wanted at most 1).
+**6 of 13 bands met.** Missed: walls full: eruptions where the heat held was at or over what the walls took (the builder) (96.4%, wanted 30% to 70%); spare heat: the middle value of heat held over what the walls took (the builder) (30.2, wanted 0.5 to 5); forge share: of all heat spent once the plane is broken, what the forge took (the builder) (3.5%, wanted 15% to 40%); how far the holds plan finishes behind the quickest plan (15.9%, wanted at most 15%); coming back from 30 minutes away: things broken in the first 5 minutes (2, wanted at most 1); waits that are shorter than the one before, for the builder (2, wanted at most 1); the longest stretch with nothing to buy, build or forge, for every plan that plays on purpose (246 min, wanted at most 8 min).
 
 | | Band | Now | Other timings: second | Other timings: checked | Why |
 |---|---|---|---|---|---|
@@ -30,6 +30,8 @@ Marz played the whole game on 2026-12-26 (124:46, 32 eruptions, 4 Big Ones). In 
 | **Missed:** Waits that are shorter than the one before, for the builder | at most 1 | 2 | **missed** 2 | **missed** 2 | Each new thing should take longer than the last. One is short today (sky's edge to space station); no more than that |
 | How many times longer a spammer takes than a builder | at least 1.3 | 6.55 | 6.55 | 6.55 | A test already holds this |
 | The builder's longest stretch with nothing to buy, build or forge | at most 8 min | 2.8 min | 2.8 min | 2.8 min | A test already holds this |
+| **Missed:** The longest stretch with nothing to buy, build or forge, for every plan that plays on purpose | at most 8 min | 246 min | **missed** 246 min | **missed** 246 min | Studio Head, 2026-12-27: Heat must never leave someone stuck with nothing to do. This outranks the bands above |
+| The whole game for the player like Marz, at the page | 106 min to 144 min | 129 min | 119 min | 128 min | Studio Head, 2026-12-27: stay near Marz's own run, 124:46; more than about 15% either way is a miss. This outranks the bands above |
 | Finishes without ever setting off a Big One (0 = no) | at most 0 | 0 | 0 | 0 | A test already holds this |
 
 Counted after minute 10. "Walls full": the Heat held was at or over what the walls took. "Spare Heat": the middle value of Heat held over what the walls took. "Forge share": of all Heat spent once the plane is broken (living things, the forge, pressure behind eruptions), what the forge took; "by stage" works it out between each two things broken and averages, so the end of the game doesn't decide it alone. "Coming back": the same player from minute 20, once staying and once away for 30 minutes, tried from five moments two minutes apart. "Away against staying": things broken five minutes after coming back, over things broken by staying all 35 minutes. "Play time the break saved later": how much sooner, in minutes of play, the one who left reaches the first thing the one who stayed breaks after that, as a share of the 30 minutes. It is small because a Big One soon after wipes most of what the break grew.
@@ -40,7 +42,7 @@ Counted after minute 10. "Walls full": the Heat held was at or over what the wal
 | Like Marz | 29 of 32 (90.6%) | 127 | 1.2% | 17% | 4 | 3 | 100% | 3.2% | 2.2 h |
 | Marz, for real (2026-12-26, before any of this) | 29 of 32 | thousands of times over | not counted | not counted | 2, after 33 minutes away | | | | 124:46 at the page |
 
-The player like Marz takes Marz's own breaks, and broke 2 things within 5 minutes of coming back from the long one (Marz: 2). It finished in 2.2 h, 40 eruptions, 5 Big Ones, breaking things at 0.4 min, 1.0 min, 7.6 min, 12 min, 17 min, 39 min, 39 min, 76 min, 1.6 h, 2.2 h (Marz: 0:30, 1:10, 8:43, 12:26, 20:04, 43:22, 45:26, 76:36, 113:59 and 124:46, with the time away counted in).
+The player like Marz takes Marz's own breaks, and broke 2 things within 5 minutes of coming back from the long one (Marz: 2). It finished in 2.2 h, 40 eruptions, 5 Big Ones, breaking things at 0.4 min, 1.0 min, 7.6 min, 12 min, 17 min, 39 min, 39 min, 76 min, 1.6 h, 2.2 h (Marz: 0:30, 1:10, 8:43, 12:26, 20:04, 43:22, 45:26, 76:36, 113:59 and 124:46, by the page's clock, which stops while it is shut).
 
 ## Every way of playing
 

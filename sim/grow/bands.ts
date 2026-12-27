@@ -52,10 +52,12 @@ export function backs(N: Numbers, plan: Plan, at: number, minutes = 30) {
 export function own5(N: Numbers, r: Run) { const off = PLANS.marz.leave!.find((x) => x.after === 'plane')!, left = r.broke[N.sky.findIndex((x) => x.id === 'plane')]; if (left === undefined) return NaN; const back = left + off.wait + (off.idle ?? 0); return r.broke.filter((m) => m > left && m <= back + 5).length; }
 export interface Seen { flat: Record<string, number>; runs: Record<string, Run>; back: ReturnType<typeof backs>; backMarz: ReturnType<typeof backs> }
 const WAYS = ['builder', 'grower', 'forger', 'holder'] as const;
+/** Every plan that plays on purpose and never leaves for long: none of them may be left long with nothing to buy, build or forge. The spammer and the one who never sets off a Big One are stuck by their own choice, and the Marz-like player's own breaks are not counted. */
+export const BUSY = ['builder', 'grower', 'forger', 'holder', 'patient', 'idle', 'careless', 'marz'];
 /** Every measure, by name, as the balance loop wants them. Pace and the old findings are measured on the plans as they are; the rest on this set of timings. */
 export function measures(N: Numbers, t: Timing = TIMINGS.tuned, most = 12 * 60): Seen {
   const timed = (id: string): Plan => ({ ...PLANS[id], taps: PLANS[id].taps === 2 ? t.taps : PLANS[id].taps, ...(id === 'builder' ? { hold: t.hold } : {}), ...(id === 'marz' ? { every: t.every } : {}) });
-  const runs: Record<string, Run> = {}; for (const id of [...WAYS, 'spammer', 'noBig']) runs[id] = game(N, PLANS[id], most);
+  const runs: Record<string, Run> = {}; for (const id of [...WAYS, 'spammer', 'noBig', ...BUSY.filter((x) => !WAYS.includes(x as never) && x !== 'marz')]) runs[id] = game(N, PLANS[id], most);
   runs.timed = game(N, timed('builder'), most); runs.marz = game(N, timed('marz'), most);
   const w = walls(runs.timed), f = forgeShare(runs.timed), wm = walls(runs.marz), fm = forgeShare(runs.marz), b = backs(N, timed('builder'), t.leaveAt), { leave: _once, ...stays } = timed('marz'), bm = backs(N, stays, t.leaveAt);
   const won = WAYS.filter((x) => runs[x].won), quickest = Math.min(...won.map((x) => runs[x].minutes)), waits = runs.builder.broke.map((m, i) => m - (runs.builder.broke[i - 1] ?? 0));
@@ -63,7 +65,7 @@ export function measures(N: Numbers, t: Timing = TIMINGS.tuned, most = 12 * 60):
     'builder.wallsFull': w.full, 'builder.spare': w.spare, 'builder.forgeShare': f.share, 'builder.forgeStages': f.stages, 'builder.pressureShare': f.pressure,
     'holder.behind': runs.holder.won && won.length ? runs.holder.minutes / quickest - 1 : NaN,
     'back.first5': b.first5, 'back.stayed': b.stayed, 'back.share': b.share, 'back.worth': b.worth,
-    'builder.hours': runs.builder.won ? runs.builder.minutes / 60 : NaN, 'builder.gap': runs.builder.gap, 'builder.shorter': waits.filter((x, i) => i > 1 && x < waits[i - 1]).length,
+    'builder.hours': runs.builder.won ? runs.builder.minutes / 60 : NaN, 'builder.gap': runs.builder.gap, 'all.gap': Math.max(...BUSY.map((x) => runs[x].gap)), 'builder.shorter': waits.filter((x, i) => i > 1 && x < waits[i - 1]).length,
     'spammer.slower': runs.builder.won ? (runs.spammer.won ? runs.spammer.minutes : most) / runs.builder.minutes : NaN, 'noBig.won': runs.noBig.won ? 1 : 0,
     'marz.wallsFull': wm.full, 'marz.spare': wm.spare, 'marz.forgeShare': fm.share, 'marz.forgeStages': fm.stages, 'marz.first5': bm.first5, 'marz.stayed': bm.stayed, 'marz.share': bm.share, 'marz.worth': bm.worth, 'marz.own5': own5(N, runs.marz), 'marz.minutes': runs.marz.won ? runs.marz.minutes : NaN, 'marz.eruptions': runs.marz.eruptions, 'marz.bigs': runs.marz.bigs,
   };

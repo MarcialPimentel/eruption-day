@@ -17,6 +17,16 @@ describe('grow the volcano: saves', () => {
   it('opens a real save from its first version', () => {
     kept.set(G.SAVE, readFileSync('tests/saves/grow-v1.json', 'utf8')); G.load(JSON.parse(kept.get(G.SAVE)!).at); expect(play.g).toMatchObject({ broken: 4, wide: 6, tall: 6 }); expect(play.g.dig[0]).toBe(12); expect(play.g.ore[1]).toBe(30); expect(play.did).toContain('build');
   });
+  it('opens every kept save under today\'s numbers and carries on: it can still erupt, build and forge', () => {
+    for (const file of readdirSync('tests/saves').filter((f) => f.startsWith('grow-'))) {
+      kept.clear(); kept.set(G.SAVE, readFileSync(`tests/saves/${file}`, 'utf8')); G.load(JSON.parse(kept.get(G.SAVE)!).at); const { g } = play, forge = N.materials.findIndex((m, i) => R.forged(N, i) && R.opened(g, N, m.opens) && i >= R.nextMaterial(g, N));
+      // Nobody is left waiting long: within half an hour of the game's time each of the three can be done, buying what there is Heat for on the way.
+      const within = (can: () => boolean) => { for (let s = 0; s < 1800 && !can(); s += 10) { R.pass(g, N, 10); for (let k = N.rows.length - 1; k >= 0; k--) R.buy(g, N, 'rows', k); } return can(); };
+      expect(within(() => R.canErupt(g, N)), `${file} erupts`).toBe(true); expect(G.erupt(), file).toBe(true); rest();
+      expect(within(() => R.canBuild(g, N)), `${file} builds`).toBe(true); expect(G.build(), file).toBe(true);
+      if (forge >= 0) { expect(within(() => R.mostForge(g, N, forge) >= 1), `${file} forges`).toBe(true); expect(G.forge(forge), file).toBe(true); }
+    }
+  });
   it('goes by name, so new rows, materials and things in the sky lose nothing', () => {
     G.restart(MOMENTS['Iron peak'](N)); G.save(); const was = structuredClone(play.g), s = JSON.parse(kept.get(G.SAVE)!); s.g.rows.dragon = 7; s.g.ore.glass = 3; s.g.sky.reverse(); s.g.tree.push('nothing', s.g.tree[0]); const g = G.read(JSON.stringify(s))!.g; expect(g).toEqual(was);
   });
