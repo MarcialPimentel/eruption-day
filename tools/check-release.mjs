@@ -38,7 +38,7 @@ for (const v of all) {
 for (const w of ['quickLearn', 'lost space glove', 'eruption-day-new']) if (holds(old, w)) wrong.push(`/old holds "${w}"`);
 
 // The test scene: in its own files, with its own saves, and never downloaded by a player.
-for (const w of ['test-scene', 'test scene: ', '?test', '__tuning', '__game', '__new', '__ash', '__coop', '__big', '__chain', '__grow']) for (const f of files) if (read(f).includes(w) && (played.has(f) || !test.includes(f))) wrong.push(`${w} is in ${f}, which players load`);
+for (const w of ['test-scene', 'test scene: ', '?test', '__tuning', '__game', '__new', '__ash', '__coop', '__big', '__chain', '__grow', '__hotter']) for (const f of files) if (read(f).includes(w) && (played.has(f) || !test.includes(f))) wrong.push(`${w} is in ${f}, which players load`);
 for (const f of files) if (/^assets\/test-/.test(f) ? played.has(f) || !test.includes(f) : test.includes(f) && f !== 'test.html' && !EXTRA.test(f)) wrong.push(`${f} is on the wrong side of the test scene`);
 if (!holds(test, 'test-scene-key') || !holds(test, latest.save)) wrong.push("the test scene doesn't open the latest version's test tools");
 if (!holds(test, 'test scene: ')) wrong.push('the test scene has no saves of its own');

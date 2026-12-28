@@ -1,0 +1,30 @@
+{
+  "about": "PROPOSED, not agreed: nothing here may fail a check until Marz says yes. What Hotter (src/next/hotter) should show, for `npm run balance:hotter`. The marks come from the build brief and Part 4 of docs/hotter.md. Change one only with a reason in the Decision Log, never to make a run pass. The pretend players are in sim/hotter/player.ts and the measures in sim/hotter/bands.ts. There is no chance in the game, so the loop's three blocks of seeds are three sets of player timings.",
+  "sim": { "command": ["npm", "run", "--silent", "sim:hotter", "--"], "seeds": 1, "firstSeed": 1, "confirmFirstSeed": 2001, "checkSeeds": 1, "checkFirstSeed": 1001 },
+  "budget": { "maxRuns": 40, "maxMinutes": 12 },
+  "margin": 0.1,
+  "report": "docs/balance/hotter-loop.md",
+  "changesFile": "docs/balance/hotter-loop-changes.json",
+  "targets": [
+    { "measure": "spam.slower", "label": "How many times longer the fastest-erupting player takes than the steady builder", "min": 1.5, "weight": 6, "why": "Marz disliked spamming eruptions. The brief: far behind a climber" },
+    { "measure": "marz.apart", "label": "The player like Marz and the steady builder, the longer game over the shorter", "max": 1.5, "weight": 6, "why": "The brief" },
+    { "measure": "all.gap", "label": "Longest stretch at the screen with nothing bought, hired, melted or built, for everyone who plays on purpose", "max": 3, "unit": "min", "weight": 8, "why": "The brief: never more than 3 minutes with nothing worth doing" },
+    { "measure": "builder.full", "label": "Share of time the mountain is as hot as its walls allow (the steady builder)", "min": 0.3, "max": 0.7, "unit": "%", "weight": 4, "why": "The brief. Heat should be short some of the time, and the walls the rest" },
+    { "measure": "marz.full", "label": "Share of time the mountain is as hot as its walls allow (the player like Marz)", "min": 0.3, "max": 0.7, "unit": "%", "weight": 3, "why": "The brief" },
+    { "measure": "builder.back", "label": "Getting back to the old height after the first eruption, as a share of the first climb", "min": 0.2, "max": 0.35, "unit": "%", "weight": 6, "why": "The outside reviewer's second brief" },
+    { "measure": "builder.backLater", "label": "The same for the later mountains, the middle value", "min": 0.2, "max": 0.35, "unit": "%", "weight": 3, "why": "The same mark, held for the whole game. Claude's addition" },
+    { "measure": "opening.alike", "label": "How much of the second mountain's opening is the same as the first's", "max": 0.5, "unit": "%", "weight": 4, "why": "The brief: the second climb's opening differs. Half is Claude's pick" },
+    { "measure": "builder.first", "label": "The first eruption", "min": 3, "max": 5, "unit": "min", "weight": 6, "why": "The brief" },
+    { "measure": "builder.second", "label": "The second eruption", "min": 10, "max": 15, "unit": "min", "weight": 6, "why": "The brief" },
+    { "measure": "builder.minutes", "label": "The whole game for the steady builder", "min": 85, "max": 125, "unit": "min", "weight": 6, "why": "The brief: about 90 to 120 minutes" },
+    { "measure": "fuel.paid", "label": "Fuel that brings back the Heat it cost before the eruption", "min": 0.9, "unit": "%", "weight": 3, "why": "The outside reviewer: a purchase that can't pay for itself before the reset is a trap. 90% is Claude's pick" }
+  ],
+  "knobs": [
+    { "path": "materials.iron.hard", "min": 5, "max": 200, "maxChange": 2, "step": 0.5 },
+    { "path": "materials.steel.hard", "min": 50, "max": 5000, "maxChange": 2, "step": 5 },
+    { "path": "materials.comet.hard", "min": 500, "max": 50000, "maxChange": 2, "step": 50 },
+    { "path": "ash.power", "min": 0.25, "max": 0.55, "maxChange": 1, "step": 0.01 },
+    { "path": "old.rich", "min": 2, "max": 40, "maxChange": 2, "step": 0.5 },
+    { "path": "old.share", "min": 0.2, "max": 0.8, "maxChange": 1, "step": 0.02 }
+  ]
+}

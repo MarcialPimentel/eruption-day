@@ -2,6 +2,12 @@
 
 What players see change at https://eruption.marz.gg, newest first. Merged pull requests go live by themselves; why something changed is in the [Decision Log](GDD.md).
 
+## 2026-12-28: a new version to try, Hotter (Eruption v4)
+
+- https://eruption.marz.gg opens **Hotter (Eruption v4)**, the newest version (also at `/hotter`). A volcano can only get as hot as its walls can hold: send things up the road to burn, dig, melt and build stronger walls, then burn something bigger.
+- There is one kind of eruption, and it ends the mountain. Lava runs down and buries it. What it breaks falls on the island and gives you something new, and the old mountain is there to dig under the new one.
+- It keeps burning and digging while it's closed, and has its own save. Grow the volcano is still at `/grow`, with your game.
+
 ## 2026-12-26: a new version to try, Grow the volcano
 
 - https://eruption.marz.gg opens **Grow the volcano**, the newest version (also at `/grow`): start with a sandcastle of a volcano and build it up, course by course, from what you dig and forge.

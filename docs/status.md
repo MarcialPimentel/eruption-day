@@ -8,7 +8,9 @@ Short on purpose (studio standard 5). Decisions live in the GDD Decision Log; pe
 
 The aim is now a Steam game at about $7 and 6 to 8 hours long, ending with an eruption that crosses the universe and blows up the volcano. Marz has accepted the redesign in [the GDD](GDD.md) and settled its conflicts with earlier decisions (Decision Log). The first game hasn't changed.
 
-**The front page is the latest version**, now growing the volcano (2026-12-26). Every version is in the [test scene](test-bed.md), at `/?test`, and keeps its own address and save.
+**The front page is the latest version**, now Hotter (Eruption v4), since 2026-12-28. Every version is in the [test scene](test-bed.md), at `/?test`, and keeps its own address and save.
+
+**Hotter (Eruption v4)** ([the design](hotter.md), [how to play it](hotter-loop.md)). A volcano can never be hotter than what it is built from, and every eruption is a full reset that leaves something behind. A whole game, to Jupiter. Marz said it will probably be the last major update before this game is scrapped. It is the front page, and at `/hotter`, with its own save ([the simulator's findings](balance/hotter.md)). The question for the playtest: does Marz want the second mountain?
 
 **The Big One** is at `/big` (2026-12-25). The people version, plus one eruption that takes the whole island and starts you again on a bigger mountain with new things to launch. About 30 to 40 minutes, ending at Saturn ([one page](direction.md), [how to play it](big-one.md)). The question for the playtest: does Marz want to press it a second time?
 
@@ -16,7 +18,7 @@ The aim is now a Steam game at about $7 and 6 to 8 hours long, ending with an er
 
 **The one-chain version** ([design](incremental-direction.md)). One chain from a chicken to a black hole, growing while it's closed. It is at `/chain` ([how to play it](chain-loop.md)), with plain stand-in shapes from Town up. The simulator meets 15 of 17 proposed targets ([results](balance/chain.md)). Marz finished it on 2026-12-26 in 298:22, with 84 eruptions.
 
-**Grow the volcano** ([the idea](grow-the-volcano.md), [the design](volcano-design.md)). A sandcastle volcano built up course by course from what you dig and forge, about two hours, ending at Jupiter. It is the front page, and at `/grow` ([how to play it](grow-loop.md)), with its own save. Marz finished it on 2026-12-26 in 124:46, with 32 eruptions and 4 Big Ones ([what they said](GDD.md#grow-the-volcano-what-marz-said-after-finishing-it)). The simulator's findings, three of them not met, are in [grow.md](balance/grow.md). Three design calls were built as Claude's recommendations on Marz's go-ahead, and Marz can reverse them (Decision Log, 2026-12-26). A rework of where its Heat comes from, "The long walk" ([the proposal](fuel-rework.md)), was tried twice in rules and simulator only and did not hold up; it never reached a page ([PR 57](https://github.com/MarcialPimentel/eruption-day/pull/57)). An outside review came in on 2026-12-27, and the next proposal is ["Hotter"](hotter.md): rare eruptions that reset the mountain, and a fire that can only be as hot as its walls. Nothing of it is built.
+**Grow the volcano** ([the idea](grow-the-volcano.md), [the design](volcano-design.md)). A sandcastle volcano built up course by course from what you dig and forge, about two hours, ending at Jupiter. It is at `/grow` ([how to play it](grow-loop.md)), with its own save. Marz finished it on 2026-12-26 in 124:46, with 32 eruptions and 4 Big Ones ([what they said](GDD.md#grow-the-volcano-what-marz-said-after-finishing-it)). The simulator's findings, three of them not met, are in [grow.md](balance/grow.md). Three design calls were built as Claude's recommendations on Marz's go-ahead, and Marz can reverse them (Decision Log, 2026-12-26). A rework of where its Heat comes from, "The long walk" ([the proposal](fuel-rework.md)), was tried twice in rules and simulator only and did not hold up; it never reached a page ([PR 57](https://github.com/MarcialPimentel/eruption-day/pull/57)). An outside review came in on 2026-12-27, and the next proposal is ["Hotter"](hotter.md): rare eruptions that reset the mountain, and a fire that can only be as hot as its walls. Nothing of it is built.
 
 **Also kept:** the ash loop at `/ash` ([how to play it](ash-loop.md)), the village version at `/before` and the first game at `/old`. [Changing the front page is one word](deploy.md#go-back-to-the-version-before).
 
@@ -28,7 +30,7 @@ Steam became the aim on 2026-12-23. Outside scores on 2026-12-24: 3.6 for the `/
 
 | Item | State | Blocked by |
 |---|---|---|
-| Core loop and mechanics | The Big One is being tried, on top of the people version | Marz playing it |
+| Core loop and mechanics | Hotter (Eruption v4) is being tried | Marz playing it |
 | Content and longevity | The one chain took Marz about 5 hours; the aim is 6 to 8 hours | The later scales |
 | Game feel and feedback | Eruption, breaks and sound are in | Marz playing it |
 | Balance and difficulty | Simulator covers the first two scales of the new game; 14 of 15 targets met; the longest stretch with nothing new is about 9 minutes, and the aim is 8 | The later scales |
