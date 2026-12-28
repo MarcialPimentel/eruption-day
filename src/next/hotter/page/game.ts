@@ -24,7 +24,7 @@ const LOG = 2000;
 const line = (words: string) => { play.log.push(`${F.clock(play.played).padStart(6)}  ${words}`); if (play.log.length > LOG) play.log.shift(); };
 /** Presses are written as one line, when the next thing happens. */
 export const write = (words: string) => { const { stoke, dig } = play.taps; if (stoke + dig > 0) { line(`pressed the volcano ${stoke} times and dug ${dig} times`); play.taps = { stoke: 0, dig: 0 }; } line(words); };
-export const logText = () => { const { g, N } = play; return [`Eruption Day, Hotter. Played ${F.clock(play.played)}, ${g.eruptions} eruptions, ${g.broken} of ${N.sky.length} broken.`, now(), ...play.log].join('\n'); };
+export const logText = () => { const { g, N } = play; return [`Eruption Day, Hotter (Eruption v4). Played ${F.clock(play.played)}, ${g.eruptions} eruptions, ${g.broken} of ${N.sky.length} broken.`, now(), ...play.log].join('\n'); };
 export const road = () => { const { g, N } = play; return g.fuel < 0 ? 'nothing yet' : several(FUEL[N.fuels[g.fuel].id], g.on); };
 /** How things stand, for the top of the log. */
 export const now = () => { const { g, N } = play; return `Now: ${count(g.heat)} of the ${count(R.holds(g, N))} heat its walls hold (+${few(R.heatRate(g, N))}/s), ${count(g.ash)} ash, ${g.magma} magma. On the road: ${road()}. ${g.courses} courses. Diggers: ${N.diggers.map((d, k) => (g.dig[k] ? several(DIGGER[d.id], g.dig[k]) : '')).filter(Boolean).join(', ') || 'none'}. Tree: ${g.tree.map((id) => TREE[id].name).join(', ') || 'none'}.`; };

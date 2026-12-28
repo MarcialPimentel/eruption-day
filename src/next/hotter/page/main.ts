@@ -39,7 +39,7 @@ function stand() {
 stand();
 const clamp = (n: number) => Math.min(1, Math.max(0, n)), canvas = document.getElementById('canvas') as HTMLCanvasElement, { cast, eye } = makeCast(canvas), world = makeWorld(canvas, cast);
 hud.setup(eye, world); setupSound(); setupSettings(world); setupHowto();
-setupFeedback(() => ({ screen: `Hotter, ${play.show ? 'eruption' : R.isOver(play.g, play.N) ? 'the end' : 'island'}`, goal: SKY[(R.next(play.g, play.N) ?? play.N.sky.at(-1)!).id].the, eruptions: play.g.eruptions, minutes: Math.floor(play.played / 60), heat: Math.floor(play.g.heat), holds: Math.floor(R.holds(play.g, play.N)), ash: Math.floor(play.g.ash), magma: play.g.magma,
+setupFeedback(() => ({ screen: `Hotter (Eruption v4), ${play.show ? 'eruption' : R.isOver(play.g, play.N) ? 'the end' : 'island'}`, goal: SKY[(R.next(play.g, play.N) ?? play.N.sky.at(-1)!).id].the, eruptions: play.g.eruptions, minutes: Math.floor(play.played / 60), heat: Math.floor(play.g.heat), holds: Math.floor(R.holds(play.g, play.N)), ash: Math.floor(play.g.ash), magma: play.g.magma,
   volcano: `${volcanoName(play.g, play.N)}, ${play.g.courses} courses`, road: road(), tree: play.g.tree.join(', '), build: import.meta.env.VITE_BUILD_ID || 'local', size: `${innerWidth}x${innerHeight}`, browser: navigator.userAgent, run: play.log.slice(-8).join('; ').slice(-RUN_MAX) }), logText);
 setupTitle(world, play.g.eruptions > 0 || play.g.fuel >= 0, { play: 'A volcano can only get as hot as its walls. Build them, burn everything, break a planet.', carry: 'It kept burning while you were away.' }, [{ id: 'howto', label: 'How to play', blurb: 'The short version, whenever you want it.', run: openHowto, stays: true }]);
 if (TEST) void import('./panel').then((m) => m.openPanel({ world, stand }));

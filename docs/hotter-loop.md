@@ -1,4 +1,4 @@
-# Hotter: how to play it
+# Hotter (Eruption v4): how to play it
 
 _The latest version: the front page, and `/hotter`. It has its own save. [Why it is built this way](hotter.md). [What the simulator says](balance/hotter.md)._
 

@@ -76,7 +76,7 @@ Only these. Anything else goes to the game or says "not found".
 
 | Address | What it is |
 |---|---|
-| `/` and `/assets/…` | The latest version, now Hotter, with its fonts, pictures and sound. It has no button to another version |
+| `/` and `/assets/…` | The latest version, now Hotter (Eruption v4), with its fonts, pictures and sound. It has no button to another version |
 | `/?test` | The [test scene](test-bed.md): every version, and the latest one's test tools. Players never download it, and search engines are asked to skip it |
 | `/hotter` `/grow` `/chain` `/big` `/people` `/ash` `/before` `/old` | Each version, with its own save. Search engines are asked to skip them. `/hotter` is the same game and save as the front page |
 | `/next` | Where the new game was before it became the front page. It goes to `/`, and a game saved there is still there |

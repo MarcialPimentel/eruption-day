@@ -24,7 +24,7 @@ export const LATEST = 'hotter';
 
 /** @type {Version[]} */
 export const VERSIONS = [
-  { id: 'hotter', at: '/hotter', page: 'hotter.html', name: 'Hotter', line: 'A volcano can only get as hot as its walls. Build them, burn everything, erupt, start on what is left.', save: 'eruption-day-new-hotter-1' },
+  { id: 'hotter', at: '/hotter', page: 'hotter.html', name: 'Hotter (Eruption v4)', line: 'A volcano can only get as hot as its walls. Build them, burn everything, erupt, start on what is left.', save: 'eruption-day-new-hotter-1' },
   { id: 'grow', at: '/grow', page: 'grow.html', name: 'Grow the volcano', line: 'Start with a sandcastle of a volcano. Dig, forge and build it up, wide or tall, until it can break Jupiter.', save: 'eruption-day-new-grow-1' },
   { id: 'chain', at: '/chain', page: 'chain.html', name: 'The one chain', line: "Every row makes the row under it, from a chicken to a black hole. It grows while it's closed.", save: 'eruption-day-new-chain-1' },
   { id: 'big', at: '/big', page: 'big.html', name: 'The Big One', line: 'Put people to work, then throw in the whole island and start again on a bigger mountain.', save: 'eruption-day-new-big-1', reads: 'eruption-day-new-people-1' },

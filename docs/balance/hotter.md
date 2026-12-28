@@ -1,4 +1,4 @@
-# Hotter in the simulator
+# Hotter (Eruption v4) in the simulator
 
 Written by `npm run sim:hotter`. The players are pretend, and how they press and choose is a guess (`sim/hotter/player.ts`). Compare the ways of playing with each other, not with a stopwatch. Every number is a proposal.
 
