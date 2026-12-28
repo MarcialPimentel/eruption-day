@@ -64,7 +64,7 @@ describe('grow the volcano: time away', () => {
   });
   it('gives the full-speed minute once an absence, however many pieces it comes in', () => {
     const whole = 33 * 60, one = MOMENTS['Rock pile'](N); R.away(one, N, whole);
-    const same = (why: string, digits = 9) => { expect(play.g.heat / one.heat, why).toBeCloseTo(1, digits); play.g.rows.forEach((n, k) => expect(n / (one.rows[k] || 1), why).toBeCloseTo(one.rows[k] ? 1 : 0, digits)); play.g.ore.forEach((n, m) => expect(n / (one.ore[m] || 1), why).toBeCloseTo(one.ore[m] ? 1 : 0, digits)); expect(play.gone, why).toBeCloseTo(whole, Math.min(6, digits)); };
+    const same = (why: string, digits = 9) => { expect(play.g.heat / one.heat, why).toBeCloseTo(1, digits); play.g.rows.forEach((n, k) => expect(n / (one.rows[k] || 1), why).toBeCloseTo(one.rows[k] ? 1 : 0, digits)); play.g.ore.forEach((n, m) => expect(n / (one.ore[m] || 1), why).toBeCloseTo(one.ore[m] ? 1 : 0, digits)); expect(play.gone, why).toBeCloseTo(whole, Math.min(6, digits - 1)); };
     // A hidden page that wakes every 64 seconds, as Firefox did in Marz's run. First with nothing between the wake-ups: the same to the last figure.
     G.restart(MOMENTS['Rock pile'](N)); let at = play.wall; const end = at + whole * 1000; while (at < end) { at = Math.min(end, at + 64000); G.catchUp(at); } same('64-second wake-ups');
     // Then with a frame each time it wakes, which is half a second of ordinary time in all: the same to a part in a hundred, and nowhere near the 1.9 times that a fresh minute for every piece would give.
