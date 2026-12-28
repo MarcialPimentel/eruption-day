@@ -1,0 +1,67 @@
+{
+  "tick": 1,
+  "hand": {"warm": 1, "stoke": 1, "stokeShare": 0.25, "blow": 0.5, "dig": 1, "digShare": 0.25},
+  "rise": 1.12,
+  "lines": [
+    {"id": "chicken", "opens": "", "heat": 10, "rate": 1, "worth": 1, "weight": 1, "burn": 2, "light": 0},
+    {"id": "cow", "opens": "dragonfly", "heat": 150, "rate": 0.3, "worth": 20, "weight": 4, "burn": 4, "light": 2},
+    {"id": "barn", "opens": "kite", "heat": 4000, "rate": 0.1, "worth": 360, "weight": 40, "burn": 6, "light": 2},
+    {"id": "village", "opens": "clouds", "heat": 120000, "rate": 0.03, "worth": 7200, "weight": 600, "burn": 9, "light": 2},
+    {"id": "town", "opens": "edge", "heat": 4000000, "rate": 0.01, "worth": 130000, "weight": 12000, "burn": 14, "light": 2},
+    {"id": "mountain", "opens": "station", "heat": 150000000, "rate": 0.003, "worth": 2600000, "weight": 250000, "burn": 20, "light": 2},
+    {"id": "moonrock", "opens": "moon", "heat": 6000000000, "rate": 0.001, "worth": 47000000, "weight": 6000000, "burn": 30, "light": 2},
+    {"id": "cometfall", "opens": "comet", "heat": 250000000000, "rate": 0.0003, "worth": 930000000, "weight": 150000000, "burn": 45, "light": 2}
+  ],
+  "abreast": {"every": 10, "times": 1},
+  "road": {"per": 0, "each": 1.2, "holds": 4},
+  "fire": {"catch": 12, "slower": 1.1, "slow": 0.2, "cool": 0.05},
+  "gate": {"opens": "plane", "heap": 3},
+  "wreck": {"load": 0.5, "heat": 2, "burn": 60},
+  "diggers": [
+    {"id": "digger", "opens": "seagull", "ash": 5, "below": 0, "rate": 0.5},
+    {"id": "crew", "opens": "clouds", "ash": 60, "below": 4, "rate": 0.1},
+    {"id": "mine", "opens": "station", "ash": 1500, "below": 4, "rate": 0.04},
+    {"id": "quarry", "opens": "comet", "ash": 60000, "below": 4, "rate": 0.015}
+  ],
+  "materials": [
+    {"id": "sand", "from": "", "opens": "seagull", "hard": 10, "ore": 1, "heat": 0, "ash": 0, "temp": 0},
+    {"id": "rock", "from": "", "opens": "clouds", "hard": 0.5, "ore": 1, "heat": 0, "ash": 0, "temp": 0},
+    {"id": "basalt", "from": "rock", "opens": "plane", "hard": 0.5, "ore": 3, "heat": 1800000, "ash": 0, "temp": 8900000},
+    {"id": "iron", "from": "", "opens": "station", "hard": 94000, "ore": 1, "heat": 200000, "ash": 0, "temp": 1000000},
+    {"id": "steel", "from": "iron", "opens": "moon", "hard": 94000, "ore": 3, "heat": 23000000000, "ash": 400, "temp": 110000000000},
+    {"id": "comet", "from": "", "opens": "comet", "hard": 10, "ore": 1, "heat": 600000000, "ash": 8000, "temp": 4000000000}
+  ],
+  "body": {"size": 20, "strength": 60, "wide": 1.5874, "tall": 1.5874, "each": 15, "course": 8, "grow": 1.22},
+  "away": {"rate": 0.5, "after": 60},
+  "ash": {"per": 0.5, "power": 0.3, "settle": 45, "slower": 1.3},
+  "bombs": {"n": 3, "share": 0.15, "most": 9},
+  "big": {"opens": "edge", "more": 4, "per": 0.031, "floor": 18, "power": 2, "line": 10},
+  "tree": [
+    {"id": "hens", "needs": "", "magma": 4, "power": 4},
+    {"id": "hatch", "needs": "hens", "magma": 12, "power": 3},
+    {"id": "nest", "needs": "hatch", "magma": 40, "power": 5},
+    {"id": "picks", "needs": "", "magma": 4, "power": 8},
+    {"id": "seams", "needs": "picks", "magma": 12, "power": 5},
+    {"id": "sapper", "needs": "seams", "magma": 40, "power": 4},
+    {"id": "bellows", "needs": "", "magma": 4, "power": 4},
+    {"id": "mason", "needs": "bellows", "magma": 12, "power": 4},
+    {"id": "bedrock", "needs": "mason", "magma": 40, "power": 16},
+    {"id": "ashfall", "needs": "", "magma": 4, "power": 4},
+    {"id": "walls", "needs": "ashfall", "magma": 12, "power": 4},
+    {"id": "crater", "needs": "ashfall", "magma": 12, "power": 4},
+    {"id": "stoker", "needs": "walls", "magma": 40, "power": 4},
+    {"id": "core", "needs": "bedrock", "magma": 150, "power": 10}
+  ],
+  "sky": [
+    {"id": "dragonfly", "height": 2, "need": 100},
+    {"id": "seagull", "height": 30, "need": 600},
+    {"id": "kite", "height": 150, "need": 19000},
+    {"id": "clouds", "height": 2000, "need": 610000},
+    {"id": "plane", "height": 11000, "need": 79000000},
+    {"id": "edge", "height": 100000, "need": 10000000000},
+    {"id": "station", "height": 420000, "need": 640000000000},
+    {"id": "moon", "height": 384000000, "need": 160000000000000},
+    {"id": "comet", "height": 75000000000, "need": 84000000000000000},
+    {"id": "jupiter", "height": 630000000000, "need": 3.5e+23}
+  ]
+}

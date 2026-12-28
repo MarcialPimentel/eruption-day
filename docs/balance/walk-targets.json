@@ -1,0 +1,34 @@
+{
+  "about": "PROPOSED, not agreed: nothing here may fail a check until Marz says yes. What the long walk (src/next/walk) has to show in the simulator, for `npm run sim:walk` and `npm run balance:walk`. The question: does growth stay lively between one new kind and the next, without running too hot by minute 60? These bands were written on 2026-12-27 BEFORE any tuning, from the GDD, Marz's words and the live game's own pace, and were not moved afterwards. Change one only with a reason in the Decision Log, never to make a run pass. 'Live' is today's game (src/next/grow) played by the same pretend player on the same timing (sim/walk/live.ts). The pretend players are in sim/walk/player.ts and the measures in sim/walk/bands.ts. There is no chance in the game, so fresh seeds are fresh sets of player timings: tuned on the first, checked on four more.",
+  "sim": { "command": ["npm", "run", "--silent", "sim:walk", "--"], "seeds": 1, "firstSeed": 1, "confirmFirstSeed": 2001, "checkSeeds": 1, "checkFirstSeed": 1001 },
+  "budget": { "maxRuns": 60, "maxMinutes": 20 },
+  "margin": 0.1,
+  "report": "docs/balance/walk-loop.md",
+  "changesFile": "docs/balance/walk-loop-changes.json",
+  "targets": [
+    { "measure": "marz.minutes", "label": "The whole game for the player like Marz, at the page", "min": 106, "max": 144, "unit": "min", "weight": 8, "why": "Marz's own run of the live game: 124:46, 32 eruptions, 4 Big Ones. Studio Head, 2026-12-27 (Decision Log): more than about 15% either way is a miss" },
+    { "measure": "builder.hours", "label": "The whole game for a builder who never leaves", "min": 1.6, "max": 2.2, "unit": "h", "weight": 6, "why": "Marz, 2026-12-25: about two hours to Jupiter. The same band as the live game's" },
+    { "measure": "all.gap", "label": "Nobody stuck: the longest stretch with nothing to buy, build or forge, for every player who plays on purpose", "max": 8, "unit": "min", "weight": 8, "why": "Studio Head, 2026-12-27 (Decision Log): no plan that plays on purpose goes more than 8 minutes with nothing to buy, build or forge" },
+    { "measure": "builder.wait", "label": "Lively: the builder's longest wait for something worth buying, in any 15 minutes", "max": 5, "unit": "min", "weight": 6, "why": "Marz on the one-chain version: \"there's just notihng for me to do right now\". The proposal's own failing case was three minutes with nothing worth buying; the live game's worst over five timings is 3.7. Claude's pick: a few minutes means five at most" },
+    { "measure": "marz.wait", "label": "Lively: the Marz-like player's longest wait for something worth buying, in any 15 minutes", "max": 5, "unit": "min", "weight": 6, "why": "The same. The live game's worst over five timings is 6.0, at the very end" },
+    { "measure": "builder.stretch", "label": "No flat stretch: the longest time at play in which Heat a second rose by less than a fifth (the builder)", "max": 5, "unit": "min", "weight": 8, "why": "The proposal (docs/fuel-rework.md): lines alone fail because 'from minute 10 to 15 Heat a second rises by a fifth'. So five minutes for a fifth is the failing case. The live game's worst over five timings is 3" },
+    { "measure": "marz.stretch", "label": "No flat stretch: the same, for the Marz-like player", "max": 5, "unit": "min", "weight": 8, "why": "The same. The live game's worst over five timings is 7, just after the long break" },
+    { "measure": "builder.broken60", "label": "Not too hot: things broken by minute 60, against the live game (the builder)", "min": -1, "max": 1, "weight": 6, "why": "The proposal found the long walk far hotter than today by minute 60. Claude's pick: within one thing of the live game's pace" },
+    { "measure": "builder.broken90", "label": "Not too hot: things broken by minute 90, against the live game (the builder)", "min": -1, "max": 1, "weight": 6, "why": "The same" },
+    { "measure": "marz.broken60", "label": "Not too hot: things broken by minute 60, against the live game (the Marz-like player)", "min": -1, "max": 1, "weight": 6, "why": "The same" },
+    { "measure": "marz.broken90", "label": "Not too hot: things broken by minute 90, against the live game (the Marz-like player)", "min": -1, "max": 1, "weight": 6, "why": "The same" },
+    { "measure": "builder.heat60", "label": "Not too hot or cold: the most Heat a second by minute 60, in powers of ten away from the live game's (the builder)", "max": 1, "weight": 4, "why": "The forge's prices are the live game's, so Heat far above the live game's makes the forge free and Heat far below it shuts the forge. Claude's pick: within ten times either way" },
+    { "measure": "builder.heat90", "label": "Not too hot or cold: the same by minute 90 (the builder)", "max": 1, "weight": 4, "why": "The same" },
+    { "measure": "marz.heat60", "label": "Not too hot or cold: the same by minute 60 (the Marz-like player)", "max": 1, "weight": 4, "why": "The same" },
+    { "measure": "marz.heat90", "label": "Not too hot or cold: the same by minute 90 (the Marz-like player)", "max": 1, "weight": 4, "why": "The same" },
+    { "measure": "forge.worth", "label": "The forge matters: how many times longer a player who never forges takes than the builder", "min": 1.25, "weight": 4, "why": "Marz liked 'our approach with the materials'; the proposal keeps the forge. Claude's pick: at least a quarter longer without it" },
+    { "measure": "courses.worth", "label": "Courses matter: how many times longer a player who builds only when the mountain is too small takes than the builder", "min": 1.1, "weight": 4, "why": "Marz: 'I like the idea of having to make the volcano bigger as a dump to progress'. In the long walk a course is also more road. Claude's pick: building past need saves at least a tenth of the game" },
+    { "measure": "waiting.worth", "label": "Waiting matters: how many times longer a player who erupts the moment it can takes than the builder, who lets the fire climb", "min": 1.3, "weight": 4, "why": "The live game holds this in a test (a spammer finishes at least 1.3 times later)" }
+  ],
+  "knobs": [
+    { "path": "road.each", "min": 1, "max": 1.3, "maxChange": 0.3, "step": 0.01 },
+    { "path": "ladder.worth", "min": 1.5, "max": 30, "maxChange": 30, "step": 0.25 },
+    { "path": "ladder.weight", "min": 1, "max": 30, "maxChange": 30, "step": 0.25 },
+    { "path": "ladder.room", "min": 0.05, "max": 20, "maxChange": 20, "step": 0.05 }
+  ]
+}
