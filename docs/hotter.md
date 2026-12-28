@@ -1,5 +1,7 @@
 # Next iteration: "Hotter" (a proposal)
 
+> **Built on 2026-12-28**, at `/hotter`: [how to play it](hotter-loop.md), [what the simulator says](balance/hotter.md). What follows is the design as it was agreed, with Part 4 winning.
+
 _2026-12-27. A proposal for Marz. Nothing here is built, and nothing gets built until Marz says go. "Hotter" is a working name._
 
 Marz asked for two things: Claude's own read of the outside review, and a design for the next iteration based on it. Both are here.

@@ -33,9 +33,9 @@
   "ash": {"per": 0.5, "power": 0.45},
   "magma": {"per": 0.4, "power": 0.27},
   "tree": [
-    {"id": "draft", "needs": "", "magma": 3, "power": 3},
-    {"id": "start", "needs": "draft", "magma": 12, "power": 2},
-    {"id": "core", "needs": "start", "magma": 60, "power": 4},
+    {"id": "start", "needs": "", "magma": 3, "power": 1},
+    {"id": "draft", "needs": "start", "magma": 12, "power": 3},
+    {"id": "core", "needs": "draft", "magma": 60, "power": 4},
     {"id": "picks", "needs": "", "magma": 3, "power": 5},
     {"id": "seams", "needs": "picks", "magma": 12, "power": 3},
     {"id": "sapper", "needs": "seams", "magma": 60, "power": 3},
