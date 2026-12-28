@@ -6,7 +6,8 @@
  *  - the crater fits so much. Things wait in it until the fire reaches their kind, then burn into Heat: small things in a moment, big things slowly;
  *  - the fire is out after every eruption and climbs kind by kind. Small lights big, so a kind catches sooner when enough of the kind below is walking in;
  *  - an eruption throws whatever is in the crater unburned, with the Heat the walls hold behind it;
- *  - the gate (from the forge on) shuts the road. Open it and the queue goes in at once, heaped past what the crater fits;
+ *  - a line cannot be lengthened past what the crater can burn, so nothing bought does nothing: the mountain is the room, and what is sent in is the Heat;
+ *  - the gate is switched off in the second slice (numbers: gate.on). Its rules are kept below;
  *  - whatever is broken falls, walks in once, and is a lump to burn or throw.
  * Digging, materials, the forge, courses, Ash, hot rocks, the Big One and the Magma tree work as they do in grow the volcano (src/next/grow), copied here so that version is untouched.
  * No graphics and no chance here, so the page, the tests and the simulator all play the same game. Every number is in numbers.json.
@@ -70,10 +71,10 @@ export function build(g: Game, N: Numbers): boolean {
 }
 
 // ---- The lines, the road and the fire. ----
-/** How many times as much a line sends for being long: it walks one more abreast at every so many lengths. */
+/** How many times as much a line sends for being long: it walks so many times as many abreast at every so many lengths (every length, when `abreast.every` is 1). */
 export const abreast = (N: Numbers, n: number) => N.abreast.times ** Math.floor(n / N.abreast.every);
 /** How many things of a kind set off up the road each second. */
-export const sends = (g: Game, N: Numbers, k: number) => g.lines[k] * N.lines[k].rate * abreast(N, g.lines[k]) * roadLength(g, N) * leaf(g, N, 'hatch') * leaf(g, N, 'core');
+export const sends = (g: Game, N: Numbers, k: number, n = g.lines[k]) => n * N.lines[k].rate * abreast(N, n) * roadLength(g, N) * leaf(g, N, 'hatch') * leaf(g, N, 'core');
 /** The Heat one thing of a kind gives by burning. */
 export const worth = (g: Game, N: Numbers, k: number) => N.lines[k].worth * leaf(g, N, 'hens') * (1 + leaf(g, N, 'stoker', 0) * N.hand.stokeShare);
 /** The kinds that are open, counted from the smallest. They open in order, so this is also one past the biggest open kind. */
@@ -108,10 +109,24 @@ export const walking = (g: Game, N: Numbers) => N.lines.reduce((s, x, k) => s + 
 const warm = (g: Game, N: Numbers) => N.hand.warm + leaf(g, N, 'stoker', 0) * N.hand.stoke * leaf(g, N, 'picks');
 /** Heat a second right now: what is burning in the crater at this moment. */
 export const heatRate = (g: Game, N: Numbers) => g.crater.reduce((s, n, k) => s + (alight(g, k) ? (n / N.lines[k].burn) * worth(g, N, k) : 0), 0) + (g.wreck / N.wreck.burn) * g.wreckHeat + warm(g, N);
+/** The room a line fills in the crater once the fire is fully lit and it has settled, counted in chickens: what it sends, for as long as each takes to burn. `n` is the line's length, if not its own. */
+export const roomOf = (g: Game, N: Numbers, k: number, n = g.lines[k]) => sends(g, N, k, n) * N.lines[k].weight * N.lines[k].burn;
+/** The room all the lines fill between them once settled. */
+export const wanted = (g: Game, N: Numbers) => N.lines.reduce((s, _, k) => s + roomOf(g, N, k), 0);
 /** How much of what the lines send the crater can take once the fire is fully lit, 0 to 1. Under 1, the mountain is too small a dump and the road backs up. */
-export function fits(g: Game, N: Numbers): number { const want = N.lines.reduce((s, x, k) => s + sends(g, N, k) * x.weight * x.burn, 0); return want > 0 ? Math.min(1, sizeOf(g, N) / want) : 1; }
+export function fits(g: Game, N: Numbers): number { const want = wanted(g, N); return want > 0 ? Math.min(1, sizeOf(g, N) / want) : 1; }
+/** How full of what the lines send the crater is once settled, 0 to 1. */
+export const used = (g: Game, N: Numbers) => Math.min(1, wanted(g, N) / sizeOf(g, N));
 /** What lies unburned in the crater once the fire is fully lit and everything has settled, counted in chickens. */
-export const steadyLoad = (g: Game, N: Numbers) => fits(g, N) * N.lines.reduce((s, x, k) => s + sends(g, N, k) * x.weight * x.burn, 0);
+export const steadyLoad = (g: Game, N: Numbers) => fits(g, N) * wanted(g, N);
+/**
+ * How many more lengths of a line the mountain has room for, up to `upTo`. A line cannot be lengthened past what the crater can burn, because a length that only backs the road up does nothing.
+ * (With `offer.room` at 0 the rule is off and any length may be bought, as in the first slice.)
+ */
+export function roomFor(g: Game, N: Numbers, k: number, upTo = 1): number {
+  if (!N.offer.room) return upTo; const S = sizeOf(g, N) * (1 + 1e-9), rest = wanted(g, N) - roomOf(g, N, k);
+  let n = 0; while (n < upTo && rest + roomOf(g, N, k, g.lines[k] + n + 1) <= S) n++; return n;
+}
 /** Heat a second with the fire fully lit and the gate open: what the lines and the crater come to when left alone. */
 export const fullRate = (g: Game, N: Numbers) => fits(g, N) * N.lines.reduce((s, _, k) => s + sends(g, N, k) * worth(g, N, k), 0) + warm(g, N);
 
@@ -189,20 +204,32 @@ export function digUp(g: Game, N: Numbers, m: number): number { if (!seams(g, N)
 // ---- Buying: longer lines with Heat, diggers with Ash. ----
 type Line = 'lines' | 'dig';
 /** What the next length of a line costs in Heat, or the next of a digging row in Ash and some of the row under it. A price rises with each one bought. */
+/** How many times the last a new one costs: a line's length has its own step. */
+export const riseOf = (N: Numbers, line: Line) => (line === 'lines' ? N.abreast.rise : N.rise);
 export function price(g: Game, N: Numbers, line: Line, k: number) {
-  if (line === 'lines') return { coin: N.lines[k].heat * N.rise ** g.lines[k], below: 0 };
+  if (line === 'lines') return { coin: N.lines[k].heat * N.abreast.rise ** g.lines[k], below: 0 };
   return { coin: N.diggers[k].ash * N.rise ** g.dug[k], below: k ? N.diggers[k].below : 0 };
 }
 /** How many the Buy button would buy: all there is Heat (or Ash) and row below for. */
 export function most(g: Game, N: Numbers, line: Line, k: number): number {
   if (!opened(g, N, (line === 'lines' ? N.lines : N.diggers)[k].opens) || isOver(g, N)) return 0;
-  const p = price(g, N, line, k), have = line === 'lines' ? g.heat : g.ash;
-  const byCoin = N.rise > 1 ? Math.log(1 + (have * (N.rise - 1)) / p.coin) / Math.log(N.rise) : have / p.coin;
-  return Math.floor(Math.min(byCoin, p.below ? g.dig[k - 1] / p.below : Infinity) * (1 + 1e-12) + 1e-9);
+  const p = price(g, N, line, k), have = line === 'lines' ? g.heat : g.ash, rise = riseOf(N, line);
+  const byCoin = rise > 1 ? Math.log(1 + (have * (rise - 1)) / p.coin) / Math.log(rise) : have / p.coin;
+  const n = Math.floor(Math.min(byCoin, p.below ? g.dig[k - 1] / p.below : Infinity) * (1 + 1e-12) + 1e-9);
+  return line === 'lines' && n >= 1 ? roomFor(g, N, k, Math.min(n, 1e4)) : n;
+}
+/** What is on offer for each line, so a page can show it with no message: its price, whether there is Heat for a length, whether the mountain has room for one, and so whether it can be bought. A kind not yet open is not listed. */
+export interface Offer { k: number; id: string; price: number; /** Lengths there is Heat for. */ heat: number; /** Whether the crater has room for one more length. */ room: boolean; /** Whether the button works. */ on: boolean; /** What is missing when it does not. */ short: '' | 'heat' | 'room' }
+export function offers(g: Game, N: Numbers): Offer[] {
+  if (isOver(g, N)) return [];
+  return N.lines.map((x, k) => ({ x, k })).filter(({ x }) => opened(g, N, x.opens)).map(({ x, k }) => {
+    const rise = N.abreast.rise, price = N.lines[k].heat * rise ** g.lines[k], heat = Math.floor((rise > 1 ? Math.log(1 + (g.heat * (rise - 1)) / price) / Math.log(rise) : g.heat / price) * (1 + 1e-12) + 1e-9), room = roomFor(g, N, k, 1) >= 1;
+    return { k, id: x.id, price, heat, room, on: room && heat >= 1, short: !room ? 'room' as const : heat < 1 ? 'heat' as const : '' as const };
+  });
 }
 export function buy(g: Game, N: Numbers, line: Line, k: number, only = Infinity): number {
-  const n = Math.min(only, most(g, N, line, k)), p = price(g, N, line, k); if (n < 1) return 0;
-  const cost = N.rise > 1 ? (p.coin * (N.rise ** n - 1)) / (N.rise - 1) : n * p.coin;
+  const n = Math.min(only, most(g, N, line, k)), p = price(g, N, line, k), rise = riseOf(N, line); if (n < 1) return 0;
+  const cost = rise > 1 ? (p.coin * (rise ** n - 1)) / (rise - 1) : n * p.coin;
   if (line === 'lines') { g.heat = Math.max(0, g.heat - cost); g.lines[k] += n; return n; }
   g.ash = Math.max(0, g.ash - cost); g.dug[k] += n;
   if (k) { g.dig[k - 1] = Math.max(0, g.dig[k - 1] - n * p.below); g.dug[k - 1] = Math.min(g.dug[k - 1], Math.floor(g.dig[k - 1])); } g.dig[k] += n; return n;
@@ -226,7 +253,8 @@ export function forge(g: Game, N: Numbers, m: number, only = Infinity): number {
 }
 
 // ---- The gate. ----
-export const hasGate = (g: Game, N: Numbers) => opened(g, N, N.gate.opens);
+/** The gate is switched off in the second slice (`gate.on` at 0): its rules stay here, and nothing can shut it. */
+export const hasGate = (g: Game, N: Numbers) => N.gate.on > 0 && opened(g, N, N.gate.opens);
 /** Shuts the gate: the road backs up, nothing goes in, and the fire starts to die down. Only once the forge is open. */
 export function shut(g: Game, N: Numbers): boolean { if (!hasGate(g, N) || g.shut || isOver(g, N)) return false; g.shut = true; return true; }
 /** Opens the gate: the queue goes in at once, unburned, heaped up to so many times what the crater fits. What doesn't fit stays on the road. Returns the room what went in takes. */
@@ -239,10 +267,10 @@ export function open(g: Game, N: Numbers): number {
 // ---- Eruptions. ----
 /** What an eruption would throw: everything in the crater that hasn't burned, the wreck included. */
 export const load = (g: Game, N: Numbers) => inCrater(g, N);
-/** How hard it goes up: what went in, times the pressure behind it. */
-export const reach = (g: Game, N: Numbers) => load(g, N) * pressure(g, N);
+/** How hard it goes up: what went in, times the pressure behind it, times how hard a mountain throws (`body.throw`: above 1, a thing in the sky can be broken by a smaller mountain than its need alone says, so building past it is a choice). */
+export const reach = (g: Game, N: Numbers) => load(g, N) * pressure(g, N) * N.body.throw;
 /** The hardest this mountain could throw by the ordinary way: a full crater behind full walls. The gate heaps more in. */
-export const bodyReach = (g: Game, N: Numbers) => sizeOf(g, N) * strength(g, N);
+export const bodyReach = (g: Game, N: Numbers) => sizeOf(g, N) * strength(g, N) * N.body.throw;
 /** How high that is, in meters: read off the sky, where each thing has what it takes and the height it hangs at. */
 export function heightOf(N: Numbers, r: number): number {
   if (r <= 0) return 0;
@@ -258,7 +286,7 @@ export function along(g: Game, N: Numbers): number { const t = next(g, N), r = r
 export function held(g: Game, N: Numbers): '' | 'load' | 'heat' | 'body' {
   const t = next(g, N); if (!t || reach(g, N) >= t.need) return '';
   const S = sizeOf(g, N), P = strength(g, N), c = load(g, N) / S, h = g.heat / P;
-  if (S * P < t.need && (c >= 1 || h >= 1)) return 'body';
+  if (bodyReach(g, N) < t.need && (c >= 1 || h >= 1)) return 'body';
   return c <= h ? 'load' : 'heat';
 }
 /** How long the mountain takes to gather itself after an eruption, in seconds. A bigger one takes longer. */
@@ -274,7 +302,7 @@ function fall(g: Game, N: Numbers) { const room = N.wreck.load * sizeOf(g, N); g
 /** Throws everything unburned in the crater, with the Heat the walls hold. It breaks the next thing if it gets there, and stops there. The fire goes out. The lines, the road and everything else stay. */
 export function erupt(g: Game, N: Numbers): Report | null {
   if (!canErupt(g, N)) return null;
-  const L = load(g, N), P = pressure(g, N), r = L * P, t = next(g, N)!, hit = r >= t.need, height = hit ? t.height : heightOf(N, r), before = g.best, all = ashFor(g, N, r);
+  const L = load(g, N), P = pressure(g, N), r = reach(g, N), t = next(g, N)!, hit = r >= t.need, height = hit ? t.height : heightOf(N, r), before = g.best, all = ashFor(g, N, r);
   const lying = Math.floor(all * N.bombs.share), ash = all - lying * N.bombs.n, broke = hit ? g.broken : null;
   g.crater = zero(g.crater); g.wreck = 0; g.wreckHeat = 0; g.fire = 0; g.heat -= P; g.ash += ash; g.best = Math.max(before, height); g.eruptions++; g.age = 0;
   if (hit) { g.broken++; if (!isOver(g, N)) fall(g, N); }
@@ -290,7 +318,7 @@ export const everything = (g: Game, N: Numbers) => inCrater(g, N) + onRoad(g, N)
 /** How hard the Big One goes. The mountain goes in too, so it throws several times what its crater fits and its walls hold. */
 export const bigLoad = (g: Game, N: Numbers) => Math.min(everything(g, N), sizeOf(g, N) * N.big.more);
 export const bigPressure = (g: Game, N: Numbers) => Math.min(g.heat, strength(g, N) * N.big.more);
-export const bigReach = (g: Game, N: Numbers) => bigLoad(g, N) * bigPressure(g, N);
+export const bigReach = (g: Game, N: Numbers) => bigLoad(g, N) * bigPressure(g, N) * N.body.throw;
 /** Magma for a Big One: the mountain itself melts down, so it goes by how many courses were built. */
 export const magmaFor = (g: Game, N: Numbers) => Math.floor(N.big.per * Math.max(0, courses(g) - N.big.floor) ** N.big.power);
 export const canBig = (g: Game, N: Numbers) => opened(g, N, N.big.opens) && !isOver(g, N) && magmaFor(g, N) >= 1;

@@ -5,6 +5,8 @@ import { numbers, paths, settings, withChanges } from '../src/next/walk/numbers'
 import * as R from '../src/next/walk/rules';
 import { game, PLANS } from '../sim/walk/player';
 
+/** The same numbers with the gate switched on, to hold its rules while it is off, and with the room rule off, as in the first slice. */
+const GATE = withChanges({ 'gate.on': 1 }), LOOSE = withChanges({ 'offer.room': 0 });
 const N = numbers(), fresh = () => R.newGame(N), at = (id: string) => N.sky.findIndex((s) => s.id === id) + 1;
 /** A game with everything open, a mountain half built and plenty of Heat, to try one rule at a time. */
 const rich = () => { const g = fresh(); g.broken = N.sky.length - 1; g.heat = 1e30; g.ash = 1e30; g.wide = 20; g.tall = 20; g.lines = g.lines.map(() => 20); return g; };
@@ -62,7 +64,7 @@ describe('nothing goes wrong, whatever is pressed', () => {
     for (const seed of [11, 12, 13, 14, 15, 16, 17, 18]) {
       let before = 0, reach = 0, big = 0; const g0 = fresh();
       mash(seed, 1500, (g, did, r) => {
-        if (r) { seen++; const need = N.sky[before]?.need ?? Infinity; expect(r.load * r.pressure).toBeCloseTo(r.big ? big : reach, -Math.log10(Math.max(1, reach, big)) + 6); if (r.broke !== null) { expect(r.broke).toBe(before); expect(r.load * r.pressure).toBeGreaterThanOrEqual(need); expect(g.broken).toBe(before + 1); } else { expect(r.load * r.pressure).toBeLessThan(need); expect(g.broken).toBe(before); } } else expect(g.broken, did).toBe(before);
+        if (r) { seen++; const need = N.sky[before]?.need ?? Infinity; expect(r.load * r.pressure * N.body.throw).toBeCloseTo(r.big ? big : reach, -Math.log10(Math.max(1, reach, big)) + 6); if (r.broke !== null) { expect(r.broke).toBe(before); expect(r.load * r.pressure * N.body.throw).toBeGreaterThanOrEqual(need * (1 - 1e-12)); expect(g.broken).toBe(before + 1); } else { expect(r.load * r.pressure).toBeLessThan(need); expect(g.broken).toBe(before); } } else expect(g.broken, did).toBe(before);
         before = g.broken; reach = R.reach(g, N); big = R.bigReach(g, N);
       }); void g0;
     }
@@ -97,23 +99,52 @@ describe('time', () => {
 
 describe('the lines and the road', () => {
   it('opens each kind in order, and sells no line before its kind is open', () => {
-    const g = fresh(); g.heat = 1e30; let open = 1;
+    const g = fresh(); g.heat = 1e30; g.wide = 45; g.tall = 45; let open = 1;
     for (let b = 0; b < N.sky.length; b++) { g.broken = b; const k = R.kinds(g, N); expect(k).toBeGreaterThanOrEqual(open); expect(k - open).toBeLessThanOrEqual(1); open = k; N.lines.forEach((_, j) => expect(R.most(g, N, 'lines', j) > 0, `${j} at ${b}`).toBe(j < k)); }
     expect(open).toBe(N.lines.length);
   });
   it('raises a price with each length bought, and nothing makes the thing below it', () => {
-    const g = fresh(); g.heat = 1e6; const first = R.price(g, N, 'lines', 0).coin; expect(R.buy(g, N, 'lines', 0, 10)).toBe(10); expect(R.price(g, N, 'lines', 0).coin).toBeCloseTo(first * N.rise ** 10);
+    const g = fresh(); g.heat = 1e9; g.wide = 20; g.tall = 20; const first = R.price(g, N, 'lines', 0).coin; expect(R.buy(g, N, 'lines', 0, 10)).toBe(10); expect(R.price(g, N, 'lines', 0).coin).toBeCloseTo(first * N.abreast.rise ** 10);
     g.broken = 3; g.lines = [10, 10, 10, 0, 0, 0, 0, 0]; R.pass(g, N, 3600); expect(g.lines).toEqual([10, 10, 10, 0, 0, 0, 0, 0]);
   });
-  it('sends more up a longer line and a longer road, and every course makes the road longer', () => {
-    const g = rich(), a = R.sends(g, N, 2), road = R.roadLength(g, N); g.lines[2]++; expect(R.sends(g, N, 2)).toBeGreaterThan(a); g.lines[2]--; g.ore = g.ore.map(() => 1e12); g.blocks = g.blocks.map(() => 1e12);
-    expect(R.build(g, N)).toBe(true); expect(R.roadLength(g, N)).toBeGreaterThan(road); expect(R.sends(g, N, 2)).toBeCloseTo((a * R.roadLength(g, N)) / road);
+  it('sends more up a longer line, and a course gives room and not Heat: what is sent in is the cause', () => {
+    const g = rich(); g.lines = [3, 2, 1, 0, 0, 0, 0, 0]; const a = R.sends(g, N, 2), room = R.sizeOf(g, N), rate = R.fullRate(g, N); g.lines[2]++; expect(R.sends(g, N, 2)).toBeGreaterThan(a); g.lines[2]--; g.ore = g.ore.map(() => 1e12); g.blocks = g.blocks.map(() => 1e12);
+    expect(R.fits(g, N)).toBe(1); expect(R.build(g, N)).toBe(true); expect(R.sizeOf(g, N)).toBeGreaterThan(room); expect(R.sends(g, N, 2)).toBeCloseTo(a); expect(R.fullRate(g, N)).toBeCloseTo(rate);
   });
   it('backs the road up when the crater is full, and stops the lines when the road is full too', () => {
     const g = rich(); g.wide = 0; g.tall = 0; g.fire = 7; R.pass(g, N, 600);
     expect(R.fits(g, N)).toBeLessThan(1); expect(R.inCrater(g, N) / R.sizeOf(g, N)).toBeGreaterThan(0.95); expect(R.inCrater(g, N)).toBeLessThanOrEqual(R.sizeOf(g, N) * (1 + 1e-9)); expect(R.onRoad(g, N) / R.roadFits(g, N)).toBeGreaterThan(0.95);
     const small = R.fullRate(g, N); g.wide = 10; g.tall = 10; expect(R.fullRate(g, N)).toBeGreaterThan(small * 5);
   });
+});
+
+describe('what is on offer: nothing can be bought that does nothing', () => {
+  it('sells no length the crater has no room to burn, however much Heat there is', () => {
+    const g = fresh(); g.heat = 1e30; const n = R.buy(g, N, 'lines', 0); expect(n).toBeGreaterThan(0); expect(R.wanted(g, N)).toBeLessThanOrEqual(R.sizeOf(g, N) * (1 + 1e-9)); expect(R.fits(g, N)).toBe(1);
+    expect(R.most(g, N, 'lines', 0)).toBe(0); expect(R.buy(g, N, 'lines', 0)).toBe(0); expect(R.roomOf(g, N, 0, g.lines[0] + 1)).toBeGreaterThan(R.sizeOf(g, N));
+    const o = R.offers(g, N)[0]; expect(o.on).toBe(false); expect(o.short).toBe('room'); expect(o.heat).toBeGreaterThan(0);
+  });
+  it('opens the offer again with a course, and says Heat is what is short when it is', () => {
+    const g = fresh(); g.heat = 1e30; R.buy(g, N, 'lines', 0); g.broken = 2; g.ore[0] = 1e9; for (let i = 0; i < 4; i++) expect(R.build(g, N)).toBe(true);
+    expect(R.offers(g, N)[0].on).toBe(true); expect(R.most(g, N, 'lines', 0)).toBeGreaterThan(0); g.heat = 0; const o = R.offers(g, N)[0]; expect(o.on).toBe(false); expect(o.short).toBe('heat'); expect(o.room).toBe(true);
+  });
+  it('lists only the kinds that are open, and offers nothing when the game is over', () => {
+    const g = fresh(); expect(R.offers(g, N).map((o) => o.id)).toEqual(['chicken']); g.broken = at('kite'); expect(R.offers(g, N).map((o) => o.id)).toEqual(['chicken', 'cow', 'barn']); g.broken = N.sky.length; expect(R.offers(g, N)).toEqual([]);
+  });
+  it('makes every length bought raise Heat a second, whatever is pressed, and never lets a purchase overfill the crater', () => {
+    let bought = 0;
+    for (const seed of [41, 42, 43, 44]) {
+      const g = fresh(); let s = seed; const dice = () => (s = (s * 48271) % 2147483647) / 2147483647;
+      for (let i = 0; i < 1500; i++) {
+        if (i % 40 === 0) { g.heat += 10 ** Math.floor(dice() * 14); g.broken = Math.min(N.sky.length - 1, g.broken + (dice() < 0.2 ? 1 : 0)); g.ore = g.ore.map((n) => n + 1e4); g.blocks = g.blocks.map((n) => n + 1e3); }
+        if (dice() < 0.3) R.build(g, N);
+        const k = Math.floor(dice() * N.lines.length), was = R.fullRate(g, N), fit = R.fits(g, N), on = R.offers(g, N).find((o) => o.k === k)?.on ?? false, n = R.buy(g, N, 'lines', k, 1 + Math.floor(dice() * 4));
+        expect(n > 0).toBe(on); if (n > 0) { bought++; expect(R.fullRate(g, N)).toBeGreaterThan(was); expect(fit).toBe(1); expect(R.fits(g, N)).toBe(1); }
+      }
+    }
+    expect(bought).toBeGreaterThan(200);
+  });
+  it('can be switched off, as in the first slice: then any length may be bought', () => { const g = R.newGame(LOOSE); g.heat = 1e30; const room = R.buy(g, N, 'lines', 0, 60); g.lines[0] = 0; g.heat = 1e30; expect(room).toBeLessThan(60); R.buy(g, LOOSE, 'lines', 0, 60); expect(g.lines[0]).toBe(60); expect(R.fits(g, LOOSE)).toBeLessThan(1); });
 });
 
 describe('the fire', () => {
@@ -163,16 +194,17 @@ describe('an eruption', () => {
   });
 });
 
-describe('the gate', () => {
-  const ready = () => { const g = rich(); g.heat = 0; g.fire = 7; g.wide = 30; g.tall = 30; R.pass(g, N, 600); return g; };
-  it('is not there until the forge is', () => { const g = fresh(); g.broken = at('plane') - 1; expect(R.hasGate(g, N)).toBe(false); expect(R.shut(g, N)).toBe(false); expect(g.shut).toBe(false); g.broken = at('plane'); expect(R.shut(g, N)).toBe(true); expect(g.shut).toBe(true); });
+describe('the gate (switched off in this slice; its rules are held with it switched on)', () => {
+  it('cannot be shut while it is switched off', () => { const g = fresh(); g.broken = N.sky.length - 1; expect(N.gate.on).toBe(0); expect(R.hasGate(g, N)).toBe(false); expect(R.shut(g, N)).toBe(false); expect(g.shut).toBe(false); });
+  const ready = () => { const g = rich(); g.heat = 0; g.fire = 7; g.wide = 30; g.tall = 30; R.pass(g, GATE, 600); return g; };
+  it('is not there until the forge is', () => { const g = R.newGame(GATE); g.broken = at('plane') - 1; expect(R.hasGate(g, GATE)).toBe(false); expect(R.shut(g, GATE)).toBe(false); expect(g.shut).toBe(false); g.broken = at('plane'); expect(R.shut(g, GATE)).toBe(true); expect(g.shut).toBe(true); });
   it('lets nothing in while it is shut: the road backs up and the fire dies down', () => {
-    const g = ready(), fire = g.fire, held = R.inCrater(g, N); R.shut(g, N); R.pass(g, N, 30); expect(g.fire).toBeLessThan(fire); expect(R.inCrater(g, N)).toBeLessThan(held); R.pass(g, N, 3600);
-    expect(g.crater[0]).toBeLessThan(1e-6); expect(R.onRoad(g, N)).toBeCloseTo(R.roadFits(g, N), 3); expect(g.fire).toBe(0); const made = g.made, left = R.inCrater(g, N); R.pass(g, N, 100); expect(g.made - made).toBeCloseTo(N.hand.warm * 100); expect(R.inCrater(g, N)).toBeCloseTo(left);
+    const g = ready(), fire = g.fire, held = R.inCrater(g, GATE); R.shut(g, GATE); R.pass(g, GATE, 30); expect(g.fire).toBeLessThan(fire); expect(R.inCrater(g, GATE)).toBeLessThan(held); R.pass(g, GATE, 3600);
+    expect(g.crater[0]).toBeLessThan(1e-6); expect(R.onRoad(g, GATE)).toBeCloseTo(R.roadFits(g, GATE), 3); expect(g.fire).toBe(0); const made = g.made, left = R.inCrater(g, GATE); R.pass(g, GATE, 100); expect(g.made - made).toBeCloseTo(GATE.hand.warm * 100); expect(R.inCrater(g, GATE)).toBeCloseTo(left);
   });
   it('throws more through an opened gate than the crater fits, but never more than its heap', () => {
-    const g = ready(), S = R.sizeOf(g, N), plain = R.load(g, N); expect(plain).toBeLessThanOrEqual(S * (1 + 1e-9)); R.shut(g, N); R.pass(g, N, 3600); const went = R.open(g, N);
-    expect(went).toBeGreaterThan(0); expect(R.load(g, N)).toBeGreaterThan(S); expect(R.load(g, N)).toBeLessThanOrEqual(S * N.gate.heap * (1 + 1e-9)); expect(R.open(g, N)).toBe(0);
+    const g = ready(), S = R.sizeOf(g, GATE), plain = R.load(g, GATE); expect(plain).toBeLessThanOrEqual(S * (1 + 1e-9)); R.shut(g, GATE); R.pass(g, GATE, 3600); const went = R.open(g, GATE);
+    expect(went).toBeGreaterThan(0); expect(R.load(g, GATE)).toBeGreaterThan(S); expect(R.load(g, GATE)).toBeLessThanOrEqual(S * GATE.gate.heap * (1 + 1e-9)); expect(R.open(g, GATE)).toBe(0);
   });
 });
 
@@ -214,4 +246,5 @@ describe('whole games, in the simulator', () => {
   it('can be finished by someone who builds', () => { expect(builder.won).toBe(true); expect(builder.broke.length).toBe(N.sky.length); });
   it('breaks the things in the sky in order', () => { builder.broke.forEach((m, i) => { if (i) expect(m).toBeGreaterThanOrEqual(builder.broke[i - 1]); }); });
   it("can't be finished without the forge", () => { expect(never.won).toBe(false); });
+  it('never lengthens a line past the room in a whole game: the crater burns all the lines send, but for a moment after a branch of the tree grows', () => { const marks = builder.marks.filter(Boolean); expect(marks.filter((m) => m.fits >= 0.999).length / marks.length).toBeGreaterThan(0.9); });
 });

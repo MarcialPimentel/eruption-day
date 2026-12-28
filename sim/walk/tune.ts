@@ -23,7 +23,11 @@ export function ladderOf(N: Numbers) {
 }
 export function derive(changes: Record<string, number>, from: Numbers = numbers()): Numbers {
   const plain = Object.fromEntries(Object.entries(changes).filter(([k]) => !k.startsWith('ladder.'))), N = withChanges(plain, from), L = { ...ladderOf(from), ...Object.fromEntries(Object.entries(changes).filter(([k]) => k.startsWith('ladder.'))) };
-  if (LADDER.some((k) => k in changes)) N.lines.forEach((x, k) => { x.worth = tidy((N.lines[0].rate * N.lines[0].worth * L['ladder.worth'] ** k) / x.rate); x.weight = tidy((L['ladder.room'] * L['ladder.weight'] ** k) / (x.rate * x.burn)); });
+  // ladder.power: what a line sends grows as its price to this power, every length (0.7: ten times the Heat spent on a line, five times what it sends).
+  if ('ladder.power' in changes) { N.abreast.every = 1; N.abreast.times = tidy(N.abreast.rise ** changes['ladder.power']); }
+  // ladder.dense: how many times the Heat of the kind below a kind gives for the room it takes. It sets ladder.worth from ladder.weight.
+  if ('ladder.dense' in changes) L['ladder.worth'] = L['ladder.dense' as keyof typeof L] * L['ladder.weight'];
+  if (LADDER.some((k) => k in changes) || 'ladder.dense' in changes) N.lines.forEach((x, k) => { x.worth = tidy((N.lines[0].rate * N.lines[0].worth * L['ladder.worth'] ** k) / x.rate); x.weight = tidy((L['ladder.room'] * L['ladder.weight'] ** k) / (x.rate * x.burn)); });
   return N;
 }
 interface Target { measure: string; label: string; min?: number; max?: number; unit?: string; weight?: number; why: string }
@@ -39,12 +43,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     // Knobs the search may move, each with its limits. Steps are taken in the knob's own terms (times, or plus), big at first and smaller as tries run out.
     const KNOBS: Record<string, [number, number, 'x' | '+', number]> = {
       'ladder.worth': [1.2, 30, 'x', 1.6], 'ladder.weight': [1, 40, 'x', 1.6], 'ladder.room': [0.02, 50, 'x', 2], 'road.each': [1, 1.3, '+', 0.05], 'road.per': [0, 2, '+', 0.2], 'abreast.times': [1, 3, '+', 0.3],
+      'tree.hens.power': [1, 4, '+', 1.5], 'tree.hatch.power': [1, 3, '+', 1], 'ladder.power': [0.4, 0.9, '+', 0.12], 'ladder.dense': [2, 3, '+', 0.5], 'body.throw': [1, 1000, 'x', 3], 'abreast.rise': [1.1, 1.6, '+', 0.12], 'wreck.load': [0.05, 1, 'x', 2],
       'fire.catch': [3, 40, 'x', 1.5], 'body.grow': [1.05, 1.5, '+', 0.05], 'gate.heap': [1.5, 8, 'x', 1.4], 'wreck.heat': [0.2, 20, 'x', 2],
     };
     const fixed: Record<string, number> = Object.fromEntries(process.argv.filter((a) => a.startsWith('--fix=')).map((a) => { const [k, v] = a.slice(6).split(':'); return [k, Number(v)]; }));
     const only = opt('only')?.split(','), free = Object.keys(KNOBS).filter((k) => !(k in fixed) && (!only || only.includes(k)));
     const runs = Number(opt('runs') ?? 60), T = targets(), times: Timing[] = (opt('timings') ?? 'tuned').split(',').map((n) => TIMINGS[n]);
-    const from = opt('from'), base = numbers(), startAt: Record<string, number> = { ...ladderOf(base), 'road.each': base.road.each, 'road.per': base.road.per, 'abreast.times': base.abreast.times, 'fire.catch': base.fire.catch, 'body.grow': base.body.grow, 'gate.heap': base.gate.heap, 'wreck.heat': base.wreck.heat, ...(from && existsSync(from) ? JSON.parse(readFileSync(from, 'utf8')).changes : {}), ...fixed };
+    const from = opt('from'), base = numbers(), startAt: Record<string, number> = { ...ladderOf(base), 'road.each': base.road.each, 'road.per': base.road.per, 'abreast.times': base.abreast.times, 'fire.catch': base.fire.catch, 'body.grow': base.body.grow, 'gate.heap': base.gate.heap, 'wreck.heat': base.wreck.heat, 'tree.hens.power': base.tree[0].power, 'tree.hatch.power': base.tree[1].power, ...(from && existsSync(from) ? JSON.parse(readFileSync(from, 'utf8')).changes : {}), ...fixed };
     const judge = (c: Record<string, number>) => { let s = 0; const all: string[] = []; for (const t of times) { const f = measures(derive(c), t, 5 * 60).flat; s += score(f, T); all.push(...missed(f, T)); } return { s: s / times.length, missed: all }; };
     let best = startAt, bestS = judge(best); let seed = Number(opt('seed') ?? 7); const dice = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
     const say = (i: number) => console.log(`${String(i).padStart(4)} score ${bestS.s.toFixed(2)} missed ${bestS.missed.length} [${[...new Set(bestS.missed)].join(' ')}] ${JSON.stringify(best)}`);

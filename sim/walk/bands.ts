@@ -7,7 +7,7 @@ import type { Numbers } from '../../src/next/walk/numbers';
 import { game, PLANS, type Plan, type Run } from './player';
 import { live, LIVE, type Seen } from './live';
 
-/** How the pretend players are timed. There is no chance in the game, so fresh "seeds" are fresh sets of timings: how fast they press, how much Heat the builder holds, how long the Marz-like player lets pass, and what counts as worth buying. Tuned on the first two; the other three only check. */
+/** How the pretend players are timed. There is no chance in the game, so fresh "seeds" are fresh sets of timings: how fast they press, how much Heat the builder holds, how long the Marz-like player lets pass, and what counts as worth buying. Tuned on the first two; the others only check. */
 export interface Timing { taps: number; hold: number; every: number; payback: number }
 export const TIMINGS: Record<string, Timing> = {
   tuned: { taps: 2, hold: 0.5, every: 300, payback: 600 },
@@ -15,6 +15,10 @@ export const TIMINGS: Record<string, Timing> = {
   checked: { taps: 2.4, hold: 0.4, every: 400, payback: 900 },
   slow: { taps: 1.2, hold: 0.7, every: 360, payback: 300 },
   quick: { taps: 3, hold: 0.3, every: 200, payback: 1200 },
+  // Added for the second slice, and never tuned on.
+  late: { taps: 1.5, hold: 0.8, every: 450, payback: 400 },
+  eager: { taps: 2.7, hold: 0.2, every: 150, payback: 750 },
+  steady: { taps: 2, hold: 0.55, every: 330, payback: 520 },
 };
 export const timingFor = (firstSeed: number): Timing => (firstSeed >= 4001 ? TIMINGS.quick : firstSeed >= 3001 ? TIMINGS.slow : firstSeed >= 2001 ? TIMINGS.second : firstSeed >= 1001 ? TIMINGS.checked : TIMINGS.tuned);
 export const timed = (id: string, t: Timing): Plan => ({ ...PLANS[id], taps: PLANS[id].taps === 2 ? t.taps : PLANS[id].taps, payback: t.payback, ...(PLANS[id].hold === 0.5 ? { hold: t.hold } : {}), ...(id === 'marz' ? { every: t.every } : {}) });
@@ -78,6 +82,7 @@ export function liveSeen(id: string, t: Timing): Seen { const key = `${id} ${JSO
 const ALL = ['builder', 'marz', 'idle', 'careless', 'spammer', 'noBig', 'waiter', 'noGate', 'noForge', 'needOnly'];
 /** The share of the minutes of a game, from minute 5, at which something held. */
 const share = (r: Run, when: (m: Run['marks'][number]) => boolean) => { const all = r.marks.slice(5).filter(Boolean); return all.filter(when).length / (all.length || 1); };
+const feltShare = (r: Run) => (r.felt.length ? r.felt.filter((x) => x >= 0.02).length / r.felt.length : NaN);
 export interface Measured { flat: Record<string, number>; runs: Record<string, Run>; live: Record<string, Seen> }
 /** Every measure, by name, as the balance loop wants them. */
 export function measures(N: Numbers, t: Timing = TIMINGS.tuned, most = 8 * 60): Measured {
@@ -96,6 +101,8 @@ export function measures(N: Numbers, t: Timing = TIMINGS.tuned, most = 8 * 60): 
     'builder.heat60': decades(heatAt(B, 60), heatAt(L.builder, 60)), 'builder.heat90': decades(heatAt(B, 90), heatAt(L.builder, 90)),
     'marz.heat60': decades(heatAt(M, 60), heatAt(L.marz, 60)), 'marz.heat90': decades(heatAt(M, 90), heatAt(L.marz, 90)),
     'forge.worth': took(runs.noForge) / took(runs.builder), 'courses.worth': took(runs.needOnly) / took(runs.builder), 'waiting.worth': took(runs.spammer) / took(runs.builder), 'gate.worth': took(runs.noGate) / took(runs.builder),
+    // Slice 2. Felt: of the times a line was lengthened, the share that raised Heat a second (fire fully lit) by at least 2%. Lead: the share of minutes, from minute 5, in which the crater burns all that arrives and what the lines send fills under nine tenths of it.
+    'builder.felt': feltShare(runs.builder), 'marz.felt': feltShare(runs.marz), 'builder.lead': share(runs.builder, (x) => x.fits >= 0.999 && x.used < 0.9), 'marz.lead': share(runs.marz, (x) => x.fits >= 0.999 && x.used < 0.9),
     // Not bands: what the lines themselves are doing.
     'builder.bound': share(runs.builder, (x) => x.fits < 0.999), 'marz.bound': share(runs.marz, (x) => x.fits < 0.999), 'builder.lineWait': Math.max(...windows({ ...B, buys: runs.builder.lineBuys }, 1e4).map((w) => w.wait)), 'marz.lineWait': Math.max(...windows({ ...M, buys: runs.marz.lineBuys }, 1e4).map((w) => w.wait)), 'builder.lineBuys': runs.builder.lineBuys.length / runs.builder.buys.length,
     'spammer.slower': took(runs.spammer) / took(runs.builder), 'noBig.won': runs.noBig.won ? 1 : 0, 'idle.slower': took(runs.idle) / took(runs.builder),
