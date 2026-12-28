@@ -22,7 +22,7 @@ export interface Plan {
   /** Presses Forge whenever it is lit and the next course is short of blocks, and forges all it can. */ forgeAll?: boolean;
   /** Breaks taken once each: `wait` minutes after breaking a thing in the sky, the page is left open and untouched for `idle` minutes, then shut for `minutes`. */ leave?: { after: string; wait: number; idle?: number; minutes: number }[];
   /** Minutes at the game when the first Big Ones are set off, whatever they pay. After them, only one that would break the next thing. */ bigs?: number[];
-  /** Never shuts the gate. */ noGate?: boolean; /** Never forges. */ noForge?: boolean; /** Builds a course only when the mountain is too small to break the next thing. */ needOnly?: boolean;
+  /** Never shuts the gate. */ noGate?: boolean; /** The longest this player will keep the gate shut for one throw, in seconds. */ gateWait?: number; /** Never forges. */ noForge?: boolean; /** Builds a course only when the mountain is too small to break the next thing. */ needOnly?: boolean;
   /** A line is worth lengthening if it pays for itself within this many seconds. */ payback?: number;
 }
 export interface Run {
@@ -34,7 +34,8 @@ export interface Run {
   /** Every eruption: minutes at the game, the Heat held against what the walls took, and what was thrown against what the crater fits. */ erupts: { at: number; spare: number; full: number; big: boolean; gate: boolean }[];
   /** Heat spent once the forge is open: on lines, in the forge, and as pressure behind eruptions. By how many things were broken then. */ spent: { living: number; forge: number; pressure: number }[];
   /** Minutes at the game of every purchase: a line lengthened, a digger hired, a course built, blocks forged, a branch grown. */ buys: number[];
-  /** Once a minute at the game: Heat a second with the fire fully lit, all Heat made so far, and things broken. */ marks: { full: number; made: number; broken: number }[];
+  /** Once a minute at the game: Heat a second with the fire fully lit, all Heat made so far, and things broken. */ marks: { full: number; made: number; broken: number; /** How much of what the lines send the crater can take, 0 to 1. Under 1, the crater is what limits Heat. */ fits: number; /** Heat held, in seconds of Heat a second. */ held: number }[];
+  /** Minutes at the game of every lengthening of a line. */ lineBuys: number[];
   /** Stretches at the page with nobody playing (the page open and untouched), in minutes at the game. */ off: [number, number][];
   /** Times the gate was opened onto an eruption. */ gates: number;
   g: R.Game;
@@ -43,7 +44,7 @@ export interface Player { g: R.Game; run: Run; day: number; slot: number; left: 
 
 export const start = (N: Numbers, plan: Plan): Player => {
   const g = R.newGame(N); let seed = 1 + (plan.seed ?? 0) * 7919; const dice = () => (seed = (seed * 48271) % 2147483647) / 2147483647; dice();
-  return { g, dice, whim: 120, day: 0, slot: 0, left: DAYS[plan.day].first[0][0] * 60, since: 99, bought: 0, gone: 0, peak: 0, chasing: null, taps: 0, hand: 0, built: 0, shutFor: 0, run: { won: false, minutes: 0, hours: 0, eruptions: 0, bigs: 0, broke: [], clock: [], quickAsh: 0, ash: 0, quick: 0, gap: 0, gapAt: 0, bigAt: [], back: [], erupts: [], spent: N.sky.map(() => ({ living: 0, forge: 0, pressure: 0 })), buys: [], marks: [], off: [], gates: 0, g } };
+  return { g, dice, whim: 120, day: 0, slot: 0, left: DAYS[plan.day].first[0][0] * 60, since: 99, bought: 0, gone: 0, peak: 0, chasing: null, taps: 0, hand: 0, built: 0, shutFor: 0, run: { won: false, minutes: 0, hours: 0, eruptions: 0, bigs: 0, broke: [], clock: [], quickAsh: 0, ash: 0, quick: 0, gap: 0, gapAt: 0, bigAt: [], back: [], erupts: [], spent: N.sky.map(() => ({ living: 0, forge: 0, pressure: 0 })), buys: [], lineBuys: [], marks: [], off: [], gates: 0, g } };
 };
 const FORGE_OPENS = 'plane';
 function spend(p: Player, N: Numbers, on: 'living' | 'forge' | 'pressure', heat: number, b = p.g.broken) { if (heat > 0 && b < N.sky.length && R.opened(p.g, N, FORGE_OPENS)) p.run.spent[b][on] += heat; }
@@ -80,7 +81,7 @@ function shop(p: Player, N: Numbers, plan: Plan) {
       const b = bargain(g, N, k), kindles = k + 1 < K && g.lines[k + 1] > 0 && R.kindling(g, N, k + 1) < 1, first = !g.lines[k];
       const per = Math.max(b.per, kindles || first ? slow : 0); if (per >= slow && g.heat - keep >= b.cost && per > pick.per) { pick = { ...b, per }; pickK = k; }
     }
-    if (pickK < 0) break; const h = g.heat; if (!R.buy(g, N, 'lines', pickK, pick.n)) break; did(p); spend(p, N, 'living', h - g.heat);
+    if (pickK < 0) break; const h = g.heat; if (!R.buy(g, N, 'lines', pickK, pick.n)) break; did(p); p.run.lineBuys.push(p.run.minutes); spend(p, N, 'living', h - g.heat);
   }
 }
 /** The Heat this player wants behind an eruption: a share of what the walls hold, but never more than a couple of minutes' worth. */
@@ -116,11 +117,13 @@ function gate(p: Player, N: Numbers, plan: Plan, seconds: number): boolean {
   const S = R.sizeOf(g, N), P = R.pressure(g, N), heap = Math.min(S * N.gate.heap, R.inCrater(g, N) + R.onRoad(g, N));
   if (g.shut) {
     p.shutFor += seconds;
-    if (heap * P >= t.need || p.shutFor > 240) { const hit = heap * P >= t.need; R.open(g, N); p.shutFor = 0; if (hit && R.reaches(g, N)) { p.run.gates++; return true; } }
+    if (heap * P >= t.need || p.shutFor > (plan.gateWait ?? 120) * 1.5) { const hit = heap * P >= t.need; R.open(g, N); p.shutFor = 0; if (hit && R.reaches(g, N)) { p.run.gates++; return true; } }
     return false;
   }
   const could = Math.min(S * N.gate.heap, R.roadFits(g, N)) * P, plain = Math.max(R.load(g, N), R.steadyLoad(g, N)) * Math.min(R.strength(g, N), g.heat + 120 * R.fullRate(g, N));
-  if (could >= t.need && plain < t.need && p.since > 20) { R.shut(g, N); p.shutFor = 0; }
+  // Only if the road would hold enough within a couple of minutes: a shut gate makes no Heat.
+  const short = t.need / Math.max(1, P) - R.inCrater(g, N) - R.onRoad(g, N), soon = short <= 0 || short / Math.max(1e-9, R.walking(g, N)) <= (plan.gateWait ?? 120);
+  if (could >= t.need && plain < t.need && p.since > 20 && soon) { R.shut(g, N); p.shutFor = 0; }
   return false;
 }
 function tree(p: Player, N: Numbers, plan: Plan) {
@@ -151,7 +154,7 @@ export function leave(p: Player, N: Numbers, minutes: number) { R.away(p.g, N, m
 const tick = (p: Player, N: Numbers, s: number) => {
   const { g, run } = p, was = Math.floor(run.minutes + 1e-9);
   R.pass(g, N, s); run.minutes += s / 60; run.hours += s / 3600; p.left -= s; p.since += s;
-  for (let m = was + 1; m <= Math.floor(run.minutes + 1e-9); m++) run.marks[m] = { full: R.fullRate(g, N), made: g.made, broken: g.broken };
+  for (let m = was + 1; m <= Math.floor(run.minutes + 1e-9); m++) run.marks[m] = { full: R.fullRate(g, N), made: g.made, broken: g.broken, fits: R.fits(g, N), held: g.heat / R.fullRate(g, N) };
 };
 
 /** Plays on until `done` says so, or the game is finished, or a month has gone. */

@@ -1,10 +1,11 @@
 /** npx tsx sim/walk/quick.ts [plans...] [--most=minutes] [--trace=plan] [--set path=value ...]: a quick look at how each way of playing goes, for tuning by hand. */
-import { numbers, withChanges } from '../../src/next/walk/numbers';
+import { numbers } from '../../src/next/walk/numbers';
+import { derive } from './tune';
 import * as R from '../../src/next/walk/rules';
 import { game, play, PLANS, start } from './player';
 const arg = (n: string) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3);
 const sets = Object.fromEntries(process.argv.filter((a) => a.startsWith('--set=')).map((a) => { const [k, v] = a.slice(6).split(':'); return [k, Number(v)]; }));
-const N = withChanges(sets, numbers()), names = process.argv.slice(2).filter((a) => !a.startsWith('-')), most = Number(arg('most') ?? 600), e = (n: number) => (n < 1e4 ? n.toFixed(0) : n.toExponential(1));
+const N = derive(sets, numbers()), names = process.argv.slice(2).filter((a) => !a.startsWith('-')), most = Number(arg('most') ?? 600), e = (n: number) => (n < 1e4 ? n.toFixed(0) : n.toExponential(1));
 const trace = arg('trace');
 if (trace) {
   const plan = PLANS[trace], p = start(N, plan), every = Number(arg('every') ?? 5);

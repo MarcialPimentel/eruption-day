@@ -94,14 +94,16 @@ function climb(g: Game, N: Numbers, seconds: number) {
   const top = fireTop(g, N), each = catchTime(g, N);
   if (seconds < 0) { g.fire = Math.max(0, g.fire + (seconds * N.fire.cool)); return; }
   for (let i = 0; i < N.lines.length + 1 && seconds > 0 && g.fire < top; i++) {
-    const k = Math.floor(g.fire + 1e-9) + 1, speed = kindling(g, N, k) / each, need = (k - g.fire) / speed;
-    if (need <= seconds) { g.fire = k; seconds -= need; } else { g.fire += seconds * speed; seconds = 0; }
+    const k = Math.min(top, Math.floor(g.fire + 1e-9) + 1), speed = kindling(g, N, k) / each, need = (k - g.fire) / speed;
+    if (need <= seconds) { g.fire = k; seconds -= Math.max(0, need); } else { g.fire += seconds * speed; seconds = 0; }
   }
   if (g.fire > top) g.fire = top;
 }
 /** The room taken in the crater and on the road, counted in chickens. The wreck lies in the crater too. */
 export const inCrater = (g: Game, N: Numbers) => g.crater.reduce((s, n, k) => s + n * N.lines[k].weight, 0) + g.wreck;
 export const onRoad = (g: Game, N: Numbers) => g.road.reduce((s, n, k) => s + n * N.lines[k].weight, 0);
+/** How much sets off up the road each second, counted in chickens. */
+export const walking = (g: Game, N: Numbers) => N.lines.reduce((s, x, k) => s + sends(g, N, k) * x.weight, 0);
 /** The mountain's own warmth: a little Heat a second whatever happens, so nobody is ever left with nothing. */
 const warm = (g: Game, N: Numbers) => N.hand.warm + leaf(g, N, 'stoker', 0) * N.hand.stoke * leaf(g, N, 'picks');
 /** Heat a second right now: what is burning in the crater at this moment. */

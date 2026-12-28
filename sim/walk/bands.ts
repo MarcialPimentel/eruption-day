@@ -7,7 +7,7 @@ import type { Numbers } from '../../src/next/walk/numbers';
 import { game, PLANS, type Plan, type Run } from './player';
 import { live, LIVE, type Seen } from './live';
 
-/** How the pretend players are timed. There is no chance in the game, so fresh "seeds" are fresh sets of timings: how fast they press, how much Heat the builder holds, how long the Marz-like player lets pass, and what counts as worth buying. Tuned on the first; the rest only check. */
+/** How the pretend players are timed. There is no chance in the game, so fresh "seeds" are fresh sets of timings: how fast they press, how much Heat the builder holds, how long the Marz-like player lets pass, and what counts as worth buying. Tuned on the first two; the other three only check. */
 export interface Timing { taps: number; hold: number; every: number; payback: number }
 export const TIMINGS: Record<string, Timing> = {
   tuned: { taps: 2, hold: 0.5, every: 300, payback: 600 },
@@ -76,6 +76,8 @@ export const BUSY = ['builder', 'marz', 'idle', 'careless', 'waiter', 'noGate'];
 const liveCache = new Map<string, Seen>();
 export function liveSeen(id: string, t: Timing): Seen { const key = `${id} ${JSON.stringify(t)}`; if (!liveCache.has(key)) liveCache.set(key, live(liveTimed(id, t))); return liveCache.get(key)!; }
 const ALL = ['builder', 'marz', 'idle', 'careless', 'spammer', 'noBig', 'waiter', 'noGate', 'noForge', 'needOnly'];
+/** The share of the minutes of a game, from minute 5, at which something held. */
+const share = (r: Run, when: (m: Run['marks'][number]) => boolean) => { const all = r.marks.slice(5).filter(Boolean); return all.filter(when).length / (all.length || 1); };
 export interface Measured { flat: Record<string, number>; runs: Record<string, Run>; live: Record<string, Seen> }
 /** Every measure, by name, as the balance loop wants them. */
 export function measures(N: Numbers, t: Timing = TIMINGS.tuned, most = 8 * 60): Measured {
@@ -93,7 +95,9 @@ export function measures(N: Numbers, t: Timing = TIMINGS.tuned, most = 8 * 60): 
     'marz.broken60': brokenAt(M, 60) - brokenAt(L.marz, 60), 'marz.broken90': brokenAt(M, 90) - brokenAt(L.marz, 90),
     'builder.heat60': decades(heatAt(B, 60), heatAt(L.builder, 60)), 'builder.heat90': decades(heatAt(B, 90), heatAt(L.builder, 90)),
     'marz.heat60': decades(heatAt(M, 60), heatAt(L.marz, 60)), 'marz.heat90': decades(heatAt(M, 90), heatAt(L.marz, 90)),
-    'forge.worth': took(runs.noForge) / took(runs.builder), 'courses.worth': took(runs.needOnly) / took(runs.builder), 'waiting.worth': took(runs.spammer) / took(runs.waiter), 'gate.worth': took(runs.noGate) / took(runs.builder),
+    'forge.worth': took(runs.noForge) / took(runs.builder), 'courses.worth': took(runs.needOnly) / took(runs.builder), 'waiting.worth': took(runs.spammer) / took(runs.builder), 'gate.worth': took(runs.noGate) / took(runs.builder),
+    // Not bands: what the lines themselves are doing.
+    'builder.bound': share(runs.builder, (x) => x.fits < 0.999), 'marz.bound': share(runs.marz, (x) => x.fits < 0.999), 'builder.lineWait': Math.max(...windows({ ...B, buys: runs.builder.lineBuys }, 1e4).map((w) => w.wait)), 'marz.lineWait': Math.max(...windows({ ...M, buys: runs.marz.lineBuys }, 1e4).map((w) => w.wait)), 'builder.lineBuys': runs.builder.lineBuys.length / runs.builder.buys.length,
     'spammer.slower': took(runs.spammer) / took(runs.builder), 'noBig.won': runs.noBig.won ? 1 : 0, 'idle.slower': took(runs.idle) / took(runs.builder),
   };
   return { flat, runs, live: L };
