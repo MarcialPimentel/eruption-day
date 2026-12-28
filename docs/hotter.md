@@ -168,6 +168,14 @@ It also improves the design in five places. Where this part differs from Parts 2
 2. **Building makes the mountain less full at once**, so a stronger mountain could feel slower. The brief flags this too. If it shows, building should carry the stored Heat's share over.
 3. **One currency or two.** The brief suggests merging Ash and Magma if players can't say how they differ. With Ash for diggers and Magma for the tree, Claude would keep both for the test.
 
+**The reviewer's answer to these three points (later the same day): they withdrew the fuller-burns-better rule as the starting point.** Their own sums agree with ours, and add two worse findings: buying a "+50%" upgrade at 800 of 1,000 Heat makes Heat a second fall by 16%, and building a bigger mountain cuts it by a third even if building is free. So the plan is now:
+
+- **Start plain.** Fuel sets how fast Heat comes in. The mountain's materials set how much it can hold. Eruptions open what was impossible before. Getting hotter is what the player sees for playing well, not a formula to manage.
+- **Step 1 compares three rules, set to the same pace first:** plain; fuller burns better; and each material multiplying the fire (the rule in Part 2). If plain does about as well, plain wins.
+- **A new thing to measure:** how long a purchase stays useful before the next eruption takes it. A purchase that cannot pay for itself before the reset is a trap.
+
+Claude agrees with all of it, with one warning each way. The plain rule is where our first Long Walk sum went flat between new kinds, so "longest time with nothing worth buying" has to be watched. The material rule is where the mountain took over in the first run, so "how much of the progress comes from building" has to be watched too.
+
 **One thing the brief raises that is only Marz's call:** a complete 3 to 4 hour game at about $4.99, and 6 to 8 hours at $6.99 only if later scales bring new decisions. It matches our own genre research (most paid idlers sell at $3 to $7 for 3 to 6 hours). Nothing in this proposal depends on it.
 
 ## What Marz decides
