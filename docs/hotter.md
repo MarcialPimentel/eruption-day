@@ -186,3 +186,30 @@ Claude agrees with all of it, with one warning each way. The plain rule is where
 2. **What is the first thing in: hay or chickens?** The brief keeps chickens, then cows and barns. Claude recommends hay first, because Marz disliked chickens making Heat and liked hay. Either works for the test.
 3. **Are small eruptions gone for this test?** Claude and the brief both say yes.
 4. **Length and price.** Not needed now. The brief's suggestion is above.
+
+## Marz's playthrough, and where it stopped
+
+Build 40ae0df, on a PC, 2026-12-28: finished in 113:25 of play, 14 eruptions, 8 of 8 broken. The simulated player closest to Marz took 116 minutes. Marz then put the game on indefinite hold (Decision Log, 2026-12-28).
+
+**What Marz said while playing**
+- "also feels kinda bad that it get's "full" the point of incremental/idle game sis to grow while im away."
+- "not clear to me if skipping sending someting and going to the next thing "making a mountain vs making 6 towns" means i dont make the other towns and end up with less heat?"
+- "for somereason the graphics of the game quality went down like to 480p seemingly"
+
+**What the game log showed**
+- About 154 of about 200 minutes away earned no Heat, because the walls were full.
+- The balloon to the spy satellite took 52 minutes. The last five targets took 47 together.
+- 6 of 14 eruptions broke nothing.
+- The last tree branch was bought at 87:40. The game ended with 1,184 Magma and nothing to spend it on.
+
+**Suggested by Claude, not approved and not built**
+1. The village melts and builds by itself, also while the game is closed.
+2. The Erupt button says what it will break, or how far short it is, and what it earns.
+3. A smaller step to the spy satellite, and a simulator mark for the longest single mountain.
+4. A Magma upgrade that can be bought again and again.
+5. A sharper floor for the picture on PC (why it slows down late was never measured), fuel buttons that show the gain from switching, and a hint when digging is what's slow.
+
+**Worth carrying to another incremental game** (Claude's reading, from one player)
+- A storage limit that needs a click to raise turns time away into nothing. Let the limit grow by itself, or don't have one.
+- Check the longest single stretch in the simulator, not only the total time. The total was right and the middle still dragged.
+- Every currency needs something to buy until the end.
