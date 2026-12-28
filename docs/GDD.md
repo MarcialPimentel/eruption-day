@@ -13,6 +13,15 @@ _"Eruption Day" is a working title. A light search found no game using it, but i
 - The research behind it: [docs/research/incremental-games.md](research/incremental-games.md).
 - The plan this replaces (a 30-minute browser game) is in this file's history, at commit `1ddfbde`. The game as built today is described in [test-bed.md](test-bed.md) and on the systems page.
 
+## Where things stand (read this first)
+
+- **The game online:** grow the volcano, at `/grow` and the front page ([how to play it](grow-loop.md)).
+- **Last time Marz played it:** 2026-12-26, to Jupiter in 124:46 ([what they said](#grow-the-volcano-what-marz-said-after-finishing-it)).
+- **Next experiment:** ["Hotter"](hotter.md), a proposal. Nothing is built, and it waits for Marz.
+- **Held back:** the Heat numbers on the branch `claude/grow-heat-numbers`, and the long walk ([PR 57](https://github.com/MarcialPimentel/eruption-day/pull/57), a draft: tested twice, did not hold up).
+
+The sections below are older than this list. Where they disagree with it or with the end of the Decision Log, the Decision Log wins.
+
 ## Being playtested now: the Big One
 
 It's at `/big`; the front page is the latest version, now the one chain. The people version it grew out of is at `/people`, the ash loop at `/ash`, and the rest of this document describes the village version, at `/before`. If the playtest goes well, the sections below are rewritten around it. If not, an earlier version comes back ([how](deploy.md#go-back-to-the-version-before)).
@@ -639,3 +648,6 @@ Rows dated 2026-12-22 come from the "Decided by Marz" and "Ruled out" lists in t
 | 2026-12-27 | The long walk, the ladder: chicken, cow, barn, village, town, mountain, then the sky (2A, of: that, everything from the sky list, or today's names walking in) | Studio Head (proxy), on Claude's recommendation; Marz has not answered this one and can veto it | Marz named the village and the mountain as the things to see go in |
 | 2026-12-27 | The long walk, what you break: it falls and walks in once, and from the Moon up it is the next fuel (3A, of: that, nothing falls, or it is the only fuel) | Studio Head (proxy), on Claude's recommendation; Marz can veto it | As the only fuel it starts smaller than a chicken and leaves nothing to buy; from the Moon up it is the road to galaxies, which Marz misses |
 | 2026-12-27 | The long walk, the gate that backs the road up for one big throw: it opens with the forge, at the plane (4B, of: from the start, with the forge, or left out) | Studio Head (proxy), on Claude's recommendation; Marz can veto it | Marz: not ten systems at the start |
+| 2026-12-27 | The next direction to explore: every eruption is a big reset. Lava comes down, buries what was built, and the player starts again. Not built | Marz: "lets go with that first idea of the eruption being the big reset> i do like the idea and animation of the laval coming down and "resetinting things" | Of three directions Claude offered after the long walk failed in the simulator: rare eruptions as the reset, short rounds with a big tree, or one eruption as the ending |
+| 2026-12-27 | Heat and eruptions may be two systems: getting hotter, and erupting to hit things. A thought to design around, not a rule | Marz: "maybe thats two systems, erupting to hit stuff and then getting hotter." Before it: "nmaybet eh game becomes getting ti hot enough to melt things to the ncreate things to make a better volcano to eventually erupt harder? just spitballing" | With rare eruptions, something else has to be the progress between them |
+| 2026-12-27 | An outside review of the docs was done for Marz, and the next iteration is designed from Claude's read of it: ["Hotter"](hotter.md). A proposal only. Nothing is built until Marz says go | Marz: "review it yourself and design the next iteration based on your take of the outside analysis". The design is Claude's | The review was written without the long walk's results, so its headline advice was already tested; what holds up in it is listed in the proposal |
