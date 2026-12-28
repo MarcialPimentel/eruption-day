@@ -53,7 +53,7 @@ describe('hotter: the eruption', () => {
     expect(r).toMatchObject({ ash, magma, heat, broke: 0 }); expect(g).toMatchObject({ ash: 2 + ash, magma: 1 + magma, courses: 0, fuel: -1, on: 0, broken: 1, eruptions: 1, tree: ['draft'] }); expect(g.dig[0]).toBe(3); expect(g.ore.every((x) => x === 0)).toBe(true); expect(g.heat).toBe(0);
   });
   it('leaves the old mountain under the new one, and it digs far faster than the ground', () => {
-    const g = mountain(9); R.erupt(g, N); expect(g.old[0]).toBeGreaterThan(0); const poor = structuredClone(g); poor.old = poor.old.map(() => 0); const a = R.digUp(g, N, 0), b = R.digUp(poor, N, 0); expect(a).toBeGreaterThan(b * 1.5); const was = g.old[0]; R.digUp(g, N, 0); expect(g.old[0]).toBeLessThan(was);
+    const g = mountain(9); R.erupt(g, N); expect(g.old[0]).toBeGreaterThan(0); const poor = structuredClone(g); poor.old = poor.old.map(() => 0); const was = g.old[0], a = R.digUp(g, N, 0), b = R.digUp(poor, N, 0); expect(a).toBeGreaterThan(b * 1.5); expect(g.old[0]).toBeLessThan(was);
   });
   it('breaks one thing at most, and only with enough Heat', () => { const t = N.sky[0], g = mountain(12); g.heat = t.need * 0.98; expect(R.reaches(g, N)).toBe(false); const h = structuredClone(g); expect(R.erupt(g, N)!.broke).toBeNull(); expect(g.broken).toBe(0); h.heat = t.need * 1e3; expect(R.erupt(h, N)!.broke).toBe(0); expect(h.broken).toBe(1); });
   it('can only happen when it pays for a digger and some Magma', () => { const g = fresh(); expect(R.canErupt(g, N)).toBe(false); expect(R.erupt(g, N)).toBeNull(); for (let c = 0; c < 12; c++) { const m = mountain(c); if (R.canErupt(m, N)) { expect(R.ashFor(m, N)).toBeGreaterThanOrEqual(N.diggers[0].ash); expect(R.magmaFor(m, N)).toBeGreaterThanOrEqual(1); } } });

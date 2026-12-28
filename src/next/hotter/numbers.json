@@ -1,36 +1,36 @@
 {
   "show": {"seconds": 13, "charge": 0.12, "top": 0.3, "hit": 0.07, "lava": 0.5, "hold": 1.2},
-  "hand": {"warm": 0.4, "stoke": 1, "stokeShare": 0.1, "dig": 1, "digShare": 0.1},
+  "hand": {"warm": 0.4, "stoke": 1, "stokeShare": 0.0297, "dig": 1, "digShare": 0.0214},
   "fire": {"fuller": 0, "walls": 1},
   "road": {"most": 10, "rise": 1.07},
   "fuels": [
     {"id": "hay", "opens": "", "heat": 10, "rate": 0.5},
-    {"id": "cow", "opens": "", "heat": 140, "rate": 6},
-    {"id": "barn", "opens": "", "heat": 1800, "rate": 70},
-    {"id": "village", "opens": "", "heat": 25000, "rate": 850},
-    {"id": "town", "opens": "", "heat": 350000, "rate": 10000},
-    {"id": "mountain", "opens": "", "heat": 5000000, "rate": 125000},
-    {"id": "moon", "opens": "moon", "heat": 75000000, "rate": 1600000},
-    {"id": "mars", "opens": "mars", "heat": 1100000000, "rate": 21000000}
+    {"id": "cow", "opens": "", "heat": 140, "rate": 5.58},
+    {"id": "barn", "opens": "", "heat": 1800, "rate": 63.3},
+    {"id": "village", "opens": "", "heat": 25000, "rate": 697},
+    {"id": "town", "opens": "", "heat": 350000, "rate": 8930},
+    {"id": "mountain", "opens": "", "heat": 5000000, "rate": 101000},
+    {"id": "moon", "opens": "moon", "heat": 75000000, "rate": 1260000},
+    {"id": "mars", "opens": "mars", "heat": 1100000000, "rate": 17800000}
   ],
   "diggers": [
-    {"id": "digger", "opens": "plane", "ash": 5, "rate": 1},
-    {"id": "lift", "opens": "balloon", "ash": 9, "rate": 2.2},
-    {"id": "drill", "opens": "spy", "ash": 30, "rate": 9}
+    {"id": "digger", "opens": "plane", "ash": 5, "rate": 0.46},
+    {"id": "lift", "opens": "balloon", "ash": 9, "rate": 0.959},
+    {"id": "drill", "opens": "spy", "ash": 30, "rate": 3.23}
   ],
   "rise": 1.12,
   "materials": [
-    {"id": "sand", "from": "", "opens": "", "courses": 5, "hard": 1, "ore": 1, "heat": 0, "temp": 0},
-    {"id": "rock", "from": "", "opens": "", "courses": 4, "hard": 3, "ore": 1, "heat": 0, "temp": 0},
-    {"id": "basalt", "from": "rock", "opens": "", "courses": 3, "hard": 3, "ore": 2, "heat": 200, "temp": 6000},
-    {"id": "iron", "from": "", "opens": "plane", "courses": 8, "hard": 15, "ore": 1, "heat": 1000, "temp": 35000},
-    {"id": "steel", "from": "", "opens": "station", "courses": 8, "hard": 100, "ore": 1, "heat": 100000, "temp": 3500000},
-    {"id": "comet", "from": "", "opens": "comet", "courses": 9, "hard": 1000, "ore": 1, "heat": 10000000, "temp": 400000000}
+    {"id": "sand", "from": "", "opens": "", "courses": 5, "hard": 0.531, "ore": 1, "heat": 0, "temp": 0},
+    {"id": "rock", "from": "", "opens": "", "courses": 4, "hard": 1.38, "ore": 1, "heat": 0, "temp": 0},
+    {"id": "basalt", "from": "rock", "opens": "", "courses": 3, "hard": 3, "ore": 2, "heat": 723, "temp": 6000},
+    {"id": "iron", "from": "", "opens": "plane", "courses": 8, "hard": 43.1, "ore": 1, "heat": 5120, "temp": 35000},
+    {"id": "steel", "from": "", "opens": "station", "courses": 8, "hard": 544, "ore": 1, "heat": 209000, "temp": 3500000},
+    {"id": "comet", "from": "", "opens": "comet", "courses": 9, "hard": 4450, "ore": 1, "heat": 41600000, "temp": 400000000}
   ],
-  "body": {"strength": 50, "tall": 1.8, "course": 8, "grow": 1.35},
-  "old": {"share": 0.6, "rich": 6},
+  "body": {"strength": 50, "tall": 1.8, "course": 8, "grow": 1.39},
+  "old": {"share": 0.308, "rich": 26.5},
   "away": {"rate": 0.5, "after": 60},
-  "ash": {"per": 0.5, "power": 0.45},
+  "ash": {"per": 0.249, "power": 0.395},
   "magma": {"per": 0.4, "power": 0.27},
   "tree": [
     {"id": "start", "needs": "", "magma": 3, "power": 1},
@@ -47,13 +47,13 @@
     {"id": "walls", "needs": "grave", "magma": 60, "power": 3}
   ],
   "sky": [
-    {"id": "plane", "height": 11000, "need": 4500},
-    {"id": "balloon", "height": 35000, "need": 90000},
-    {"id": "spy", "height": 250000, "need": 520000},
-    {"id": "station", "height": 420000, "need": 3000000},
-    {"id": "moon", "height": 384000000, "need": 32000000},
-    {"id": "comet", "height": 75000000000, "need": 340000000},
-    {"id": "mars", "height": 225000000000, "need": 6400000000},
-    {"id": "jupiter", "height": 630000000000, "need": 67000000000}
+    {"id": "plane", "height": 11000, "need": 5330},
+    {"id": "balloon", "height": 35000, "need": 31000},
+    {"id": "spy", "height": 250000, "need": 538000},
+    {"id": "station", "height": 420000, "need": 2590000},
+    {"id": "moon", "height": 384000000, "need": 103000000},
+    {"id": "comet", "height": 75000000000, "need": 492000000},
+    {"id": "mars", "height": 225000000000, "need": 23100000000},
+    {"id": "jupiter", "height": 630000000000, "need": 133000000000}
   ]
 }

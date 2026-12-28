@@ -13,6 +13,7 @@ type Sketch = Partial<Omit<R.Game, 'fuel'>> & { fuel?: string };
 /** A game from a few lines: whatever isn't named is as a new game has it. Lists are filled out with noughts. */
 const make = (N: Numbers, s: Sketch) => {
   const g = R.newGame(N), fill = (into: number[], from?: number[]) => into.map((_, i) => from?.[i] ?? 0); Object.assign(g, s, { fuel: N.fuels.findIndex((f) => f.id === s.fuel), on: s.fuel ? s.on ?? 5 : 0, dig: fill(g.dig, s.dig), ore: fill(g.ore, s.ore), blocks: fill(g.blocks, s.blocks), old: fill(g.old, s.old) });
+  while (R.holds(g, N) < g.heat && g.courses < R.mostCourses(N)) g.courses++; // walls to match, whatever the numbers are now
   for (let c = 0; c < g.courses; c++) g.used[R.materialOf(N, c).m] += N.body.course * N.body.grow ** R.materialOf(N, c).nth;
   g.eruptions = s.eruptions ?? g.broken; g.best = g.broken ? N.sky[g.broken - 1].height : 0; g.age = s.age ?? 300; g.heat = Math.min(g.heat, R.holds(g, N)); return g;
 };
@@ -23,7 +24,7 @@ export const MOMENTS: Record<string, (N: Numbers) => R.Game> = {
   'Before the first eruption': (N) => make(N, { courses: 9, fuel: 'barn', on: 2, heat: need(N, 'plane') * 1.05, ore: [4, 9] }),
   'After the first eruption': (N) => { const g = make(N, { courses: 9, fuel: 'barn', on: 2, heat: need(N, 'plane') * 1.05 }); R.erupt(g, N); return g; },
   // Hot enough to melt basalt, or to send a village: one or the other.
-  'A forge choice': (N) => { const g = make(N, { broken: 1, dig: [1], tree: ['start'], courses: 9, fuel: 'barn', on: 3, ore: [20, 60], ash: 3 }), want = Math.max(N.materials[2].temp, N.fuels[3].heat) * 1.05; while (R.holds(g, N) < want && g.courses < 11) g.courses++; g.heat = Math.min(want, R.holds(g, N)); return g; },
+  'A forge choice': (N) => make(N, { broken: 1, dig: [1], tree: ['start'], courses: 9, fuel: 'barn', on: 3, ore: [20, 60], ash: 3, heat: Math.max(N.materials[2].temp, N.fuels[3].heat) * 1.05 }),
   'Iron from the plane': (N) => make(N, { broken: 2, dig: [2, 1], tree: ['start', 'picks'], courses: 13, fuel: 'village', on: 6, heat: 6e4, ore: [20, 20, 0, 30], old: [0, 0, 0, 20] }),
   'Before the station': (N) => make(N, { broken: 3, dig: [4, 3, 1], tree: ['start', 'draft', 'picks', 'bellows'], courses: 19, fuel: 'town', on: 9, heat: need(N, 'station') * 1.05, ore: [9, 9, 0, 40] }),
   'After the station': (N) => { const g = make(N, { broken: 3, dig: [4, 3, 1], tree: ['start', 'draft', 'picks', 'bellows'], courses: 20, fuel: 'town', on: 9, heat: need(N, 'station') * 1.05 }); R.erupt(g, N); return g; },
