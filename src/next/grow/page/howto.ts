@@ -11,7 +11,7 @@ const LINES: [string, string, string][] = [
   ['digger', 'Digging', 'Press a seam to dig it. Diggers do it for you, at every open seam at once.'],
   ['block-sand', 'The volcano', 'Build it a course at a time from what you dig. Each course fits more chickens and holds more Heat, and two courses double both. Harder materials come from higher up, and some must be forged while the volcano is hot.'],
   ['magma', 'The Big One', 'Throws in everything, and melts the volcano down into Magma. You start again from a sandcastle, with your diggers, your tree, and everything you have broken.'],
-  ['longer', 'Away', 'It keeps growing and digging while the game is closed.'],
+  ['longer', 'Away', 'It keeps growing and digging while the game is closed: at full speed for the first minute, then more slowly than when you are here.'],
 ];
 const box = () => document.getElementById('howto') as HTMLDialogElement;
 export const openHowto = () => { if (!box().open) box().showModal(); };

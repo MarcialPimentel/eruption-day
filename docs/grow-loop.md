@@ -11,7 +11,7 @@ You start with a sandcastle of a volcano. You feed it, dig for it and forge for 
 3. **Erupt** when the bar is full. It burns the chickens that fit in the crater and the Heat the walls can hold. The button says what goes in and what it pays before you press.
 4. Each thing you break opens something: coops, sand to dig, farms, rock, the forge, the Big One, iron, steel, comet iron.
 5. **Dig** by pressing a seam at the volcano's foot. **Build a course** with what you dug: each one fits more chickens and holds more Heat, and two double both. An eruption is one times the other.
-6. Eruptions pay **Ash** and leave **hot rocks** to pick up. Ash hires **diggers**, who dig while you're away.
+6. Eruptions pay **Ash** and leave **hot rocks** to pick up. Ash hires **diggers**, who dig while you're away. With the page shut or hidden, the first minute of each absence counts in full and the rest grows and digs at half speed; the mountain still rests at full speed. An absence lasts until the page is open and in view again, however many times a hidden page wakes or is shut in between. A page left open behind another window is not slowed.
 7. From basalt on, blocks are **forged**: ore plus Heat, and only while the volcano is hot enough. Heat is wanted for living things, the forge and the eruption, so you choose.
 8. **The Big One** (hold its button) melts the whole volcano into **Magma**. Magma grows the **tree**, which is never lost. You start again with a sandcastle, your diggers and everything already broken.
 9. It keeps growing and digging while it is closed. It never erupts, builds or spends for you.
@@ -32,7 +32,10 @@ On a phone or a PC, at the front page once it is live. Nothing here needs the te
 
 ## Things known to be rough
 
-- Heat is never short, so the forge, living things and the eruption don't compete for it yet, and time away gets further than playing. Both are for the next tuning PR (Decision Log, 2026-12-27).
+- Heat is never short, so the forge, living things and the eruption don't compete for it yet. One pass of the balance loop found numbers that make Heat short about half the time (walls full in 55% of eruptions, from 96%), but they are held for Marz on the branch `claude/grow-heat-numbers` and are not in the game: the forge's share of Heat fell with them, and they change the size of the crater and walls in games under way (`docs/balance/grow-loop.md`). A rework of how Heat is made may replace this.
+- Time away is at half speed past the first minute, and it changes little: coming back from 30 minutes away still breaks 2 things in the first 5 minutes. What is waiting on return is mostly what was already dug and saved, not what grew (`docs/balance/grow.md`).
+- A player who only erupts to break something earns no Ash, so hires no diggers and never finishes. For Marz to decide.
+- The pace tool (`sim/grow/pace.ts`) can land far off when a number moves a little. Check its result after any change to the body.
 - It can lag after a long time open ([issue 52](https://github.com/MarcialPimentel/eruption-day/issues/52)).
 
 - Two waits are shorter than the one before them (the plane and the sky's edge).
