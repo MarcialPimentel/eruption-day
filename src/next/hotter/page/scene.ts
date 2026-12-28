@@ -27,9 +27,9 @@ export const mountainNow = () => M;
 /** How far through the end of a mountain the show is: the lava running down, the mountain going under, and the new ground cooling. Each 0 to 1. */
 export function burial(s: Show, N = play.N) { const p = s.at / s.seconds, L = N.show.lava; return { run: clamp((p - L) / 0.2), sink: ease(clamp((p - L - 0.2) / 0.18)), cool: clamp((p - L - 0.24) / 0.2), new: p > 0.9 }; }
 const BIG = () => (wideLand ? 1.6 : 1.25) * clamp(M.base / 4.7, 1, 2.4) ** 0.5;
-/** Where each wreck lies, by the place of its thing in the sky. What is dug from a wreck is dug right there. */
+/** Where each wreck lies, further out under a bigger mountain so the road stays clear, by the place of its thing in the sky. What is dug from a wreck is dug right there. */
 const WIDE = [[-5.2, -0.9], [5.3, -0.9], [5.5, 2], [-5.4, 2.1], [-3.4, 4.7], [3.7, 4.7], [-6.2, 5]], TALL = [[-2.5, -1.1], [2.5, -1.1], [2.6, 1.6], [-2.6, 1.6], [-2.6, 4.2], [2.6, 4.2], [-2.4, 6.4]];
-export function wreckAt(i: number): V { const [x, z] = (wideLand ? WIDE : TALL)[i % 7]; return { x, y: 0.06, z }; }
+export function wreckAt(i: number): V { const [x, z] = (wideLand ? WIDE : TALL)[i % 7]; return { x: x * clamp(M.base / 4.7, 1, wideLand ? 1.5 : 2), y: 0.06, z }; }
 /** Sand and rock lie at the volcano's foot, left and right of the road. */
 export function seamAt(m: number): V { const from = play.N.sky.findIndex((s) => s.id === play.N.materials[m].opens); if (from >= 0) return wreckAt(from); const a = (m ? 0.62 : -0.62) * (wideLand ? 1 : 0.8), r = M.base + (wideLand ? 1.6 : 1.1); return { x: M.x + Math.sin(a) * r, y: 0.06, z: M.z + Math.cos(a) * r }; }
 /** The road: in from the front, winding to the volcano's foot, then straight up its side into the crater. */
@@ -105,7 +105,7 @@ export function makeCast(canvas: HTMLCanvasElement) {
         const kind = show ? show.fuel : g.fuel, count = show ? show.on : g.on; if (!over) { if (every) N.fuels.forEach((_, k) => walk(k, k, N.fuels.length, 1, 0)); else if (kind >= 0) { for (let i = 0; i < count; i++) walk(kind, i, count, hop('fuel') ** 0.5, 0); for (let k = Math.max(0, kind - 2); k < kind; k++) for (let i = 0; i < 2; i++) walk(k, i, 2, 0.5, k % 2 ? 0.75 : -0.75); } }
         // What was broken lies where it came down. The newest is still on its way at first.
         for (let i = 0; i < (every ? N.sky.length - 1 : g.broken); i++) {
-          const w = wrecks[i]; if (!w) continue; const a = wreckAt(i), s = 0.78 * B; if (!show || show.report.broke !== i) { w.put(a.x, a.y, a.z - 0.5, s, i % 2 ? -0.4 : 0.4); continue; }
+          const w = wrecks[i]; if (!w) continue; const a = wreckAt(i), s = (wideLand ? 0.78 : 0.62) * B; if (!show || show.report.broke !== i) { w.put(a.x, a.y, a.z - 0.5, s, i % 2 ? -0.4 : 0.4); continue; }
           const from = N.show.top + N.show.hit * 0.7, to = wreckLands(N); if (p < from) continue; const k = clamp((p - from) / (to - from)), after = clamp((p - to) * 12), bounce = k >= 1 ? 0.7 * Math.abs(Math.sin(after * 6.3)) * (1 - after) : 0, y = 24 * (1 - k * k);
           w.put(a.x + (M.x - a.x) * (1 - k) * 0.7, a.y + y + bounce, a.z - 0.5 + (M.z - a.z) * (1 - k) * 0.6, s * (k >= 1 ? 1 + 0.25 * Math.sin(after * 3.14) : 1), (i % 2 ? -0.4 : 0.4) + (1 - k) * 7, undefined, (1 - k) * 5);
           if (k < 1) for (let j = 1; j < 7; j++) models.ember.put(a.x + (M.x - a.x) * (1 - k) * 0.7 + (noise(j) - 0.5) * 0.6, a.y + y + j * 0.9, a.z - 0.5 + (M.z - a.z) * (1 - k) * 0.6, 0.5 * (1 - j / 8)); else if (after < 1) for (let j = 0; j < 10; j++) { const c = (j / 10) * 6.28; models.cinder.put(a.x + Math.cos(c) * after * 2.6, 0.2 + Math.sin(after * 3.14) * 1.3, a.z - 0.5 + Math.sin(c) * after * 2.6, 0.34 * (1 - after) * (comfort.flash > 0.5 ? 1 : 0.6), j); }

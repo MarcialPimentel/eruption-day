@@ -7,7 +7,7 @@ import * as R from '../rules';
 import { stepNow } from './first';
 import { build, did, dig, erupt, forge, grow, hire, hurry, logText, play, restart, save, send, stoke } from './game';
 import { keep, mountainNow, roadAt, seamAt, type V } from './scene';
-import { art, count, DIGGER, few, FUEL, gives, ICON, MATERIAL, SKY, time, TREE, treeDoes, volcanoName } from './words';
+import { art, count, DIGGER, few, FUEL, gives, ICON, low, MATERIAL, SKY, time, TREE, treeDoes, volcanoName } from './words';
 
 /** The run log's button is for Marz's own copies. Players have Feedback, which sends the end of the log along and can copy all of it. */
 const TEST = import.meta.env.DEV || import.meta.env.VITE_TEST_SCENE === '1';
@@ -104,8 +104,8 @@ function drawRoad(over: boolean): boolean {
   const { g, N, show } = play, el = $('road'), C = R.holds(g, N), more = el.querySelector<HTMLButtonElement>('.more')!, next = el.querySelector<HTMLButtonElement>('.next')!; el.hidden = over; if (over) return false;
   const k = g.fuel, n = k < 0 || show ? 0 : R.mostFuel(g, N, k), up = R.offered(g, N), can = !show && up >= 0 && R.mostFuel(g, N, up) > 0;
   set(el.querySelector('.is span')!, k < 0 ? 'Nothing is walking yet' : `${icon(ICON[N.fuels[k].id])}${g.on} of ${N.road.most} · +${few(g.on * R.burns(g, N, k))}/s`);
-  more.hidden = k < 0 || g.on >= N.road.most; if (!more.hidden) { const f = FUEL[N.fuels[k].id]; more.disabled = n < 1; text(more.firstElementChild!, n > 1 ? `Send ${n} more ${f.many.toLowerCase()}` : `Send another ${f.one.toLowerCase()}`); set(more.lastElementChild!, `<u class="${n < 1 ? 'short' : ''}">${count(Math.ceil(R.fuelPrice(g, N, k)))}${icon('heat')}</u> +${few(R.burns(g, N, k))}/s each`); }
-  next.hidden = up < 0; if (up >= 0) { const f = FUEL[N.fuels[up].id], high = N.fuels[up].heat > C; next.disabled = !can; next.classList.toggle('high', high); set(next.firstElementChild!, `${icon(ICON[N.fuels[up].id])}Send ${/^[aeiou]/i.test(f.one) ? 'an' : 'a'} ${f.one.toLowerCase()}`); set(next.lastElementChild!, `<u class="${can ? '' : 'short'}">${count(N.fuels[up].heat)}${icon('heat')}</u>${high ? 'Too hot for these walls' : `+${few(R.burns(g, N, up))}/s each`}`); }
+  more.hidden = k < 0 || g.on >= N.road.most; if (!more.hidden) { const f = FUEL[N.fuels[k].id]; more.disabled = n < 1; text(more.firstElementChild!, n > 1 ? `Send ${n} more ${low(f.many)}` : `Send another ${low(f.one)}`); set(more.lastElementChild!, `<u class="${n < 1 ? 'short' : ''}">${count(Math.ceil(R.fuelPrice(g, N, k)))}${icon('heat')}</u> +${few(R.burns(g, N, k))}/s each`); }
+  next.hidden = up < 0; if (up >= 0) { const f = FUEL[N.fuels[up].id], high = N.fuels[up].heat > C; next.disabled = !can; next.classList.toggle('high', high); set(next.firstElementChild!, `${icon(ICON[N.fuels[up].id])}Send ${/^[aeiou]/i.test(f.one) ? 'an' : 'a'} ${low(f.one)}`); set(next.lastElementChild!, `<u class="${can ? '' : 'short'}">${count(N.fuels[up].heat)}${icon('heat')}</u>${high ? 'Too hot for these walls' : `+${few(R.burns(g, N, up))}/s each`}`); }
   return can || n > 0;
 }
 function drawBody(over: boolean): { any: boolean; can: boolean } {

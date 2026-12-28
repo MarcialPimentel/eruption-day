@@ -3,6 +3,8 @@ import type { Numbers } from '../numbers';
 import { DIGGER, FUEL, MATERIAL, SKY, TREE } from '../names';
 import * as R from '../rules';
 
+/** In the middle of a sentence. Mars keeps its capital. */
+export const low = (s: string) => s[0].toLowerCase() + s.slice(1);
 /** Short from the start: three figures and a letter or two. */
 const UP = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td', 'Qad', 'Qid', 'Sxd', 'Spd', 'Ocd', 'Nod', 'Vg'];
 export function count(n: number): string {
@@ -16,7 +18,7 @@ export const few = (n: number) => (n < 10 ? String(n < 0.1 ? Math.round(n * 1000
 export const time = (s: number) => { const h = s / 3600; return s < 90 ? 'a minute' : h < 1 ? `${Math.round(s / 60)} minutes` : h < 1.5 ? 'an hour' : h < 48 ? `${Math.round(h)} hours` : `${Math.round(h / 24)} days`; };
 export const seconds = (s: number) => (s < 90 ? `${Math.ceil(s)} s` : `${Math.round(s / 60)} min`);
 
-export const several = (name: { one: string; many: string }, n: number) => `${count(n)} ${(n === 1 ? name.one : name.many).toLowerCase()}`;
+export const several = (name: { one: string; many: string }, n: number) => `${count(n)} ${low(n === 1 ? name.one : name.many)}`;
 /** The icon for each thing, from the shared set (page/hud/icons.ts). */
 export const ICON: Record<string, string> = { hay: 'haystacks', cow: 'cows', barn: 'barns', village: 'old-hut', town: 'town', mountain: 'mountain', moon: 'luna', mars: 'mars', digger: 'digger', lift: 'balloon', drill: 'spy', sand: 'block-sand', rock: 'block-rock', basalt: 'block-basalt', iron: 'block-iron', steel: 'block-steel', comet: 'block-comet' };
 /** Things in the sky that are drawn under another name in the shared set (page/world/targets.ts and page/hud/icons.ts). */
@@ -27,6 +29,6 @@ export function gives(N: Numbers, i: number): string {
   const id = N.sky[i].id, got = [...N.materials.filter((m) => m.opens === id).map((m) => `${MATERIAL[m.id].name} to build with`), ...N.fuels.filter((f) => f.opens === id).map((f) => `${FUEL[f.id].many} to burn`), ...N.diggers.filter((d) => d.opens === id).map((d) => `${DIGGER[d.id].many} to hire`)];
   return got.length ? `New: ${got.join(', ')}.` : '';
 }
-export const treeDoes = (N: Numbers, id: string) => { const p = N.tree.find((t) => t.id === id)!.power; return TREE[id].does.replace('×', id === 'start' ? FUEL[N.fuels[p].id].one.toLowerCase() : String(p)); };
+export const treeDoes = (N: Numbers, id: string) => { const p = N.tree.find((t) => t.id === id)!.power; return TREE[id].does.replace('×', id === 'start' ? low(FUEL[N.fuels[p].id].one) : String(p)); };
 export const volcanoName = (g: R.Game, N: Numbers) => (R.tier(g, N) < 0 ? 'Heap of sand' : MATERIAL[N.materials[R.tier(g, N)].id].volcano);
 export { DIGGER, FUEL, MATERIAL, SKY, TREE };
