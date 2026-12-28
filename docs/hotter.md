@@ -142,8 +142,37 @@ One thing to flag: the Studio Head ruled once against "what you send in is not t
 
 **Then Marz plays it**, and answers the review's questions: What did that eruption get you? What did you do differently after it? Where would you have closed the game?
 
+## Part 4: the reviewer's second brief, and what changes
+
+Marz sent the reviewer Claude's reply, with the Long Walk results. The reviewer answered with a new brief, "The Two-Climb Prototype", which replaces their first review. **It lands on this design:** one road, a fire limited by the walls, one kind of eruption that buries the mountain, and wrecks that give materials. The gate, burn-or-throw, six rows and small eruptions are all set aside.
+
+It also improves the design in five places. Where this part differs from Parts 2 and 3, this part wins.
+
+| The brief adds | Claude's view | Change to the proposal |
+|---|---|---|
+| **A fuller mountain burns better.** Heat a second is the fuel's rate, times 1 when the mountain is empty, rising to 4 when it is full. So spending Heat also slows you down for a while | Worth testing. It answers "is feed-or-build a real choice?" by making every purchase cost some speed. See the check below | Step 1 tests two rules side by side: this one, and the plain one in Part 2 |
+| **The first eruption must make a job permanently easier.** Their example: the first eruption hits the plane, the wreck gives iron, and its Ash hires the first digger, so the second mountain starts with someone else digging the sand | Better than Part 2's seagull, which gave only Magma. It is also the "do it by hand, then hand it off" pillar | Climb one ends at the plane. No digger can be hired before the first eruption. Ash is paid by the eruption, not by burning |
+| **No kindling.** Everything that arrives burns. The road has one active fuel, and smaller walkers stay only as a picture | Simpler. A fuel that costs more than the mountain can hold cannot be bought, so "hot enough for a barn" needs no extra rule | Kindling is out of the test |
+| **Getting back to the old height should take 20% to 35% of the first climb's time**, and the number of repeated hand steps is counted too | A clearer pass mark than Part 3's | Added to step 1's pass marks |
+| **A smaller test:** two climbs, 20 to 30 minutes, three fuels, sand, rock and iron. First eruption at 3 to 5 minutes, second at 10 to 15 | Agreed. It is smaller than Part 3's three climbs | Step 2 is two climbs, not three |
+
+**A quick check of the fuller-burns-better rule** (a throwaway sum, one purchase, not the simulator):
+
+- With the plain rule, buying as soon as you can afford it is always best. There is no choice.
+- With the brief's rule, the best moment depends on the purchase. A weak upgrade is best bought when the mountain is full. A strong one is best bought early.
+- But the gap between the best and worst moment was small, 2% to 9%. So the rule makes a choice exist. It does not yet make the choice matter.
+
+**Where Claude still differs from the brief**
+
+1. **The rule may teach "sit full and buy only small things".** That is the "feed until full, then build" habit the brief itself warns about. The simulator's always-hold player will show it.
+2. **Building makes the mountain less full at once**, so a stronger mountain could feel slower. The brief flags this too. If it shows, building should carry the stored Heat's share over.
+3. **One currency or two.** The brief suggests merging Ash and Magma if players can't say how they differ. With Ash for diggers and Magma for the tree, Claude would keep both for the test.
+
+**One thing the brief raises that is only Marz's call:** a complete 3 to 4 hour game at about $4.99, and 6 to 8 hours at $6.99 only if later scales bring new decisions. It matches our own genre research (most paid idlers sell at $3 to $7 for 3 to 6 hours). Nothing in this proposal depends on it.
+
 ## What Marz decides
 
-1. **Go ahead with step 1?** Claude recommends yes.
-2. **Does hay replace the chicken as the first thing in?** Claude recommends yes: hay, cow, barn, village, town, mountain. Marz disliked chickens making Heat and liked hay.
-3. **Are small eruptions gone for this test?** Claude recommends yes. If climbs feel too long, a small "vent" can come back later.
+1. **Go ahead with step 1?** Claude recommends yes. The outside reviewer now recommends the same test.
+2. **What is the first thing in: hay or chickens?** The brief keeps chickens, then cows and barns. Claude recommends hay first, because Marz disliked chickens making Heat and liked hay. Either works for the test.
+3. **Are small eruptions gone for this test?** Claude and the brief both say yes.
+4. **Length and price.** Not needed now. The brief's suggestion is above.
