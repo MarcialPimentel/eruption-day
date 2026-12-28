@@ -18,6 +18,8 @@ Note 9, 2026-12-27, after finishing the game (124:46, 32 eruptions, 4 Big Ones):
 
 ## The recommendation
 
+**Decided, 2026-12-27:** Marz picked version A ("do eruption long walk"). 2A, 3A and 4B were decided by the Studio Head as proxy, and Marz can veto them. See the Decision Log.
+
 **Build version A, "The long walk".** Everything walks up the mountain on its own legs and into the crater: chickens, then cows, then barns, villages, towns, and a mountain. What burns makes Heat. What hasn't burned yet is what the eruption throws.
 
 Why A:
