@@ -1,0 +1,26 @@
+{
+  "name": "eruption-day-first-risks",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway tests of two design risks. Not the game.",
+  "scripts": {
+    "test": "vitest run && tsc --noEmit",
+    "sim": "tsx sim/run.ts",
+    "show": "tsx sim/show.ts",
+    "luck": "tsx sim/luck.ts",
+    "crowd": "vite crowd",
+    "phone": "vite crowd --host",
+    "build": "vite build crowd",
+    "measure": "tsx tools/measure.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "playwright-core": "^1.66.1",
+    "three": "^0.188.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
